@@ -180,7 +180,7 @@ img { display: block; max-width: 100%; }
 /* ONE CLEAN CANONICAL HERO ACROSS ALL 6 PAGES (never clips, guaranteed breathing room) */
 .hero-cinema {
   position: relative;
-  min-height: 680px;
+  min-height: 700px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -465,6 +465,38 @@ img { display: block; max-width: 100%; }
   color: var(--ink-dim);
 }
 .viewer-3d-mount { height: 480px; cursor: grab; }
+
+/* Pro Tier Comparison Matrix */
+.tier-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--rule);
+  background: var(--white);
+  font-size: 13.5px;
+}
+.tier-matrix th, .tier-matrix td {
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+.tier-matrix th:last-child, .tier-matrix td:last-child { border-right: none; }
+.tier-matrix thead th {
+  background: var(--paper);
+  font-weight: 600;
+  color: var(--ink);
+}
+.tier-price {
+  display: block;
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-top: 4px;
+}
+.tier-yes { color: var(--ok); font-family: var(--mono); font-weight: 600; }
+.tier-no { color: var(--ink-dim); font-family: var(--mono); }
 
 /* Footer */
 .footer {

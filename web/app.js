@@ -159,7 +159,7 @@ function renderHome() {
       alt: 'NISAR orbiting Earth',
       kicker: 'OPEN PLANETARY RADAR OBSERVATORY',
       title: 'Watch the planet breathe, through every cloud.',
-      lead: 'NASA and ISRO beam down 85 terabytes of radar every day. OpenNISAR turns idle screens into a shared planetary observatory — and gives everyone five clear Earth maps every 12 days.',
+      lead: 'OpenNISAR turns idle screens into a shared planetary radar observatory — and gives everyone five clear Earth maps every 12 days.',
       actions: `<a href="/node" data-route="/node" class="pill light">Explore ONR-NODE →</a><a href="/core" data-route="/core" class="pill ghost-dark">ONR-CORE Engine</a>`,
       dock: [
         { dot: true, lbl: 'WHERE NISAR IS RIGHT NOW', val: 'Calculating live orbit...', sub: '747 km above Earth · 26,900 km/h', id: 'rt-place', subId: 'rt-place-sub' },
@@ -508,8 +508,9 @@ function renderCorePage() {
       plate: '/assets/brand_plates/nisar_cinema_04_studio_hero_1797593782552.jpg',
       alt: 'NISAR dark studio hardware',
       kicker: 'ONR-CORE · APACHE-2.0 RUST PHYSICS ENGINE',
-      title: 'Fast planetary radar on ordinary hardware.',
-      lead: 'Skips 99.8% of unused gigabytes, cleans upper-atmosphere distortion, and turns raw NASA & ISRO passes into five ready-to-use Earth maps in seconds.',
+      title: 'Fast, open-source radar on ordinary hardware.',
+      lead: '100% open source under Apache-2.0. Streams only your region from NASA & ISRO passes and turns raw space radar into five verified Earth maps in seconds.',
+      actions: `<a href="https://github.com/maplore/opennisar" target="_blank" rel="noopener" class="pill light">View Source on GitHub ↗</a><a href="#core-bench" class="pill ghost-dark">See Live Benchmarks ↓</a>`,
       dock: [
         { dot: true, lbl: 'FASTEST STREAM', val: '1.24 sec', sub: 'Assam soil moisture slice' },
         { lbl: 'MEMORY FOOTPRINT', val: '< 100 MB', sub: 'Single compiled Rust binary' },
@@ -580,15 +581,19 @@ function renderCorePage() {
       </div>
     </section>
 
-    <section class="white-sec">
+    <section class="white-sec" id="core-bench">
       <div class="container">
         <div class="spread">
           <div class="spread-sticky">
-            <div class="kicker"><b>03 /</b> BENCHMARKS &amp; CLI</div>
-            <h2 class="display-lg" style="margin-bottom:16px;">Up to 80× faster than downloading full files.</h2>
-            <p class="lead" style="margin-bottom:24px;">Timed end-to-end on a single CPU server against live 149 MB – 2.34 GB NASA granules.</p>
-            <div class="code-panel">$ opennisar run --aoi mexico_city --layer displacement
+            <div class="kicker"><b>03 /</b> BENCHMARKS &amp; OPEN SOURCE</div>
+            <h2 class="display-lg" style="margin-bottom:16px;">Open source under Apache-2.0. Fast by design.</h2>
+            <p class="lead" style="margin-bottom:20px;">Inspect every physics equation, fork the Rust engine, or run the single binary on your own laptop or server — zero vendor lock-in, free forever.</p>
+            <div class="code-panel" style="margin-bottom:20px;">$ opennisar run --aoi mexico_city --layer displacement
 OK mexico_city · 97.9% valid · P10 = -15.4 mm · 4.16s</div>
+            <div class="btn-row">
+              <a href="https://github.com/maplore/opennisar" target="_blank" rel="noopener" class="pill ink">Browse Source on GitHub ↗</a>
+              <a href="/api" data-route="/api" class="pill">Try Live AI / MCP</a>
+            </div>
           </div>
           <div class="bench-list">
             ${BENCH.map(b => `
@@ -617,7 +622,8 @@ function renderMissionPage() {
       alt: '12-meter gold-plated mesh reflector',
       kicker: 'THE SPACECRAFT · NASA JPL + ISRO SAC',
       title: 'Two radars. One 12-meter gold mesh.',
-      lead: 'The first satellite in history to combine L-band (24 cm) and S-band (9 cm) radar on a single deployable gold-plated molybdenum reflector — scanning Earth twice every 12 days.',
+      lead: 'The first satellite to combine NASA\'s 24 cm L-band and ISRO\'s 9 cm S-band radar on a single 12-meter deployable reflector.',
+      actions: `<a href="#spacecraft-3d" class="pill light">Inspect 3D Model ↓</a><a href="/core" data-route="/core" class="pill ghost-dark">How ONR-CORE Reads It</a>`,
       dock: [
         { dot: true, lbl: 'ORBIT ALTITUDE', val: '747 km', sub: 'Sun-synchronous · 26,900 km/h' },
         { lbl: 'MAIN REFLECTOR', val: '12 m drum', sub: 'Gold-plated wire mesh · 9 m boom' },
@@ -684,7 +690,7 @@ function renderMissionPage() {
           </div>
         </div>
 
-        <div class="viewer-3d">
+        <div class="viewer-3d" id="spacecraft-3d">
           <div class="viewer-3d-top">
             <span>INTERACTIVE 3D STUDIO · DRAG TO ORBIT · SCROLL TO ZOOM</span>
             <span>nisar_v7_web.glb</span>
@@ -706,7 +712,8 @@ function renderMcpPage() {
       alt: 'NISAR hardware',
       kicker: 'ONR-MCP · LIVE AI & DEVELOPER ENDPOINT',
       title: 'Ask Earth a question. Get a cited answer.',
-      lead: 'Connect Claude, ChatGPT, or Cursor directly to OpenNISAR\'s live database. Every response includes exact NASA/ISRO source IDs and uncertainty bounds.',
+      lead: 'Connect Claude, ChatGPT, or Cursor directly to OpenNISAR\'s live database with exact NASA/ISRO source IDs and uncertainty bounds.',
+      actions: `<a href="/.well-known/mcp.json" target="_blank" rel="noopener" class="pill light">View mcp.json ↗</a><a href="https://github.com/maplore/opennisar" target="_blank" rel="noopener" class="pill ghost-dark">GitHub ↗</a>`,
       dock: [
         { dot: true, lbl: 'PROTOCOL', val: 'Streamable HTTP', sub: 'JSON-RPC 2.0 · MCP spec' },
         { lbl: 'DISCOVERY', val: '/.well-known/mcp.json', sub: 'Zero-config agent setup' },
@@ -739,27 +746,130 @@ function renderProPage() {
       alt: 'NISAR reflector',
       kicker: 'ONR-PRO & RAPID RESPONSE',
       title: 'Open public facts. Dedicated intelligence.',
-      lead: 'The core engine and public observatory stay free forever. Funded tiers power 6-hour earthquake & flood briefings, custom region monitoring, and sovereign deployments.',
+      lead: 'The core engine stays free and open source forever. Funded plans power 6-hour disaster briefings, custom region monitoring, and sovereign agency deployments.',
+      actions: `<a href="#pro-plans" class="pill light">Compare Plans ↓</a><a href="#pro-rapid" class="pill ghost-dark">6-Hour Event Mode</a>`,
       dock: [
-        { dot: true, lbl: 'OPEN COMMUNITY', val: '$0 Forever', sub: 'ONR-CORE CLI + Public MCP' },
+        { dot: true, lbl: 'OPEN COMMUNITY', val: '$0 Forever', sub: 'Apache-2.0 CLI + Public MCP' },
         { lbl: 'NEWSROOMS', val: '$49–99 / mo', sub: '10 custom regions + 6h alerts' },
         { lbl: 'INFRASTRUCTURE', val: '$499+ / mo', sub: '100+ corridors + dual-band SLA' },
         { lbl: 'GOVERNMENT', val: 'On-Prem Binary', sub: 'Sovereign + Bhoonidhi S-band' }
       ]
     })}
 
-    <section class="paper-sec">
+    <section class="paper-sec" id="pro-plans">
       <div class="container">
+        <div style="margin-bottom:36px;">
+          <div class="kicker"><b>01 /</b> TRANSPARENT PLANS</div>
+          <h2 class="display-lg" style="margin-bottom:10px;">Public facts stay free. Dedicated monitoring funds the network.</h2>
+          <p class="lead">Every tier runs on the exact same audited Apache-2.0 physics engine — zero black boxes, full NASA &amp; ISRO provenance on every measurement.</p>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="tier-matrix">
+            <thead>
+              <tr>
+                <th style="width:24%;">Capability</th>
+                <th>Community<span class="tier-price">$0</span></th>
+                <th>Newsroom &amp; Research<span class="tier-price">$49–99/mo</span></th>
+                <th>Infrastructure &amp; Risk<span class="tier-price">$499+/mo</span></th>
+                <th>Government &amp; Agencies<span class="tier-price">Custom SLA</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>ONR-CORE Engine &amp; CLI</strong></td>
+                <td><span class="tier-yes">✓ Apache-2.0</span></td>
+                <td><span class="tier-yes">✓ Included</span></td>
+                <td><span class="tier-yes">✓ Included</span></td>
+                <td><span class="tier-yes">✓ Air-gapped binary</span></td>
+              </tr>
+              <tr>
+                <td><strong>Monitored Custom Regions</strong></td>
+                <td>6 public pilots</td>
+                <td>Up to 10 custom AOIs</td>
+                <td>Up to 100 corridors</td>
+                <td>Unlimited national / state</td>
+              </tr>
+              <tr>
+                <td><strong>6-Hour Urgent Event Mode</strong></td>
+                <td><span class="tier-no">—</span></td>
+                <td><span class="tier-yes">✓ Event briefings</span></td>
+                <td><span class="tier-yes">✓ Webhook &amp; email</span></td>
+                <td><span class="tier-yes">✓ Dedicated PAGER trigger</span></td>
+              </tr>
+              <tr>
+                <td><strong>Dual-Band L + S Cross-Check</strong></td>
+                <td>Bring own keys</td>
+                <td><span class="tier-yes">✓ Hosted L+S</span></td>
+                <td><span class="tier-yes">✓ Automated SLA</span></td>
+                <td><span class="tier-yes">✓ Direct Bhoonidhi feed</span></td>
+              </tr>
+              <tr>
+                <td><strong>Deliverables &amp; Provenance</strong></td>
+                <td>Public MCP (100/day)</td>
+                <td>Dossiers, charts, CSV/Parquet</td>
+                <td>Authenticated MCP + API</td>
+                <td>On-prem PostGIS + audit log</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="cinema" id="pro-rapid">
+      <div class="container">
+        <div style="margin-bottom:36px;">
+          <div class="kicker"><b>02 /</b> ONR-RAPID · 6-HOUR DISASTER MODE</div>
+          <h2 class="display-lg" style="margin-bottom:10px;">Urgent earthquake &amp; flood maps before NASA deletes the 30-day archive.</h2>
+          <p class="lead" style="color:rgba(255,255,255,0.68);">When a major earthquake or flood hits, NASA releases Urgent Response passes in ~6 hours and deletes them after 30 days. ONR-RAPID automatically archives the urgent pass, emits first-response displacement &amp; flood maps, and cleanly supersedes them once standard science products arrive.</p>
+        </div>
+
+        <div class="plate-2col">
+          <div class="plate-dark contain">
+            <img src="/assets/validation/validation_pilot_6aoi.png" alt="Earthquake and slope response" />
+            <div class="plate-dark-cap">
+              <div class="kicker" style="margin-bottom:4px;"><b>EARTHQUAKE RESPONSE · VENEZUELA 2026</b></div>
+              <h3 style="color:#fff;font-size:19px;margin-bottom:6px;">&gt;26 cm fault rupture mapped in 8.07 seconds</h3>
+              <p class="muted">Combines interferometric phase with pixel offsets so rapid rupture zones stay measurable even where fine phase decorrelates.</p>
+            </div>
+          </div>
+          <div class="plate-dark contain">
+            <img src="/assets/validation/validation_assam_gcov_flood.png" alt="Assam monsoon flood extent" />
+            <div class="plate-dark-cap">
+              <div class="kicker" style="margin-bottom:4px;"><b>FLOOD RESPONSE · ASSAM BRAHMAPUTRA</b></div>
+              <h3 style="color:#fff;font-size:19px;margin-bottom:6px;">Open water + submerged crops through storm clouds</h3>
+              <p class="muted">Delivers cloud-free flood extent and backscatter change dossiers while optical satellites are blocked for days.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="white-sec">
+      <div class="container container-tight">
         <div class="spread">
           <div>
-            <div class="kicker"><b>TRANSPARENT TIERS /</b> PUBLIC TO SOVEREIGN</div>
-            <h2 class="display-md">Pick the level your mission needs.</h2>
+            <div class="kicker"><b>03 /</b> WHO DEPLOYS ONR-PRO</div>
+            <h2 class="display-md" style="margin-bottom:16px;">Built for teams that cannot afford unverified maps.</h2>
+            <p class="lead">Every number ships with exact NASA/ISRO granule IDs, band, track, maturity, and neighbourhood-scale uncertainty.</p>
           </div>
           <div class="ledger">
-            <div class="ledger-row"><span class="ledger-num">$0</span><div><div class="ledger-title">Open Community</div><p class="muted">Apache-2.0 ONR-CORE CLI, public pilot maps, ONR-NODE screensaver, and free public MCP access.</p></div><span class="ledger-meta">FREE FOREVER</span></div>
-            <div class="ledger-row"><span class="ledger-num">$49–99</span><div><div class="ledger-title">Journalist &amp; Researcher</div><p class="muted">Up to 10 custom regions, citation-ready charts &amp; source dossiers, plus 6-hour disaster briefings.</p></div><span class="ledger-meta">PER MONTH</span></div>
-            <div class="ledger-row"><span class="ledger-num">$499+</span><div><div class="ledger-title">Infrastructure &amp; Risk</div><p class="muted">100+ monitored corridors, automated subsidence &amp; flood alerts, dual-band verification, and API SLA.</p></div><span class="ledger-meta">PER MONTH</span></div>
-            <div class="ledger-row"><span class="ledger-num">SLA</span><div><div class="ledger-title">Government &amp; Disaster Agencies</div><p class="muted">Self-hosted single binary on agency servers, direct ISRO Bhoonidhi + NASA feeds, and 6-hour event mode.</p></div><span class="ledger-meta">CUSTOM ANNUAL</span></div>
+            <div class="ledger-row">
+              <span class="ledger-num">01</span>
+              <div><div class="ledger-title">Newsrooms &amp; Climate Desks</div><p class="muted">Publish reproducible, peer-verifiable maps of sinking cities, illegal quarrying, and monsoon floods in hours instead of weeks.</p></div>
+              <span class="ledger-meta">DOSSIERS</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-num">02</span>
+              <div><div class="ledger-title">Insurers, Rail, Dams &amp; Mining</div><p class="muted">Monitor 100+ corridors automatically for subsidence thresholds, slope movement, and persistence-confirmed surface disturbance.</p></div>
+              <span class="ledger-meta">WEBHOOK SLA</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-num">03</span>
+              <div><div class="ledger-title">National &amp; State Disaster Agencies</div><p class="muted">Deploy a single air-gapped Rust binary inside agency infrastructure with direct Bhoonidhi S-band + ASF L-band ingestion.</p></div>
+              <span class="ledger-meta">SOVEREIGN</span>
+            </div>
           </div>
         </div>
       </div>
