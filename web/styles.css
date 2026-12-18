@@ -177,10 +177,11 @@ img { display: block; max-width: 100%; }
 }
 .container-tight { padding: 80px 32px; }
 
-/* ONE CANONICAL HERO ACROSS ALL 6 PAGES */
+/* ONE PIXEL-LOCKED CANONICAL HERO ACROSS ALL 6 PAGES */
 .hero-cinema {
   position: relative;
-  min-height: 82vh;
+  height: 640px;
+  min-height: 640px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -208,8 +209,8 @@ img { display: block; max-width: 100%; }
   z-index: 2;
   max-width: 1220px;
   width: 100%;
-  margin: auto auto 0;
-  padding: 132px 32px 56px;
+  margin: 0 auto;
+  padding: 132px 32px 0;
 }
 .pulse-dot {
   width: 7px; height: 7px;
@@ -230,7 +231,7 @@ img { display: block; max-width: 100%; }
   max-width: 1220px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 1.7fr 1fr 1fr 1fr;
+  grid-template-columns: repeat(4, 1fr);
 }
 .dock-cell {
   padding: 20px 26px;

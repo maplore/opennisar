@@ -163,7 +163,7 @@ function renderHome() {
       actions: `<a href="/node" data-route="/node" class="pill light">Explore ONR-NODE →</a><a href="/core" data-route="/core" class="pill ghost-dark">ONR-CORE Engine</a>`,
       dock: [
         { dot: true, lbl: 'WHERE NISAR IS RIGHT NOW', val: 'Calculating live orbit...', sub: '747 km above Earth · 26,900 km/h', id: 'rt-place', subId: 'rt-place-sub' },
-        { lbl: 'LIVE ARCHIVE', val: `${(ov.granules_count || 1692).toLocaleString()} passes`, sub: `${ov.runs_count || 9} verified radar scans` },
+        { lbl: 'LIVE ARCHIVE', val: `${(ov.granules_count || 1692).toLocaleString()} passes`, sub: `${ov.runs_count || 9} verified radar scans`, id: 'rt-arch', subId: 'rt-arch-sub' },
         { lbl: 'ENGINE SPEED', val: '1.24 sec', sub: 'Streams only your region' },
         { lbl: 'REPEAT CYCLE', val: 'Every 12 days', sub: '240 km swath · Day & night' }
       ]
@@ -1399,17 +1399,21 @@ document.addEventListener('click', e => {
   e.preventDefault();
   const next = link.getAttribute('data-route');
   if (window.location.pathname !== next) window.history.pushState({}, '', next);
+  window.scrollTo(0, 0);
   renderRoute(next);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
-window.addEventListener('popstate', () => renderRoute(window.location.pathname));
+window.addEventListener('popstate', () => {
+  window.scrollTo(0, 0);
+  renderRoute(window.location.pathname);
+});
 window.addEventListener('scroll', updateTopbar, { passive: true });
 
 (async function boot() {
   renderRoute(window.location.pathname);
   await fetchStats();
-  if (window.location.pathname === '/' || window.location.pathname === '/node' || window.location.pathname === '/pulse') {
-    renderRoute(window.location.pathname);
-  }
+  const archEl = document.getElementById('rt-arch');
+  const archSub = document.getElementById('rt-arch-sub');
+  if (archEl && state.overview.granules_count) archEl.textContent = `${state.overview.granules_count.toLocaleString()} passes`;
+  if (archSub && state.overview.runs_count) archSub.textContent = `${state.overview.runs_count} verified radar scans`;
 })();
