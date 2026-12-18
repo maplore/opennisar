@@ -207,8 +207,8 @@ img { display: block; max-width: 100%; }
   z-index: 2;
   max-width: 1220px;
   width: 100%;
-  margin: 0 auto;
-  padding: 132px 32px 56px;
+  margin: auto auto 0;
+  padding: 120px 32px 64px;
 }
 .pulse-dot {
   width: 7px; height: 7px;
