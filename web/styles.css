@@ -177,19 +177,17 @@ img { display: block; max-width: 100%; }
 }
 .container-tight { padding: 80px 32px; }
 
-/* ONE PIXEL-LOCKED CANONICAL HERO ACROSS ALL 6 PAGES */
+/* ONE CLEAN CANONICAL HERO ACROSS ALL 6 PAGES (never clips, guaranteed breathing room) */
 .hero-cinema {
   position: relative;
-  height: 640px;
-  min-height: 640px;
+  min-height: 680px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   background: var(--obsidian);
   color: #ffffff;
-  overflow: hidden;
 }
-.hero-bg { position: absolute; inset: 0; }
+.hero-bg { position: absolute; inset: 0; overflow: hidden; }
 .hero-bg img {
   width: 100%;
   height: 100%;
@@ -210,7 +208,7 @@ img { display: block; max-width: 100%; }
   max-width: 1220px;
   width: 100%;
   margin: 0 auto;
-  padding: 132px 32px 0;
+  padding: 132px 32px 56px;
 }
 .pulse-dot {
   width: 7px; height: 7px;
@@ -249,8 +247,8 @@ img { display: block; max-width: 100%; }
   align-items: center;
   gap: 6px;
 }
-.dock-val { font-size: 17px; font-weight: 500; color: #ffffff; }
-.dock-sub { font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,0.48); margin-top: 3px; }
+.dock-val { font-size: 17px; font-weight: 500; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dock-sub { font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,0.48); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* EDITORIAL SPREADS (Asymmetric sticky-left + rich visual right — zero card spam) */
 .spread {
