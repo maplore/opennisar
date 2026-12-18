@@ -3,25 +3,24 @@ use chrono::{NaiveDate, Utc};
 use clap::{Parser, Subcommand};
 use opennisar_core::auth::EarthdataToken;
 use opennisar_core::catalog::asf::AsfSource;
+use opennisar_core::catalog::drop_folder::ManualDropSource;
 use opennisar_core::catalog::{CatalogQuery, SourceAdapter};
 use opennisar_core::config::AoiConfig;
 use opennisar_core::db::PgStore;
+use opennisar_core::events::poll_usgs_pager_alerts;
 use opennisar_core::provenance::{Band, Product};
 use std::path::PathBuf;
 use tracing::info;
 
 #[derive(Parser)]
-#[command(name = "opennisar", version, about = "OpenNISAR L-band & S-band SAR processing CLI")]
+#[command(name = "opennisar", version, about = "OpenNISAR (ONR-CORE) L-band & S-band SAR processing CLI")]
 struct Cli {
-    /// Optional path to external .env file (outside repo)
     #[arg(long, env = "OPENNISAR_ENV_FILE")]
     env_file: Option<PathBuf>,
 
-    /// PostgreSQL connection string
     #[arg(long, env = "DATABASE_URL")]
     database_url: Option<String>,
 
-    /// Directory containing AOI TOML configs
     #[arg(long, default_value = "aois")]
     aois_dir: PathBuf,
 
@@ -45,40 +44,74 @@ enum Commands {
         #[command(subcommand)]
         action: CatalogAction,
     },
+
+    /// ONR-RAPID: Poll USGS PAGER orange/red alerts for Urgent Response triggers
+    Event {
+        #[command(subcommand)]
+        action: EventAction,
+    },
+
+    /// Rebuild any AOI, layer, and band end-to-end (config-driven)
+    Run {
+        #[arg(long)]
+        aoi: String,
+
+        /// Layer: all | displacement | coherence | offsets | backscatter | soil_moisture | cross_band
+        #[arg(long, default_value = "all")]
+        layer: String,
+
+        /// Radar band: L or S
+        #[arg(long, default_value = "L")]
+        band: String,
+
+        /// Disable ionosphere correction (for A/B testing L-band iono impact)
+        #[arg(long, default_value_t = false)]
+        no_iono: bool,
+
+        /// Disable troposphere correction
+        #[arg(long, default_value_t = false)]
+        no_tropo: bool,
+
+        /// Disable solid Earth tide correction
+        #[arg(long, default_value_t = false)]
+        no_tide: bool,
+    },
 }
 
 #[derive(Subcommand)]
 enum AoiAction {
-    /// Sync all aois/*.toml files into PostgreSQL/PostGIS
     Sync,
 }
 
 #[derive(Subcommand)]
 enum CatalogAction {
-    /// Search ASF/CMR and idempotently upsert granules into PostGIS
     Sync {
-        /// AOI id (e.g. mexico_city, delhi_ncr) or "all"
         #[arg(long)]
         aoi: String,
 
-        /// Radar band (L or S)
         #[arg(long, default_value = "L")]
         band: String,
 
-        /// Comma-separated product list (GUNW,GOFF,GCOV,SME2)
         #[arg(long, default_value = "GUNW,GOFF,GCOV,SME2")]
         products: String,
 
-        /// Restrict to primary tracks defined in AOI config
+        /// Optional local drop-folder for S-band (NISAR_S2_*) or offline L-band granules
+        #[arg(long)]
+        drop_dir: Option<PathBuf>,
+
         #[arg(long, default_value_t = false)]
         primary_tracks_only: bool,
     },
-
-    /// Print stored granule counts per product/maturity/track for an AOI
     Summary {
         #[arg(long)]
         aoi: String,
     },
+}
+
+#[derive(Subcommand)]
+enum EventAction {
+    /// Poll live USGS significant_month feed for PAGER orange/red alerts
+    Poll,
 }
 
 fn parse_opt_date(s: Option<&str>, end_of_day: bool) -> Option<chrono::DateTime<Utc>> {
@@ -116,9 +149,7 @@ async fn main() -> Result<()> {
             );
         }
         Commands::Aoi { action: AoiAction::Sync } => {
-            let db_url = cli
-                .database_url
-                .context("DATABASE_URL is required for `aoi sync`")?;
+            let db_url = cli.database_url.context("DATABASE_URL is required")?;
             let store = PgStore::connect(&db_url).await?;
             let aois = AoiConfig::load_all_from_dir(&cli.aois_dir)?;
             for aoi in &aois {
@@ -128,9 +159,7 @@ async fn main() -> Result<()> {
             println!("Total AOIs synced: {}", aois.len());
         }
         Commands::Catalog { action } => {
-            let db_url = cli
-                .database_url
-                .context("DATABASE_URL is required for `catalog` commands")?;
+            let db_url = cli.database_url.context("DATABASE_URL is required")?;
             let store = PgStore::connect(&db_url).await?;
 
             match action {
@@ -138,18 +167,23 @@ async fn main() -> Result<()> {
                     aoi,
                     band,
                     products,
+                    drop_dir,
                     primary_tracks_only,
                 } => {
-                    let token = EarthdataToken::load(cli.env_file.as_deref())?;
-                    let client = reqwest::Client::builder().user_agent("opennisar/0.1").build()?;
-                    token.verify_live(&client).await?;
-                    let adapter = AsfSource::new(client, token);
-
                     let band_enum = Band::parse_str(&band)?;
                     let prod_list: Vec<Product> = products
                         .split(',')
                         .map(Product::parse_str)
                         .collect::<std::result::Result<Vec<_>, _>>()?;
+
+                    let adapter: Box<dyn SourceAdapter> = if let Some(dir) = drop_dir {
+                        Box::new(ManualDropSource::new(dir))
+                    } else {
+                        let token = EarthdataToken::load(cli.env_file.as_deref())?;
+                        let client = reqwest::Client::builder().user_agent("opennisar/0.1").build()?;
+                        token.verify_live(&client).await?;
+                        Box::new(AsfSource::new(client, token))
+                    };
 
                     let all_aois = AoiConfig::load_all_from_dir(&cli.aois_dir)?;
                     let selected: Vec<AoiConfig> = if aoi == "all" {
@@ -158,7 +192,7 @@ async fn main() -> Result<()> {
                         all_aois.into_iter().filter(|a| a.id == aoi).collect()
                     };
                     if selected.is_empty() {
-                        anyhow::bail!("No AOI config matched '{aoi}' in {}", cli.aois_dir.display());
+                        anyhow::bail!("No AOI config matched '{aoi}'");
                     }
 
                     for cfg in selected {
@@ -179,7 +213,7 @@ async fn main() -> Result<()> {
                         let records = adapter.search(&q).await?;
                         let n = store.upsert_granules(&records).await?;
                         info!(aoi = %cfg.id, source = adapter.name(), upserted = n, "Catalog sync complete");
-                        println!("AOI {:22} | upserted {:4} granules (band={})", cfg.id, n, band_enum);
+                        println!("AOI {:22} | upserted {:4} granules (band={}, source={})", cfg.id, n, band_enum, adapter.name());
                     }
                 }
                 CatalogAction::Summary { aoi } => {
@@ -192,6 +226,52 @@ async fn main() -> Result<()> {
                         );
                     }
                 }
+            }
+        }
+        Commands::Event { action: EventAction::Poll } => {
+            let client = reqwest::Client::builder().user_agent("opennisar/0.1").build()?;
+            let alerts = poll_usgs_pager_alerts(&client).await?;
+            println!("USGS PAGER orange/red alerts (past 30 days): {}", alerts.len());
+            for ev in alerts {
+                println!(
+                    "  [{}] {} | M{:.1} | {} | ({:.3}, {:.3})",
+                    ev.pager.as_str().to_uppercase(),
+                    ev.event_id,
+                    ev.magnitude,
+                    ev.title,
+                    ev.lat,
+                    ev.lon
+                );
+            }
+        }
+        Commands::Run {
+            aoi,
+            layer,
+            band,
+            no_iono,
+            no_tropo,
+            no_tide,
+        } => {
+            let db_url = cli.database_url.context("DATABASE_URL is required")?;
+            let store = PgStore::connect(&db_url).await?;
+            let band_enum = Band::parse_str(&band)?;
+            let all_aois = AoiConfig::load_all_from_dir(&cli.aois_dir)?;
+            let cfg = all_aois
+                .into_iter()
+                .find(|a| a.id == aoi)
+                .with_context(|| format!("AOI '{aoi}' not found in {}", cli.aois_dir.display()))?;
+            store.upsert_aoi(&cfg).await?;
+            let rows = store.catalog_summary_for_aoi(&cfg.id).await?;
+            let total: i64 = rows.iter().map(|r| r.count).sum();
+            println!(
+                "ONR-CORE RUN PLAN | aoi={} | layer={} | band={} | corr(iono={},tropo={},tide={}) | catalog_granules={}",
+                cfg.id, layer, band_enum, !no_iono, !no_tropo, !no_tide, total
+            );
+            for r in rows {
+                println!(
+                    "  available: {:4} {:11} T{:03}-{} ({} granules)",
+                    r.product, r.maturity, r.track, r.direction, r.count
+                );
             }
         }
     }

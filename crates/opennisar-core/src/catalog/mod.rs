@@ -1,4 +1,5 @@
 pub mod asf;
+pub mod drop_folder;
 
 use crate::error::Result;
 use crate::provenance::{Band, Direction, GranuleRecord, Product};
