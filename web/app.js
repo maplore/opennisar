@@ -154,8 +154,8 @@ function renderHome() {
         <h1 class="imax-title" style="color:#fff;">Watch the planet move, through any cloud.</h1>
         <p class="imax-sub">OpenNISAR turns raw satellite radar into five clear Earth maps every 12 days — free, open-source, and fast enough to run on your laptop.</p>
         <div class="btn-row">
-          <a href="/core" data-route="/core" class="pill hero-primary">Explore ONR-CORE Engine →</a>
-          <a href="#evidence" class="pill hero-ghost">See Live Radar Scans</a>
+          <a href="/node" data-route="/node" class="pill hero-primary">Join ONR-NODE Network →</a>
+          <a href="/core" data-route="/core" class="pill hero-ghost">Explore ONR-CORE Engine</a>
         </div>
       </div>
 
@@ -305,14 +305,14 @@ function renderHome() {
           <a href="/node" data-route="/node" class="cell">
             <span class="cell-ico">${ICONS.node}</span>
             <h3>ONR-NODE</h3>
-            <p class="muted">Watch the planet breathe while your screen sleeps. Adopt a biome and earn discovery credits.</p>
-            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">Join the network ↗</div>
+            <p class="muted">Turn your idle screen into a live orbital screensaver that scans 5 km tiles while you sleep.</p>
+            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">Explore ONR-NODE ↗</div>
           </a>
-          <a href="/pulse" data-route="/pulse" class="cell">
+          <a href="/node" data-route="/node" class="cell">
             <span class="cell-ico">${ICONS.quake}</span>
-            <h3>ONR-PULSE</h3>
-            <p class="muted">Four live planetary vital signs — Forests, Water &amp; Ice, Crust, and Cities — verified by people.</p>
-            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">Explore Pulse Index ↗</div>
+            <h3>Planetary Pulse</h3>
+            <p class="muted">Four live Earth vital signs — Forests, Water &amp; Ice, Crust, and Cities — built by the node network.</p>
+            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">See Pulse Index ↗</div>
           </a>
           <a href="/core" data-route="/core" class="cell">
             <span class="cell-ico">${ICONS.core}</span>
@@ -336,15 +336,15 @@ function renderCorePage() {
   return `
     <div class="wrap">
       <section class="sec sec-subpage">
-        <div class="kicker"><b>ONR-CORE /</b> APACHE-2.0 RUST ENGINE</div>
+        <div class="kicker"><b>ONR-CORE /</b> OPEN-SOURCE PLANETARY RADAR ENGINE</div>
         <h1>Fast planetary radar on ordinary hardware.</h1>
-        <p class="lead">Streams only your region from gigabyte NASA &amp; ISRO passes, cleans atmospheric distortion, and outputs five clear maps in seconds.</p>
+        <p class="lead">NASA and ISRO beam down 85 terabytes of radar every day. ONR-CORE skips 99.8% of unused gigabytes, removes upper-atmosphere distortion, and turns raw space passes into five clear, verified Earth maps in seconds — on a regular laptop or CPU server.</p>
 
         <div class="grid-4" style="margin-top:32px;">
-          <div class="cell alt"><div class="kicker" style="margin:0;">FASTEST STREAM</div><div class="stat-big accent">1.24 s</div><p class="muted">Assam soil moisture</p></div>
-          <div class="cell alt"><div class="kicker" style="margin:0;">MEMORY</div><div class="stat-big">&lt;100 MB</div><p class="muted">Single Rust binary</p></div>
-          <div class="cell alt"><div class="kicker" style="margin:0;">CLOUD SPEED</div><div class="stat-big">22.5 MB/s</div><p class="muted">Auto fallback mode</p></div>
-          <div class="cell alt"><div class="kicker" style="margin:0;">QUALITY</div><div class="stat-big">17 / 17</div><p class="muted">Physics tests · 0 warnings</p></div>
+          <div class="cell alt"><div class="kicker" style="margin:0;">FASTEST STREAM</div><div class="stat-big accent">1.24 s</div><p class="muted">Assam soil moisture slice</p></div>
+          <div class="cell alt"><div class="kicker" style="margin:0;">MEMORY</div><div class="stat-big">&lt;100 MB</div><p class="muted">Compiled Rust binary</p></div>
+          <div class="cell alt"><div class="kicker" style="margin:0;">CLOUD SPEED</div><div class="stat-big">22.5 MB/s</div><p class="muted">Automatic local fallback</p></div>
+          <div class="cell alt"><div class="kicker" style="margin:0;">VERIFIED</div><div class="stat-big">17 / 17</div><p class="muted">Physics checks · Apache-2.0</p></div>
         </div>
       </section>
 
@@ -366,8 +366,49 @@ function renderCorePage() {
       </section>
 
       <section class="sec">
-        <div class="kicker"><b>02 /</b> MEASURED BENCHMARKS</div>
-        <h2 style="margin-bottom:20px;">Timed on live 2026 NASA granules.</h2>
+        <div class="kicker"><b>02 /</b> REAL VALIDATION RESULTS</div>
+        <h2 style="margin-bottom:8px;">Tested on four real 2026 Earth events.</h2>
+        <p class="lead" style="margin-bottom:28px;">Every map below was generated directly by ONR-CORE from live NASA satellite passes — zero synthetic imagery.</p>
+
+        <div class="plate-grid">
+          <div class="plate-card contain">
+            <img src="/assets/validation/validation_mexico_city_iono.png" alt="Mexico City Subsidence" />
+            <div class="plate-cap">
+              <div class="kicker" style="margin-bottom:4px;"><b>GROUND MOTION · MEXICO CITY</b></div>
+              <h3>Isolating >2 cm/month urban sinking</h3>
+              <p>Stripping out 17 mm of upper-atmosphere distortion across 3 consecutive passes reveals the exact central subsidence bowl in 4.16 seconds.</p>
+            </div>
+          </div>
+          <div class="plate-card contain">
+            <img src="/assets/validation/validation_delhi_ncr_iono.png" alt="Delhi NCR Atmosphere Cleanup" />
+            <div class="plate-cap">
+              <div class="kicker" style="margin-bottom:4px;"><b>ATMOSPHERE FILTER · DELHI NCR</b></div>
+              <h3>Removing 39.8 mm of false space-weather tilt</h3>
+              <p>Without ionospheric cleanup, solar interference creates a fake 40 mm tilt across NCR. ONR-CORE restores a crisp baseline along the Yamuna.</p>
+            </div>
+          </div>
+          <div class="plate-card contain">
+            <img src="/assets/validation/validation_assam_gcov_flood.png" alt="Assam Monsoon Flood" />
+            <div class="plate-cap">
+              <div class="kicker" style="margin-bottom:4px;"><b>FLOOD EXTENT · ASSAM BRAHMAPUTRA</b></div>
+              <h3>6.9% open floodwater + 9.0% flooded crops</h3>
+              <p>Sees straight through monsoon clouds to separate dark open flood channels (blue) from bright flooded farmland (red).</p>
+            </div>
+          </div>
+          <div class="plate-card contain">
+            <img src="/assets/validation/validation_pilot_6aoi.png" alt="6-Region Global Pilot" />
+            <div class="plate-cap">
+              <div class="kicker" style="margin-bottom:4px;"><b>ALL 5 LAYERS · 6 GLOBAL ZONES</b></div>
+              <h3>Earthquakes, Himalayan slopes &amp; quarry change</h3>
+              <p>Includes >26 cm earthquake rupture in Venezuela, 20 m Aravalli ridge disturbance, Himalayan slope tracking, and monsoon soil moisture.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="kicker"><b>03 /</b> MEASURED SPEED BENCHMARKS</div>
+        <h2 style="margin-bottom:20px;">Timed end-to-end on live 2026 NASA granules.</h2>
         <div class="bench-card">
           ${BENCH.map(b => `
             <div class="bench-item">
@@ -382,8 +423,8 @@ function renderCorePage() {
       </section>
 
       <section class="sec">
-        <div class="kicker"><b>03 /</b> ONE-COMMAND REBUILD</div>
-        <h2 style="margin-bottom:16px;">Add any region as a config file.</h2>
+        <div class="kicker"><b>04 /</b> ONE-COMMAND REPRODUCIBILITY</div>
+        <h2 style="margin-bottom:16px;">Add any city or river as a config file.</h2>
         <div class="code-box">$ opennisar run --aoi mexico_city --layer displacement --iono-correct on
 <span class="ac-ok">OK</span> mexico_city · 97.9% valid · P10 = -15.4 mm / 12d · elapsed 4.16s</div>
       </section>
@@ -395,15 +436,70 @@ function renderMissionPage() {
   return `
     <div class="wrap">
       <section class="sec sec-subpage">
-        <div class="kicker"><b>SPACECRAFT /</b> NASA JPL + ISRO SAC</div>
-        <h1>Inspect the NISAR observatory.</h1>
-        <p class="lead">A 12-meter gold-plated wire mesh reflector unfolded on a 9-meter boom above ISRO's I-3K bus.</p>
-        <div class="stage-box" style="margin-top:28px;">
+        <div class="kicker"><b>THE SPACECRAFT /</b> NASA JPL + ISRO SAC</div>
+        <h1>The first dual-band radar observatory in orbit.</h1>
+        <p class="lead">NISAR carries two complementary radars — NASA's 24 cm L-band and ISRO's 9 cm S-band — focused through a 12-meter gold-plated wire mesh reflector unfolded on a 9-meter boom above Bengaluru's I-3K spacecraft bus.</p>
+
+        <div class="plate-grid" style="margin-top:32px;">
+          <div class="plate-card">
+            <img src="/assets/brand_plates/nisar_cinema_01_hero_orbit_1797593782266.jpg" alt="NISAR in orbit over Earth" />
+            <div class="plate-cap">
+              <div class="kicker" style="margin-bottom:4px;"><b>PLATE 01 · 747 KM ORBIT</b></div>
+              <h3>Sun-Synchronous Global Sweep</h3>
+              <p>Circles Earth 14 times a day at 26,900 km/h, imaging nearly every landmass and ice sheet twice every 12 days.</p>
+            </div>
+          </div>
+          <div class="plate-card">
+            <img src="/assets/brand_plates/nisar_cinema_03_reflector_lowangle_v2_1797593808183.jpg" alt="12-meter gold-plated AstroMesh reflector" />
+            <div class="plate-cap">
+              <div class="kicker" style="margin-bottom:4px;"><b>PLATE 02 · 12-METER REFLECTOR</b></div>
+              <h3>Gold-Plated Molybdenum Wire Mesh</h3>
+              <p>The largest radar reflector NASA has ever flown — folded tightly for launch and unfurled like an umbrella in orbit to scan a 240 km swath.</p>
+            </div>
+          </div>
+          <div class="plate-card">
+            <img src="/assets/brand_plates/nisar_cinema_02_hardware_macro_1797593779584.jpg" alt="NISAR dual-band L+S radar feed and bus" />
+            <div class="plate-cap">
+              <div class="kicker" style="margin-bottom:4px;"><b>PLATE 03 · DUAL-BAND FEED &amp; BUS</b></div>
+              <h3>L-Band (24 cm) + S-Band (9 cm)</h3>
+              <p>NASA's L-band penetrates dense forest canopies and soil; ISRO's S-band measures fine crops, snow, and urban roofs at 2.5× higher phase sensitivity.</p>
+            </div>
+          </div>
+          <div class="plate-card">
+            <img src="/assets/brand_plates/nisar_cinema_04_studio_hero_1797593782552.jpg" alt="NISAR studio hardware profile" />
+            <div class="plate-cap">
+              <div class="kicker" style="margin-bottom:4px;"><b>PLATE 04 · ISRO I-3K BUS</b></div>
+              <h3>Engineered for Continuous All-Weather Power</h3>
+              <p>Wrapped in multi-layer gold thermal blankets with dual GaAs solar wings so both radars operate continuously day and night.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="kicker"><b>ENGINEERING SPECIFICATIONS /</b> MISSION FACTS</div>
+        <h2 style="margin-bottom:20px;">Built jointly by NASA JPL &amp; ISRO.</h2>
+        <table class="spec-table">
+          <tbody>
+            <tr><th>Orbit Altitude &amp; Period</th><td>747 km sun-synchronous · 99.8 minutes per orbit · 12-day exact repeat cycle</td></tr>
+            <tr><th>Swath Width &amp; Volume</th><td>240 km wide SweepSAR swath · ~85 terabytes of processed radar data per day</td></tr>
+            <tr><th>NASA L-Band Radar</th><td>24 cm wavelength (1.257 GHz) · Penetrates forest canopy, clouds, smoke, and darkness</td></tr>
+            <tr><th>ISRO S-Band Radar</th><td>9 cm wavelength (3.20 GHz) · High sensitivity to crops, soil moisture, and urban ground shifts</td></tr>
+            <tr><th>Main Reflector</th><td>12 m diameter gold-plated molybdenum wire mesh drum on a 9 m deployable boom</td></tr>
+            <tr><th>Spacecraft Bus</th><td>ISRO I-3K platform (Bengaluru) · Dual GaAs solar arrays · Thermal MLI &amp; louvered radiators</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sec">
+        <div class="kicker"><b>INTERACTIVE 3D STUDIO /</b> INSPECT THE MODEL</div>
+        <h2 style="margin-bottom:18px;">Orbit the deployed spacecraft in real time.</h2>
+        <div class="stage-box">
           <div class="stage-top">
-            <span>NISAR 12m ASTROMESH · DRAG TO ORBIT</span>
+            <span>NISAR 12m ASTROMESH · DRAG TO ROTATE</span>
             <div class="btn-row" style="gap:6px;">
-              <button class="pill sm ${state.stageMode === 'ascii' ? 'active' : ''}" data-mode="ascii">ASCII</button>
-              <button class="pill sm ${state.stageMode === 'solid' ? 'active' : ''}" data-mode="solid">Solid</button>
+              <button class="pill sm ${state.stageMode === 'solid' ? 'active' : ''}" data-mode="solid">Solid 3D</button>
+              <button class="pill sm ${state.stageMode === 'ascii' ? 'active' : ''}" data-mode="ascii">ASCII 3D</button>
               <button class="pill sm" id="toggle-pause">${state.paused ? 'Play' : 'Pause'}</button>
             </div>
           </div>
@@ -414,7 +510,7 @@ function renderMissionPage() {
   `;
 }
 
-function renderPulsePage() {
+function renderNodePage() {
   const zones = state.aois.length ? state.aois : [
     { name: 'Mexico City Basin', region: 'Mexico', purpose: 'Tracking >2 cm/month urban sinking.' },
     { name: 'Delhi NCR', region: 'India', purpose: 'Groundwater subsidence & dual-band check.' },
@@ -423,47 +519,122 @@ function renderPulsePage() {
     { name: 'Northern Venezuela', region: 'South America', purpose: 'June 2026 >26 cm earthquake rupture.' },
     { name: 'Assam Brahmaputra', region: 'India', purpose: 'Monsoon flood water & soil moisture.' }
   ];
+
   return `
     <div class="wrap">
       <section class="sec sec-subpage">
-        <div class="kicker"><b>ONR-PULSE /</b> THE PLANETARY PULSE INDEX</div>
-        <h1>Four living vital signs for Earth.</h1>
-        <p class="lead">Every verified 5 km tile from the OpenNISAR network feeds into four open, measurable sub-indices — turning raw radar into early warnings for forests, glaciers, faults, and cities.</p>
+        <div class="kicker"><b>ONR-NODE /</b> THE PLANETARY SCREENSAVER &amp; COMPUTE NETWORK</div>
+        <h1>Watch the planet breathe while your screen sleeps.</h1>
+        <p class="lead">Earth is changing faster than any single lab can watch. Every night while your laptop sits idle, ONR-NODE wakes up as a quiet orbital screensaver — crunching a tiny 5 km patch of live satellite radar to help spot floods, landslides, and forest loss before disaster strikes.</p>
+        <div class="btn-row" style="margin-top:24px;">
+          <a href="#screensaver" class="pill solid">Preview the Live Screensaver ↓</a>
+          <a href="#missions" class="pill">Explore Active Missions</a>
+          <a href="#pulse-index" class="pill">Planetary Pulse Index</a>
+        </div>
+      </section>
 
-        <div class="grid-4" style="margin-top:32px;">
+      <section class="sec" id="screensaver">
+        <div class="sec-head">
+          <div>
+            <div class="kicker"><b>01 /</b> LIVE SCREENSAVER PREVIEW</div>
+            <h2>What your screen looks like tonight.</h2>
+            <p class="lead">Zero noise, zero fan spin, pauses the millisecond you move your mouse. Watch NISAR's live orbital path sweep across Earth and zoom straight into the 5 km patch your computer is analyzing.</p>
+          </div>
+        </div>
+
+        <div class="monitor-frame">
+          <div class="monitor-bar">
+            <div class="monitor-dots"><span></span><span></span><span></span></div>
+            <span>ONR-NODE SCREENSAVER · MACOS / LINUX / WINDOWS</span>
+            <span style="color:#52D198;">● IDLE MODE ACTIVE</span>
+          </div>
+          <div class="monitor-screen">
+            <canvas id="screensaver-canvas"></canvas>
+          </div>
+          <div class="monitor-foot">
+            <span>ADOPTED REGION: HIMALAYAN GLACIAL LAKES</span>
+            <span id="ss-tile">TILE #H3-7-873DA1 · RESOLVING RADAR PHASE CONTOURS</span>
+            <span>PAUSES INSTANTLY ON WAKE</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="missions">
+        <div class="kicker"><b>02 /</b> CHOOSE YOUR MISSION</div>
+        <h2 style="margin-bottom:8px;">Dedicate your idle hours to a place you care about.</h2>
+        <p class="lead" style="margin-bottom:28px;">Pick a regional mission or adopt your own home district. Every completed 12-day pass earns continuous Guardian recognition and permanent Co-Discovery Credits when researchers or journalists cite your tile.</p>
+
+        <div class="grid-2">
           <div class="cell">
-            <div class="kicker" style="margin:0;">01 · BIOSPHERE</div>
-            <h3 style="margin-top:8px;">Forests &amp; Canopy</h3>
-            <div class="vital-meter"><div class="vital-fill ok" style="width:74%;"></div></div>
-            <p class="muted">Detects illegal logging, mangrove loss, and biomass recovery straight through tropical cloud cover.</p>
+            <div class="kicker" style="margin-bottom:6px;"><b>MISSION 01 · HIMALAYAS</b></div>
+            <h3>Himalayan Glacial Lake Watch</h3>
+            <p class="muted" style="margin-top:6px;">High-altitude glacial lakes can burst with almost no warning. Your node compares every 12-day radar pass to spot expanding lake walls and unstable valley slopes before monsoon floods reach downstream towns.</p>
           </div>
           <div class="cell">
-            <div class="kicker" style="margin:0;">02 · WATER &amp; ICE</div>
-            <h3 style="margin-top:8px;">Glaciers &amp; Floods</h3>
-            <div class="vital-meter"><div class="vital-fill" style="width:62%;"></div></div>
-            <p class="muted">Tracks glacial lake expansion (GLOF early warning), monsoon inundation, and shrinking wetlands.</p>
+            <div class="kicker" style="margin-bottom:6px;"><b>MISSION 02 · MEGACITIES</b></div>
+            <h3>Sinking Cities &amp; Ground Stability</h3>
+            <p class="muted" style="margin-top:6px;">Over-pumped aquifers are silently sinking major cities by centimeters every year. Help maintain a continuous public millimeter-scale map of ground motion across Delhi NCR, Mexico City, and coastal deltas.</p>
           </div>
           <div class="cell">
-            <div class="kicker" style="margin:0;">03 · CRUST</div>
-            <h3 style="margin-top:8px;">Quakes &amp; Slopes</h3>
-            <div class="vital-meter"><div class="vital-fill" style="width:81%;"></div></div>
-            <p class="muted">Maps slow-moving landslides, volcanic inflation, and fault creep before catastrophic failure.</p>
+            <div class="kicker" style="margin-bottom:6px;"><b>MISSION 03 · TROPICAL FORESTS</b></div>
+            <h3>Rainforest &amp; Mangrove Shield</h3>
+            <p class="muted" style="margin-top:6px;">Optical satellites are blinded by clouds over rainforests and coastal mangroves for months at a time. L-band radar punches right through clouds to flag sudden canopy loss across the Western Ghats and Sundarbans.</p>
           </div>
           <div class="cell">
-            <div class="kicker" style="margin:0;">04 · HUMANITY</div>
-            <h3 style="margin-top:8px;">Cities &amp; Ground</h3>
-            <div class="vital-meter"><div class="vital-fill ok" style="width:68%;"></div></div>
-            <p class="muted">Spots sinking coastal megacities, dam deformation, and unauthorized excavation.</p>
+            <div class="kicker" style="margin-bottom:6px;"><b>MISSION 04 · FLOODPLAINS</b></div>
+            <h3>Monsoon Flood &amp; River Watch</h3>
+            <p class="muted" style="margin-top:6px;">During peak monsoon storms, communities need to know which roads and farms are underwater right now. Help map both open floodwater and submerged crops across the Brahmaputra and major river basins.</p>
           </div>
         </div>
       </section>
 
       <section class="sec">
-        <div class="sec-head">
-          <div>
-            <div class="kicker"><b>TRY IT NOW /</b> 5-SECOND VERIFICATION</div>
-            <h2>How people filter out false alarms.</h2>
-            <p class="lead">When idle nodes flag a sudden change, volunteers take 5 seconds to confirm whether it is real change or harmless seasonal farming.</p>
+        <div class="kicker"><b>03 /</b> HOW THE NETWORK STAYS ACCURATE</div>
+        <h2 style="margin-bottom:8px;">Every 5 km patch is verified by 3 independent computers.</h2>
+        <p class="lead" style="margin-bottom:24px;">No single computer can fake an alert. Each 5 km tile is dispatched to three independent volunteers around the world — only when 2 of 3 agree does a finding enter the public index.</p>
+
+        <div class="spatial-lab">
+          <div class="spatial-canvas-wrap" style="height:350px;">
+            <canvas id="node-pool"></canvas>
+          </div>
+          <div class="spatial-foot">
+            <div class="sf-cell"><div class="sf-lbl">TILE SIZE</div><div class="sf-val">5 km × 5 km Patch</div></div>
+            <div class="sf-cell"><div class="sf-lbl">VERIFICATION</div><div class="sf-val accent">2-of-3 Quorum Match</div></div>
+            <div class="sf-cell"><div class="sf-lbl">HUMAN CHECK</div><div class="sf-val">5-Second Swipe Card</div></div>
+            <div class="sf-cell"><div class="sf-lbl">RECOGNITION</div><div class="sf-val">Co-Discovery Citations</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="pulse-index">
+        <div class="kicker"><b>04 /</b> THE PLANETARY PULSE INDEX</div>
+        <h2 style="margin-bottom:8px;">Every verified node feeds four living Earth vital signs.</h2>
+        <p class="lead" style="margin-bottom:28px;">Together, thousands of quiet overnight computers build a real-time, open public scoreboard of how our planet's forests, water, crust, and cities are changing.</p>
+
+        <div class="grid-4" style="margin-bottom:36px;">
+          <div class="cell">
+            <div class="kicker" style="margin:0;">01 · BIOSPHERE</div>
+            <h3 style="margin-top:8px;">Forests &amp; Canopy</h3>
+            <div class="vital-meter"><div class="vital-fill ok" style="width:74%;"></div></div>
+            <p class="muted">Logging fronts, mangrove health, and forest recovery through clouds.</p>
+          </div>
+          <div class="cell">
+            <div class="kicker" style="margin:0;">02 · WATER &amp; ICE</div>
+            <h3 style="margin-top:8px;">Glaciers &amp; Floods</h3>
+            <div class="vital-meter"><div class="vital-fill" style="width:62%;"></div></div>
+            <p class="muted">Glacial lake expansion, monsoon inundation, and wetland shifts.</p>
+          </div>
+          <div class="cell">
+            <div class="kicker" style="margin:0;">03 · CRUST</div>
+            <h3 style="margin-top:8px;">Quakes &amp; Slopes</h3>
+            <div class="vital-meter"><div class="vital-fill" style="width:81%;"></div></div>
+            <p class="muted">Slow landslides, volcanic swelling, and earthquake fault creep.</p>
+          </div>
+          <div class="cell">
+            <div class="kicker" style="margin:0;">04 · HUMANITY</div>
+            <h3 style="margin-top:8px;">Cities &amp; Ground</h3>
+            <div class="vital-meter"><div class="vital-fill ok" style="width:68%;"></div></div>
+            <p class="muted">Sinking megacities, dam stability, and ground disturbance.</p>
           </div>
         </div>
 
@@ -473,16 +644,16 @@ function renderPulsePage() {
           </div>
           <div class="verify-body">
             <div>
-              <div class="kicker" style="margin-bottom:6px;"><b>MYSTERY TILE #H3-7 · ASSAM FLOODPLAIN</b></div>
-              <h3>Sudden 9.0% vegetation brightening + 6.9% water darkening</h3>
-              <p class="muted" style="margin-top:8px;">Two independent idle nodes flagged a strong double-bounce flood signature along the braided Brahmaputra channel between June and September.</p>
+              <div class="kicker" style="margin-bottom:6px;"><b>TRY A 5-SECOND HUMAN CHECK · ASSAM FLOODPLAIN</b></div>
+              <h3>Two nodes flagged sudden flooding along the Brahmaputra</h3>
+              <p class="muted" style="margin-top:8px;">Compare the radar change map on the left: blue marks smooth open floodwater (6.9%) and red marks submerged crops (9.0%). Help confirm whether this is real flooding or normal seasonal change.</p>
               <div style="margin-top:16px;">
-                <div class="sf-lbl">3-NODE QUORUM CONSENSUS</div>
+                <div class="sf-lbl">NETWORK CONSENSUS</div>
                 <div class="quorum-dots" id="q-dots">
                   <span class="q-dot on"></span>
                   <span class="q-dot on"></span>
                   <span class="q-dot" id="q-dot-3"></span>
-                  <span class="mono muted" id="q-status" style="font-size:11.5px;margin-left:6px;">2 / 3 Nodes Agreed · Awaiting human check</span>
+                  <span class="mono muted" id="q-status" style="font-size:11.5px;margin-left:6px;">2 / 3 Nodes Agreed · Click to cast human check</span>
                 </div>
               </div>
             </div>
@@ -495,89 +666,10 @@ function renderPulsePage() {
       </section>
 
       <section class="sec">
-        <div class="kicker"><b>ACTIVE STUDY ZONES /</b> 6 PILOT REGIONS</div>
-        <h2 style="margin-bottom:20px;">Where the Pulse Index is running today.</h2>
+        <div class="kicker"><b>05 /</b> LIVE PILOT REGIONS</div>
+        <h2 style="margin-bottom:20px;">Six regions already active on the network.</h2>
         <div class="grid-3">
           ${zones.map(z => `<div class="cell"><div class="kicker" style="margin-bottom:6px;">${z.region || 'Pilot'}</div><h3>${z.name || z.id}</h3><p class="muted">${z.purpose || z.description || ''}</p></div>`).join('')}
-        </div>
-      </section>
-    </div>
-  `;
-}
-
-function renderNodePage() {
-  return `
-    <div class="wrap">
-      <section class="sec sec-subpage">
-        <div class="kicker"><b>ONR-NODE /</b> PLANETARY COMPUTE POOL &amp; SCREENSAVER</div>
-        <h1>Watch the planet breathe while your screen sleeps.</h1>
-        <p class="lead">NISAR beams down 85 terabytes of radar every day — too much for any single lab to watch alone. ONR-NODE turns idle laptops and lab computers into a distributed planetary supercomputer.</p>
-        <div class="btn-row" style="margin-top:24px;">
-          <a href="#pool-viz" class="pill solid">See the Live Network Pool →</a>
-          <a href="/pulse" data-route="/pulse" class="pill">Try a 5-Second Verification</a>
-        </div>
-      </section>
-
-      <section class="sec" id="pool-viz">
-        <div class="kicker"><b>01 /</b> HOW THE NETWORK POOL WORKS</div>
-        <h2 style="margin-bottom:8px;">One satellite swath. Sliced into 5 km hexagons. Verified by 3 nodes.</h2>
-        <p class="lead" style="margin-bottom:24px;">Instead of downloading gigabytes, your computer receives tiny 5 km Work Units while idle. Every result is cross-checked by 3 independent machines before entering the public dataset.</p>
-
-        <div class="spatial-lab">
-          <div class="spatial-canvas-wrap" style="height:360px;">
-            <canvas id="node-pool"></canvas>
-          </div>
-          <div class="spatial-foot">
-            <div class="sf-cell"><div class="sf-lbl">WORK UNIT</div><div class="sf-val">5 km × 5 km H3 Hex</div></div>
-            <div class="sf-cell"><div class="sf-lbl">WHEN IT RUNS</div><div class="sf-val">Idle Screensaver Only</div></div>
-            <div class="sf-cell"><div class="sf-lbl">ANTI-CHEAT</div><div class="sf-val accent">2-of-3 Quorum Lock</div></div>
-            <div class="sf-cell"><div class="sf-lbl">REWARD</div><div class="sf-val">Co-Discovery Citations</div></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="sec">
-        <div class="kicker"><b>02 /</b> ADOPT A BIOME</div>
-        <h2 style="margin-bottom:20px;">Join a Biome Guild and guard the places you care about.</h2>
-        <div class="grid-4">
-          <div class="cell">
-            <div class="kicker" style="margin-bottom:6px;">INDIA · BIODIVERSITY</div>
-            <h3>Western Ghats Guardians</h3>
-            <p class="muted">Track canopy loss, quarry expansion, and monsoon landslides across the escarpment.</p>
-          </div>
-          <div class="cell">
-            <div class="kicker" style="margin-bottom:6px;">HIMALAYAS · WATER</div>
-            <h3>Himalayan Glacier Watch</h3>
-            <p class="muted">Monitor glacial lake swelling and steep valley slope creep before floods strike.</p>
-          </div>
-          <div class="cell">
-            <div class="kicker" style="margin-bottom:6px;">COASTS · CLIMATE</div>
-            <h3>Mangrove &amp; Delta Defense</h3>
-            <p class="muted">Protect the Sundarbans and coastal deltas from erosion, cyclones, and clearing.</p>
-          </div>
-          <div class="cell alt">
-            <div class="kicker" style="margin-bottom:6px;">CAMPUSES · GLOBAL</div>
-            <h3>University Lab Leagues</h3>
-            <p class="muted">Run overnight on college lab machines to climb national coverage leaderboards.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="sec">
-        <div class="kicker"><b>03 /</b> WHY PEOPLE JOIN</div>
-        <div class="grid-3" style="margin-top:20px;">
-          <div class="cell">
-            <h3>Living Orbital Screensaver</h3>
-            <p class="muted">When your screen sleeps, follow NISAR's live orbital path sweeping over Earth and zooming into the exact 5 km tile your machine is processing.</p>
-          </div>
-          <div class="cell">
-            <h3>First-Finder Bounties</h3>
-            <p class="muted">Earn major recognition when your node is the first to spot a confirmed landslide precursor, deforestation front, or wetland shift.</p>
-          </div>
-          <div class="cell">
-            <h3>Permanent Citations</h3>
-            <p class="muted">Whenever journalists, conservation NGOs, or researchers cite a tile you processed, your profile receives a permanent Co-Discovery Citation.</p>
-          </div>
         </div>
       </section>
     </div>
@@ -1288,6 +1380,144 @@ function startCorePipelineDiagram() {
   });
 }
 
+// 60fps Live Orbital Screensaver Preview inside /node monitor bezel
+function startScreensaverPreview() {
+  const canvas = document.getElementById('screensaver-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let w = 0, h = 0;
+
+  const resize = () => {
+    const r = canvas.getBoundingClientRect();
+    w = r.width || 1040;
+    h = r.height || 440;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const t0 = performance.now();
+  let raf = 0;
+
+  const draw = now => {
+    raf = requestAnimationFrame(draw);
+    const t = (now - t0) * 0.001;
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle deep-space background grid
+    ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+    ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+
+    // Left 58%: Rotating 3D Wireframe Earth + Live NISAR Orbital Ring
+    const gx = w * 0.32;
+    const gy = h * 0.52;
+    const gr = Math.min(w * 0.2, h * 0.38);
+
+    // Outer glow ring
+    const grad = ctx.createRadialGradient(gx, gy, gr * 0.6, gx, gy, gr * 1.3);
+    grad.addColorStop(0, 'rgba(205, 82, 61, 0.14)');
+    grad.addColorStop(1, 'rgba(6, 8, 13, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.arc(gx, gy, gr * 1.3, 0, Math.PI * 2); ctx.fill();
+
+    // Globe sphere outline
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.stroke();
+
+    // Rotating longitude meridians
+    for (let m = 0; m < 6; m++) {
+      const ang = (m / 6) * Math.PI + t * 0.16;
+      const rx = Math.abs(Math.cos(ang)) * gr;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.beginPath(); ctx.ellipse(gx, gy, rx, gr, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    // Latitude parallels
+    for (let p = -2; p <= 2; p++) {
+      const py = gy + (p / 3) * gr;
+      const rLat = Math.sqrt(Math.max(0, gr * gr - Math.pow((p / 3) * gr, 2)));
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+      ctx.beginPath(); ctx.ellipse(gx, py, rLat, rLat * 0.18, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // Inclined NISAR sun-synchronous orbital ring + moving satellite marker
+    ctx.save();
+    ctx.translate(gx, gy);
+    ctx.rotate(-0.22);
+    ctx.strokeStyle = 'rgba(205, 82, 61, 0.65)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath(); ctx.ellipse(0, 0, gr * 0.42, gr * 1.16, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    const satA = t * 0.85;
+    const sx = Math.cos(satA) * gr * 0.42;
+    const sy = Math.sin(satA) * gr * 1.16;
+    ctx.fillStyle = '#CD523D';
+    ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // Right 40%: Live Zoomed 5 km Hex Radar Tile resolving into Phase Contours
+    const tx = w * 0.74;
+    const ty = h * 0.50;
+    const tr = Math.min(w * 0.18, h * 0.34);
+
+    // Connector line from globe to zoomed tile
+    ctx.strokeStyle = 'rgba(205, 82, 61, 0.45)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath(); ctx.moveTo(gx + gr * 0.35, gy - gr * 0.25); ctx.lineTo(tx - tr, ty); ctx.stroke();
+
+    // Outer hex boundary
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 6;
+      const hx = tx + Math.cos(a) * tr;
+      const hy = ty + Math.sin(a) * tr;
+      if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(205, 82, 61, 0.06)';
+    ctx.fill();
+    ctx.strokeStyle = '#CD523D';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Animated concentric interferometric phase contours resolving inside hex
+    for (let r = 1; r <= 5; r++) {
+      const rr = ((t * 16 + r * (tr * 0.18)) % (tr * 0.86));
+      ctx.strokeStyle = r % 2 === 0
+        ? `rgba(205, 82, 61, ${(1 - rr / tr) * 0.85})`
+        : `rgba(255, 255, 255, ${(1 - rr / tr) * 0.45})`;
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.ellipse(tx, ty, rr * 0.95, rr * 0.62, Math.sin(t * 0.3) * 0.2, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Crisp HUD captions inside screensaver
+    ctx.font = '600 10.5px "Geist Mono", monospace';
+    ctx.fillStyle = '#CD523D';
+    ctx.fillText('◈ LIVE ORBITAL TRACK · 747 KM', 24, 34);
+    ctx.fillStyle = 'rgba(255,255,255,0.65)';
+    ctx.font = '10px "Geist Mono", monospace';
+    ctx.fillText('COMPUTING 5 KM HEX · PHASE UNWRAPPING', tx - tr, ty - tr - 14);
+    const pct = Math.min(99, Math.floor((t * 14) % 100));
+    ctx.fillStyle = '#52D198';
+    ctx.fillText(`PROGRESS ${String(pct).padStart(2, '0')}% · 12% IDLE GPU`, tx - tr, ty + tr + 24);
+  };
+
+  raf = requestAnimationFrame(draw);
+  state.cleanups.push(() => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener('resize', resize);
+  });
+}
+
 // 60fps Live Distributed Network Pool & 3-Node Quorum Infographic for /node
 function startNodePoolDiagram() {
   const canvas = document.getElementById('node-pool');
@@ -1561,7 +1791,8 @@ function wire(path) {
     startSpatialRadarLab();
   } else if (path === '/core') {
     startCorePipelineDiagram();
-  } else if (path === '/node') {
+  } else if (path === '/node' || path === '/pulse') {
+    startScreensaverPreview();
     startNodePoolDiagram();
   } else if (path === '/mission') {
     mountNisarStage();
@@ -1576,8 +1807,7 @@ function renderRoute(rawPath) {
 
   if (path === '/core') app.innerHTML = renderCorePage();
   else if (path === '/mission') app.innerHTML = renderMissionPage();
-  else if (path === '/pulse') app.innerHTML = renderPulsePage();
-  else if (path === '/node') app.innerHTML = renderNodePage();
+  else if (path === '/node' || path === '/pulse') app.innerHTML = renderNodePage();
   else if (path === '/mcp') app.innerHTML = renderMcpPage();
   else if (path === '/pro') app.innerHTML = renderProPage();
   else app.innerHTML = renderHome();
