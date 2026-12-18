@@ -58,3 +58,22 @@
 | **U5 (`GUNW` `uint32` & `GCOV` `uint8/uint16` exact bitmask tables)** | Open (Phase 2/5 polish) | Inspect HDF5 bitmask attributes against NASA NISAR L2 Product Spec v1.6.0. |
 | **Phase 8 — ISRO Bhoonidhi S-Band (`U7`)** | **Awaiting NRSC API Whitelisting** | Whitelisting email drafted for `bhoonidhi@nrsc.gov.in` (`UserId: PARTH`, static IPv4 `62.83.156.90`, all 9 `NISAR_SSAR_*` collections including `NISAR_SSAR_VSSM`). `ManualDropSource` is already live in `ONR-CORE` for any manual `NISAR_S2_*` `.h5` drop. |
 | **Public DNS & TLS (`opennisar.org`)** | Ready when approved | Currently bound strictly to `studio-01` loopback `127.0.0.1:8960` (zero public host ports). Ready for Caddy/Cloudflare reverse proxy once user approves launch. |
+
+---
+
+## 4. Verified Closure of U4 & U5 + End-to-End Smoke Test (18 Dec 2026)
+
+- **U4 CLOSED (Live Validated `GUNW` `radarGrid` 3D LUTs):** Confirmed exact HDF5 paths and dtypes via `gdalinfo -json` over `/vsicurl/`:
+  - `//science/LSAR/GUNW/metadata/radarGrid/hydrostaticTroposphericPhaseScreen` (`Float64`, `699×686`)
+  - `//science/LSAR/GUNW/metadata/radarGrid/wetTroposphericPhaseScreen` (`Float64`, `699×686`)
+  - `//science/LSAR/GUNW/metadata/radarGrid/slantRangeSolidEarthTidesPhase` (`Float64`, `699×686`)
+  - Plus LOS & geometry cubes (`losUnitVectorX/Y`, `incidenceAngle`, `elevationAngle`, `parallelBaseline`, `perpendicularBaseline`).
+- **U5 CLOSED (Live Validated `GUNW` & `GCOV` Masks):**
+  - `GUNW`: `unwrappedInterferogram/mask` (`UInt32`, `4293×4212`), `wrappedInterferogram/mask` (`UInt32`, `17172×16848`), `pixelOffsets/mask` (`UInt32`), per-pol `validDataMask`, and `connectedComponents`.
+  - `GCOV`: `grids/frequencyA/mask` (`Byte`, `34920×34344`), `grids/frequencyB/mask` (`Byte`, `4365×4293`), plus `inputDataExceptionMask`.
+- **Full Rust, CLI, PostGIS & MCP Smoke Test Suite:**
+  - `cargo clippy --workspace --all-targets -- -D warnings`: **0 warnings**
+  - `cargo test --workspace`: **17 / 17 passing** (15 `opennisar-core` + 2 `opennisar-coordinator`)
+  - `opennisar check-auth`: **OK** (`uid=spxlabs`, `58.5 days remaining`)
+  - `opennisar event poll`: **OK** (live USGS `significant_month` PAGER feed queried cleanly)
+  - `ONR-MCP` (`/.well-known/mcp.json`, `POST /mcp` `tools/list`, `list_aois`, `get_zonal_stats`, `get_granule_provenance`): **All 200 OK**, neighbourhood-scale policy enforced.

@@ -83,6 +83,8 @@ const state = {
   liveLoc: { place: 'Calculating live orbit...', detail: '747 km above Earth', lat: 0, lon: 0, utc: '--:--:--' },
   activeEvidence: 'pilot',
   radarScene: 'forest',
+  axonMode: 'deployed',
+  axonPart: 0,
   cleanups: []
 };
 
@@ -614,89 +616,167 @@ OK mexico_city · 97.9% valid · P10 = -15.4 mm · 4.16s</div>
 }
 
 // ---------------------------------------------------------------------------
-// PAGE 4: SPACECRAFT (/mission)
+// PAGE 4: SPACECRAFT ENRICHED MISSION WIKI (/mission)
 // ---------------------------------------------------------------------------
 function renderMissionPage() {
   return `
     ${renderHero({
       plate: '/assets/brand_plates/nisar_cinema_03_reflector_lowangle_v2_1797593808183.jpg',
       alt: '12-meter gold-plated mesh reflector',
-      kicker: 'THE SPACECRAFT · NASA JPL + ISRO SAC',
-      title: 'Two radars. One 12-meter gold mesh.',
-      lead: 'The first satellite to combine NASA\'s 24 cm L-band and ISRO\'s 9 cm S-band radar on a single 12-meter deployable reflector.',
-      actions: `<a href="#spacecraft-3d" class="pill light">Inspect 3D Model ↓</a><a href="/core" data-route="/core" class="pill ghost-dark">How ONR-CORE Reads It</a>`,
+      kicker: 'THE SPACECRAFT · NASA JPL + ISRO MISSION WIKI',
+      title: 'NISAR: The dual-band radar observatory.',
+      lead: 'Launched July 30, 2025 aboard ISRO\'s GSLV-F16 from Sriharikota — the first satellite to carry both L-band (24 cm) and S-band (9 cm) radar on a 12-meter gold-plated mesh reflector.',
+      actions: `<a href="#wiki-timeline" class="pill light">Mission History ↓</a><a href="#spacecraft-3d" class="pill ghost-dark">Interactive 3D Model</a>`,
       dock: [
-        { dot: true, lbl: 'ORBIT ALTITUDE', val: '747 km', sub: 'Sun-synchronous · 26,900 km/h' },
-        { lbl: 'MAIN REFLECTOR', val: '12 m drum', sub: 'Gold-plated wire mesh · 9 m boom' },
+        { dot: true, lbl: 'LAUNCHED', val: '30 Jul 2025', sub: 'GSLV-F16 · SDSC Sriharikota' },
+        { lbl: 'LAUNCH MASS & POWER', val: '2,392 kg · 6.5 kW', sub: 'ISRO I-3K bus · 3–5 yr life' },
         { lbl: 'DUAL RADAR BANDS', val: '24 cm + 9 cm', sub: 'NASA L-band + ISRO S-band' },
-        { lbl: 'DAILY DATA VOLUME', val: '85 TB / day', sub: '240 km continuous SweepSAR' }
+        { lbl: 'DOWNLINK & VOLUME', val: '4.0 Gbps · 85 TB/d', sub: 'Ka-band · 240 km SweepSAR' }
       ]
     })}
 
+    <!-- 01: REAL ARCHIVAL PHOTOGRAPHY FROM NASA JPL & ISRO -->
     <section class="cinema" style="border-top:1px solid var(--obsidian-rule);">
       <div class="container">
         <div style="margin-bottom:36px;">
-          <div class="kicker"><b>01 /</b> 70MM HARDWARE GALLERY</div>
-          <h2 class="display-lg">Built jointly in Pasadena &amp; Bengaluru.</h2>
+          <div class="kicker"><b>01 /</b> REAL FLIGHT HARDWARE PHOTOGRAPHY · NASA / JPL-CALTECH / ISRO</div>
+          <h2 class="display-lg" style="margin-bottom:10px;">From Pasadena cleanrooms to Sriharikota launch pad.</h2>
+          <p class="lead" style="color:rgba(255,255,255,0.68);">Official archival photographs documenting assembly, integration, and payload fairing encapsulation of the real flight spacecraft.</p>
         </div>
         <div class="plate-2col">
           <div class="plate-dark">
-            <img src="/assets/brand_plates/nisar_cinema_01_hero_orbit_1797593782266.jpg" alt="NISAR orbiting Earth" />
+            <img src="/assets/nasa_real/PIA24138.jpg" alt="NISAR hardware arrival at NASA JPL cleanroom" />
             <div class="plate-dark-cap">
-              <div class="kicker" style="margin-bottom:4px;"><b>PLATE 01 · 747 KM ORBIT</b></div>
-              <h3 style="color:#fff;font-size:19px;margin-bottom:6px;">Sun-Synchronous Global Sweep</h3>
-              <p class="muted">Circles Earth 14 times a day at 26,900 km/h, covering nearly all land and ice across a 240 km swath.</p>
+              <div class="kicker" style="margin-bottom:4px;"><b>NASA PIA24138 · 24 MAR 2021 · JPL PASADENA</b></div>
+              <h3 style="color:#fff;font-size:19px;margin-bottom:6px;">ISRO S-Band Radar Arrives at JPL</h3>
+              <p class="muted">Engineers inside High Bay 1 at NASA's Jet Propulsion Laboratory unpack ISRO's S-band SAR electronics delivered from Space Applications Centre (Ahmedabad) for integration with NASA's L-band instrument.</p>
             </div>
           </div>
           <div class="plate-dark">
-            <img src="/assets/brand_plates/nisar_cinema_03_reflector_lowangle_v2_1797593808183.jpg" alt="12m AstroMesh reflector" />
+            <img src="/assets/nasa_real/PIA24539.jpg" alt="NISAR science payload testing at JPL" />
             <div class="plate-dark-cap">
-              <div class="kicker" style="margin-bottom:4px;"><b>PLATE 02 · 12-METER REFLECTOR</b></div>
-              <h3 style="color:#fff;font-size:19px;margin-bottom:6px;">Gold-Plated Molybdenum Mesh</h3>
-              <p class="muted">The largest radar antenna NASA has ever flown — folded tightly for launch and unfurled like an umbrella on a 9-meter boom.</p>
+              <div class="kicker" style="margin-bottom:4px;"><b>NASA PIA24539 · 13 OCT 2021 · JPL CLEANROOM</b></div>
+              <h3 style="color:#fff;font-size:19px;margin-bottom:6px;">Dual-Band Payload Integration &amp; Testing</h3>
+              <p class="muted">Full thermal, vibration, and RF integration of the combined Radar Instrument Structure (RIS) housing both NASA's 24 cm L-band and ISRO's 9 cm S-band transmit/receive modules.</p>
             </div>
           </div>
           <div class="plate-dark">
-            <img src="/assets/brand_plates/nisar_cinema_02_hardware_macro_1797593779584.jpg" alt="Dual-band radar feed" />
+            <img src="/assets/nasa_real/PIA25865.jpg" alt="NISAR radar payload joined with ISRO I-3K bus in Bengaluru" />
             <div class="plate-dark-cap">
-              <div class="kicker" style="margin-bottom:4px;"><b>PLATE 03 · DUAL-BAND RADAR FEED</b></div>
-              <h3 style="color:#fff;font-size:19px;margin-bottom:6px;">L-Band (24 cm) + S-Band (9 cm)</h3>
-              <p class="muted">L-band sees through dense forests and clouds; S-band reads crops, snow, and urban shifts at 2.5× finer phase sensitivity.</p>
+              <div class="kicker" style="margin-bottom:4px;"><b>NASA PIA25865 · 13 JUL 2023 · URSC BENGALURU</b></div>
+              <h3 style="color:#fff;font-size:19px;margin-bottom:6px;">Payload Mated to ISRO's I-3K Spacecraft Bus</h3>
+              <p class="muted">After airlift from California to India aboard a U.S. Air Force C-17, engineers at ISRO's U R Rao Satellite Centre in Bengaluru join the radar payload onto the I-3K bus.</p>
             </div>
           </div>
           <div class="plate-dark">
-            <img src="/assets/brand_plates/nisar_cinema_04_studio_hero_1797593782552.jpg" alt="ISRO I-3K bus" />
+            <img src="/assets/nasa_real/PIA26611.jpg" alt="NISAR encapsulated inside GSLV-F16 fairing at Sriharikota" />
             <div class="plate-dark-cap">
-              <div class="kicker" style="margin-bottom:4px;"><b>PLATE 04 · ISRO I-3K BUS</b></div>
-              <h3 style="color:#fff;font-size:19px;margin-bottom:6px;">Continuous All-Weather Power</h3>
-              <p class="muted">Wrapped in multi-layer gold thermal blankets with dual GaAs solar wings for uninterrupted day-and-night operation.</p>
+              <div class="kicker" style="margin-bottom:4px;"><b>NASA PIA26611 · 22 JUL 2025 · SDSC SRIHARIKOTA</b></div>
+              <h3 style="color:#fff;font-size:19px;margin-bottom:6px;">Encapsulated in GSLV-F16 Payload Fairing</h3>
+              <p class="muted">Eight days before liftoff, the fully assembled observatory — with its 12-meter reflector stowed in a compact launch cylinder — is sealed inside GSLV-F16's 4-meter ogive fairing.</p>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="paper-sec">
+    <!-- 02: MISSION HISTORY & LIFECYCLE TIMELINE -->
+    <section class="paper-sec" id="wiki-timeline">
       <div class="container">
-        <div class="spread" style="margin-bottom:64px;">
-          <div>
-            <div class="kicker"><b>02 /</b> MISSION SPECIFICATIONS</div>
-            <h2 class="display-md">By the numbers.</h2>
+        <div class="spread">
+          <div class="spread-sticky">
+            <div class="kicker"><b>02 /</b> MISSION HISTORY &amp; LIFECYCLE</div>
+            <h2 class="display-lg" style="margin-bottom:16px;">A decade of NASA–ISRO engineering.</h2>
+            <p class="lead">Designed for a 3-year primary science baseline with onboard propellant and hardware margin supporting 5+ years of continuous global operations.</p>
           </div>
           <div class="ledger">
-            <div class="ledger-row"><span class="ledger-num">01</span><div><div class="ledger-title">747 km Sun-Synchronous Orbit</div><p class="muted">99.8-minute orbital period · 12-day exact repeat cycle · 98.4° inclination.</p></div><span class="ledger-meta">26,900 KM/H</span></div>
-            <div class="ledger-row"><span class="ledger-num">02</span><div><div class="ledger-title">240 km SweepSAR Swath</div><p class="muted">~85 terabytes of processed dual-band radar products beamed down every day.</p></div><span class="ledger-meta">85 TB / DAY</span></div>
-            <div class="ledger-row"><span class="ledger-num">03</span><div><div class="ledger-title">Dual L-Band &amp; S-Band Radars</div><p class="muted">NASA JPL 1.257 GHz (24 cm) paired with ISRO SAC 3.20 GHz (9 cm).</p></div><span class="ledger-meta">L + S BAND</span></div>
-            <div class="ledger-row"><span class="ledger-num">04</span><div><div class="ledger-title">12 m Gold Mesh + 9 m Boom</div><p class="muted">Deployable AstroMesh drum reflector over ISRO's I-3K Bengaluru bus.</p></div><span class="ledger-meta">I-3K BUS</span></div>
+            <div class="ledger-row">
+              <span class="ledger-num">2014</span>
+              <div><div class="ledger-title">NASA–ISRO Partnership Signed</div><p class="muted">NASA and ISRO formally agree to co-develop the first dual-frequency synthetic aperture radar satellite — NASA contributing L-band SAR, 12 m reflector, 9 m boom, and Ka-band comm; ISRO contributing S-band SAR, I-3K bus, and GSLV launch.</p></div>
+              <span class="ledger-meta">AGREEMENT</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-num">2023</span>
+              <div><div class="ledger-title">C-17 Airlift to Bengaluru &amp; Spacecraft Mating</div><p class="muted">The completed L+S science payload flies from JPL Pasadena to Bengaluru, where URSC engineers integrate it onto the I-3K bus and run full environmental thermal-vacuum tests.</p></div>
+              <span class="ledger-meta">INTEGRATION</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-num">2025</span>
+              <div><div class="ledger-title">Launch on GSLV-F16 (30 July 2025, 12:10 UTC)</div><p class="muted">Lifts off from Satish Dhawan Space Centre, Sriharikota — GSLV's first polar Sun-synchronous flight — injecting NISAR cleanly into its 747 km dawn-dusk orbit, followed by successful unfolding of the 9 m boom and 12 m gold mesh drum.</p></div>
+              <span class="ledger-meta">LIFTOFF</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-num">2026</span>
+              <div><div class="ledger-title">Full Dual-Band Open Science Operations</div><p class="muted">Provisional L-band releases begin June 2026, ISRO systematic S-band begins July 2026 (Cycle 25), and fully Validated L0–L2 global products enter open public archives in October 2026.</p></div>
+              <span class="ledger-meta">ACTIVE NOW</span>
+            </div>
+            <div class="ledger-row">
+              <span class="ledger-num">2028+</span>
+              <div><div class="ledger-title">3-Year Primary Mission &amp; 5-Year Extended Horizon</div><p class="muted">Every 12 days, NISAR builds a multi-year interferometric record of Earth's crust, ice sheets, ecosystems, and aquifers — openly archived forever via NASA ASF DAAC and ISRO Bhoonidhi.</p></div>
+              <span class="ledger-meta">DESIGN LIFE</span>
+            </div>
           </div>
         </div>
+      </div>
+    </section>
 
-        <div class="viewer-3d" id="spacecraft-3d">
+    <!-- 03: COMPLETE TECHNICAL SPECIFICATIONS & PARTNER SPLIT -->
+    <section class="white-sec">
+      <div class="container">
+        <div style="margin-bottom:32px;">
+          <div class="kicker"><b>03 /</b> TECHNICAL ENCYCLOPEDIA</div>
+          <h2 class="display-lg" style="margin-bottom:10px;">Complete spacecraft &amp; radar specifications.</h2>
+          <p class="lead">Verified parameters from NASA JPL, ISRO SDSC/URSC, and eoPortal mission documentation.</p>
+        </div>
+
+        <table class="tier-matrix" style="margin-bottom:56px;">
+          <thead>
+            <tr>
+              <th style="width:26%;">Subsystem / Parameter</th>
+              <th style="width:37%;">Specification</th>
+              <th style="width:37%;">Operational Meaning</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Launch Vehicle &amp; Site</strong></td><td>ISRO GSLV-F16 (420.5 t liftoff, 4 m fairing) · SDSC SHAR, Sriharikota</td><td>First GSLV flight to Sun-synchronous polar orbit (30 Jul 2025, 17:40 IST)</td></tr>
+            <tr><td><strong>Spacecraft Mass &amp; Bus</strong></td><td>~2,392 kg wet launch mass · Modified ISRO I-3K bus</td><td>Three-axis stabilized, wrapped in gold Kapton MLI + louvered radiators</td></tr>
+            <tr><td><strong>Electrical Power</strong></td><td>5.0 – 6.5 kW via dual deployable GaAs solar arrays</td><td>Continuous dawn-dusk sunlight enables 24/7 day &amp; night radar scanning</td></tr>
+            <tr><td><strong>Orbit Geometry</strong></td><td>747 km altitude · 98.4° inclination · 99.8 min period</td><td>12-day exact repeat cycle (173 orbits/cycle) · 6:00 AM / 6:00 PM LTAN</td></tr>
+            <tr><td><strong>NASA L-Band Radar</strong></td><td>1.257 GHz (24 cm wavelength) · 240 km SweepSAR swath</td><td>Penetrates dense forest canopy, clouds, smoke; tracks subsidence, biomass &amp; ice</td></tr>
+            <tr><td><strong>ISRO S-Band Radar</strong></td><td>3.20 GHz (9 cm wavelength) · 240 km SweepSAR swath</td><td>2.5× higher phase sensitivity; ideal for crops, snow &amp; urban deformation over India</td></tr>
+            <tr><td><strong>Deployable Reflector</strong></td><td>12 m diameter gold-plated molybdenum wire mesh on 9 m boom</td><td>Largest radar reflector NASA has ever flown; shared simultaneously by L &amp; S feeds</td></tr>
+            <tr><td><strong>Ka-Band Downlink</strong></td><td>NASA: 4.0 Gbps · ISRO: 2.88 Gbps (onboard SSR ~9 Tbit)</td><td>Beams ~26 Tb/day raw data -> ~85 TB/day of open L0–L2 science products</td></tr>
+            <tr><td><strong>Data Policy &amp; Latency</strong></td><td>100% Free &amp; Open · ASF DAAC (L-band) + ISRO Bhoonidhi (S-band)</td><td>Standard products in 36–72 h; Urgent Response disaster passes in ~6 hours</td></tr>
+          </tbody>
+        </table>
+
+        <div class="lab-shell" id="spacecraft-3d">
           <div class="viewer-3d-top">
-            <span>INTERACTIVE 3D STUDIO · DRAG TO ORBIT · SCROLL TO ZOOM</span>
-            <span>nisar_v7_web.glb</span>
+            <span>AXONOMETRIC CAD STUDIO · STOWED / DEPLOYED / EXPLODED</span>
+            <div class="btn-row" style="gap:6px;">
+              <button class="pill sm" data-axon="stowed">Stowed (Launch)</button>
+              <button class="pill sm active" data-axon="deployed">Deployed (Orbit)</button>
+              <button class="pill sm" data-axon="exploded">Exploded CAD</button>
+            </div>
           </div>
-          <div class="viewer-3d-mount" id="nisar-3d"></div>
+          <div class="lab-canvas" style="height:460px;">
+            <canvas id="nisar-axon"></canvas>
+          </div>
+          <div style="padding:20px 24px;border-top:1px solid var(--rule);background:var(--white);display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;">
+            <div>
+              <div class="kicker" style="margin-bottom:6px;"><b id="ax-num">01 /</b> <span id="ax-partner">NASA JPL · REFLECTOR SUBSYSTEM</span></div>
+              <h3 id="ax-title" style="font-size:20px;font-weight:500;color:var(--ink);margin-bottom:6px;">12-Meter Gold-Plated AstroMesh Reflector</h3>
+              <p id="ax-desc" class="muted" style="max-width:680px;">Spun from gold-plated molybdenum wire mesh. Folds into a compact cylinder inside GSLV-F16's 4 m fairing and unfurls like an umbrella in orbit to focus both L-band and S-band beams.</p>
+            </div>
+            <div class="btn-row" id="axon-parts" style="max-width:400px;justify-content:flex-end;">
+              <button class="pill sm active" data-part="0">01 Reflector</button>
+              <button class="pill sm" data-part="1">02 9m Boom</button>
+              <button class="pill sm" data-part="2">03 L-Band</button>
+              <button class="pill sm" data-part="3">04 S-Band</button>
+              <button class="pill sm" data-part="4">05 I-3K Bus</button>
+              <button class="pill sm" data-part="5">06 Solar Wings</button>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1401,40 +1481,177 @@ function startNodePoolDiagram() {
   state.cleanups.push(() => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); });
 }
 
-async function mount3DSpacecraft() {
-  const mount = document.getElementById('nisar-3d');
-  if (!mount) return;
-  mount.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;" class="mono muted">Loading 3D spacecraft...</div>`;
-  try {
-    const THREE = await import('three');
-    const { OrbitControls } = await import('three/addons/controls/OrbitControls.js');
-    const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-    const { RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js');
-    mount.innerHTML = '';
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xefede7);
-    const camera = new THREE.PerspectiveCamera(38, mount.clientWidth / mount.clientHeight, 0.1, 200);
-    camera.position.set(16, 9, 18);
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(mount.clientWidth, mount.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.25;
-    mount.appendChild(renderer.domElement);
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    const sun = new THREE.DirectionalLight(0xffffff, 2.8); sun.position.set(18, 22, 16); scene.add(sun);
-    const controls = new OrbitControls(camera, renderer.domElement);
-    controls.enableDamping = true; controls.target.set(0, 3.5, 0);
-    const pivot = new THREE.Group(); scene.add(pivot);
-    new GLTFLoader().load('/assets/blender/nisar_v7_web.glb', g => pivot.add(g.scene));
-    let raf = 0;
-    const loop = () => { raf = requestAnimationFrame(loop); pivot.rotation.y += 0.004; controls.update(); renderer.render(scene, camera); };
-    loop();
-    state.cleanups.push(() => { cancelAnimationFrame(raf); controls.dispose(); renderer.dispose(); pmrem.dispose(); });
-  } catch (_) {
-    mount.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;" class="muted">3D preview unavailable.</div>`;
-  }
+// 60fps Interactive Axonometric CAD Studio (Stowed / Deployed / Exploded)
+function startAxonometricSpacecraft() {
+  const canvas = document.getElementById('nisar-axon');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let w = 0, h = 0;
+
+  const PARTS = [
+    { num: '01 /', partner: 'NASA JPL · REFLECTOR SUBSYSTEM', title: '12-Meter Gold-Plated AstroMesh Reflector', desc: 'Spun from gold-plated molybdenum wire mesh. Folds into a compact cylinder inside GSLV-F16\'s 4 m fairing and unfurls like an umbrella in orbit to focus both L-band and S-band beams.' },
+    { num: '02 /', partner: 'NASA JPL · DEPLOYABLE STRUCTURE', title: '9-Meter Articulated Carbon-Composite Boom', desc: 'Stows folded tightly along the payload fairing wall during launch, then locks out to 9 meters in orbit to position the 12 m reflector at the exact focal point of both radar feeds.' },
+    { num: '03 /', partner: 'NASA JPL · 1.257 GHZ RADAR', title: 'L-Band SAR Feed & Electronics (24 cm)', desc: '24 cm wavelength radar array capable of penetrating dense tropical forest canopies, smoke, and clouds to measure millimeter ground motion, ice flow, and forest biomass.' },
+    { num: '04 /', partner: 'ISRO SAC AHMEDABAD · 3.20 GHZ RADAR', title: 'S-Band SAR Feed & Electronics (9 cm)', desc: '9 cm wavelength radar engineered by ISRO Space Applications Centre — delivers 2.5× higher phase sensitivity for crops, snow cover, soil moisture, and urban deformation over India.' },
+    { num: '05 /', partner: 'ISRO URSC BENGALURU · SPACECRAFT BUS', title: 'Modified ISRO I-3K Spacecraft Bus (~2,392 kg)', desc: 'Provides precision three-axis attitude control, propulsion for 3–5+ years of orbit maintenance, thermal MLI insulation, louvered radiators, and 4.0 / 2.88 Gbps Ka-band downlinks.' },
+    { num: '06 /', partner: 'ISRO · CONTINUOUS POWER SYSTEM', title: 'Dual Deployable GaAs Solar Arrays (6.5 kW)', desc: 'Two high-efficiency solar wings unfurl in dawn-dusk Sun-synchronous orbit to supply continuous 5.0–6.5 kW power for uninterrupted 24/7 day-and-night radar scanning.' }
+  ];
+
+  const syncCard = () => {
+    const p = PARTS[state.axonPart] || PARTS[0];
+    const n = document.getElementById('ax-num'), pr = document.getElementById('ax-partner'), ti = document.getElementById('ax-title'), de = document.getElementById('ax-desc');
+    if (n) n.textContent = p.num;
+    if (pr) pr.textContent = p.partner;
+    if (ti) ti.textContent = p.title;
+    if (de) de.textContent = p.desc;
+  };
+  syncCard();
+
+  const resize = () => {
+    const r = canvas.getBoundingClientRect();
+    w = r.width || 1040; h = r.height || 460;
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Smooth spring animation state (stowed=0, deployed=1, explode=0..1)
+  let deployT = 1, explodeT = 0;
+  let raf = 0;
+  const t0 = performance.now();
+
+  const iso = (x, y, z, cx, cy, sc) => [
+    cx + (x - y) * 0.866 * sc,
+    cy + (x + y) * 0.45 * sc - z * sc
+  ];
+
+  const drawBox = (x, y, z, dx, dy, dz, cx, cy, sc, stroke, fill) => {
+    const p = [
+      iso(x, y, z, cx, cy, sc), iso(x + dx, y, z, cx, cy, sc),
+      iso(x + dx, y + dy, z, cx, cy, sc), iso(x, y + dy, z, cx, cy, sc),
+      iso(x, y, z + dz, cx, cy, sc), iso(x + dx, y, z + dz, cx, cy, sc),
+      iso(x + dx, y + dy, z + dz, cx, cy, sc), iso(x, y + dy, z + dz, cx, cy, sc)
+    ];
+    const face = (idxs, f) => {
+      ctx.beginPath();
+      idxs.forEach((k, i) => i === 0 ? ctx.moveTo(p[k][0], p[k][1]) : ctx.lineTo(p[k][0], p[k][1]));
+      ctx.closePath();
+      if (f) { ctx.fillStyle = f; ctx.fill(); }
+      ctx.strokeStyle = stroke; ctx.lineWidth = 1.25; ctx.stroke();
+    };
+    face([4, 5, 6, 7], fill); // top
+    face([1, 2, 6, 5], fill); // right
+    face([2, 3, 7, 6], fill); // front
+  };
+
+  const pin = (px, py, num, active) => {
+    ctx.beginPath(); ctx.arc(px, py, 10, 0, Math.PI * 2);
+    ctx.fillStyle = active ? '#CD523D' : '#171715'; ctx.fill();
+    ctx.font = '600 9.5px "Geist Mono", monospace';
+    ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center';
+    ctx.fillText(num, px, py + 3.2); ctx.textAlign = 'left';
+  };
+
+  const draw = now => {
+    raf = requestAnimationFrame(draw);
+    const t = (now - t0) * 0.001;
+    const tgtDeploy = state.axonMode === 'stowed' ? 0 : 1;
+    const tgtExplode = state.axonMode === 'exploded' ? 1 : 0;
+    deployT += (tgtDeploy - deployT) * 0.07;
+    explodeT += (tgtExplode - explodeT) * 0.07;
+    syncCard();
+
+    ctx.clearRect(0, 0, w, h);
+    const cx = w * 0.5, cy = h * 0.68, sc = Math.min(w * 0.025, 24);
+    const sel = state.axonPart;
+
+    // Subtle exploded axis guidelines when exploded
+    if (explodeT > 0.05) {
+      ctx.strokeStyle = `rgba(205, 82, 61, ${explodeT * 0.45})`;
+      ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+      const a0 = iso(0, 0, -2, cx, cy, sc), a1 = iso(0, 0, 12.5, cx, cy, sc);
+      ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1]); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 06: Dual GaAs Solar Wings (fold tight when stowed, spread out when deployed/exploded)
+    const wingSpan = 1.4 + deployT * 5.8;
+    const wingOff = explodeT * 2.4;
+    const col5 = sel === 5 ? '#CD523D' : '#252523';
+    const fill5 = sel === 5 ? 'rgba(205,82,61,0.16)' : 'rgba(255,255,255,0.88)';
+    drawBox(-2.2 - wingSpan - wingOff, -0.7, 0.3, wingSpan, 1.4, 0.12, cx, cy, sc, col5, fill5);
+    drawBox(2.2 + wingOff, -0.7, 0.3, wingSpan, 1.4, 0.12, cx, cy, sc, col5, fill5);
+
+    // 05: ISRO I-3K Spacecraft Bus (center core)
+    const busZ = -explodeT * 1.4;
+    const col4 = sel === 4 ? '#CD523D' : '#171715';
+    const fill4 = sel === 4 ? 'rgba(205,82,61,0.18)' : 'rgba(255,255,255,0.95)';
+    drawBox(-1.6, -1.6, busZ - 0.6, 3.2, 3.2, 2.4, cx, cy, sc, col4, fill4);
+
+    // 03 & 04: Horizontal RIS + NASA L-Band (24cm) + ISRO S-Band (9cm) Feeds
+    const lOff = explodeT * 2.2;
+    const col2 = sel === 2 ? '#CD523D' : '#171715';
+    const fill2 = sel === 2 ? 'rgba(205,82,61,0.22)' : 'rgba(246,245,240,0.95)';
+    drawBox(1.7 + lOff, -1.3, 0.2 + explodeT * 0.8, 2.6, 2.6, 1.5, cx, cy, sc, col2, fill2);
+
+    const col3 = sel === 3 ? '#CD523D' : '#171715';
+    const fill3 = sel === 3 ? 'rgba(205,82,61,0.22)' : 'rgba(246,245,240,0.95)';
+    drawBox(1.9 + lOff * 1.35, -1.0, 1.9 + explodeT * 1.5, 1.8, 1.8, 0.7, cx, cy, sc, col3, fill3);
+
+    // 02: 9-Meter Articulated Boom
+    const boomTopZ = 2.6 + deployT * 5.6 + explodeT * 1.4;
+    const boomTopX = -0.4 - deployT * 1.4;
+    const bBase = iso(0, 0, 1.8 + explodeT * 0.4, cx, cy, sc);
+    const bMid = iso(boomTopX * 0.5, 0, (1.8 + boomTopZ) * 0.5, cx, cy, sc);
+    const bTop = iso(boomTopX, 0, boomTopZ, cx, cy, sc);
+    ctx.strokeStyle = sel === 1 ? '#CD523D' : '#171715';
+    ctx.lineWidth = sel === 1 ? 3.2 : 2.2;
+    ctx.beginPath(); ctx.moveTo(bBase[0], bBase[1]); ctx.lineTo(bMid[0], bMid[1]); ctx.lineTo(bTop[0], bTop[1]); ctx.stroke();
+
+    // 01: 12-Meter Gold-Plated AstroMesh Drum Reflector (stows into slim cylinder -> unfurls to 12m drum!)
+    const dishR = (0.9 + deployT * 4.4) * sc;
+    const dishH = (2.6 - deployT * 1.2) * sc;
+    const dishCenter = iso(boomTopX + deployT * 1.6, 0, boomTopZ + 1.2 + explodeT * 2.2, cx, cy, sc);
+    const col0 = sel === 0 ? '#CD523D' : '#171715';
+
+    // Drum bottom + top ellipses + radial ribs
+    ctx.strokeStyle = col0; ctx.lineWidth = sel === 0 ? 1.8 : 1.25;
+    ctx.fillStyle = sel === 0 ? 'rgba(205,82,61,0.14)' : 'rgba(255,255,255,0.75)';
+    ctx.beginPath(); ctx.ellipse(dishCenter[0], dishCenter[1], dishR, dishR * 0.42, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(dishCenter[0], dishCenter[1] - dishH, dishR, dishR * 0.42, 0, 0, Math.PI * 2); ctx.stroke();
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2 + t * 0.12 * deployT;
+      const rx = dishCenter[0] + Math.cos(a) * dishR;
+      const ry = dishCenter[1] + Math.sin(a) * dishR * 0.42;
+      ctx.strokeStyle = sel === 0 ? 'rgba(205,82,61,0.55)' : 'rgba(23,23,21,0.28)';
+      ctx.lineWidth = 0.85;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx, ry - dishH); ctx.stroke();
+    }
+
+    // Callout pins for all 6 subsystems
+    const pDish = [dishCenter[0] + dishR + 16, dishCenter[1] - dishH * 0.5];
+    const pBoom = [bMid[0] - 24, bMid[1]];
+    const pL = iso(3.4 + lOff, 0.2, 1.0 + explodeT * 0.8, cx, cy, sc);
+    const pS = iso(3.2 + lOff * 1.35, 0.1, 2.8 + explodeT * 1.5, cx, cy, sc);
+    const pBus = iso(-0.8, 1.8, busZ + 0.2, cx, cy, sc);
+    const pWing = iso(-2.2 - wingSpan * 0.6 - wingOff, 0, 1.0, cx, cy, sc);
+
+    pin(pDish[0], pDish[1], '01', sel === 0);
+    pin(pBoom[0], pBoom[1], '02', sel === 1);
+    pin(pL[0] + 18, pL[1], '03', sel === 2);
+    pin(pS[0] + 18, pS[1] - 10, '04', sel === 3);
+    pin(pBus[0] - 16, pBus[1] + 12, '05', sel === 4);
+    pin(pWing[0], pWing[1] - 16, '06', sel === 5);
+
+    ctx.font = '600 10px "Geist Mono", monospace';
+    ctx.fillStyle = '#7C7C74';
+    ctx.fillText(`STATE: ${state.axonMode.toUpperCase()}  ·  CLICK ANY SUBSYSTEM BELOW TO INSPECT`, 20, 26);
+  };
+
+  raf = requestAnimationFrame(draw);
+  state.cleanups.push(() => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); });
 }
 
 function wire(path) {
@@ -1473,6 +1690,19 @@ function wire(path) {
     });
   }
 
+  document.querySelectorAll('[data-axon]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.axonMode = b.getAttribute('data-axon');
+      document.querySelectorAll('[data-axon]').forEach(x => x.classList.toggle('active', x.getAttribute('data-axon') === state.axonMode));
+    });
+  });
+  document.querySelectorAll('#axon-parts [data-part]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.axonPart = Number(b.getAttribute('data-part'));
+      document.querySelectorAll('#axon-parts [data-part]').forEach(x => x.classList.toggle('active', Number(x.getAttribute('data-part')) === state.axonPart));
+    });
+  });
+
   if (path === '/') {
     startCitizenTelemetry();
     startScreensaverPreview();
@@ -1483,7 +1713,7 @@ function wire(path) {
   } else if (path === '/core') {
     startCorePipelineDiagram();
   } else if (path === '/mission') {
-    mount3DSpacecraft();
+    startAxonometricSpacecraft();
   }
 }
 
