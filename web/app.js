@@ -634,7 +634,7 @@ function renderPro() {
           <div>
             <span class="eyebrow">ONR-PRO · PUBLIC FACTS, SOVEREIGN &amp; B2B INTELLIGENCE</span>
             <h1>Publish the Physics. Operationalize Your AOIs.</h1>
-            <p class="lead">OpenNISAR's Rust engine (`ONR-CORE`) and neighbourhood-scale public MCP are open forever. ONR-PRO funds continuous infrastructure monitoring, 6-hour disaster briefings, and air-gapped agency deployments.</p>
+            <p class="lead">OpenNISAR's Rust engine (<code>ONR-CORE</code>) and neighbourhood-scale public MCP are open forever. ONR-PRO funds continuous infrastructure monitoring, 6-hour disaster briefings, and air-gapped agency deployments.</p>
           </div>
           <div class="stage-card">
             <div class="stage-media" style="aspect-ratio:16/9;">
