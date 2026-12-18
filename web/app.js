@@ -347,24 +347,19 @@ function renderCorePage() {
       </section>
 
       <section class="sec">
-        <div class="kicker"><b>01 /</b> ARCHITECTURE</div>
-        <h2 style="margin-bottom:20px;">From 85 TB/day in orbit to a 1 MB local map.</h2>
-        <div class="ascii-box">
-<pre>[ NASA ASF L-BAND ] + [ ISRO BHOONIDHI S-BAND ]
-                     │
-                     ▼  (1) Authenticated lookup &amp; filename audit
-         ┌───────────────────────┐
-         │   ONR-CORE STREAMER   │  Reads only your region's bytes
-         │   &lt; 100 MB RAM · CPU  │  Skips 99.8% of unused swath data
-         └───────────┬───────────┘
-                     ▼  (2) Atmosphere cleanup · Quality masks
-  ┌──────────┬──────────┬──────────┬──────────┬──────────┐
-  │  Motion  │  Change  │  Offsets │  Floods  │ Moisture │
-  │   80 m   │   20 m   │   80 m   │  10-20m  │  200 m   │
-  └────┬─────┴────┬─────┴────┬─────┴────┬─────┴────┬─────┘
-       └──────────┴──────────┼──────────┴──────────┘
-                             ▼  (3) Neighbourhood stats + source IDs
-          [ Local Maps ] · [ AI / MCP ] · [ 6-Hour Event Alerts ]</pre>
+        <div class="kicker"><b>01 /</b> LIVE SYSTEMS ARCHITECTURE</div>
+        <h2 style="margin-bottom:8px;">From 85 TB/day in orbit to a 1 MB local map.</h2>
+        <p class="lead" style="margin-bottom:24px;">Watch live data packets flow from NASA &amp; ISRO orbit archives through ONR-CORE's byte-range filter into five verified Earth maps.</p>
+        <div class="spatial-lab">
+          <div class="spatial-canvas-wrap" style="height:370px;">
+            <canvas id="core-pipeline"></canvas>
+          </div>
+          <div class="spatial-foot">
+            <div class="sf-cell"><div class="sf-lbl">STAGE 01 · INGEST</div><div class="sf-val">NASA L-Band + ISRO S-Band</div></div>
+            <div class="sf-cell"><div class="sf-lbl">STAGE 02 · STREAM FILTER</div><div class="sf-val accent">99.8% bytes skipped</div></div>
+            <div class="sf-cell"><div class="sf-lbl">STAGE 03 · PHYSICS</div><div class="sf-val">5 native-grid maps</div></div>
+            <div class="sf-cell"><div class="sf-lbl">STAGE 04 · DELIVERY</div><div class="sf-val">Maps · AI/MCP · 6h Alerts</div></div>
+          </div>
         </div>
       </section>
 
@@ -1010,6 +1005,166 @@ function startSpatialRadarLab() {
   });
 }
 
+// 60fps Live Animated Systems Architecture Infographic for /core
+function startCorePipelineDiagram() {
+  const canvas = document.getElementById('core-pipeline');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let w = 0, h = 0;
+
+  const resize = () => {
+    const r = canvas.getBoundingClientRect();
+    w = r.width || 1040;
+    h = r.height || 370;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const cubic = (p0, p1, p2, p3, u) => {
+    const m = 1 - u;
+    return [
+      m*m*m*p0[0] + 3*m*m*u*p1[0] + 3*m*u*u*p2[0] + u*u*u*p3[0],
+      m*m*m*p0[1] + 3*m*m*u*p1[1] + 3*m*u*u*p2[1] + u*u*u*p3[1]
+    ];
+  };
+
+  const drawNode = (x, y, bw, bh, tag, title, sub, accent = false) => {
+    ctx.fillStyle = accent ? '#1E1E1C' : '#FFFFFF';
+    ctx.strokeStyle = accent ? '#CD523D' : '#CFCBC2';
+    ctx.lineWidth = accent ? 1.6 : 1.1;
+    ctx.fillRect(x, y, bw, bh);
+    ctx.strokeRect(x, y, bw, bh);
+
+    // Subtle corner ticks
+    ctx.fillStyle = accent ? '#CD523D' : '#1E1E1C';
+    ctx.fillRect(x, y, 4, 4);
+
+    ctx.font = '600 9.5px "Geist Mono", monospace';
+    ctx.fillStyle = accent ? '#CD523D' : '#7F7F78';
+    ctx.fillText(tag, x + 12, y + 18);
+
+    ctx.font = '600 13px "Inter", sans-serif';
+    ctx.fillStyle = accent ? '#FFFFFF' : '#1E1E1C';
+    ctx.fillText(title, x + 12, y + 37);
+
+    if (sub) {
+      ctx.font = '10.5px "Geist Mono", monospace';
+      ctx.fillStyle = accent ? 'rgba(255,255,255,0.68)' : '#7F7F78';
+      ctx.fillText(sub, x + 12, y + 54);
+    }
+  };
+
+  const t0 = performance.now();
+  let raf = 0;
+
+  const draw = now => {
+    raf = requestAnimationFrame(draw);
+    const t = (now - t0) * 0.001;
+    ctx.clearRect(0, 0, w, h);
+
+    // Responsive 4-column layout coordinates
+    const c1 = w * 0.03, bw1 = Math.min(185, w * 0.18);
+    const c2 = w * 0.28, bw2 = Math.min(205, w * 0.20);
+    const c3 = w * 0.56, bw3 = Math.min(175, w * 0.17);
+    const c4 = w * 0.80, bw4 = Math.min(175, w * 0.17);
+
+    const sources = [
+      { x: c1, y: h * 0.22, tag: 'ORBIT · L-BAND', title: 'NASA ASF', sub: '24 cm · 2.3 GB/pass' },
+      { x: c1, y: h * 0.58, tag: 'ORBIT · S-BAND', title: 'ISRO Bhoonidhi', sub: '9 cm · Dual-pol' }
+    ];
+    const core = { x: c2, y: h * 0.34, bw: bw2, bh: 112 };
+    const layers = [
+      { tag: '01 · 80M', title: 'Ground Motion' },
+      { tag: '02 · 20M', title: 'Surface Change' },
+      { tag: '03 · 80M', title: 'Quake & Slopes' },
+      { tag: '04 · 10M', title: 'Flood Extent' },
+      { tag: '05 · 200M', title: 'Soil Moisture' }
+    ];
+    const outs = [
+      { y: h * 0.17, tag: 'FILES', title: 'Native Maps', sub: '1.1 MB COG/Zarr' },
+      { y: h * 0.43, tag: 'AGENT API', title: 'ONR-MCP', sub: 'Cited AI answers' },
+      { y: h * 0.69, tag: 'URGENT', title: '6-Hour Alerts', sub: 'Quakes & floods' }
+    ];
+
+    // Draw flowing Bézier bus lines + animated glowing data packets
+    const drawFlow = (x0, y0, x1, y1, color, speed, offset) => {
+      const mx = (x0 + x1) * 0.5;
+      ctx.strokeStyle = 'rgba(30, 30, 28, 0.18)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.bezierCurveTo(mx, y0, mx, y1, x1, y1);
+      ctx.stroke();
+
+      for (let k = 0; k < 2; k++) {
+        const u = (t * speed + offset + k * 0.5) % 1;
+        const pt = cubic([x0, y0], [mx, y0], [mx, y1], [x1, y1], u);
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(pt[0], pt[1], 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    // Flows: Stage 1 -> Stage 2
+    sources.forEach((s, i) => {
+      drawFlow(s.x + bw1, s.y + 33, core.x, core.y + 36 + i * 38, i === 0 ? '#CD523D' : '#1E1E1C', 0.42, i * 0.25);
+    });
+
+    // Flows: Stage 2 -> Stage 3 -> Stage 4
+    const layerH = 44, layerGap = 14;
+    const totalLH = layers.length * layerH + (layers.length - 1) * layerGap;
+    const startLY = (h - totalLH) * 0.5;
+
+    layers.forEach((l, i) => {
+      const ly = startLY + i * (layerH + layerGap);
+      drawFlow(core.x + core.bw, core.y + core.bh * 0.5, c3, ly + layerH * 0.5, '#CD523D', 0.48, i * 0.16);
+      const targetOut = outs[i < 2 ? 0 : i < 4 ? 1 : 2];
+      drawFlow(c3 + bw3, ly + layerH * 0.5, c4, targetOut.y + 32, '#1E1E1C', 0.38, i * 0.19);
+    });
+
+    // Draw Stage 1 nodes
+    sources.forEach(s => drawNode(s.x, s.y, bw1, 66, s.tag, s.title, s.sub, false));
+
+    // Draw Hero Stage 2 ONR-CORE node + animated pulse aura
+    const pulse = 0.5 + 0.5 * Math.sin(t * 3.2);
+    ctx.strokeStyle = `rgba(205, 82, 61, ${0.18 + pulse * 0.28})`;
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(core.x - 5, core.y - 5, core.bw + 10, core.bh + 10);
+    drawNode(core.x, core.y, core.bw, core.bh, 'ONR-CORE · RUST CPU', 'Byte-Range Streamer', '99.8% skipped · <100 MB', true);
+
+    // Live mini progress bar inside ONR-CORE box
+    const barW = core.bw - 24;
+    const fillW = ((t * 46) % barW);
+    ctx.fillStyle = 'rgba(255,255,255,0.14)';
+    ctx.fillRect(core.x + 12, core.y + 72, barW, 5);
+    ctx.fillStyle = '#CD523D';
+    ctx.fillRect(core.x + 12, core.y + 72, fillW, 5);
+    ctx.font = '10px "Geist Mono", monospace';
+    ctx.fillStyle = 'rgba(255,255,255,0.72)';
+    ctx.fillText('STREAMING · 1.24s–8.07s', core.x + 12, core.y + 96);
+
+    // Draw Stage 3 Layer pills
+    layers.forEach((l, i) => {
+      const ly = startLY + i * (layerH + layerGap);
+      drawNode(c3, ly, bw3, layerH, l.tag, l.title, '', false);
+    });
+
+    // Draw Stage 4 Output nodes
+    outs.forEach(o => drawNode(c4, o.y, bw4, 66, o.tag, o.title, o.sub, false));
+  };
+
+  raf = requestAnimationFrame(draw);
+  state.cleanups.push(() => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener('resize', resize);
+  });
+}
+
 async function mountNisarStage() {
   const mount = document.getElementById('nisar-stage');
   if (!mount) return;
@@ -1145,6 +1300,8 @@ function wire(path) {
     startCitizenTelemetry();
     startHeroHud();
     startSpatialRadarLab();
+  } else if (path === '/core') {
+    startCorePipelineDiagram();
   } else if (path === '/mission') {
     mountNisarStage();
   }
