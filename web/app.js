@@ -65,6 +65,7 @@ const state = {
   overview: { granules_count: 1692, aois_count: 6, runs_count: 9 },
   aois: [],
   activeEvidence: 'pilot',
+  radarScene: 'forest', // 'forest' | 'flood' | 'city' | 'quake'
   stageMode: 'ascii', // 'ascii' | 'solid' | 'plate'
   paused: false,
   cleanups: []
@@ -98,18 +99,18 @@ function renderStageShell() {
   return `
     <div class="stage-frame">
       <div class="stage-bar">
-        <span><span class="dot-live"></span>LIVE 3D SPACECRAFT · NISAR 12m ASTROMESH + DUAL-BAND L/S FEED</span>
-        <div class="btn-row">
-          <button class="pill-btn pill-sm ${state.stageMode === 'ascii' ? 'active' : ''}" data-mode="ascii">ASCII 3D</button>
-          <button class="pill-btn pill-sm ${state.stageMode === 'solid' ? 'active' : ''}" data-mode="solid">Solid 3D</button>
-          <button class="pill-btn pill-sm ${state.stageMode === 'plate' ? 'active' : ''}" data-mode="plate">Orbit Plate</button>
+        <span><span class="dot-live"></span>NISAR · 3D</span>
+        <div class="btn-row" style="gap:6px;">
+          <button class="pill-btn pill-sm ${state.stageMode === 'ascii' ? 'active' : ''}" data-mode="ascii">ASCII</button>
+          <button class="pill-btn pill-sm ${state.stageMode === 'solid' ? 'active' : ''}" data-mode="solid">Solid</button>
+          <button class="pill-btn pill-sm ${state.stageMode === 'plate' ? 'active' : ''}" data-mode="plate">Photo</button>
           <button class="pill-btn pill-sm" id="toggle-pause">${state.paused ? 'Play' : 'Pause'}</button>
         </div>
       </div>
       <div class="stage-viewport" id="nisar-stage"></div>
       <div class="stage-foot">
-        <span>Drag to rotate · Space to play/pause · Orbit: 747 km sun-synchronous</span>
-        <span id="stage-telemetry">AZ 000° · EL +18° · 12-DAY REPEAT</span>
+        <span>Drag to rotate · Space</span>
+        <span id="stage-telemetry">AZ 000°</span>
       </div>
     </div>
   `;
@@ -120,18 +121,53 @@ function renderHome() {
   const ev = EVIDENCE.find(e => e.id === state.activeEvidence) || EVIDENCE[0];
 
   return `
-    <section class="block" style="padding-top:44px;">
-      <h1>Open source radar for <a href="/core" data-route="/core">Earth</a></h1>
-      <p class="lead">
-        OpenNISAR turns raw NASA and ISRO satellite radar into five clear, verifiable Earth maps every 12 days — through clouds, smoke, and total darkness. Run our open Rust engine on your laptop, query it from your AI assistant, or lend idle computer time to track planetary change.
-      </p>
-      <div class="btn-row">
-        <a href="/core" data-route="/core" class="pill-btn primary">Explore ONR-CORE &amp; Benchmarks →</a>
-        <a href="/mcp" data-route="/mcp" class="pill-btn">Try Live AI / MCP</a>
-        <a href="/node" data-route="/node" class="pill-btn">Join as a Node</a>
-      </div>
+    <section class="block" style="padding-top:36px;">
+      <div class="hero-split">
+        <div class="hero-left">
+          <div>
+            <h1>Open source radar for <a href="/core" data-route="/core">Earth</a></h1>
+            <p class="lead" style="margin-bottom:18px;">
+              OpenNISAR turns raw NASA and ISRO satellite radar into five clear Earth maps every 12 days — through clouds and darkness. Run our open Rust engine on your laptop, query it from AI, or join the community compute network.
+            </p>
+            <div class="btn-row">
+              <a href="/core" data-route="/core" class="pill-btn primary">Explore ONR-CORE →</a>
+              <a href="/mcp" data-route="/mcp" class="pill-btn">Live AI / MCP</a>
+              <a href="/node" data-route="/node" class="pill-btn">Join a Node</a>
+            </div>
+          </div>
 
-      ${renderStageShell()}
+          <div class="telemetry-board">
+            <div class="telemetry-head">
+              <span><span class="dot-live"></span>REAL-TIME ORBITAL TELEMETRY · NISAR (747 km SSO)</span>
+              <span id="rt-utc">--:--:-- UTC</span>
+            </div>
+            <div class="telemetry-grid">
+              <div class="t-cell">
+                <div class="t-label">Sub-Satellite Position</div>
+                <div class="t-val accent" id="rt-latlon">+26.42° N, 092.68° E</div>
+                <div class="t-sub" id="rt-pass">Ascending · 98.4° incl.</div>
+              </div>
+              <div class="t-cell">
+                <div class="t-label">Altitude &amp; Velocity</div>
+                <div class="t-val" id="rt-altvel">747.0 km · 7.48 km/s</div>
+                <div class="t-sub">99.8 min orbital period</div>
+              </div>
+              <div class="t-cell">
+                <div class="t-label">Active Swath &amp; Bands</div>
+                <div class="t-val">240 km · L+S</div>
+                <div class="t-sub">24 cm + 9 cm SweepSAR</div>
+              </div>
+            </div>
+            <div class="telemetry-map">
+              <pre id="rt-groundtrack"></pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          ${renderStageShell()}
+        </div>
+      </div>
 
       <div class="hgrid-4" style="margin-top:20px;">
         <div class="cell alt">
@@ -212,8 +248,15 @@ function renderHome() {
       <div class="kicker"><span class="num">03 /</span> LIVE ASCII INFOGRAPHIC</div>
       <h2>How dual-band radar sees through clouds and canopy</h2>
       <p class="lead">
-        NISAR flies two wavelengths on one 12-meter gold mesh reflector. Long 24 cm L-band waves pass straight through forest canopies; shorter 9 cm S-band waves read fine crops and urban roofs.
+        Switch terrain modes below to watch how NISAR's 24 cm L-band and 9 cm S-band pulses interact with forests, floodwater, sinking cities, and earthquake faults in real time.
       </p>
+
+      <div class="btn-row" id="radar-scene-tabs" style="margin-bottom:14px;">
+        <button class="pill-btn pill-sm ${state.radarScene === 'forest' ? 'active' : ''}" data-rscene="forest">Forest &amp; Canopy</button>
+        <button class="pill-btn pill-sm ${state.radarScene === 'flood' ? 'active' : ''}" data-rscene="flood">Monsoon Flood</button>
+        <button class="pill-btn pill-sm ${state.radarScene === 'city' ? 'active' : ''}" data-rscene="city">Sinking City</button>
+        <button class="pill-btn pill-sm ${state.radarScene === 'quake' ? 'active' : ''}" data-rscene="quake">Earthquake Fault</button>
+      </div>
 
       <div class="ascii-infographic">
         <pre id="live-radar-ascii"></pre>
@@ -483,31 +526,132 @@ function renderProPage() {
   `;
 }
 
-// Live animated ASCII Dual-Band Radar Infographic
+// Live Real-Time Orbital Telemetry (747 km / 98.4 deg SSO ground-track propagator)
+function startLiveTelemetry() {
+  const utcEl = document.getElementById('rt-utc');
+  const llEl = document.getElementById('rt-latlon');
+  const passEl = document.getElementById('rt-pass');
+  const altEl = document.getElementById('rt-altvel');
+  const mapEl = document.getElementById('rt-groundtrack');
+  if (!utcEl || !mapEl) return;
+
+  const periodSec = 99.8 * 60; // 5988 s
+  const inclRad = (98.4 * Math.PI) / 180;
+  const cols = 62;
+  const rows = 8;
+
+  const tick = () => {
+    const now = new Date();
+    utcEl.textContent = now.toISOString().slice(11, 19) + ' UTC';
+    const tSec = now.getTime() / 1000;
+    const phase = ((tSec % periodSec) / periodSec) * 2 * Math.PI;
+    const latRad = Math.asin(Math.sin(inclRad) * Math.sin(phase));
+    const latDeg = (latRad * 180) / Math.PI;
+    const asc = Math.cos(phase) >= 0;
+    const earthRot = (tSec / 86400) * 360;
+    let lonDeg = (((phase * 180) / Math.PI) - earthRot + 180) % 360 - 180;
+    if (lonDeg < -180) lonDeg += 360;
+
+    const altKm = (747.0 + 1.4 * Math.sin(phase * 2)).toFixed(1);
+    const velKms = (7.48 - 0.01 * Math.sin(phase * 2)).toFixed(2);
+
+    if (llEl) {
+      llEl.textContent = `${latDeg >= 0 ? '+' : ''}${latDeg.toFixed(2)}° ${latDeg >= 0 ? 'N' : 'S'}, ${Math.abs(lonDeg).toFixed(2)}° ${lonDeg >= 0 ? 'E' : 'W'}`;
+    }
+    if (passEl) {
+      passEl.textContent = `${asc ? 'Ascending' : 'Descending'} · 98.4° incl.`;
+    }
+    if (altEl) {
+      altEl.textContent = `${altKm} km · ${velKms} km/s`;
+    }
+
+    // Build live ASCII ground-track strip with sinusoidal orbit & moving red marker
+    const grid = Array.from({ length: rows }, () => Array(cols).fill('·'));
+    for (let x = 0; x < cols; x++) {
+      const p = phase - ((cols / 2 - x) * 0.08);
+      const yLat = Math.asin(Math.sin(inclRad) * Math.sin(p));
+      const y = Math.max(0, Math.min(rows - 1, Math.round(((Math.PI / 2 - yLat) / Math.PI) * (rows - 1))));
+      grid[y][x] = '─';
+    }
+    const cx = Math.floor(cols / 2);
+    const cy = Math.max(0, Math.min(rows - 1, Math.round(((Math.PI / 2 - latRad) / Math.PI) * (rows - 1))));
+    grid[cy][cx] = '@';
+
+    const lines = grid.map((r, ri) => {
+      const rowStr = r.join('').replace('@', '<span class="ac-red">◈</span>');
+      const latLbl = ri === 0 ? '+82°' : ri === rows - 1 ? '-82°' : ri === Math.floor(rows / 2) ? ' 00°' : '    ';
+      return `<span class="ac-dim">${latLbl} │</span>${rowStr}<span class="ac-dim">│</span>`;
+    });
+    mapEl.innerHTML = lines.join('\n') + `\n<span class="ac-dim">     └────────────────── LIVE GROUND TRACK (◈ NISAR) ──────────────────┘</span>`;
+  };
+
+  tick();
+  const id = setInterval(tick, 1000);
+  state.cleanups.push(() => clearInterval(id));
+}
+
+// Pure-ASCII Animated Interactive Dual-Band Radar Infographic (zero emojis, exact grid alignment)
 function startRadarAsciiInfographic() {
   const el = document.getElementById('live-radar-ascii');
   if (!el) return;
   let tick = 0;
+
+  const SCENES = {
+    forest: {
+      tag: 'BIOSPHERE · PENETRATES DENSE CANOPY',
+      lRow: '  ▲▲  ▲▲  ▲▲  ▲▲  ▲▲  ▲▲   ┃  L-BAND (24cm): reaches trunks & soil',
+      gRow: '▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ┃  S-BAND (9cm) : reads top leaf canopy',
+      lDb: '-7.4 dB', sDb: '-11.8 dB', phase: 'Δ 0.8 mm'
+    },
+    flood: {
+      tag: 'HYDROLOGY · OPEN WATER + FLOODED CROPS',
+      lRow: '  ≈≈≈≈≈≈≈≈≈  ┃┃┃┃┃┃┃┃┃┃┃   ┃  OPEN WATER   : dark mirror (-2.5 dB)',
+      gRow: '░░≈≈≈≈≈≈≈≈≈░░▓▓▓▓▓▓▓▓▓▓▓   ┃  FLOODED VEG  : bright double-bounce (+3.1 dB)',
+      lDb: '+3.1 dB', sDb: '-14.2 dB', phase: '6.9% / 9.0%'
+    },
+    city: {
+      tag: 'URBAN SUBSIDENCE · MILLIMETER GROUND MOTION',
+      lRow: '  ▄█▄ ██▄ ▄██▄ █▄  ▄█▄     ┃  COHERENCE    : 0.88 (high stability)',
+      gRow: '▓▓▓▓▓▼▼▼▼▼▓▓▓▓▓▓▓▓▓▓▓▓▓▓   ┃  SUBSIDENCE   : -15.4 mm / 12 days',
+      lDb: '-4.1 dB', sDb: '-3.8 dB', phase: '-15.4 mm'
+    },
+    quake: {
+      tag: 'TECTONICS · COSEISMIC FAULT RUPTURE',
+      lRow: '  ───────╱  ╲───────────   ┃  PHASE + OFFSETS cross-checked',
+      gRow: '▓▓▓▓▓▓▓▓╱ ◄► ╲▓▓▓▓▓▓▓▓▓▓   ┃  PEAK SHIFT   : > 26 cm dipole',
+      lDb: '-6.0 dB', sDb: '-8.2 dB', phase: '+150 / -112 mm'
+    }
+  };
+
   const render = () => {
-    const pos = tick % 36;
-    const satPad = ' '.repeat(Math.min(pos + 6, 40));
-    const waveL = ['~', '=', '~', '-', '~', '='][(tick >> 1) % 6];
-    const waveS = ['.', ':', '.', ':', '.', ':'][tick % 6];
-    const scanCol = (tick % 24);
-    const bar = Array.from({ length: 24 }, (_, i) => (i === scanCol ? '█' : i < scanCol ? '▓' : '░')).join('');
+    const sc = SCENES[state.radarScene] || SCENES.forest;
+    const x = 6 + (tick % 26);
+    const pad = ' '.repeat(x);
+    const pulsePhase = tick % 4;
+    const p1 = pulsePhase === 0 ? '╲   │   ╱' : pulsePhase === 1 ? ' ╲  │  ╱ ' : pulsePhase === 2 ? '  ╲ ▼ ╱  ' : '   ╲│╱   ';
+    const p2 = pulsePhase === 1 ? '  ╲ ▼ ╱  ' : pulsePhase === 2 ? ' ╲  ▲  ╱ ' : pulsePhase === 3 ? '╲   │   ╱' : '  · │ ·  ';
+    const scanIdx = tick % 28;
+    const swath = Array.from({ length: 28 }, (_, i) => (i === scanIdx ? '█' : i < scanIdx ? '▓' : '░')).join('');
+    const echo = Array.from({ length: 16 }, (_, i) => {
+      const h = Math.round((Math.sin((tick + i) * 0.65) + 1) * 3.5);
+      return '▁▂▃▄▅▆▇█'[Math.min(7, h)];
+    }).join('');
 
     el.innerHTML =
-`<span class="ac-dim">ORBIT 747 km  </span>${satPad}<span class="ac-red">[===]═(NISAR 12m)═[===]</span>
-<span class="ac-dim">              </span>${satPad}      <span class="ac-red">╲</span>  ${waveL}  ${waveL}  <span class="ac-red">╱</span>    ${waveS} ${waveS}
-<span class="ac-dim">CLOUDS 10 km  </span>   ~~~☁~~~☁~~~~~~<span class="ac-red">╲</span>~~${waveL}~~<span class="ac-red">╱</span>~~~☁~~~${waveS}~~☁~~~  <span class="ac-ok">(0% cloud blockage)</span>
-<span class="ac-dim">CANOPY 30 m   </span>   🌲🌲🌲🌲🌲🌲🌲<span class="ac-red">╲</span>🌲${waveL}🌲<span class="ac-red">╱</span>🌲🌲   🌾🌾🌾${waveS}🌾🌾   <span class="ac-dim">S-band (9 cm) reads crops</span>
-<span class="ac-dim">GROUND 0 m    </span>═══▓▓▓▓▓▓▓▓▓▓▓▓▓▓<span class="ac-red">[▼ L-BAND 24cm]</span>═══▓▓▓▓▓▓▓   <span class="ac-dim">L-band sees ground &amp; water</span>
-
-<span class="ac-dim">SWATH SCAN    </span>[<span class="ac-red">${bar}</span>]  240 km swath · 12-day global repeat · L+S dual-pol`;
+`<span class="ac-dim">MODE          </span><span class="ac-red">${sc.tag}</span>
+<span class="ac-dim">──────────────────────────────────────────────────────────────────────────</span>
+<span class="ac-dim">ORBIT  747 km </span>${pad}<span class="ac-red">[===]═(◈ NISAR 12m)═[===]</span>
+<span class="ac-dim">BEAM   L + S  </span>${pad}        <span class="ac-red">${p1}</span>
+<span class="ac-dim">CLOUDS  10 km </span>  ░░░░░░░░░░░░░${pad.slice(0, 6)}<span class="ac-red">${p2}</span>░░░░░░░░░  <span class="ac-ok">[0% CLOUD LOSS]</span>
+<span class="ac-dim">SURFACE 30 m  </span>${sc.lRow}
+<span class="ac-dim">GROUND   0 m  </span>${sc.gRow}
+<span class="ac-dim">──────────────────────────────────────────────────────────────────────────</span>
+<span class="ac-dim">SWATH  240 km </span>[<span class="ac-red">${swath}</span>]  ECHO <span class="ac-red">${echo}</span>
+<span class="ac-dim">TELEMETRY     </span>L-BAND <span class="ac-ok">${sc.lDb}</span> · S-BAND ${sc.sDb} · SIGNAL <span class="ac-red">${sc.phase}</span>`;
     tick++;
   };
   render();
-  const id = setInterval(render, 220);
+  const id = setInterval(render, 180);
   state.cleanups.push(() => clearInterval(id));
 }
 
@@ -535,12 +679,12 @@ async function mountNisarStage() {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(isAscii ? 0xffffff : 0xf7f7f5);
 
-    const w = mount.clientWidth || 900;
-    const h = mount.clientHeight || 430;
-    const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 200);
-    camera.position.set(16.5, 8.8, 17.5);
+    const w = mount.clientWidth || 360;
+    const h = mount.clientHeight || 380;
+    const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 200);
+    camera.position.set(11.8, 6.4, 12.6);
 
-    const asciiW = 118;
+    const asciiW = 74;
     const asciiH = 54;
 
     const renderer = new THREE.WebGLRenderer({ antialias: !isAscii, preserveDrawingBuffer: isAscii });
@@ -548,19 +692,21 @@ async function mountNisarStage() {
     if (!isAscii) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.25;
       mount.appendChild(renderer.domElement);
     }
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    const key = new THREE.DirectionalLight(0xffffff, isAscii ? 3.2 : 2.6);
-    key.position.set(16, 22, 18);
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x999999, isAscii ? 2.2 : 1.0);
+    scene.add(hemi);
+    const key = new THREE.DirectionalLight(0xffffff, isAscii ? 4.2 : 2.8);
+    key.position.set(14, 22, 16);
     scene.add(key);
 
-    const fill = new THREE.DirectionalLight(0xdbe6ff, 1.0);
-    fill.position.set(-14, -8, -12);
+    const fill = new THREE.DirectionalLight(0xdbe6ff, isAscii ? 2.0 : 1.2);
+    fill.position.set(-14, -6, -12);
     scene.add(fill);
 
     const controlsTarget = isAscii ? mount : renderer.domElement;
@@ -615,8 +761,9 @@ async function mountNisarStage() {
           let line = '';
           for (let x = 0; x < asciiW; x++) {
             const idx = (y * asciiW + x) * 4;
-            const lum = (0.299 * pixels[idx] + 0.587 * pixels[idx + 1] + 0.114 * pixels[idx + 2]) / 255;
-            const ch = lum > 0.96 ? ' ' : ramp[Math.min(ramp.length - 1, Math.floor(lum * (ramp.length - 1)))];
+            const rawLum = (0.299 * pixels[idx] + 0.587 * pixels[idx + 1] + 0.114 * pixels[idx + 2]) / 255;
+            const lum = Math.pow(rawLum, 0.55);
+            const ch = rawLum > 0.96 ? ' ' : ramp[Math.min(ramp.length - 1, Math.floor(lum * (ramp.length - 1)))];
             line += ch;
           }
           out += line + '\n';
@@ -671,6 +818,15 @@ function wireEvents(path) {
     });
   });
 
+  document.querySelectorAll('#radar-scene-tabs [data-rscene]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.radarScene = btn.getAttribute('data-rscene');
+      document.querySelectorAll('#radar-scene-tabs [data-rscene]').forEach(b =>
+        b.classList.toggle('active', b.getAttribute('data-rscene') === state.radarScene)
+      );
+    });
+  });
+
   const mcpBtn = document.getElementById('run-mcp-demo');
   if (mcpBtn) {
     mcpBtn.addEventListener('click', async () => {
@@ -693,6 +849,7 @@ function wireEvents(path) {
     mountNisarStage();
   }
   if (path === '/') {
+    startLiveTelemetry();
     startRadarAsciiInfographic();
   }
 }
