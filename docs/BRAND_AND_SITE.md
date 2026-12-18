@@ -1,14 +1,14 @@
-# OpenNISAR — Unified Nomenclature (`ONR-*`) & Site Architecture (`opennisar.maplore.in`)
+# OpenNISAR — Unified Nomenclature (`ONR-*`) & Site Architecture (`opennisar.org`)
 
 ## 1. Simplified Brand & Component Nomenclature
 
-- **Parent:** **Maplore** (`maplore.in`)
-- **Product Name (everywhere):** **OpenNISAR** (`opennisar.maplore.in`)
+- **Brand:** **OpenNISAR** (independent standalone site; Maplore credited in footnote - **Parent:** **Maplore** (`maplore.in`) credits only)
+- **Product Name (everywhere):** **OpenNISAR** (`opennisar.org`)
 - **System Modules (`ONR-*`):**
   - **`ONR-CORE`** — Open-source Rust 5-layer L-band & S-band scientific engine + CLI (`opennisar`).
   - **`ONR-NODE`** — Cross-platform Tauri + Rust idle-compute screensaver (live 3D orbital track + 5 km H3 Work Units + 3-node quorum + 5-second visual verification companion).
   - **`ONR-PULSE`** — Live open Planetary Pulse Index (4 H3 sub-indices, Biome Guilds, Co-Discovery Citations).
-  - **`ONR-MCP`** — Streamable-HTTP MCP server (`https://opennisar.maplore.in/mcp` + `/.well-known/mcp.json`) for citizens, researchers, journalists, and AI agents.
+  - **`ONR-MCP`** — Streamable-HTTP MCP server (`https://opennisar.org/mcp` + `/.well-known/mcp.json`) for citizens, researchers, journalists, and AI agents.
   - **`ONR-RAPID`** — Event Mode (USGS PAGER orange/red -> 6-hour Urgent Response displacement/fringes/offsets/coherence -> archived & auto-superseded by Standard PR).
   - **`ONR-PRO`** — Paid custom AOIs, polygon dossiers (Parquet/COG/GeoJSON), webhook alerts, dual-band L+S cross-checks, and sovereign on-prem government/agency deployments.
 
@@ -21,7 +21,7 @@
 
 ---
 
-## 2. Site Architecture & Content Plan (`opennisar.maplore.in`)
+## 2. Site Architecture & Content Plan (`opennisar.org`)
 
 **Design & Data Principle (Counterfoil discipline):**
 - Matte-obsidian scientific instrument aesthetic (`DM Serif Display` + `IBM Plex Mono` + `Inter`, 1 px structural hairlines, zero neon slop).
@@ -36,6 +36,6 @@
 | **`/pulse`** | **`ONR-PULSE` — Planetary Pulse Index** | Citizens, NGOs, journalists | Interactive H3 hex explorer for the 4 open sub-indices (**Geohazard & Crust**, **Cryosphere & Water**, **Biosphere & Canopy**, **Humanity & Infrastructure**), live Biome Guild standings (Himalayan Glaciers, Western Ghats, Sundarbans, Gangetic Basin), and latest quorum-verified regional bulletins. |
 | **`/node`** | **`ONR-NODE` — Idle Compute & Verification** | Citizens, universities, space clubs | Download `ONR-NODE` (macOS/Linux/Windows Tauri app), preview of the idle orbital screensaver + 5-second visual verification card, how 3-node quorum consensus works, Campus Guild leaderboard, and Co-Discovery Citation lookup. |
 | **`/mission`** | **The Instrument & Physics** | Curious public, students, researchers | Interactive visual breakdown of NISAR from `MISSION_REFERENCE.md`: the 12 m AstroMesh reflector, 9 m boom, I-3K bus, SweepSAR scan-on-receive animation, L-band (`24 cm`) vs. S-band (`9.4 cm`) penetration diagram, why split-spectrum `frequencyB` removes ionosphere, and our open `ASSUMPTIONS.md` / validation methodology. |
-| **`/mcp`** | **`ONR-MCP` — Agent & Researcher Access** | Developers, researchers, journalists, AI users | One-click Streamable-HTTP MCP config (`https://opennisar.maplore.in/mcp`) for Claude, Cursor, ChatGPT, and custom clients; live interactive tool reference (`get_ground_motion`, `get_flood_extent`, `get_surface_change`, `get_soil_moisture`, `get_granule_provenance`); transparent rate limits & free vs. Pro key setup. |
+| **`/mcp`** | **`ONR-MCP` — Agent & Researcher Access** | Developers, researchers, journalists, AI users | One-click Streamable-HTTP MCP config (`https://opennisar.org/mcp`) for Claude, Cursor, ChatGPT, and custom clients; live interactive tool reference (`get_ground_motion`, `get_flood_extent`, `get_surface_change`, `get_soil_moisture`, `get_granule_provenance`); transparent rate limits & free vs. Pro key setup. |
 | **`/rapid`** | **`ONR-RAPID` — Disaster & Event Feed** | Disaster agencies, newsrooms, insurers | Live USGS PAGER orange/red tracker, 6-hour Urgent Response (UR) event dossiers (LOS displacement, wrapped fringes, offsets, coherence loss) with explicit `UR -> PR Superseded` provenance badges, plus webhook/API integration docs. |
 | **`/pro`** | **`ONR-PRO` — Custom AOIs, B2B & Sovereign** | Journalists, B2B (insurance/infra/agri), governments | Clear pricing tiers (`$0` Open/Community, `$49–$99/mo` Researcher & Journalist, `$499–$1,500/mo` B2B, Custom Annual SLA Government/Sovereign), sample downloadable evidence dossier (Parquet/COG/GeoJSON + provenance audit), and on-prem single-binary Rust + Bhoonidhi S-band deployment specs. |

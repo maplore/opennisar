@@ -5,6 +5,7 @@ pub mod db;
 pub mod error;
 pub mod ingest;
 pub mod layers;
+pub mod events;
 pub mod provenance;
 pub mod stats;
 
