@@ -1,4 +1,23 @@
-// OpenNISAR — gadgets.muse.ai inspired Swiss-ASCII Editorial & Live 3D Engine
+// OpenNISAR — gadgets.muse.ai inspired Swiss-ASCII Editorial, CAD Micrographics & Live 3D Engine
+
+const CAD = {
+  motion: `<svg viewBox="0 0 160 64" fill="none" stroke="#252523" stroke-width="1.3"><ellipse cx="80" cy="34" rx="58" ry="20" opacity="0.28"/><ellipse cx="80" cy="34" rx="38" ry="13" opacity="0.55"/><ellipse cx="80" cy="34" rx="18" ry="6" stroke="#CD523D" stroke-width="1.6"/><path d="M80 10v20m0 0-4-4m4 4 4-4" stroke="#CD523D" stroke-width="1.6"/></svg>`,
+  change: `<svg viewBox="0 0 160 64" fill="none" stroke="#252523" stroke-width="1.2"><rect x="28" y="10" width="104" height="44" opacity="0.35"/><path d="M54 10v44M80 10v44M106 10v44M28 24h104M28 38h104" opacity="0.3"/><rect x="54" y="24" width="26" height="14" fill="#CD523D" fill-opacity="0.22" stroke="#CD523D" stroke-width="1.6"/><rect x="80" y="10" width="26" height="14" fill="#CD523D" fill-opacity="0.22" stroke="#CD523D" stroke-width="1.6"/></svg>`,
+  quake: `<svg viewBox="0 0 160 64" fill="none" stroke="#252523" stroke-width="1.4"><path d="M18 32h48l10-12 10 24 10-12h46"/><path d="M62 15h-18m0 0 5-4m-5 4 5 4" stroke="#CD523D" stroke-width="1.6"/><path d="M98 49h18m0 0-5-4m5 4-5 4" stroke="#CD523D" stroke-width="1.6"/></svg>`,
+  flood: `<svg viewBox="0 0 160 64" fill="none" stroke="#252523" stroke-width="1.4"><path d="M16 44q12-6 24 0t24 0 24 0 24 0 24 0" stroke="#CD523D" stroke-width="1.6"/><path d="M16 52q12-6 24 0t24 0 24 0 24 0 24 0" opacity="0.4"/><path d="M108 16v26M122 20v22M94 22v20" stroke="#252523"/><path d="M52 12 72 34 86 18" stroke="#CD523D" stroke-dasharray="3 2"/></svg>`,
+  soil: `<svg viewBox="0 0 160 64" fill="none" stroke="#252523" stroke-width="1.3"><path d="M20 34h120" stroke-width="1.6"/><path d="M20 44h120M20 53h120" opacity="0.35" stroke-dasharray="4 3"/><path d="M80 10c-8 10-11 14-11 19a11 11 0 0 0 22 0c0-5-3-9-11-19Z" fill="#CD523D" fill-opacity="0.18" stroke="#CD523D" stroke-width="1.6"/></svg>`
+};
+
+const MICO = {
+  core: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="6" width="12" height="12"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>`,
+  cli: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16"/><path d="m7 9 4 3-4 3M13 15h4"/></svg>`,
+  mcp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 11 15.5 7M8.5 13l7 4"/></svg>`,
+  node: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>`,
+  pulse: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h4l3-7 5 14 3-7h5"/></svg>`,
+  rapid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>`,
+  sat: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 12 18 6"/></svg>`,
+  grid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/></svg>`
+};
 
 const EVIDENCE = [
   {
@@ -36,20 +55,20 @@ const EVIDENCE = [
 ];
 
 const LAYERS = [
-  { num: '01', name: 'Ground Motion', res: '80 m', what: 'Detects millimeter-to-centimeter sinking, uplift, or fault creep across cities and aquifers.' },
-  { num: '02', name: 'Surface Change', res: '20 m', what: 'Spots where terrain has been physically disturbed between 12-day passes, like new quarry faces.' },
-  { num: '03', name: 'Quake & Landslide Shift', res: '80 m', what: 'Measures large, sudden ground jumps (tens of cm to meters) where fine signals saturate.' },
-  { num: '04', name: 'Flood & Water Extent', res: '10–20 m', what: 'Separates smooth open floodwater from flooded trees and crops, right through storm clouds.' },
-  { num: '05', name: 'Soil Moisture', res: '200 m · Prov.', what: 'Estimates topsoil wetness across agricultural plains and river basins every 12 days.' }
+  { num: '01', cad: 'motion', name: 'Ground Motion', res: '80 m', what: 'Millimeter sinking, uplift, and aquifer creep.' },
+  { num: '02', cad: 'change', name: 'Surface Change', res: '20 m', what: 'New quarries, clearing, and ground disturbance.' },
+  { num: '03', cad: 'quake', name: 'Quake & Slopes', res: '80 m', what: 'Centimeter-to-meter fault jumps and landslides.' },
+  { num: '04', cad: 'flood', name: 'Flood Extent', res: '10–20 m', what: 'Open water + flooded crops through storm clouds.' },
+  { num: '05', cad: 'soil', name: 'Soil Moisture', res: '200 m', what: 'Topsoil wetness across basins (Provisional).' }
 ];
 
 const MODULES = [
-  { name: 'ONR-CORE', kind: 'Rust Engine', desc: 'Streams only your region from gigabyte NASA/ISRO radar files and outputs five verified Earth maps in seconds.', link: '/core', cta: 'Benchmarks' },
-  { name: 'ONR-CLI', kind: 'Single Binary', desc: 'One command rebuilds any city, river, or fault line on a regular laptop or CPU server. Zero GPU required.', link: '/core', cta: 'CLI Usage' },
-  { name: 'ONR-MCP', kind: 'AI / HTTP API', desc: 'Let Claude, ChatGPT, or Cursor query live ground motion, floods, and source IDs over standard MCP.', link: '/mcp', cta: 'Try Live' },
-  { name: 'ONR-NODE', kind: 'Screensaver', desc: 'Turn idle desktops into a planetary radar network: crunch 5 km tiles while you sleep, verify alerts in 5 seconds.', link: '/node', cta: 'How It Works' },
-  { name: 'ONR-PULSE', kind: 'Global Index', desc: 'Four public vital signs (Forests, Water & Ice, Crust & Quakes, Cities) backed by 3-node quorum consensus.', link: '/pulse', cta: 'View Index' },
-  { name: 'ONR-RAPID', kind: '6-Hour Alerts', desc: 'Automatic earthquake and flood response mode that archives urgent 6-hour passes before they expire.', link: '/pro', cta: 'Pro & Agencies' }
+  { icon: 'core', name: 'ONR-CORE', kind: 'Rust Engine', desc: 'Streams your region in seconds. Five verified Earth maps, <100 MB RAM.', link: '/core', cta: 'Benchmarks' },
+  { icon: 'cli', name: 'ONR-CLI', kind: 'Single Binary', desc: 'One command rebuilds any city, river, or fault on a normal CPU.', link: '/core', cta: 'CLI Usage' },
+  { icon: 'mcp', name: 'ONR-MCP', kind: 'AI / HTTP API', desc: 'Query live ground motion and floods from Claude, ChatGPT, or Cursor.', link: '/mcp', cta: 'Try Live' },
+  { icon: 'node', name: 'ONR-NODE', kind: 'Screensaver', desc: 'Crunch 5 km radar tiles while idle. Verify discoveries in 5 seconds.', link: '/node', cta: 'Join Node' },
+  { icon: 'pulse', name: 'ONR-PULSE', kind: 'Global Index', desc: 'Four planetary vital signs backed by 3-node quorum consensus.', link: '/pulse', cta: 'View Index' },
+  { icon: 'rapid', name: 'ONR-RAPID', kind: '6-Hour Alerts', desc: 'Automatic earthquake and flood response before urgent passes expire.', link: '/pro', cta: 'Pro & Agencies' }
 ];
 
 const BENCHMARKS = [
@@ -126,8 +145,8 @@ function renderHome() {
         <div class="hero-left">
           <div>
             <h1>Open source radar for <a href="/core" data-route="/core">Earth</a></h1>
-            <p class="lead" style="margin-bottom:18px;">
-              OpenNISAR turns raw NASA and ISRO satellite radar into five clear Earth maps every 12 days — through clouds and darkness. Run our open Rust engine on your laptop, query it from AI, or join the community compute network.
+            <p class="lead" style="margin-bottom:16px;">
+              Five clear Earth maps from NASA &amp; ISRO radar every 12 days — through clouds and darkness, in seconds on any CPU.
             </p>
             <div class="btn-row">
               <a href="/core" data-route="/core" class="pill-btn primary">Explore ONR-CORE →</a>
@@ -171,47 +190,45 @@ function renderHome() {
 
       <div class="hgrid-4" style="margin-top:20px;">
         <div class="cell alt">
-          <div class="cell-label">Satellite Passes</div>
+          <div class="cell-label"><span class="micon">${MICO.sat}</span>Satellite Passes</div>
           <div class="cell-stat">${(ov.granules_count || 1692).toLocaleString()}</div>
-          <div class="muted">Live NASA archive indexed</div>
+          <div class="muted">Live NASA archive</div>
         </div>
         <div class="cell alt">
-          <div class="cell-label">Live Radar Scans</div>
+          <div class="cell-label"><span class="micon">${MICO.pulse}</span>Live Radar Scans</div>
           <div class="cell-stat accent">${ov.runs_count || 9}</div>
-          <div class="muted">Across ${ov.aois_count || 6} global study zones</div>
+          <div class="muted">${ov.aois_count || 6} global zones</div>
         </div>
         <div class="cell alt">
-          <div class="cell-label">Fastest Stream Read</div>
+          <div class="cell-label"><span class="micon">${MICO.rapid}</span>Fastest Stream</div>
           <div class="cell-stat">1.24 s</div>
-          <div class="muted">Skips 99.8% of unused bytes</div>
+          <div class="muted">99.8% bytes skipped</div>
         </div>
         <div class="cell alt">
-          <div class="cell-label">Grid Resolution</div>
+          <div class="cell-label"><span class="micon">${MICO.grid}</span>Grid Scale</div>
           <div class="cell-stat">~5 km</div>
-          <div class="muted">Neighbourhood scale · Public-safe</div>
+          <div class="muted">Neighbourhood safe</div>
         </div>
       </div>
     </section>
 
     <section class="block">
-      <div class="kicker"><span class="num">01 /</span> THE HERO ENGINE · ONR-CORE</div>
-      <h2>Five Earth maps in seconds, without a supercomputer</h2>
-      <p class="lead">
-        Every raw satellite pass is 1 to 2.4 gigabytes. ONR-CORE streams only the exact slice covering your city, river, or fault line — running in under 100 MB of memory on a regular CPU.
-      </p>
+      <div class="kicker"><span class="num">01 /</span> ONR-CORE · FIVE EARTH MAPS</div>
+      <h2>One lightweight engine. Five radar layers.</h2>
 
-      <div class="hgrid-5">
+      <div class="hgrid-5" style="margin-top:20px;">
         ${LAYERS.map(l => `
           <div class="cell">
+            <div class="cad-thumb">${CAD[l.cad]}</div>
             <div class="cell-label">${l.num} · ${l.res}</div>
-            <h3 style="margin-top:8px;">${l.name}</h3>
-            <p class="muted" style="margin-top:6px;">${l.what}</p>
+            <h3 style="margin-top:6px;">${l.name}</h3>
+            <p class="muted" style="margin-top:4px;">${l.what}</p>
           </div>
         `).join('')}
       </div>
 
       <div class="btn-row" style="margin-top:20px;">
-        <a href="/core" data-route="/core" class="pill-btn primary">See Full ONR-CORE Benchmarks →</a>
+        <a href="/core" data-route="/core" class="pill-btn primary">See ONR-CORE Benchmarks →</a>
       </div>
     </section>
 
@@ -270,15 +287,18 @@ function renderHome() {
         Everything in the core engine is Apache-2.0 open source. Use the CLI on your own machine, connect an AI assistant via MCP, or run a community node.
       </p>
 
-      <div class="hgrid-3">
+      <div class="hgrid-3" style="margin-top:20px;">
         ${MODULES.map(m => `
           <div class="cell">
-            <div class="cell-label">${m.kind}</div>
-            <h3 style="margin-top:6px;">${m.name}</h3>
+            <div class="mod-head">
+              <span class="mod-icon">${MICO[m.icon]}</span>
+              <span class="cell-label">${m.kind}</span>
+            </div>
+            <h3>${m.name}</h3>
             <p class="muted" style="margin-top:6px;">${m.desc}</p>
             <div class="cell-foot">
               <span>Apache-2.0</span>
-              <a href="${m.link}" data-route="${m.link}">${m.cta} →</a>
+              <a href="${m.link}" data-route="${m.link}">${m.cta} ↗</a>
             </div>
           </div>
         `).join('')}

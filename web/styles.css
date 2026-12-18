@@ -372,15 +372,48 @@ h3 { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 6px; l
   white-space: pre-wrap;
 }
 
-/* Micro-icon inline */
+/* Micro-icon & CAD Graphic frames */
 .micon {
   display: inline-flex;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   color: var(--accent);
   vertical-align: -3px;
   margin-right: 6px;
 }
+.cad-thumb {
+  height: 76px;
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  background-color: #f6f5f1;
+  background-image:
+    linear-gradient(to right, rgba(92, 79, 59, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(92, 79, 59, 0.06) 1px, transparent 1px);
+  background-size: 12px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+.cad-thumb svg { width: 100%; height: 100%; }
+.mod-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.mod-icon {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+}
+.mod-icon svg { width: 18px; height: 18px; }
+.cell:hover .mod-icon { border-color: var(--accent); color: var(--accent); }
 
 /* Footer */
 .footer {
