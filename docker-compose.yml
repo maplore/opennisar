@@ -44,6 +44,9 @@ services:
       - /srv/studio-nisar/data:/data
       - /srv/studio-nisar/scratch:/scratch
       - /srv/studio-nisar/target:/target
+      - /srv/studio-nisar/assets:/assets:ro
+    ports:
+      - "127.0.0.1:8960:8960"
     networks:
       - studio-nisar-net
     cpus: "8.0"

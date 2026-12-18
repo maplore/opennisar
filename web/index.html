@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenNISAR — Open Planetary Radar Intelligence</title>
+  <meta name="description" content="Open-source Rust L-band and S-band NASA–ISRO NISAR scientific processing engine, Planetary Pulse Index, Streamable-HTTP MCP, and distributed H3 verification network." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/" data-route="/">
+        <span class="brand-mark"></span>
+        <span class="brand-name">OpenNISAR</span>
+        <span class="brand-tag">L+S SAR</span>
+      </a>
+      <nav class="nav" id="main-nav">
+        <a href="/" data-route="/">Overview</a>
+        <a href="/pulse" data-route="/pulse">ONR-PULSE</a>
+        <a href="/node" data-route="/node">ONR-NODE</a>
+        <a href="/mission" data-route="/mission">Mission</a>
+        <a href="/mcp" data-route="/mcp">ONR-MCP</a>
+        <a href="/rapid" data-route="/rapid">ONR-RAPID</a>
+        <a href="/pro" data-route="/pro" class="nav-cta">ONR-PRO</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="app" class="app-root"></main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <div class="mono">OpenNISAR · Apache-2.0 Rust Physics Engine (`ONR-CORE`)</div>
+        <div class="footer-note">Neighbourhood &amp; H3-7 (~5 km) scale aggregates only. Every measurement carries NASA/ISRO granule ID, band, track, CRID, maturity, and uncertainty.</div>
+      </div>
+      <div class="footer-right">
+        <a href="/.well-known/mcp.json" target="_blank" rel="noopener">/.well-known/mcp.json</a>
+        <span>·</span>
+        <a href="/healthz" target="_blank" rel="noopener">/healthz</a>
+        <span>·</span>
+        <span class="credit">An independent open planetary radar initiative by <a href="https://maplore.in" target="_blank" rel="noopener">Maplore</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
