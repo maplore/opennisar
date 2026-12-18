@@ -180,7 +180,7 @@ img { display: block; max-width: 100%; }
 /* ONE CLEAN CANONICAL HERO ACROSS ALL 6 PAGES (never clips, guaranteed breathing room) */
 .hero-cinema {
   position: relative;
-  min-height: 700px;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
