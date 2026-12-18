@@ -169,34 +169,33 @@ function renderHome() {
       ]
     })}
 
-    <!-- SPREAD 01: ONR-NODE HERO PRODUCT (Swiss Paper) -->
+    <!-- SPREAD 01: ONR-CORE OPEN-SOURCE ENGINE (Swiss Paper) -->
     <section class="paper-sec">
       <div class="container">
         <div class="spread">
           <div class="spread-sticky">
-            <div class="kicker"><b>01 /</b> FLAGSHIP · ONR-NODE &amp; PULSE</div>
-            <h2 class="display-lg" style="margin-bottom:18px;">Your idle screen, watching over Earth.</h2>
+            <div class="kicker"><b>01 /</b> OPEN-SOURCE ENGINE · ONR-CORE</div>
+            <h2 class="display-lg" style="margin-bottom:18px;">Five Earth maps. Seconds on any CPU.</h2>
             <p class="lead" style="margin-bottom:24px;">
-              Too much radar arrives from space for any single lab to read in time. When your computer sleeps, ONR-NODE quietly analyzes a 5 km patch of Earth — helping spot glacial lake floods, landslides, and forest loss before disaster strikes.
+              100% open source under Apache-2.0. Instead of downloading 2.3 GB raw files onto a GPU cluster, ONR-CORE streams only the exact region you ask for — running in under 100 MB of memory.
             </p>
             <div class="btn-row">
-              <a href="/node" data-route="/node" class="pill ink">See Missions &amp; Pulse Index →</a>
+              <a href="/core" data-route="/core" class="pill ink">Benchmarks &amp; Architecture →</a>
+              <a href="https://github.com/maplore/opennisar" target="_blank" rel="noopener" class="pill">GitHub ↗</a>
             </div>
           </div>
 
-          <div class="monitor">
-            <div class="monitor-top">
-              <div class="monitor-dots"><span></span><span></span><span></span></div>
-              <span>ONR-NODE SCREENSAVER · LIVE PREVIEW</span>
-              <span style="color:#4BD193;">● IDLE MODE</span>
-            </div>
-            <div class="monitor-canvas">
-              <canvas id="screensaver-canvas"></canvas>
-            </div>
-            <div class="monitor-foot">
-              <span>MISSION: HIMALAYAN GLACIAL LAKES</span>
-              <span>PAUSES INSTANTLY WHEN YOU MOVE</span>
-            </div>
+          <div class="ledger">
+            ${LAYERS.map(l => `
+              <div class="ledger-row">
+                <span class="ledger-num">${l.num}</span>
+                <div>
+                  <div class="ledger-title">${l.name}</div>
+                  <p class="muted">${l.desc}</p>
+                </div>
+                <span class="ledger-meta">${l.res}</span>
+              </div>
+            `).join('')}
           </div>
         </div>
       </div>
@@ -228,30 +227,32 @@ function renderHome() {
       </div>
     </section>
 
-    <!-- SPREAD 03: ONR-CORE ENGINE + 3D ISOMETRIC DUAL-BAND LAB (Swiss White) -->
+    <!-- SPREAD 03: ONR-NODE + 3D ISOMETRIC DUAL-BAND LAB (Swiss White) -->
     <section class="white-sec">
       <div class="container">
         <div class="spread" style="margin-bottom:72px;">
           <div class="spread-sticky">
-            <div class="kicker"><b>03 /</b> THE OPEN ENGINE · ONR-CORE</div>
-            <h2 class="display-lg" style="margin-bottom:18px;">Five Earth maps. Seconds on any CPU.</h2>
+            <div class="kicker"><b>03 /</b> PLANETARY NETWORK · ONR-NODE &amp; PULSE</div>
+            <h2 class="display-lg" style="margin-bottom:18px;">Your idle screen, watching over Earth.</h2>
             <p class="lead" style="margin-bottom:24px;">
-              Instead of downloading 2.3 GB raw files onto a GPU cluster, ONR-CORE streams only the exact region you ask for — running in under 100 MB of memory.
+              Too much radar arrives from space for any single lab to read in time. When your computer sleeps, ONR-NODE quietly analyzes a 5 km patch of Earth — helping spot glacial lake floods, landslides, and forest loss before disaster strikes.
             </p>
-            <a href="/core" data-route="/core" class="pill ink">Benchmarks &amp; Architecture →</a>
+            <a href="/node" data-route="/node" class="pill ink">See Missions &amp; Pulse Index →</a>
           </div>
 
-          <div class="ledger">
-            ${LAYERS.map(l => `
-              <div class="ledger-row">
-                <span class="ledger-num">${l.num}</span>
-                <div>
-                  <div class="ledger-title">${l.name}</div>
-                  <p class="muted">${l.desc}</p>
-                </div>
-                <span class="ledger-meta">${l.res}</span>
-              </div>
-            `).join('')}
+          <div class="monitor">
+            <div class="monitor-top">
+              <div class="monitor-dots"><span></span><span></span><span></span></div>
+              <span>ONR-NODE SCREENSAVER · LIVE PREVIEW</span>
+              <span style="color:#4BD193;">● IDLE MODE</span>
+            </div>
+            <div class="monitor-canvas">
+              <canvas id="screensaver-canvas"></canvas>
+            </div>
+            <div class="monitor-foot">
+              <span>MISSION: HIMALAYAN GLACIAL LAKES</span>
+              <span>PAUSES INSTANTLY WHEN YOU MOVE</span>
+            </div>
           </div>
         </div>
 
