@@ -118,6 +118,34 @@ function setActiveNav(path) {
   });
 }
 
+function renderHero({ plate, alt, kicker, title, lead, actions = '', dock = [] }) {
+  return `
+    <section class="hero-cinema">
+      <div class="hero-bg">
+        <img src="${plate}" alt="${alt}" />
+        <div class="hero-scrim"></div>
+      </div>
+      <div class="hero-inner">
+        <div class="kicker"><span class="pulse-dot"></span><span>${kicker}</span></div>
+        <h1 class="display-xl" style="max-width:740px;margin-bottom:18px;">${title}</h1>
+        <p class="lead" style="color:rgba(255,255,255,0.8);margin-bottom:${actions ? '28px' : '0'};">${lead}</p>
+        ${actions ? `<div class="btn-row">${actions}</div>` : ''}
+      </div>
+      <div class="dock">
+        <div class="dock-inner">
+          ${dock.map(d => `
+            <div class="dock-cell">
+              <div class="dock-lbl">${d.dot ? '<span class="pulse-dot" style="width:6px;height:6px;box-shadow:none;"></span>' : ''}${d.lbl}</div>
+              <div class="dock-val" ${d.id ? `id="${d.id}"` : ''}>${d.val}</div>
+              <div class="dock-sub" ${d.subId ? `id="${d.subId}"` : ''}>${d.sub}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    </section>
+  `;
+}
+
 // ---------------------------------------------------------------------------
 // PAGE 1: OVERVIEW (/)
 // ---------------------------------------------------------------------------
@@ -126,50 +154,20 @@ function renderHome() {
   const ev = EVIDENCE.find(e => e.id === state.activeEvidence) || EVIDENCE[0];
 
   return `
-    <section class="hero-cinema">
-      <div class="hero-bg">
-        <img src="/assets/brand_plates/nisar_cinema_01_hero_orbit_1797593782266.jpg" alt="NISAR orbiting Earth" />
-        <div class="hero-scrim"></div>
-      </div>
-      <canvas id="hero-hud" class="hero-hud" aria-hidden="true"></canvas>
-
-      <div class="hero-inner">
-        <div class="kicker"><span class="pulse-dot"></span><span>OPEN PLANETARY RADAR OBSERVATORY</span></div>
-        <h1 class="display-xl" style="max-width:740px;margin-bottom:20px;">Watch the planet breathe, through every cloud.</h1>
-        <p class="lead" style="color:rgba(255,255,255,0.8);margin-bottom:32px;">
-          NASA and ISRO beam down 85 terabytes of radar every day. OpenNISAR turns idle screens into a shared planetary observatory — and gives everyone five clear Earth maps every 12 days.
-        </p>
-        <div class="btn-row">
-          <a href="/node" data-route="/node" class="pill light">Explore ONR-NODE →</a>
-          <a href="/core" data-route="/core" class="pill ghost-dark">ONR-CORE Engine</a>
-        </div>
-      </div>
-
-      <div class="dock">
-        <div class="dock-inner">
-          <div class="dock-cell">
-            <div class="dock-lbl"><span class="pulse-dot" style="width:6px;height:6px;box-shadow:none;"></span>WHERE NISAR IS RIGHT NOW</div>
-            <div class="dock-val" id="rt-place">Calculating live orbit...</div>
-            <div class="dock-sub" id="rt-place-sub">747 km above Earth · 26,900 km/h</div>
-          </div>
-          <div class="dock-cell">
-            <div class="dock-lbl">LIVE ARCHIVE</div>
-            <div class="dock-val">${(ov.granules_count || 1692).toLocaleString()} passes</div>
-            <div class="dock-sub">${ov.runs_count || 9} verified radar scans</div>
-          </div>
-          <div class="dock-cell">
-            <div class="dock-lbl">ENGINE SPEED</div>
-            <div class="dock-val">1.24 sec</div>
-            <div class="dock-sub">Streams only your region</div>
-          </div>
-          <div class="dock-cell">
-            <div class="dock-lbl">REPEAT CYCLE</div>
-            <div class="dock-val">Every 12 days</div>
-            <div class="dock-sub">240 km swath · Day &amp; night</div>
-          </div>
-        </div>
-      </div>
-    </section>
+    ${renderHero({
+      plate: '/assets/brand_plates/nisar_cinema_01_hero_orbit_1797593782266.jpg',
+      alt: 'NISAR orbiting Earth',
+      kicker: 'OPEN PLANETARY RADAR OBSERVATORY',
+      title: 'Watch the planet breathe, through every cloud.',
+      lead: 'NASA and ISRO beam down 85 terabytes of radar every day. OpenNISAR turns idle screens into a shared planetary observatory — and gives everyone five clear Earth maps every 12 days.',
+      actions: `<a href="/node" data-route="/node" class="pill light">Explore ONR-NODE →</a><a href="/core" data-route="/core" class="pill ghost-dark">ONR-CORE Engine</a>`,
+      dock: [
+        { dot: true, lbl: 'WHERE NISAR IS RIGHT NOW', val: 'Calculating live orbit...', sub: '747 km above Earth · 26,900 km/h', id: 'rt-place', subId: 'rt-place-sub' },
+        { lbl: 'LIVE ARCHIVE', val: `${(ov.granules_count || 1692).toLocaleString()} passes`, sub: `${ov.runs_count || 9} verified radar scans` },
+        { lbl: 'ENGINE SPEED', val: '1.24 sec', sub: 'Streams only your region' },
+        { lbl: 'REPEAT CYCLE', val: 'Every 12 days', sub: '240 km swath · Day & night' }
+      ]
+    })}
 
     <!-- SPREAD 01: ONR-NODE HERO PRODUCT (Swiss Paper) -->
     <section class="paper-sec">
@@ -332,23 +330,20 @@ function renderNodePage() {
   ];
 
   return `
-    <section class="hero-cinema compact">
-      <div class="hero-bg">
-        <img src="/assets/brand_plates/nisar_cinema_01_hero_orbit_1797593782266.jpg" alt="NISAR orbital watch" />
-        <div class="hero-scrim"></div>
-      </div>
-      <div class="hero-inner">
-        <div class="kicker"><span class="pulse-dot"></span><span>ONR-NODE · PLANETARY SCREENSAVER &amp; PULSE INDEX</span></div>
-        <h1 class="display-xl" style="max-width:780px;margin-bottom:18px;">Watch the planet breathe while your screen sleeps.</h1>
-        <p class="lead" style="color:rgba(255,255,255,0.8);margin-bottom:28px;">
-          Turn idle overnight hours into a quiet orbital screensaver that helps spot glacial floods, sinking cities, and deforestation — verified by 3 independent computers before any alert goes public.
-        </p>
-        <div class="btn-row">
-          <a href="#node-screensaver" class="pill light">Live Screensaver Preview ↓</a>
-          <a href="#pulse-index" class="pill ghost-dark">Jump to Pulse Index</a>
-        </div>
-      </div>
-    </section>
+    ${renderHero({
+      plate: '/assets/brand_plates/nisar_cinema_01_hero_orbit_1797593782266.jpg',
+      alt: 'NISAR orbital watch',
+      kicker: 'ONR-NODE · PLANETARY SCREENSAVER & PULSE INDEX',
+      title: 'Watch the planet breathe while your screen sleeps.',
+      lead: 'Turn idle overnight hours into a quiet orbital screensaver that helps spot glacial floods, sinking cities, and deforestation — verified by 3 independent computers before any alert goes public.',
+      actions: `<a href="#node-screensaver" class="pill light">Live Screensaver Preview ↓</a><a href="#pulse-index" class="pill ghost-dark">Jump to Pulse Index</a>`,
+      dock: [
+        { dot: true, lbl: 'HOW IT RUNS', val: 'Idle Screensaver', sub: 'Zero fan spin · Pauses on wake' },
+        { lbl: 'PATCH SIZE', val: '5 km × 5 km', sub: 'Neighbourhood-scale hex tiles' },
+        { lbl: 'ACCURACY', val: '2-of-3 Quorum', sub: 'Cross-checked by 3 computers' },
+        { lbl: 'RECOGNITION', val: 'Co-Discovery Credit', sub: 'Permanent public citations' }
+      ]
+    })}
 
     <section class="cinema" id="node-screensaver" style="border-top:1px solid var(--obsidian-rule);">
       <div class="container container-tight">
@@ -509,27 +504,19 @@ function renderNodePage() {
 // ---------------------------------------------------------------------------
 function renderCorePage() {
   return `
-    <section class="hero-cinema compact">
-      <div class="hero-bg">
-        <img src="/assets/brand_plates/nisar_cinema_04_studio_hero_1797593782552.jpg" alt="NISAR dark studio hardware" />
-        <div class="hero-scrim"></div>
-      </div>
-      <div class="hero-inner">
-        <div class="kicker"><span class="pulse-dot"></span><span>ONR-CORE · APACHE-2.0 RUST PHYSICS ENGINE</span></div>
-        <h1 class="display-xl" style="max-width:780px;margin-bottom:18px;">Fast planetary radar on ordinary hardware.</h1>
-        <p class="lead" style="color:rgba(255,255,255,0.8);">
-          Skips 99.8% of unused gigabytes, cleans upper-atmosphere distortion, and turns raw NASA &amp; ISRO passes into five ready-to-use Earth maps in seconds.
-        </p>
-      </div>
-      <div class="dock">
-        <div class="dock-inner">
-          <div class="dock-cell"><div class="dock-lbl">FASTEST STREAM</div><div class="dock-val">1.24 sec</div><div class="dock-sub">Assam soil moisture slice</div></div>
-          <div class="dock-cell"><div class="dock-lbl">MEMORY FOOTPRINT</div><div class="dock-val">&lt; 100 MB</div><div class="dock-sub">Single compiled Rust binary</div></div>
-          <div class="dock-cell"><div class="dock-lbl">DIRECT CLOUD SPEED</div><div class="dock-val">22.5 MB/s</div><div class="dock-sub">Auto download-crop-delete fallback</div></div>
-          <div class="dock-cell"><div class="dock-lbl">VERIFICATION SUITE</div><div class="dock-val">17 / 17</div><div class="dock-sub">Physics tests · 0 warnings</div></div>
-        </div>
-      </div>
-    </section>
+    ${renderHero({
+      plate: '/assets/brand_plates/nisar_cinema_04_studio_hero_1797593782552.jpg',
+      alt: 'NISAR dark studio hardware',
+      kicker: 'ONR-CORE · APACHE-2.0 RUST PHYSICS ENGINE',
+      title: 'Fast planetary radar on ordinary hardware.',
+      lead: 'Skips 99.8% of unused gigabytes, cleans upper-atmosphere distortion, and turns raw NASA & ISRO passes into five ready-to-use Earth maps in seconds.',
+      dock: [
+        { dot: true, lbl: 'FASTEST STREAM', val: '1.24 sec', sub: 'Assam soil moisture slice' },
+        { lbl: 'MEMORY FOOTPRINT', val: '< 100 MB', sub: 'Single compiled Rust binary' },
+        { lbl: 'DIRECT CLOUD SPEED', val: '22.5 MB/s', sub: 'Auto download-crop-delete fallback' },
+        { lbl: 'VERIFICATION SUITE', val: '17 / 17', sub: 'Physics tests · 0 warnings' }
+      ]
+    })}
 
     <section class="paper-sec">
       <div class="container">
@@ -625,19 +612,19 @@ OK mexico_city · 97.9% valid · P10 = -15.4 mm · 4.16s</div>
 // ---------------------------------------------------------------------------
 function renderMissionPage() {
   return `
-    <section class="hero-cinema compact">
-      <div class="hero-bg">
-        <img src="/assets/brand_plates/nisar_cinema_03_reflector_lowangle_v2_1797593808183.jpg" alt="12-meter gold-plated mesh reflector" />
-        <div class="hero-scrim"></div>
-      </div>
-      <div class="hero-inner">
-        <div class="kicker"><span class="pulse-dot"></span><span>THE SPACECRAFT · NASA JPL + ISRO SAC</span></div>
-        <h1 class="display-xl" style="max-width:780px;margin-bottom:18px;">Two radars. One 12-meter gold mesh.</h1>
-        <p class="lead" style="color:rgba(255,255,255,0.8);">
-          The first satellite in history to combine L-band (24 cm) and S-band (9 cm) radar on a single deployable gold-plated molybdenum reflector — scanning Earth twice every 12 days.
-        </p>
-      </div>
-    </section>
+    ${renderHero({
+      plate: '/assets/brand_plates/nisar_cinema_03_reflector_lowangle_v2_1797593808183.jpg',
+      alt: '12-meter gold-plated mesh reflector',
+      kicker: 'THE SPACECRAFT · NASA JPL + ISRO SAC',
+      title: 'Two radars. One 12-meter gold mesh.',
+      lead: 'The first satellite in history to combine L-band (24 cm) and S-band (9 cm) radar on a single deployable gold-plated molybdenum reflector — scanning Earth twice every 12 days.',
+      dock: [
+        { dot: true, lbl: 'ORBIT ALTITUDE', val: '747 km', sub: 'Sun-synchronous · 26,900 km/h' },
+        { lbl: 'MAIN REFLECTOR', val: '12 m drum', sub: 'Gold-plated wire mesh · 9 m boom' },
+        { lbl: 'DUAL RADAR BANDS', val: '24 cm + 9 cm', sub: 'NASA L-band + ISRO S-band' },
+        { lbl: 'DAILY DATA VOLUME', val: '85 TB / day', sub: '240 km continuous SweepSAR' }
+      ]
+    })}
 
     <section class="cinema" style="border-top:1px solid var(--obsidian-rule);">
       <div class="container">
@@ -714,17 +701,19 @@ function renderMissionPage() {
 // ---------------------------------------------------------------------------
 function renderMcpPage() {
   return `
-    <section class="hero-cinema compact">
-      <div class="hero-bg">
-        <img src="/assets/brand_plates/nisar_cinema_02_hardware_macro_1797593779584.jpg" alt="NISAR hardware" />
-        <div class="hero-scrim"></div>
-      </div>
-      <div class="hero-inner">
-        <div class="kicker"><span class="pulse-dot"></span><span>ONR-MCP · LIVE AI &amp; DEVELOPER ENDPOINT</span></div>
-        <h1 class="display-xl" style="max-width:740px;margin-bottom:18px;">Ask Earth a question. Get a cited answer.</h1>
-        <p class="lead" style="color:rgba(255,255,255,0.8);">Connect Claude, ChatGPT, or Cursor directly to OpenNISAR's live database. Every response includes exact NASA/ISRO source IDs and uncertainty bounds.</p>
-      </div>
-    </section>
+    ${renderHero({
+      plate: '/assets/brand_plates/nisar_cinema_02_hardware_macro_1797593779584.jpg',
+      alt: 'NISAR hardware',
+      kicker: 'ONR-MCP · LIVE AI & DEVELOPER ENDPOINT',
+      title: 'Ask Earth a question. Get a cited answer.',
+      lead: 'Connect Claude, ChatGPT, or Cursor directly to OpenNISAR\'s live database. Every response includes exact NASA/ISRO source IDs and uncertainty bounds.',
+      dock: [
+        { dot: true, lbl: 'PROTOCOL', val: 'Streamable HTTP', sub: 'JSON-RPC 2.0 · MCP spec' },
+        { lbl: 'DISCOVERY', val: '/.well-known/mcp.json', sub: 'Zero-config agent setup' },
+        { lbl: 'PUBLIC TOOLS', val: '5 Read-Only', sub: 'Neighbourhood-scale aggregates' },
+        { lbl: 'PROVENANCE', val: '100% Cited', sub: 'Granule ID + band + uncertainty' }
+      ]
+    })}
 
     <section class="paper-sec">
       <div class="container">
@@ -745,17 +734,19 @@ POST /mcp</div>
 
 function renderProPage() {
   return `
-    <section class="hero-cinema compact">
-      <div class="hero-bg">
-        <img src="/assets/brand_plates/nisar_cinema_03_reflector_lowangle_v2_1797593808183.jpg" alt="NISAR reflector" />
-        <div class="hero-scrim"></div>
-      </div>
-      <div class="hero-inner">
-        <div class="kicker"><span class="pulse-dot"></span><span>ONR-PRO &amp; RAPID RESPONSE</span></div>
-        <h1 class="display-xl" style="max-width:760px;margin-bottom:18px;">Open public facts. Dedicated intelligence.</h1>
-        <p class="lead" style="color:rgba(255,255,255,0.8);">The core engine and public observatory stay free forever. Funded tiers power 6-hour earthquake &amp; flood briefings, custom region monitoring, and sovereign deployments.</p>
-      </div>
-    </section>
+    ${renderHero({
+      plate: '/assets/brand_plates/nisar_cinema_03_reflector_lowangle_v2_1797593808183.jpg',
+      alt: 'NISAR reflector',
+      kicker: 'ONR-PRO & RAPID RESPONSE',
+      title: 'Open public facts. Dedicated intelligence.',
+      lead: 'The core engine and public observatory stay free forever. Funded tiers power 6-hour earthquake & flood briefings, custom region monitoring, and sovereign deployments.',
+      dock: [
+        { dot: true, lbl: 'OPEN COMMUNITY', val: '$0 Forever', sub: 'ONR-CORE CLI + Public MCP' },
+        { lbl: 'NEWSROOMS', val: '$49–99 / mo', sub: '10 custom regions + 6h alerts' },
+        { lbl: 'INFRASTRUCTURE', val: '$499+ / mo', sub: '100+ corridors + dual-band SLA' },
+        { lbl: 'GOVERNMENT', val: 'On-Prem Binary', sub: 'Sovereign + Bhoonidhi S-band' }
+      ]
+    })}
 
     <section class="paper-sec">
       <div class="container">
@@ -1373,7 +1364,6 @@ function wire(path) {
 
   if (path === '/') {
     startCitizenTelemetry();
-    startHeroHud();
     startScreensaverPreview();
     startSpatialRadarLab();
   } else if (path === '/node' || path === '/pulse') {

@@ -13,7 +13,6 @@
   --accent: #cd523d;
   --accent-hover: #b23b27;
   --ok: #268655;
-  --serif: 'Instrument Serif', Georgia, serif;
   --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
@@ -129,25 +128,25 @@ img { display: block; max-width: 100%; }
 .kicker b { color: var(--accent); font-weight: 600; }
 .cinema .kicker { color: rgba(255,255,255,0.58); }
 .display-xl {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(50px, 6.8vw, 88px);
-  line-height: 0.98;
-  letter-spacing: -0.02em;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(40px, 5.2vw, 66px);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
 }
 .display-lg {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(38px, 4.8vw, 60px);
-  line-height: 1.04;
-  letter-spacing: -0.02em;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(30px, 3.8vw, 46px);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
 }
 .display-md {
-  font-family: var(--serif);
-  font-weight: 400;
-  font-size: clamp(30px, 3.4vw, 44px);
-  line-height: 1.08;
-  letter-spacing: -0.015em;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(24px, 2.8vw, 34px);
+  line-height: 1.14;
+  letter-spacing: -0.03em;
 }
 .lead { font-size: 16.5px; font-weight: 300; max-width: 560px; }
 .mono { font-family: var(--mono); }
@@ -178,10 +177,10 @@ img { display: block; max-width: 100%; }
 }
 .container-tight { padding: 80px 32px; }
 
-/* FULL-BLEED CINEMA HERO (Used cleanly on EVERY page for unmistakable unity) */
+/* ONE CANONICAL HERO ACROSS ALL 6 PAGES */
 .hero-cinema {
   position: relative;
-  min-height: 100vh;
+  min-height: 82vh;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -189,29 +188,20 @@ img { display: block; max-width: 100%; }
   color: #ffffff;
   overflow: hidden;
 }
-.hero-cinema.compact { min-height: 68vh; }
 .hero-bg { position: absolute; inset: 0; }
 .hero-bg img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 40%;
-  filter: brightness(0.76) contrast(1.05);
+  filter: brightness(0.76) contrast(1.04);
 }
 .hero-scrim {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 72% 42%, rgba(8,9,12,0.08) 0%, rgba(8,9,12,0.72) 78%),
-    linear-gradient(180deg, rgba(8,9,12,0.58) 0%, rgba(8,9,12,0.22) 45%, rgba(8,9,12,0.92) 100%);
-}
-.hero-hud {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 1;
-  pointer-events: none;
+    radial-gradient(ellipse at 74% 40%, rgba(8,9,12,0.06) 0%, rgba(8,9,12,0.72) 76%),
+    linear-gradient(180deg, rgba(8,9,12,0.55) 0%, rgba(8,9,12,0.2) 45%, rgba(8,9,12,0.92) 100%);
 }
 .hero-inner {
   position: relative;
@@ -219,7 +209,7 @@ img { display: block; max-width: 100%; }
   max-width: 1220px;
   width: 100%;
   margin: auto auto 0;
-  padding: 136px 32px 60px;
+  padding: 132px 32px 56px;
 }
 .pulse-dot {
   width: 7px; height: 7px;
