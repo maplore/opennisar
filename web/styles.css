@@ -496,6 +496,51 @@ h3 { font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: -0.01
   overflow-x: auto;
 }
 
+/* Pulse Vital-Sign Meters & Interactive Verify Card */
+.vital-meter {
+  height: 6px;
+  background: #e6e4de;
+  margin: 14px 0 10px;
+  overflow: hidden;
+}
+.vital-fill { height: 100%; background: var(--accent); }
+.vital-fill.ok { background: var(--ok); }
+.verify-card {
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+}
+.verify-visual {
+  background: #0d1016;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.verify-visual img { width: 100%; border: 1px solid rgba(255,255,255,0.1); }
+.verify-body {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  background: #ffffff;
+  border-left: 1px solid var(--rule);
+}
+.quorum-dots { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+.q-dot {
+  width: 28px; height: 8px;
+  background: #e4e3dd;
+  transition: background 0.2s ease;
+}
+.q-dot.on { background: var(--ok); }
+.q-dot.accent { background: var(--accent); }
+@media (max-width: 960px) {
+  .verify-card { grid-template-columns: 1fr; }
+  .verify-body { border-left: none; border-top: 1px solid var(--rule); }
+}
+
 /* Footer */
 .footer { border-top: 1px solid var(--rule); background: var(--paper); }
 .footer-inner {

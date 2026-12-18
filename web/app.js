@@ -294,35 +294,37 @@ function renderHome() {
       <section class="sec">
         <div class="sec-head">
           <div>
-            <div class="kicker"><b>04 /</b> OPEN ECOSYSTEM</div>
-            <h2>Built for citizens, developers, AI &amp; agencies.</h2>
+            <div class="kicker"><b>04 /</b> THE OPEN NETWORK</div>
+            <h2>85 TB of radar every day. Powered by idle screens.</h2>
+            <p class="lead">Join a global network of volunteers turning idle computers into a planetary early-warning system — backed by 3-node consensus.</p>
           </div>
+          <a href="/node" data-route="/node" class="pill solid">How the Network Pool Works →</a>
         </div>
 
         <div class="grid-4">
-          <a href="/core" data-route="/core" class="cell">
-            <span class="cell-ico">${ICONS.core}</span>
-            <h3>ONR-CORE</h3>
-            <p class="muted">Open-source Rust radar engine &amp; CLI. Apache-2.0.</p>
-            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">Benchmarks ↗</div>
-          </a>
           <a href="/node" data-route="/node" class="cell">
             <span class="cell-ico">${ICONS.node}</span>
             <h3>ONR-NODE</h3>
-            <p class="muted">Idle desktop screensaver that crunches 5 km radar tiles.</p>
-            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">How it works ↗</div>
+            <p class="muted">Watch the planet breathe while your screen sleeps. Adopt a biome and earn discovery credits.</p>
+            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">Join the network ↗</div>
           </a>
-          <a href="/mcp" data-route="/mcp" class="cell">
-            <span class="cell-ico">${ICONS.mcp}</span>
-            <h3>ONR-MCP</h3>
-            <p class="muted">Live AI endpoint for Claude, ChatGPT, and Cursor.</p>
-            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">Try live query ↗</div>
+          <a href="/pulse" data-route="/pulse" class="cell">
+            <span class="cell-ico">${ICONS.quake}</span>
+            <h3>ONR-PULSE</h3>
+            <p class="muted">Four live planetary vital signs — Forests, Water &amp; Ice, Crust, and Cities — verified by people.</p>
+            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">Explore Pulse Index ↗</div>
+          </a>
+          <a href="/core" data-route="/core" class="cell">
+            <span class="cell-ico">${ICONS.core}</span>
+            <h3>ONR-CORE</h3>
+            <p class="muted">The fast, open-source radar engine powering every node and map.</p>
+            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">Benchmarks ↗</div>
           </a>
           <a href="/pro" data-route="/pro" class="cell">
             <span class="cell-ico">${ICONS.pro}</span>
-            <h3>ONR-PRO</h3>
-            <p class="muted">6-hour disaster briefings &amp; custom region alerts.</p>
-            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">Plans &amp; SLA ↗</div>
+            <h3>ONR-PRO &amp; MCP</h3>
+            <p class="muted">6-hour disaster briefings, AI assistant queries, and sovereign agency deployments.</p>
+            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">Plans &amp; API ↗</div>
           </a>
         </div>
       </section>
@@ -424,19 +426,78 @@ function renderPulsePage() {
   return `
     <div class="wrap">
       <section class="sec sec-subpage">
-        <div class="kicker"><b>ONR-PULSE /</b> PLANETARY VITAL SIGNS</div>
-        <h1>The Planetary Pulse Index.</h1>
-        <p class="lead">Four open vital signs verified by 3-node consensus before entering the public record.</p>
-        <div class="grid-4" style="margin-top:28px;">
-          <div class="cell"><h3>Forests &amp; Canopy</h3><p class="muted">Logging, mangroves, biomass recovery.</p></div>
-          <div class="cell"><h3>Water &amp; Ice</h3><p class="muted">Glacial lakes, monsoon floods, wetlands.</p></div>
-          <div class="cell"><h3>Crust &amp; Quakes</h3><p class="muted">Landslides, fault creep, volcanic swell.</p></div>
-          <div class="cell"><h3>Cities &amp; Ground</h3><p class="muted">Sinking megacities, dams, disturbance.</p></div>
+        <div class="kicker"><b>ONR-PULSE /</b> THE PLANETARY PULSE INDEX</div>
+        <h1>Four living vital signs for Earth.</h1>
+        <p class="lead">Every verified 5 km tile from the OpenNISAR network feeds into four open, measurable sub-indices — turning raw radar into early warnings for forests, glaciers, faults, and cities.</p>
+
+        <div class="grid-4" style="margin-top:32px;">
+          <div class="cell">
+            <div class="kicker" style="margin:0;">01 · BIOSPHERE</div>
+            <h3 style="margin-top:8px;">Forests &amp; Canopy</h3>
+            <div class="vital-meter"><div class="vital-fill ok" style="width:74%;"></div></div>
+            <p class="muted">Detects illegal logging, mangrove loss, and biomass recovery straight through tropical cloud cover.</p>
+          </div>
+          <div class="cell">
+            <div class="kicker" style="margin:0;">02 · WATER &amp; ICE</div>
+            <h3 style="margin-top:8px;">Glaciers &amp; Floods</h3>
+            <div class="vital-meter"><div class="vital-fill" style="width:62%;"></div></div>
+            <p class="muted">Tracks glacial lake expansion (GLOF early warning), monsoon inundation, and shrinking wetlands.</p>
+          </div>
+          <div class="cell">
+            <div class="kicker" style="margin:0;">03 · CRUST</div>
+            <h3 style="margin-top:8px;">Quakes &amp; Slopes</h3>
+            <div class="vital-meter"><div class="vital-fill" style="width:81%;"></div></div>
+            <p class="muted">Maps slow-moving landslides, volcanic inflation, and fault creep before catastrophic failure.</p>
+          </div>
+          <div class="cell">
+            <div class="kicker" style="margin:0;">04 · HUMANITY</div>
+            <h3 style="margin-top:8px;">Cities &amp; Ground</h3>
+            <div class="vital-meter"><div class="vital-fill ok" style="width:68%;"></div></div>
+            <p class="muted">Spots sinking coastal megacities, dam deformation, and unauthorized excavation.</p>
+          </div>
         </div>
       </section>
+
       <section class="sec">
-        <div class="kicker"><b>ACTIVE STUDY ZONES /</b> 6 REGIONS</div>
-        <div class="grid-3" style="margin-top:20px;">
+        <div class="sec-head">
+          <div>
+            <div class="kicker"><b>TRY IT NOW /</b> 5-SECOND VERIFICATION</div>
+            <h2>How people filter out false alarms.</h2>
+            <p class="lead">When idle nodes flag a sudden change, volunteers take 5 seconds to confirm whether it is real change or harmless seasonal farming.</p>
+          </div>
+        </div>
+
+        <div class="verify-card">
+          <div class="verify-visual">
+            <img src="/assets/validation/validation_assam_gcov_flood.png" alt="Assam Brahmaputra flood signature" />
+          </div>
+          <div class="verify-body">
+            <div>
+              <div class="kicker" style="margin-bottom:6px;"><b>MYSTERY TILE #H3-7 · ASSAM FLOODPLAIN</b></div>
+              <h3>Sudden 9.0% vegetation brightening + 6.9% water darkening</h3>
+              <p class="muted" style="margin-top:8px;">Two independent idle nodes flagged a strong double-bounce flood signature along the braided Brahmaputra channel between June and September.</p>
+              <div style="margin-top:16px;">
+                <div class="sf-lbl">3-NODE QUORUM CONSENSUS</div>
+                <div class="quorum-dots" id="q-dots">
+                  <span class="q-dot on"></span>
+                  <span class="q-dot on"></span>
+                  <span class="q-dot" id="q-dot-3"></span>
+                  <span class="mono muted" id="q-status" style="font-size:11.5px;margin-left:6px;">2 / 3 Nodes Agreed · Awaiting human check</span>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="pill solid" id="btn-verify-real">Confirm Real Flood →</button>
+              <button class="pill" id="btn-verify-season">Seasonal / Normal</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="kicker"><b>ACTIVE STUDY ZONES /</b> 6 PILOT REGIONS</div>
+        <h2 style="margin-bottom:20px;">Where the Pulse Index is running today.</h2>
+        <div class="grid-3">
           ${zones.map(z => `<div class="cell"><div class="kicker" style="margin-bottom:6px;">${z.region || 'Pilot'}</div><h3>${z.name || z.id}</h3><p class="muted">${z.purpose || z.description || ''}</p></div>`).join('')}
         </div>
       </section>
@@ -448,13 +509,75 @@ function renderNodePage() {
   return `
     <div class="wrap">
       <section class="sec sec-subpage">
-        <div class="kicker"><b>ONR-NODE /</b> PLANETARY SCREENSAVER</div>
+        <div class="kicker"><b>ONR-NODE /</b> PLANETARY COMPUTE POOL &amp; SCREENSAVER</div>
         <h1>Watch the planet breathe while your screen sleeps.</h1>
-        <p class="lead">Lend idle computer time to crunch 5 km radar tiles, and verify real discoveries in 5 seconds.</p>
-        <div class="grid-3" style="margin-top:28px;">
-          <div class="cell"><h3>01 · Idle Compute</h3><p class="muted">Runs gently only when your machine is idle.</p></div>
-          <div class="cell"><h3>02 · 5-Second Check</h3><p class="muted">Swipe a quick before/after card to confirm real change.</p></div>
-          <div class="cell"><h3>03 · 3-Node Quorum</h3><p class="muted">2 of 3 independent nodes must agree before publishing.</p></div>
+        <p class="lead">NISAR beams down 85 terabytes of radar every day — too much for any single lab to watch alone. ONR-NODE turns idle laptops and lab computers into a distributed planetary supercomputer.</p>
+        <div class="btn-row" style="margin-top:24px;">
+          <a href="#pool-viz" class="pill solid">See the Live Network Pool →</a>
+          <a href="/pulse" data-route="/pulse" class="pill">Try a 5-Second Verification</a>
+        </div>
+      </section>
+
+      <section class="sec" id="pool-viz">
+        <div class="kicker"><b>01 /</b> HOW THE NETWORK POOL WORKS</div>
+        <h2 style="margin-bottom:8px;">One satellite swath. Sliced into 5 km hexagons. Verified by 3 nodes.</h2>
+        <p class="lead" style="margin-bottom:24px;">Instead of downloading gigabytes, your computer receives tiny 5 km Work Units while idle. Every result is cross-checked by 3 independent machines before entering the public dataset.</p>
+
+        <div class="spatial-lab">
+          <div class="spatial-canvas-wrap" style="height:360px;">
+            <canvas id="node-pool"></canvas>
+          </div>
+          <div class="spatial-foot">
+            <div class="sf-cell"><div class="sf-lbl">WORK UNIT</div><div class="sf-val">5 km × 5 km H3 Hex</div></div>
+            <div class="sf-cell"><div class="sf-lbl">WHEN IT RUNS</div><div class="sf-val">Idle Screensaver Only</div></div>
+            <div class="sf-cell"><div class="sf-lbl">ANTI-CHEAT</div><div class="sf-val accent">2-of-3 Quorum Lock</div></div>
+            <div class="sf-cell"><div class="sf-lbl">REWARD</div><div class="sf-val">Co-Discovery Citations</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="kicker"><b>02 /</b> ADOPT A BIOME</div>
+        <h2 style="margin-bottom:20px;">Join a Biome Guild and guard the places you care about.</h2>
+        <div class="grid-4">
+          <div class="cell">
+            <div class="kicker" style="margin-bottom:6px;">INDIA · BIODIVERSITY</div>
+            <h3>Western Ghats Guardians</h3>
+            <p class="muted">Track canopy loss, quarry expansion, and monsoon landslides across the escarpment.</p>
+          </div>
+          <div class="cell">
+            <div class="kicker" style="margin-bottom:6px;">HIMALAYAS · WATER</div>
+            <h3>Himalayan Glacier Watch</h3>
+            <p class="muted">Monitor glacial lake swelling and steep valley slope creep before floods strike.</p>
+          </div>
+          <div class="cell">
+            <div class="kicker" style="margin-bottom:6px;">COASTS · CLIMATE</div>
+            <h3>Mangrove &amp; Delta Defense</h3>
+            <p class="muted">Protect the Sundarbans and coastal deltas from erosion, cyclones, and clearing.</p>
+          </div>
+          <div class="cell alt">
+            <div class="kicker" style="margin-bottom:6px;">CAMPUSES · GLOBAL</div>
+            <h3>University Lab Leagues</h3>
+            <p class="muted">Run overnight on college lab machines to climb national coverage leaderboards.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="kicker"><b>03 /</b> WHY PEOPLE JOIN</div>
+        <div class="grid-3" style="margin-top:20px;">
+          <div class="cell">
+            <h3>Living Orbital Screensaver</h3>
+            <p class="muted">When your screen sleeps, follow NISAR's live orbital path sweeping over Earth and zooming into the exact 5 km tile your machine is processing.</p>
+          </div>
+          <div class="cell">
+            <h3>First-Finder Bounties</h3>
+            <p class="muted">Earn major recognition when your node is the first to spot a confirmed landslide precursor, deforestation front, or wetland shift.</p>
+          </div>
+          <div class="cell">
+            <h3>Permanent Citations</h3>
+            <p class="muted">Whenever journalists, conservation NGOs, or researchers cite a tile you processed, your profile receives a permanent Co-Discovery Citation.</p>
+          </div>
         </div>
       </section>
     </div>
@@ -1165,6 +1288,129 @@ function startCorePipelineDiagram() {
   });
 }
 
+// 60fps Live Distributed Network Pool & 3-Node Quorum Infographic for /node
+function startNodePoolDiagram() {
+  const canvas = document.getElementById('node-pool');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let w = 0, h = 0;
+
+  const resize = () => {
+    const r = canvas.getBoundingClientRect();
+    w = r.width || 1040;
+    h = r.height || 360;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const drawHex = (cx, cy, r, fill, stroke) => {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 6;
+      const x = cx + Math.cos(a) * r;
+      const y = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1.4; ctx.stroke(); }
+  };
+
+  const t0 = performance.now();
+  let raf = 0;
+
+  const draw = now => {
+    raf = requestAnimationFrame(draw);
+    const t = (now - t0) * 0.001;
+    ctx.clearRect(0, 0, w, h);
+
+    const x1 = w * 0.13, x2 = w * 0.48, x3 = w * 0.83;
+    const cy = h * 0.5;
+
+    // 3 Volunteer Nodes in middle column
+    const nodes = [
+      { x: x2, y: h * 0.22, name: 'NODE A · BENGALURU', status: 'IDLE GPU · VERIFIED' },
+      { x: x2, y: h * 0.50, name: 'NODE B · BERLIN', status: 'IDLE CPU · VERIFIED' },
+      { x: x2, y: h * 0.78, name: 'NODE C · TOKYO', status: 'IDLE LAPTOP · VERIFIED' }
+    ];
+
+    // Animated dispatch lines from H3 Tile -> 3 Nodes -> Quorum Pulse Index
+    nodes.forEach((n, i) => {
+      ctx.strokeStyle = 'rgba(30, 30, 28, 0.2)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(x1 + 36, cy); ctx.lineTo(n.x - 84, n.y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(n.x + 84, n.y); ctx.lineTo(x3 - 68, cy); ctx.stroke();
+
+      const u1 = (t * 0.45 + i * 0.22) % 1;
+      const px1 = (x1 + 36) + (n.x - 84 - (x1 + 36)) * u1;
+      const py1 = cy + (n.y - cy) * u1;
+      ctx.fillStyle = '#CD523D';
+      ctx.beginPath(); ctx.arc(px1, py1, 3.3, 0, Math.PI * 2); ctx.fill();
+
+      const u2 = (t * 0.45 + 0.5 + i * 0.18) % 1;
+      const px2 = (n.x + 84) + (x3 - 68 - (n.x + 84)) * u2;
+      const py2 = n.y + (cy - n.y) * u2;
+      ctx.fillStyle = '#1F7A4C';
+      ctx.beginPath(); ctx.arc(px2, py2, 3.3, 0, Math.PI * 2); ctx.fill();
+    });
+
+    // Left: H3 5 km Work Unit Hexagon
+    const pulse = 0.5 + 0.5 * Math.sin(t * 3);
+    drawHex(x1, cy, 42 + pulse * 4, 'rgba(205,82,61,0.08)', 'rgba(205,82,61,0.45)');
+    drawHex(x1, cy, 34, '#FFFFFF', '#CD523D');
+    ctx.font = '600 10px "Geist Mono", monospace';
+    ctx.fillStyle = '#CD523D';
+    ctx.textAlign = 'center';
+    ctx.fillText('5 KM HEX', x1, cy - 3);
+    ctx.fillStyle = '#1E1E1C';
+    ctx.fillText('WORK UNIT', x1, cy + 11);
+
+    // Middle: 3 Independent Citizen Nodes
+    nodes.forEach((n, i) => {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = i < 2 ? '#1F7A4C' : '#CFCBC2';
+      ctx.lineWidth = i < 2 ? 1.5 : 1.1;
+      ctx.fillRect(n.x - 84, n.y - 26, 168, 52);
+      ctx.strokeRect(n.x - 84, n.y - 26, 168, 52);
+      ctx.textAlign = 'left';
+      ctx.font = '600 10.5px "Geist Mono", monospace';
+      ctx.fillStyle = '#1E1E1C';
+      ctx.fillText(n.name, n.x - 72, n.y - 5);
+      ctx.font = '10px "Geist Mono", monospace';
+      ctx.fillStyle = i < 2 ? '#1F7A4C' : '#7F7F78';
+      ctx.fillText(n.status, n.x - 72, n.y + 13);
+    });
+
+    // Right: Quorum Lock & Public Pulse Index
+    ctx.fillStyle = '#1E1E1C';
+    ctx.strokeStyle = '#CD523D';
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(x3 - 68, cy - 48, 136, 96);
+    ctx.strokeRect(x3 - 68, cy - 48, 136, 96);
+    ctx.textAlign = 'center';
+    ctx.font = '600 10px "Geist Mono", monospace';
+    ctx.fillStyle = '#CD523D';
+    ctx.fillText('2-OF-3 QUORUM', x3, cy - 18);
+    ctx.font = '600 13px "Inter", sans-serif';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText('Pulse Index', x3, cy + 4);
+    ctx.font = '10px "Geist Mono", monospace';
+    ctx.fillStyle = '#52D198';
+    ctx.fillText('VERIFIED PUBLIC', x3, cy + 26);
+    ctx.textAlign = 'left';
+  };
+
+  raf = requestAnimationFrame(draw);
+  state.cleanups.push(() => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener('resize', resize);
+  });
+}
+
 async function mountNisarStage() {
   const mount = document.getElementById('nisar-stage');
   if (!mount) return;
@@ -1296,12 +1542,27 @@ function wire(path) {
     });
   }
 
+  const vReal = document.getElementById('btn-verify-real');
+  const vSeason = document.getElementById('btn-verify-season');
+  if (vReal && vSeason) {
+    const done = (msg, ok) => {
+      const d3 = document.getElementById('q-dot-3');
+      const st = document.getElementById('q-status');
+      if (d3) d3.className = 'q-dot ' + (ok ? 'on' : 'accent');
+      if (st) st.textContent = msg;
+    };
+    vReal.addEventListener('click', () => done('3 / 3 Consensus Reached · Published to Pulse Index (+1 Co-Discovery Credit)', true));
+    vSeason.addEventListener('click', () => done('Flagged for review · Held back from public alerts', false));
+  }
+
   if (path === '/') {
     startCitizenTelemetry();
     startHeroHud();
     startSpatialRadarLab();
   } else if (path === '/core') {
     startCorePipelineDiagram();
+  } else if (path === '/node') {
+    startNodePoolDiagram();
   } else if (path === '/mission') {
     mountNisarStage();
   }
