@@ -1,0 +1,19 @@
+[package]
+name = "opennisar-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "opennisar"
+path = "src/main.rs"
+
+[dependencies]
+opennisar-core = { path = "../opennisar-core" }
+anyhow.workspace = true
+chrono.workspace = true
+clap.workspace = true
+reqwest.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
