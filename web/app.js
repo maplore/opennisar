@@ -1,6 +1,18 @@
-import * as THREE from "three";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+let threeModulesPromise = null;
+function loadThree() {
+  if (!threeModulesPromise) {
+    threeModulesPromise = Promise.all([
+      import("three"),
+      import("three/addons/controls/OrbitControls.js"),
+      import("three/addons/loaders/GLTFLoader.js"),
+    ]).then(([THREE, oc, gltf]) => ({
+      THREE,
+      OrbitControls: oc.OrbitControls,
+      GLTFLoader: gltf.GLTFLoader,
+    }));
+  }
+  return threeModulesPromise;
+}
 
 const appEl = document.getElementById("app");
 const state = {
@@ -57,10 +69,18 @@ function fmtNum(n) {
   return typeof n === "number" ? n.toLocaleString("en-US") : "—";
 }
 
-function mount3DViewer(container, initialKey = "full") {
+async function mount3DViewer(container, initialKey = "full") {
   if (state.activeViewerDispose) {
     state.activeViewerDispose();
     state.activeViewerDispose = null;
+  }
+  container.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;font-family:var(--mono);font-size:12px;color:var(--muted);">Loading WebGL 3D spacecraft (nisar_v7_web.glb)...</div>`;
+  let THREE, OrbitControls, GLTFLoader;
+  try {
+    ({ THREE, OrbitControls, GLTFLoader } = await loadThree());
+  } catch (err) {
+    container.innerHTML = `<div style="display:flex;align-items:center;justify-content:center;height:100%;padding:24px;text-align:center;font-family:var(--mono);font-size:12px;color:var(--muted);">3D WebGL module unavailable (${err.message}).</div>`;
+    return { focusSubsystem: () => {} };
   }
   container.innerHTML = "";
   const w = container.clientWidth || 640;
@@ -485,14 +505,15 @@ function renderMission() {
 
   const canvasWrap = document.getElementById("mission-3d-canvas");
   const labelEl = document.getElementById("mission-3d-label");
-  const { focusSubsystem } = mount3DViewer(canvasWrap, "full");
+  let viewerApi = { focusSubsystem: () => {} };
+  mount3DViewer(canvasWrap, "full").then((api) => { viewerApi = api; });
   document.querySelectorAll("#subsystem-btns button").forEach((btn) => {
     btn.onclick = () => {
       document.querySelectorAll("#subsystem-btns button").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       const k = btn.dataset.sub;
       labelEl.textContent = SUBSYSTEM_CAMERAS[k].label;
-      focusSubsystem(k);
+      viewerApi.focusSubsystem(k);
     };
   });
 }
@@ -684,6 +705,8 @@ document.addEventListener("click", (e) => {
 window.addEventListener("popstate", () => renderRoute(window.location.pathname));
 
 (async () => {
+  // Render immediately so page is never blank, then refresh with live PostGIS telemetry
+  renderRoute(window.location.pathname);
   await hydrateData();
   renderRoute(window.location.pathname);
 })();
