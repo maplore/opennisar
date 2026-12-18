@@ -1,0 +1,14 @@
+id = "delhi_ncr"
+name = "Delhi NCR"
+description = "Urban subsidence (Bijwasan, Faridabad, Ghaziabad) and L-band vs S-band cross-band test site"
+bbox = [76.84, 28.35, 77.56, 28.88]
+bands = ["L", "S"]
+layers = ["displacement", "coherence", "offsets", "backscatter", "soil_moisture"]
+primary_tracks = [106, 55]
+min_pairs_for_velocity = 4
+
+[reference]
+name = "Delhi Ridge Quartzite Outcrop (stable bedrock)"
+lon = 77.185
+lat = 28.635
+radius_m = 1500.0

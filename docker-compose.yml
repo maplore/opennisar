@@ -1,0 +1,55 @@
+name: studio-nisar
+
+services:
+  studio-nisar-db:
+    image: postgis/postgis:17-3.5
+    container_name: studio-nisar-db
+    restart: unless-stopped
+    env_file:
+      - /srv/studio-nisar/.env
+    volumes:
+      - /srv/studio-nisar/pgdata:/var/lib/postgresql/data
+      - /srv/studio-nisar/repo/migrations:/docker-entrypoint-initdb.d:ro
+    networks:
+      - studio-nisar-net
+    cpus: "4.0"
+    mem_limit: 8g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U opennisar -d opennisar"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  studio-nisar:
+    build:
+      context: /srv/studio-nisar/repo
+      dockerfile: Dockerfile
+    image: studio-nisar:latest
+    container_name: studio-nisar
+    restart: unless-stopped
+    depends_on:
+      studio-nisar-db:
+        condition: service_healthy
+    env_file:
+      - /srv/studio-nisar/.env
+    environment:
+      - CARGO_TARGET_DIR=/target
+      - OPENNISAR_DATA_DIR=/data
+      - OPENNISAR_SCRATCH_DIR=/scratch
+      - GDAL_DISABLE_READDIR_ON_OPEN=EMPTY_DIR
+      - CPL_VSIL_CURL_USE_S3_REDIRECT=YES
+      - GDAL_HTTP_MERGE_CONSECUTIVE_RANGES=YES
+    volumes:
+      - /srv/studio-nisar/repo:/workspace
+      - /srv/studio-nisar/data:/data
+      - /srv/studio-nisar/scratch:/scratch
+      - /srv/studio-nisar/target:/target
+    networks:
+      - studio-nisar-net
+    cpus: "8.0"
+    mem_limit: 20g
+
+networks:
+  studio-nisar-net:
+    name: studio-nisar-net
+    driver: bridge

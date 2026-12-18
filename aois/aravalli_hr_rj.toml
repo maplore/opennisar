@@ -1,0 +1,14 @@
+id = "aravalli_hr_rj"
+name = "Aravalli Belt (Haryana–Rajasthan Border)"
+description = "Surface disturbance from quarrying — 20 m coherence drop confirmed by GCOV backscatter change"
+bbox = [76.60, 27.95, 77.25, 28.45]
+bands = ["L", "S"]
+layers = ["coherence", "backscatter", "displacement"]
+primary_tracks = [106, 156]
+min_pairs_for_velocity = 4
+
+[reference]
+name = "Stable Aravalli Ridge Crest"
+lon = 76.95
+lat = 28.28
+radius_m = 1500.0

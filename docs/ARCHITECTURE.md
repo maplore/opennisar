@@ -1,23 +1,24 @@
 # OpenNISAR — Master Architecture, Product & Execution Blueprint
 
-## 1. Setup & Phase 0 Recon Status (All on BB — Zero Files on Mac)
+## 1. Setup & Phase 0 Recon Status (All on `studio-01` — Zero Files on Mac)
 
-- **Private GitHub Repo:** `https://github.com/maplore/opennisar` (`isPrivate: true`), cloned to `/mnt/block/opennisar/repo` on BB (`bb-seraph`). All runtime storage lives under `/mnt/block/opennisar/{data,scratch,target}` — zero project or `.h5` files on Mac.
-- **Host Budget (`bb-seraph`, Netcup VPS, CPU-only):** `8` vCPU (`x86_64`), `15 GiB` RAM (`~6.8 GiB` available), `123 GiB` free on `/mnt/block`, `87 GiB` free on `/`.
-- **Database:** Existing `postgresql@17-main` (`PostgreSQL 17.9`) with **PostGIS `3.6.4`** available -> dedicated `opennisar` database with `postgis` and **H3 hexagonal indexing** so native-grid layers meet cleanly at both polygon and H3-hex levels.
-- **Credentials:** `EARTHDATA_TOKEN` stored at `/mnt/block/opennisar/.env` (`chmod 600`, outside the repo). Verified JWT claims: `uid=spxlabs`, `valid=True` (**59.0 days remaining**). Startup checks fail loudly on missing/expired tokens and never log or commit secrets.
+- **Private GitHub Repo:** `https://github.com/maplore/opennisar` (`isPrivate: true`), cloned to `/srv/studio-nisar/repo` on `studio-01`. Zero project or `.h5` files on Mac; zero NISAR storage/compute on BB (parent `maplore.in` linkage only).
+- **Isolated Container Stack (`studio-nisar`):**
+  - `studio-nisar` (Debian 13 + Rust `1.100.1` + `libhdf5-310` + `libgdal 3.10.3` + `gdal-bin` + Python plotting tools), capped at `8 vCPU / 20 GiB RAM`.
+  - `studio-nisar-db` (`postgis/postgis:17-3.5`), capped at `4 vCPU / 8 GiB RAM`, private bridge `studio-nisar-net`, zero exposed host ports.
+  - Host capacity on `studio-01`: `16 vCPU` AMD EPYC-Rome, `62 GiB` RAM, `956 GiB` free NVMe.
+- **Credentials:** `EARTHDATA_TOKEN` stored at `/srv/studio-nisar/.env` (`chmod 600`, outside repo). Verified JWT: `uid=spxlabs`, `valid=True` (59.0 days remaining). Startup checks fail loudly on missing/expired tokens and never log or commit secrets.
 - **Live Auth & Egress Recon (18 Dec 2026):**
-  - NASA CMR authenticated search: `HTTP 200` (working).
-  - ASF CloudFront `HEAD` with Bearer token: `HTTP 303 -> d1mv8zhcvry6x4.cloudfront.net -> HTTP 200` (confirmed granule sizes: `SME2` = `148.9 MB`, `GOFF` = `1,113.6 MB`, `GUNW` = `2,340.4 MB`).
-  - ASF `GET` egress (`nisar.asf.earthdatacloud.nasa.gov`): returned transient upstream `HTTP 502 {"message": "Internal server error"}` on `GET /NISAR/...` and `GET /s3credentials` during recon -> Phase 1 ingest builds exponential-backoff retry on `502/503/504`, loud `401/403` token-expiry failure, and automatic `GOFF`/`SME2` layout verification on first successful `GET`.
-  - **Redirect handling catch:** ASF `303` redirects to signed `cloudfront.net` URLs. Naive clients that forward `Authorization: Bearer` across the CDN hop fail with `403/502`. The Rust `reqwest` + GDAL `/vsicurl/` adapter resolves the signed CloudFront URL cleanly, strips `Authorization` on the CDN hop, and falls back automatically to download → HDF5 subset → delete if remote chunk reads are slower than direct CloudFront throughput.
-- **Locked Pilot AOIs (6 total):**
+  - NASA CMR authenticated search: `HTTP 200`.
+  - ASF CloudFront `HEAD` with Bearer token: `HTTP 303 -> d1mv8zhcvry6x4.cloudfront.net -> HTTP 200` (`SME2` = `148.9 MB`, `GOFF` = `1,113.6 MB`, `GUNW` = `2,340.4 MB`).
+  - ASF `GET` egress (`nisar.asf.earthdatacloud.nasa.gov`): returned transient `HTTP 502` on `GET /NISAR/...` and `GET /s3credentials` -> Phase 1 ingest implements exponential-backoff retry on `502/503/504`, loud `401/403` token failure, `Authorization` stripping across `303` CDN redirects, and automatic `GOFF`/`SME2` layout verification on first `GET` recovery.
+- **Locked Pilot AOIs (6 total, pure config in `aois/*.toml`):**
   1. **Mexico City** (`GUNW`: 109, `GCOV`: 116, `SME2`: 115) — subsidence > 2 cm/month check.
   2. **Delhi NCR** (`GUNW`: 123, `GOFF`: 33, `GCOV`: 145, `SME2`: 183) — urban subsidence + L/S cross-band test.
   3. **Joshimath–Badrinath** (`GUNW`: 100, `GOFF`: 104, `GCOV`: 113, `SME2`: 143) — steep-terrain stress test.
   4. **Aravalli Belt (HR–RJ)** (`GUNW`: 124, `GCOV`: 145, `SME2`: 173) — quarrying coherence + backscatter confirmation.
-  5. **Northern Venezuela (24 Jun 2026 quakes)** (`GUNW`: 203 incl. confirmed pre-event + coseismic Asc & Desc pairs; `GOFF`: 0 -> uses `GUNW` blended pixel offsets).
-  6. **Assam / Brahmaputra Monsoon Floods (Jun–Aug 2026)** (`GCOV`: 74, `GUNW`: 66, `GOFF`: 54, `SME2`: 135) — validates both open-water darkening and L-band flooded-vegetation brightening + S-band overlap.
+  5. **Northern Venezuela (24 Jun 2026 quakes)** (`GUNW`: 203 incl. pre-event + coseismic Asc & Desc pairs; `GOFF`: 0 -> uses `GUNW` blended offsets).
+  6. **Assam / Brahmaputra Monsoon Floods (Jun–Aug 2026)** (`GCOV`: 74, `GUNW`: 66, `GOFF`: 54, `SME2`: 135) — open-water darkening + L-band flooded-vegetation brightening + S-band overlap.
 
 ---
 
@@ -50,23 +51,25 @@
 - **Researcher & Journalist (`$49–$99/mo` or academic grant):** Hosted Pro MCP + API, up to 10 custom AOIs, Parquet/GeoJSON/COG time-series exports, citation packs, 6-hour UR disaster briefings.
 - **B2B — Insurance, Infrastructure & Agri (`$499–$1,500/mo`):** Up to 100 monitored corridors/polygons, automated webhook/email alerts (subsidence thresholds, persistence-verified surface disturbance, flood extent), dual-band L+S verification, commercial redistribution rights.
 - **Government & Disaster Agencies (Custom Annual SLA):** Unlimited national/state AOIs, dedicated Event Mode (USGS PAGER orange/red -> 6-hour UR archive -> PR supersession), Bhoonidhi S-band integration, sovereign on-prem Rust + PostGIS deployment.
-- **GTM Wedge (First 1,000 Nodes):** University & space-tech campus Biome Guild leaderboards (India + global engineering/earth-science labs running idle overnight compute) + open-source/MCP developer community plugging verified Planetary Pulse alerts into civic-tech and newsroom tools.
+- **GTM Wedge (First 1,000 Nodes):** University & space-tech campus Biome Guild leaderboards + open-source/MCP developer community plugging verified Planetary Pulse alerts into civic-tech and newsroom tools.
 
 ---
 
-## 3. Technical Architecture & Strict Build Sequence (`/mnt/block/opennisar/` on BB)
+## 3. Technical Architecture & Strict 3-Stage Build Sequence (`/srv/studio-nisar/` on `studio-01`)
 
 ```text
-/mnt/block/opennisar/
-├── .env                          # chmod 600, outside repo (EARTHDATA_TOKEN, PG_DSN)
+/srv/studio-nisar/
+├── .env                          # chmod 600, outside repo (EARTHDATA_TOKEN, POSTGRES_*, DATABASE_URL)
 ├── data/                         # Native-grid AOI subsets (COG/Zarr) + H3 Work Units
 ├── scratch/                      # Ephemeral download -> subset -> immediate delete
 ├── target/                       # Cargo build artifacts (never on Mac)
+├── pgdata/                       # PostgreSQL 17 + PostGIS 3.5 persistent store
 └── repo/                         # Git clone of private maplore/opennisar
+    ├── Dockerfile                # studio-nisar container (Debian 13 + Rust + GDAL + HDF5)
+    ├── docker-compose.yml        # Isolated studio-nisar + studio-nisar-db stack
     ├── Cargo.toml                # Workspace: opennisar-core, opennisar-cli, opennisar-coordinator, opennisar-mcp
-    ├── migrations/               # PostgreSQL 17 + PostGIS 3.6.4 + H3 schema (database: opennisar)
-    ├── aois/                     # Pure config (TOML + GeoJSON): Mexico City, Delhi NCR,
-    │                             #   Joshimath-Badrinath, Aravalli, Venezuela 2026-06-24, Assam Flood 2026
+    ├── migrations/               # PostgreSQL 17 + PostGIS + H3 schema
+    ├── aois/                     # Pure config (TOML): 6 pilot AOIs
     ├── crates/
     │   ├── opennisar-core/       # SourceAdapter (ASF + Bhoonidhi/drop-folder), catalog, subsetter,
     │   │                         #   5 scientific layer modules, USGS event mode, PostGIS + H3 zonal stats
@@ -80,7 +83,7 @@
 
 ### Disciplined 3-Stage Build Sequence (Science Gates Before Network/UI)
 1. **Stage A — Scientific Pipeline Core & 5 Layers (Phases 1–8, NO frontend):**
-   - **Phase 1 (Core):** PG17 + PostGIS + H3 schema (`opennisar` DB on `postgresql@17-main`), `SourceAdapter` trait + ASF/CMR implementation, filename/maturity/CRID parser, token expiry check, windowed HTTPS / download-subset-delete engine, native-grid COG/Zarr storage, 6 pilot AOI TOML+GeoJSON configs, PostGIS zonal stats, full provenance.
+   - **Phase 1 (Core):** PG17 + PostGIS + H3 schema, `SourceAdapter` trait + ASF/CMR implementation, filename/maturity/CRID parser, token expiry check, windowed HTTPS / download-subset-delete engine, native-grid COG/Zarr storage, 6 pilot AOI configs, PostGIS zonal stats, full provenance.
    - **Phase 2 (Displacement):** `GUNW` iono/tropo/tide corrections (toggleable), masks, fixed reference region, sequential chain sum with whole-cycle jump & gap flags (never silent interpolation), Asc/Desc V/E-W decomposition, velocity + uncertainty with min-pair gate.
    - **Phase 3 (Coherence Change):** 20 m coherence history, baseline + seasonal term, 2-pair persistence or backscatter confirmation, confidence score.
    - **Phase 4 (Pixel Offsets):** `GOFF` + `GUNW` blended offsets, SNR/outlier/median filter, metadata spacing conversion, phase cross-check.

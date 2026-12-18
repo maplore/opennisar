@@ -1,0 +1,14 @@
+id = "mexico_city"
+name = "Mexico City Basin"
+description = "Displacement acceptance check — known basin subsidence exceeding 2 cm/month"
+bbox = [-99.36, 19.20, -98.88, 19.60]
+bands = ["L"]
+layers = ["displacement", "coherence", "backscatter", "soil_moisture"]
+primary_tracks = [113, 19]
+min_pairs_for_velocity = 4
+
+[reference]
+name = "Sierra de Guadalupe / Western Basalt Foothills (stable bedrock)"
+lon = -99.26
+lat = 19.34
+radius_m = 1500.0

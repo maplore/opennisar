@@ -1,0 +1,16 @@
+id = "venezuela_20260624"
+name = "Northern Venezuela (24 June 2026 Earthquakes)"
+description = "Coseismic phase and GUNW blended pixel offsets (reported shifts ~60 cm), with confirmed pre-event Asc & Desc pairs"
+bbox = [-64.80, 9.80, -61.80, 11.10]
+bands = ["L"]
+layers = ["displacement", "offsets", "coherence"]
+primary_tracks = [25, 61, 97]
+date_start = "2026-05-20"
+date_end = "2026-07-25"
+min_pairs_for_velocity = 999
+
+[reference]
+name = "Far-Field Stable Coastal Reference"
+lon = -64.60
+lat = 10.10
+radius_m = 2500.0

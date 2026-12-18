@@ -1,0 +1,16 @@
+id = "assam_flood_2026"
+name = "Assam / Brahmaputra Monsoon Floods (2026)"
+description = "Backscatter validation — open-water darkening and L-band flooded-vegetation brightening vs NRSC Bhuvan flood extent"
+bbox = [91.40, 26.00, 92.80, 26.90]
+bands = ["L", "S"]
+layers = ["backscatter", "coherence", "soil_moisture"]
+primary_tracks = [40, 163]
+date_start = "2026-06-15"
+date_end = "2026-09-15"
+min_pairs_for_velocity = 999
+
+[reference]
+name = "Guwahati Granite Hill Outcrop"
+lon = 91.74
+lat = 26.15
+radius_m = 1500.0

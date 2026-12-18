@@ -1,0 +1,14 @@
+id = "joshimath_badrinath"
+name = "Joshimath to Badrinath Corridor"
+description = "Steep Himalayan terrain stress test — displacement, layover/shadow valid pixel share, and GOFF offsets"
+bbox = [79.38, 30.45, 79.68, 30.80]
+bands = ["L", "S"]
+layers = ["displacement", "coherence", "offsets", "backscatter"]
+primary_tracks = [55, 106]
+min_pairs_for_velocity = 4
+
+[reference]
+name = "Upper Alaknanda Valley Rock Bench"
+lon = 79.48
+lat = 30.52
+radius_m = 1000.0
