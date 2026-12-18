@@ -254,9 +254,9 @@ function renderHome() {
       <section class="sec">
         <div class="sec-head">
           <div>
-            <div class="kicker"><b>03 /</b> DUAL-BAND RADAR LAB</div>
+            <div class="kicker"><b>03 /</b> DUAL-BAND SPATIAL LAB</div>
             <h2>How L-band &amp; S-band see through clouds.</h2>
-            <p class="lead">Switch terrain below to watch live radar beams interact with Earth, alongside our rotatable 3D ASCII spacecraft.</p>
+            <p class="lead">Switch terrain below — move your cursor to tilt the 3D isometric radar volume in real time.</p>
           </div>
           <div class="btn-row" id="radar-scene-tabs">
             <button class="pill sm ${state.radarScene === 'forest' ? 'active' : ''}" data-rscene="forest">Forest</button>
@@ -266,21 +266,27 @@ function renderHome() {
           </div>
         </div>
 
-        <div class="lab-split">
-          <div class="ascii-box">
-            <pre id="live-radar-ascii"></pre>
+        <div class="spatial-lab">
+          <div class="spatial-canvas-wrap">
+            <canvas id="radar-spatial"></canvas>
           </div>
-
-          <div class="stage-box">
-            <div class="stage-top">
-              <span>NISAR 12m · 3D</span>
-              <div class="btn-row" style="gap:6px;">
-                <button class="pill sm ${state.stageMode === 'ascii' ? 'active' : ''}" data-mode="ascii">ASCII</button>
-                <button class="pill sm ${state.stageMode === 'solid' ? 'active' : ''}" data-mode="solid">Solid</button>
-                <button class="pill sm" id="toggle-pause">${state.paused ? 'Play' : 'Pause'}</button>
-              </div>
+          <div class="spatial-foot">
+            <div class="sf-cell">
+              <div class="sf-lbl">ACTIVE PHENOMENON</div>
+              <div class="sf-val accent" id="sf-mode">BIOSPHERE · CANOPY PENETRATION</div>
             </div>
-            <div class="stage-view" id="nisar-stage"></div>
+            <div class="sf-cell">
+              <div class="sf-lbl">L-BAND (24 CM)</div>
+              <div class="sf-val" id="sf-lband">-7.4 dB · Reaches soil</div>
+            </div>
+            <div class="sf-cell">
+              <div class="sf-lbl">S-BAND (9 CM)</div>
+              <div class="sf-val" id="sf-sband">-11.8 dB · Top canopy</div>
+            </div>
+            <div class="sf-cell">
+              <div class="sf-lbl">MEASURED SIGNAL</div>
+              <div class="sf-val accent" id="sf-sig">0% cloud loss · 240 km swath</div>
+            </div>
           </div>
         </div>
       </section>
@@ -730,65 +736,278 @@ function startHeroHud() {
   });
 }
 
-function startRadarAsciiInfographic() {
-  const el = document.getElementById('live-radar-ascii');
-  if (!el) return;
-  let tick = 0;
+// 60fps Full-Width Interactive 3D Isometric Spatial Radar Lab
+function startSpatialRadarLab() {
+  const canvas = document.getElementById('radar-spatial');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let w = 0, h = 0, mx = 0, my = 0, tmx = 0, tmy = 0;
 
-  const SCENES = {
-    forest: {
-      tag: 'BIOSPHERE · PENETRATES DENSE CANOPY',
-      lRow: '  ▲▲  ▲▲  ▲▲  ▲▲  ▲▲  ▲▲  ┃ L-BAND (24cm): trunks & soil',
-      gRow: '▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ┃ S-BAND (9cm) : top canopy',
-      lDb: '-7.4 dB', sDb: '-11.8 dB', phase: 'Δ 0.8 mm'
-    },
-    flood: {
-      tag: 'HYDROLOGY · OPEN WATER + FLOODED CROPS',
-      lRow: '  ≈≈≈≈≈≈≈≈  ┃┃┃┃┃┃┃┃┃┃┃┃  ┃ OPEN WATER   : dark (-2.5 dB)',
-      gRow: '░░≈≈≈≈≈≈≈≈░░▓▓▓▓▓▓▓▓▓▓▓▓▓ ┃ FLOODED VEG  : bright (+3.1 dB)',
-      lDb: '+3.1 dB', sDb: '-14.2 dB', phase: '6.9% / 9.0%'
-    },
-    city: {
-      tag: 'URBAN SUBSIDENCE · MILLIMETER MOTION',
-      lRow: '  ▄█▄ ██▄ ▄██▄ █▄  ▄█▄    ┃ COHERENCE    : 0.88 stable',
-      gRow: '▓▓▓▓▓▼▼▼▼▼▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ┃ SUBSIDENCE   : -15.4 mm / 12d',
-      lDb: '-4.1 dB', sDb: '-3.8 dB', phase: '-15.4 mm'
-    },
-    quake: {
-      tag: 'TECTONICS · COSEISMIC FAULT RUPTURE',
-      lRow: '  ───────╱  ╲──────────   ┃ PHASE + OFFSETS verified',
-      gRow: '▓▓▓▓▓▓▓▓╱ ◄► ╲▓▓▓▓▓▓▓▓▓▓▓ ┃ PEAK SHIFT   : > 26 cm',
-      lDb: '-6.0 dB', sDb: '-8.2 dB', phase: '+150 / -112 mm'
+  const META = {
+    forest: { mode: 'BIOSPHERE · CANOPY PENETRATION', l: '-7.4 dB · Reaches trunks & soil', s: '-11.8 dB · Reads leaf canopy', sig: '0% cloud loss · Biomass' },
+    flood: { mode: 'HYDROLOGY · OPEN WATER + FLOODED CROPS', l: '+3.1 dB · Double-bounce veg', s: '-14.2 dB · Smooth water dark', sig: '6.9% water · 9.0% flooded veg' },
+    city: { mode: 'URBAN SUBSIDENCE · MILLIMETER BOWL', l: '-4.1 dB · 0.88 coherence', s: '-3.8 dB · 2.5× phase gain', sig: '-15.4 mm / 12 days' },
+    quake: { mode: 'TECTONICS · COSEISMIC FAULT RUPTURE', l: '-6.0 dB · Phase + offsets', s: '-8.2 dB · Fine fault trace', sig: '+150 / -112 mm (>26 cm)' }
+  };
+
+  const syncMeta = () => {
+    const m = META[state.radarScene] || META.forest;
+    const e1 = document.getElementById('sf-mode');
+    const e2 = document.getElementById('sf-lband');
+    const e3 = document.getElementById('sf-sband');
+    const e4 = document.getElementById('sf-sig');
+    if (e1) e1.textContent = m.mode;
+    if (e2) e2.textContent = m.l;
+    if (e3) e3.textContent = m.s;
+    if (e4) e4.textContent = m.sig;
+  };
+  syncMeta();
+
+  const resize = () => {
+    const r = canvas.getBoundingClientRect();
+    w = r.width || 960;
+    h = r.height || 420;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const onMove = e => {
+    const r = canvas.getBoundingClientRect();
+    tmx = ((e.clientX - r.left) / (r.width || 1) - 0.5) * 2;
+    tmy = ((e.clientY - r.top) / (r.height || 1) - 0.5) * 2;
+  };
+  canvas.addEventListener('mousemove', onMove, { passive: true });
+
+  const cols = 16, rows = 12;
+  const t0 = performance.now();
+  let raf = 0;
+
+  const draw = now => {
+    raf = requestAnimationFrame(draw);
+    const t = (now - t0) * 0.001;
+    mx += (tmx - mx) * 0.06;
+    my += (tmy - my) * 0.06;
+    syncMeta();
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Isometric 3D projection with subtle mouse tilt
+    const ox = w * 0.5;
+    const oy = h * 0.64;
+    const scale = Math.min(w * 0.032, 31);
+    const yaw = 0.72 + mx * 0.14;
+    const pitch = 0.46 + my * 0.08;
+    const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+
+    const proj = (gx, gy, gz) => {
+      const rx = gx * cosY - gy * sinY;
+      const ry = gx * sinY + gy * cosY;
+      return [ox + rx * scale, oy + ry * scale * pitch - gz * scale * 0.92];
+    };
+
+    const scene = state.radarScene;
+    const scanU = ((t * 0.36) % 1) * (cols - 1) - (cols - 1) / 2;
+
+    // Height function per terrain mode
+    const heightAt = (ix, iy) => {
+      const gx = ix - (cols - 1) / 2;
+      const gy = iy - (rows - 1) / 2;
+      if (scene === 'forest') return 0.4 * Math.sin(gx * 0.45) * Math.cos(gy * 0.45);
+      if (scene === 'flood') {
+        const river = Math.exp(-Math.pow((gy - Math.sin(gx * 0.4) * 1.4) * 0.65, 2));
+        return -0.75 * river + 0.12 * Math.sin(t * 2.4 + gx) * river;
+      }
+      if (scene === 'city') {
+        const d2 = gx * gx * 0.08 + gy * gy * 0.12;
+        return -1.25 * Math.exp(-d2) * (0.85 + 0.15 * Math.sin(t * 1.8));
+      }
+      // quake: sharp diagonal fault step
+      const side = (gx * 0.7 + gy * 0.9) > 0 ? 1 : -1;
+      return side * (0.65 + 0.18 * Math.sin(t * 2.1));
+    };
+
+    // 1. Draw isometric 3D terrain mesh
+    const pts = [];
+    for (let iy = 0; iy < rows; iy++) {
+      pts[iy] = [];
+      for (let ix = 0; ix < cols; ix++) {
+        const gx = ix - (cols - 1) / 2;
+        const gy = iy - (rows - 1) / 2;
+        const gz = heightAt(ix, iy);
+        pts[iy][ix] = { p: proj(gx, gy, gz), gx, gy, gz };
+      }
     }
+
+    for (let iy = 0; iy < rows; iy++) {
+      for (let ix = 0; ix < cols; ix++) {
+        const cur = pts[iy][ix];
+        const inSwath = Math.abs(cur.gx - scanU) < 1.35;
+        if (ix + 1 < cols) {
+          const nxt = pts[iy][ix + 1];
+          ctx.strokeStyle = inSwath ? 'rgba(205, 82, 61, 0.78)' : 'rgba(37, 37, 35, 0.24)';
+          ctx.lineWidth = inSwath ? 1.35 : 0.85;
+          ctx.beginPath();
+          ctx.moveTo(cur.p[0], cur.p[1]);
+          ctx.lineTo(nxt.p[0], nxt.p[1]);
+          ctx.stroke();
+        }
+        if (iy + 1 < rows) {
+          const dwn = pts[iy + 1][ix];
+          ctx.strokeStyle = inSwath ? 'rgba(205, 82, 61, 0.78)' : 'rgba(37, 37, 35, 0.24)';
+          ctx.lineWidth = inSwath ? 1.35 : 0.85;
+          ctx.beginPath();
+          ctx.moveTo(cur.p[0], cur.p[1]);
+          ctx.lineTo(dwn.p[0], dwn.p[1]);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 2. Mode-specific 3D dimensional features on the terrain
+    if (scene === 'forest') {
+      for (let iy = 1; iy < rows - 1; iy += 2) {
+        for (let ix = 1; ix < cols - 1; ix += 2) {
+          const c = pts[iy][ix];
+          const top = proj(c.gx, c.gy, c.gz + 1.15);
+          const inSwath = Math.abs(c.gx - scanU) < 1.6;
+          ctx.strokeStyle = inSwath ? '#CD523D' : 'rgba(37,37,35,0.52)';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.moveTo(c.p[0], c.p[1]);
+          ctx.lineTo(top[0], top[1]);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(top[0], top[1], 4.2, 0, Math.PI * 2);
+          ctx.fillStyle = inSwath ? 'rgba(205,82,61,0.22)' : 'rgba(37,37,35,0.08)';
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    } else if (scene === 'city') {
+      // Extruded isometric city blocks + concentric subsidence rings
+      for (let iy = 3; iy < rows - 3; iy += 2) {
+        for (let ix = 4; ix < cols - 4; ix += 2) {
+          const c = pts[iy][ix];
+          const bh = 0.75 + ((ix * 7 + iy * 3) % 4) * 0.28;
+          const b0 = c.p;
+          const b1 = proj(c.gx, c.gy, c.gz + bh);
+          ctx.strokeStyle = 'rgba(37,37,35,0.58)';
+          ctx.lineWidth = 1.2;
+          ctx.strokeRect(b1[0] - 6, b1[1], 12, b0[1] - b1[1]);
+        }
+      }
+      const center = proj(0, 0, -1.1);
+      for (let r = 1; r <= 3; r++) {
+        const rr = ((t * 18 + r * 26) % 78);
+        ctx.strokeStyle = `rgba(205,82,61,${(1 - rr / 78) * 0.75})`;
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.ellipse(center[0], center[1], rr * 1.4, rr * 0.65, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (scene === 'flood') {
+      // Double-bounce vertical stems glowing vermilion on banks
+      for (let ix = 1; ix < cols - 1; ix += 2) {
+        const c = pts[Math.floor(rows / 2) + 2][ix];
+        const top = proj(c.gx, c.gy, c.gz + 0.9);
+        ctx.strokeStyle = '#CD523D';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(c.p[0], c.p[1]);
+        ctx.lineTo(top[0], top[1]);
+        ctx.stroke();
+      }
+    } else if (scene === 'quake') {
+      // Glowing diagonal fault rupture line + opposing slip arrows
+      const f1 = proj(-5.5, 4.3, 0.2);
+      const f2 = proj(5.5, -4.3, 0.2);
+      ctx.strokeStyle = '#CD523D';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(f1[0], f1[1]);
+      ctx.lineTo(f2[0], f2[1]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 3. Semi-transparent 3D cloud deck layer at z = 3.2 (radar passes right through!)
+    const c1 = proj(-6.5, -4.5, 3.3);
+    const c2 = proj(6.5, -4.5, 3.3);
+    const c3 = proj(6.5, 4.5, 3.3);
+    const c4 = proj(-6.5, 4.5, 3.3);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+    ctx.strokeStyle = 'rgba(37, 37, 35, 0.14)';
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.moveTo(c1[0], c1[1]); ctx.lineTo(c2[0], c2[1]); ctx.lineTo(c3[0], c3[1]); ctx.lineTo(c4[0], c4[1]);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // 4. Overhead NISAR Satellite + Sweeping 3D Radar Swath Cone
+    const sat = proj(scanU, -1.2, 6.2);
+    const swL = proj(scanU - 1.3, -5.0, 0);
+    const swR = proj(scanU + 1.3, 5.0, 0);
+
+    const coneGrad = ctx.createLinearGradient(sat[0], sat[1], (swL[0] + swR[0]) / 2, (swL[1] + swR[1]) / 2);
+    coneGrad.addColorStop(0, 'rgba(205, 82, 61, 0.26)');
+    coneGrad.addColorStop(1, 'rgba(205, 82, 61, 0.03)');
+    ctx.fillStyle = coneGrad;
+    ctx.beginPath();
+    ctx.moveTo(sat[0], sat[1]);
+    ctx.lineTo(swL[0], swL[1]);
+    ctx.lineTo(swR[0], swR[1]);
+    ctx.closePath();
+    ctx.fill();
+
+    // Animated descending L-band & S-band beam rays
+    ctx.strokeStyle = 'rgba(205, 82, 61, 0.82)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(sat[0], sat[1]); ctx.lineTo(swL[0], swL[1]);
+    ctx.moveTo(sat[0], sat[1]); ctx.lineTo(swR[0], swR[1]);
+    ctx.stroke();
+
+    // Crisp geometric NISAR satellite icon (solar wings + 12m drum reflector)
+    ctx.strokeStyle = '#1E1E1C';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.lineWidth = 1.5;
+    // Solar wings
+    ctx.beginPath();
+    ctx.moveTo(sat[0] - 28, sat[1]); ctx.lineTo(sat[0] + 28, sat[1]);
+    ctx.stroke();
+    // 12m drum reflector ellipse
+    ctx.strokeStyle = '#CD523D';
+    ctx.beginPath();
+    ctx.ellipse(sat[0], sat[1] - 11, 13, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    // Boom + bus
+    ctx.fillStyle = '#1E1E1C';
+    ctx.fillRect(sat[0] - 4, sat[1] - 4, 8, 8);
+
+    // 5. Crisp floating HUD labels
+    ctx.font = '600 10.5px "Geist Mono", monospace';
+    ctx.fillStyle = '#CD523D';
+    ctx.fillText('◈ NISAR · 747 KM ORBIT', sat[0] + 34, sat[1] - 4);
+    ctx.font = '10px "Geist Mono", monospace';
+    ctx.fillStyle = 'rgba(37, 37, 35, 0.55)';
+    ctx.fillText('CLOUD LAYER (10 KM · 0% ATTENUATION)', c4[0] + 8, c4[1] - 6);
+    ctx.fillText('DRAG / MOVE CURSOR TO TILT 3D VOLUME', 18, 24);
   };
 
-  const render = () => {
-    const sc = SCENES[state.radarScene] || SCENES.forest;
-    const x = 4 + (tick % 20);
-    const pad = ' '.repeat(x);
-    const p = tick % 4;
-    const p1 = p === 0 ? '╲   │   ╱' : p === 1 ? ' ╲  │  ╱ ' : p === 2 ? '  ╲ ▼ ╱  ' : '   ╲│╱   ';
-    const p2 = p === 1 ? '  ╲ ▼ ╱  ' : p === 2 ? ' ╲  ▲  ╱ ' : p === 3 ? '╲   │   ╱' : '  · │ ·  ';
-    const scanIdx = tick % 24;
-    const swath = Array.from({ length: 24 }, (_, i) => (i === scanIdx ? '█' : i < scanIdx ? '▓' : '░')).join('');
-    const echo = Array.from({ length: 12 }, (_, i) => '▁▂▃▄▅▆▇█'[Math.min(7, Math.round((Math.sin((tick + i) * 0.65) + 1) * 3.5))]).join('');
-
-    el.innerHTML =
-`<span class="ac-dim">MODE       </span><span class="ac-red">${sc.tag}</span>
-<span class="ac-dim">──────────────────────────────────────────────────────────────</span>
-<span class="ac-dim">ORBIT 747k </span>${pad}<span class="ac-red">[===]═(◈ NISAR)═[===]</span>
-<span class="ac-dim">BEAM  L+S  </span>${pad}      <span class="ac-red">${p1}</span>
-<span class="ac-dim">CLOUD 10km </span>  ░░░░░░░░░${pad.slice(0, 5)}<span class="ac-red">${p2}</span>░░░░░░  <span class="ac-ok">[0% LOSS]</span>
-<span class="ac-dim">CANOPY 30m </span>${sc.lRow}
-<span class="ac-dim">GROUND  0m </span>${sc.gRow}
-<span class="ac-dim">──────────────────────────────────────────────────────────────</span>
-<span class="ac-dim">SWATH 240k </span>[<span class="ac-red">${swath}</span>] ECHO <span class="ac-red">${echo}</span>
-<span class="ac-dim">SIGNAL     </span>L-BAND <span class="ac-ok">${sc.lDb}</span> · S-BAND ${sc.sDb} · <span class="ac-red">${sc.phase}</span>`;
-    tick++;
-  };
-  render();
-  const id = setInterval(render, 190);
-  state.cleanups.push(() => clearInterval(id));
+  raf = requestAnimationFrame(draw);
+  state.cleanups.push(() => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener('resize', resize);
+    canvas.removeEventListener('mousemove', onMove);
+  });
 }
 
 async function mountNisarStage() {
@@ -925,8 +1144,7 @@ function wire(path) {
   if (path === '/') {
     startCitizenTelemetry();
     startHeroHud();
-    startRadarAsciiInfographic();
-    mountNisarStage();
+    startSpatialRadarLab();
   } else if (path === '/mission') {
     mountNisarStage();
   }
