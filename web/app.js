@@ -1,103 +1,118 @@
-// OpenNISAR — gadgets.muse.ai inspired Swiss-ASCII Editorial, CAD Micrographics & Live 3D Engine
+// OpenNISAR — Cohesive IMAX Hero + Swiss Editorial & Live 3D ASCII Observatory
 
-const CAD = {
-  motion: `<svg viewBox="0 0 160 64" fill="none" stroke="#252523" stroke-width="1.3"><ellipse cx="80" cy="34" rx="58" ry="20" opacity="0.28"/><ellipse cx="80" cy="34" rx="38" ry="13" opacity="0.55"/><ellipse cx="80" cy="34" rx="18" ry="6" stroke="#CD523D" stroke-width="1.6"/><path d="M80 10v20m0 0-4-4m4 4 4-4" stroke="#CD523D" stroke-width="1.6"/></svg>`,
-  change: `<svg viewBox="0 0 160 64" fill="none" stroke="#252523" stroke-width="1.2"><rect x="28" y="10" width="104" height="44" opacity="0.35"/><path d="M54 10v44M80 10v44M106 10v44M28 24h104M28 38h104" opacity="0.3"/><rect x="54" y="24" width="26" height="14" fill="#CD523D" fill-opacity="0.22" stroke="#CD523D" stroke-width="1.6"/><rect x="80" y="10" width="26" height="14" fill="#CD523D" fill-opacity="0.22" stroke="#CD523D" stroke-width="1.6"/></svg>`,
-  quake: `<svg viewBox="0 0 160 64" fill="none" stroke="#252523" stroke-width="1.4"><path d="M18 32h48l10-12 10 24 10-12h46"/><path d="M62 15h-18m0 0 5-4m-5 4 5 4" stroke="#CD523D" stroke-width="1.6"/><path d="M98 49h18m0 0-5-4m5 4-5 4" stroke="#CD523D" stroke-width="1.6"/></svg>`,
-  flood: `<svg viewBox="0 0 160 64" fill="none" stroke="#252523" stroke-width="1.4"><path d="M16 44q12-6 24 0t24 0 24 0 24 0 24 0" stroke="#CD523D" stroke-width="1.6"/><path d="M16 52q12-6 24 0t24 0 24 0 24 0 24 0" opacity="0.4"/><path d="M108 16v26M122 20v22M94 22v20" stroke="#252523"/><path d="M52 12 72 34 86 18" stroke="#CD523D" stroke-dasharray="3 2"/></svg>`,
-  soil: `<svg viewBox="0 0 160 64" fill="none" stroke="#252523" stroke-width="1.3"><path d="M20 34h120" stroke-width="1.6"/><path d="M20 44h120M20 53h120" opacity="0.35" stroke-dasharray="4 3"/><path d="M80 10c-8 10-11 14-11 19a11 11 0 0 0 22 0c0-5-3-9-11-19Z" fill="#CD523D" fill-opacity="0.18" stroke="#CD523D" stroke-width="1.6"/></svg>`
-};
-
-const MICO = {
+const ICONS = {
+  motion: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8" opacity="0.35"/><circle cx="12" cy="12" r="4"/><path d="M12 4v4"/></svg>`,
+  change: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="4" y="4" width="16" height="16"/><path d="M12 4v16M4 12h16"/><rect x="12" y="12" width="8" height="8" fill="#CD523D" fill-opacity="0.25" stroke="#CD523D"/></svg>`,
+  quake: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h4l3-6 4 12 3-6h6"/></svg>`,
+  flood: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 6.5 10.5a6.5 6.5 0 1 0 11 0L12 3Z"/></svg>`,
+  soil: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 16h18M3 20h18M12 4v9m0 0-3-3m3 3 3-3"/></svg>`,
   core: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="6" y="6" width="12" height="12"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>`,
-  cli: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="16"/><path d="m7 9 4 3-4 3M13 15h4"/></svg>`,
+  node: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3" transform="rotate(-24 12 12)"/></svg>`,
   mcp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 11 15.5 7M8.5 13l7 4"/></svg>`,
-  node: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3" transform="rotate(-25 12 12)"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>`,
-  pulse: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h4l3-7 5 14 3-7h5"/></svg>`,
-  rapid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>`,
-  sat: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 12 18 6"/></svg>`,
-  grid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Z"/></svg>`
+  pro: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 4 6v6c0 4.8 3.2 8.2 8 9.5 4.8-1.3 8-4.7 8-9.5V6l-8-3Z"/></svg>`
 };
+
+// Global gazetteer so citizens immediately see WHERE NISAR is in plain English
+const PLACES = [
+  ['New Delhi, India', 28.6, 77.2], ['Mumbai, India', 19.1, 72.9], ['Bengaluru, India', 13.0, 77.6],
+  ['Guwahati, Assam', 26.1, 91.7], ['Kathmandu, Himalayas', 27.7, 85.3], ['Singapore', 1.3, 103.8],
+  ['Tokyo, Japan', 35.7, 139.7], ['Beijing, China', 39.9, 116.4], ['Sydney, Australia', -33.9, 151.2],
+  ['Perth, Australia', -31.9, 115.9], ['Dubai, UAE', 25.2, 55.3], ['Cairo, Egypt', 30.0, 31.2],
+  ['Nairobi, Kenya', -1.3, 36.8], ['Cape Town, South Africa', -33.9, 18.4], ['Lagos, Nigeria', 6.5, 3.4],
+  ['London, UK', 51.5, -0.1], ['Paris, France', 48.9, 2.3], ['Lisbon, Portugal', 38.7, -9.1],
+  ['Reykjavik, Iceland', 64.1, -21.9], ['Moscow, Russia', 55.8, 37.6], ['New York, USA', 40.7, -74.0],
+  ['San Francisco, USA', 37.8, -122.4], ['Anchorage, Alaska', 61.2, -149.9], ['Mexico City, Mexico', 19.4, -99.1],
+  ['Caracas, Venezuela', 10.5, -66.9], ['Lima, Peru', -12.0, -77.0], ['São Paulo, Brazil', -23.5, -46.6],
+  ['Buenos Aires, Argentina', -34.6, -58.4], ['Honolulu, Pacific', 21.3, -157.8], ['Jakarta, Indonesia', -6.2, 106.8]
+];
+
+function locatePlace(lat, lon) {
+  if (lat > 68) return { place: 'Arctic Polar Pass', detail: 'Scanning sea ice & Greenland' };
+  if (lat < -62) return { place: 'Antarctic Ice Sheet', detail: 'Measuring glacier flow' };
+  let best = null;
+  let bestDist = Infinity;
+  for (const [name, plat, plon] of PLACES) {
+    const dLat = (lat - plat) * Math.PI / 180;
+    const dLon = (lon - plon) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat * Math.PI / 180) * Math.cos(plat * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+    const km = 12742 * Math.asin(Math.sqrt(a));
+    if (km < bestDist) { bestDist = km; best = name; }
+  }
+  if (bestDist < 1200) {
+    return { place: `Near ${best}`, detail: `${Math.round(bestDist)} km away · ${lat >= 0 ? lat.toFixed(1) + '°N' : (-lat).toFixed(1) + '°S'}` };
+  }
+  const ocean = lon > 30 && lon < 115 && lat < 25 ? 'Indian Ocean' : (lon > -70 && lon < 15 ? 'Atlantic Ocean' : 'Pacific Ocean');
+  return { place: `Over ${ocean}`, detail: `Heading toward ${best}` };
+}
 
 const EVIDENCE = [
   {
     id: 'pilot',
     label: '6-Region Pilot',
     img: '/assets/validation/validation_pilot_6aoi.png',
-    title: 'Six live regions streamed directly from NASA radar archives',
-    summary: 'Sinking ground in Mexico City, >26 cm earthquake shift in Venezuela, Himalayan slope tracking in Joshimath, ridge changes in the Aravallis, and monsoon soil moisture in Assam.',
-    tags: ['6 live zones', '1.2s–20.8s stream', 'all-weather']
+    title: 'Six live regions scanned directly from NASA radar archives',
+    summary: 'Sinking ground in Mexico City, >26 cm earthquake shift in Venezuela, Himalayan slope tracking, Aravalli ridge disturbance, and monsoon soil moisture in Assam.',
+    chips: ['6 live regions', '1.2s–20.8s stream', 'All-weather radar']
   },
   {
     id: 'mexico',
     label: 'Mexico City',
     img: '/assets/validation/validation_mexico_city_iono.png',
-    title: 'Removing upper-atmosphere distortion over sinking ground',
-    summary: 'Left: raw satellite pass tilted by space weather. Middle: cleaned measurement isolating the >2 cm/month sinking bowl. Right: the atmospheric screen we removed.',
-    tags: ['3 passes', '17 mm tilt removed', '>2 cm/mo sink']
+    title: 'Separating real sinking ground from upper-atmosphere distortion',
+    summary: 'Removing 15–17 mm of space-weather tilt reveals the true central subsidence bowl sinking faster than 2 cm per month.',
+    chips: ['3 consecutive passes', '17 mm tilt removed', '>2 cm/mo sinking']
   },
   {
     id: 'delhi',
     label: 'Delhi NCR',
     img: '/assets/validation/validation_delhi_ncr_iono.png',
-    title: 'Why atmospheric cleanup matters over Indian cities',
-    summary: 'Without filtering, space weather creates a fake 40 mm tilt across Delhi NCR. Turning ONR-CORE filtering on restores a clean view of real ground movement along the Yamuna.',
-    tags: ['3 passes', '39.8 mm tilt removed', '85–96% coverage']
+    title: 'Cleaning 40 mm of atmospheric noise over Delhi NCR',
+    summary: 'Without atmospheric cleanup, space weather mimics a false 40 mm tilt across NCR. ONR-CORE filtering restores a clear view along the Yamuna.',
+    chips: ['3 consecutive passes', '39.8 mm noise removed', '85–96% coverage']
   },
   {
     id: 'assam',
     label: 'Assam Flood',
     img: '/assets/validation/validation_assam_gcov_flood.png',
-    title: 'Open floodwater + flooded crops mapped through monsoon clouds',
-    summary: 'Comparing dry vs. monsoon passes along the braided Brahmaputra shows 6.9% open floodwater (blue) and 9.0% flooded vegetation (red) that optical satellites cannot see under clouds.',
-    tags: ['6.9% open water', '9.0% flooded crops', 'cloud-free radar']
+    title: 'Mapping open floodwater and flooded crops through monsoon clouds',
+    summary: 'Brahmaputra dry vs. monsoon comparison reveals 6.9% open water (blue) and 9.0% flooded vegetation (red) invisible to optical cameras.',
+    chips: ['6.9% open water', '9.0% flooded crops', 'Cloud-free']
   }
 ];
 
 const LAYERS = [
-  { num: '01', cad: 'motion', name: 'Ground Motion', res: '80 m', what: 'Millimeter sinking, uplift, and aquifer creep.' },
-  { num: '02', cad: 'change', name: 'Surface Change', res: '20 m', what: 'New quarries, clearing, and ground disturbance.' },
-  { num: '03', cad: 'quake', name: 'Quake & Slopes', res: '80 m', what: 'Centimeter-to-meter fault jumps and landslides.' },
-  { num: '04', cad: 'flood', name: 'Flood Extent', res: '10–20 m', what: 'Open water + flooded crops through storm clouds.' },
-  { num: '05', cad: 'soil', name: 'Soil Moisture', res: '200 m', what: 'Topsoil wetness across basins (Provisional).' }
+  { ico: 'motion', name: 'Ground Motion', res: '80 m', desc: 'Tracks millimeter sinking, uplift, and aquifer creep.' },
+  { ico: 'change', name: 'Surface Change', res: '20 m', desc: 'Flags new quarries, clearing, and physical ground disturbance.' },
+  { ico: 'quake', name: 'Quake & Landslide Shift', res: '80 m', desc: 'Measures large centimeter-to-meter fault jumps and slope slips.' },
+  { ico: 'flood', name: 'Flood & Water Extent', res: '10–20 m', desc: 'Separates open floodwater from flooded crops through clouds.' },
+  { ico: 'soil', name: 'Soil Moisture', res: '200 m · Prov.', desc: 'Estimates topsoil wetness across farming plains and basins.' }
 ];
 
-const MODULES = [
-  { icon: 'core', name: 'ONR-CORE', kind: 'Rust Engine', desc: 'Streams your region in seconds. Five verified Earth maps, <100 MB RAM.', link: '/core', cta: 'Benchmarks' },
-  { icon: 'cli', name: 'ONR-CLI', kind: 'Single Binary', desc: 'One command rebuilds any city, river, or fault on a normal CPU.', link: '/core', cta: 'CLI Usage' },
-  { icon: 'mcp', name: 'ONR-MCP', kind: 'AI / HTTP API', desc: 'Query live ground motion and floods from Claude, ChatGPT, or Cursor.', link: '/mcp', cta: 'Try Live' },
-  { icon: 'node', name: 'ONR-NODE', kind: 'Screensaver', desc: 'Crunch 5 km radar tiles while idle. Verify discoveries in 5 seconds.', link: '/node', cta: 'Join Node' },
-  { icon: 'pulse', name: 'ONR-PULSE', kind: 'Global Index', desc: 'Four planetary vital signs backed by 3-node quorum consensus.', link: '/pulse', cta: 'View Index' },
-  { icon: 'rapid', name: 'ONR-RAPID', kind: '6-Hour Alerts', desc: 'Automatic earthquake and flood response before urgent passes expire.', link: '/pro', cta: 'Pro & Agencies' }
-];
-
-const BENCHMARKS = [
-  { label: 'Assam Soil Moisture', detail: '149 MB file -> 200 m slice', sec: 1.24, bar: '▓░░░░░░░░░░░░░░░░░░░', fast: true },
-  { label: 'Joshimath–Badrinath Offsets', detail: '1.11 GB file -> 80 m slice', sec: 1.46, bar: '▓░░░░░░░░░░░░░░░░░░░', fast: true },
-  { label: 'Mexico City & Delhi Motion', detail: '2.34 GB file -> 80 m slice', sec: 4.16, bar: '▓▓░░░░░░░░░░░░░░░░░░', fast: true },
-  { label: 'Venezuela Quake Rupture', detail: '2.34 GB file -> coseismic slice', sec: 8.07, bar: '▓▓▓░░░░░░░░░░░░░░░░░', fast: true },
-  { label: 'Aravalli 20 m Surface Change', detail: '2.34 GB file -> 20 m slice', sec: 20.83, bar: '▓▓▓▓▓░░░░░░░░░░░░░░░', fast: true },
-  { label: 'Traditional Full Download', detail: 'Downloading full 2.34 GB file first', sec: 105.0, bar: '▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓', fast: false }
+const BENCH = [
+  { name: 'Assam Soil Moisture', time: '1.24 s', pct: 3, slow: false },
+  { name: 'Himalayan Slope Offsets', time: '1.46 s', pct: 4, slow: false },
+  { name: 'Mexico City & Delhi Motion', time: '4.16 s', pct: 8, slow: false },
+  { name: 'Venezuela Quake Rupture', time: '8.07 s', pct: 15, slow: false },
+  { name: 'Traditional Full 2.3 GB Download', time: '~105 s', pct: 100, slow: true }
 ];
 
 const state = {
   overview: { granules_count: 1692, aois_count: 6, runs_count: 9 },
   aois: [],
   activeEvidence: 'pilot',
-  radarScene: 'forest', // 'forest' | 'flood' | 'city' | 'quake'
-  stageMode: 'ascii', // 'ascii' | 'solid' | 'plate'
+  radarScene: 'forest',
+  stageMode: 'ascii',
   paused: false,
   cleanups: []
 };
 
 function clearCleanups() {
   while (state.cleanups.length) {
-    const fn = state.cleanups.pop();
-    try { fn(); } catch (_) {}
+    try { state.cleanups.pop()(); } catch (_) {}
   }
 }
 
-async function fetchLiveStats() {
+async function fetchStats() {
   try {
     const [ov, aois] = await Promise.all([
       fetch('/api/v1/overview').then(r => r.ok ? r.json() : null).catch(() => null),
@@ -108,31 +123,17 @@ async function fetchLiveStats() {
   } catch (_) {}
 }
 
+function updateTopbarStyle(path) {
+  const bar = document.getElementById('topbar');
+  if (!bar) return;
+  const onHero = path === '/' && window.scrollY < window.innerHeight * 0.72;
+  bar.classList.toggle('over-hero', onHero);
+}
+
 function setActiveNav(path) {
   document.querySelectorAll('#main-nav a[data-route]').forEach(a => {
     a.classList.toggle('active', a.getAttribute('data-route') === path);
   });
-}
-
-function renderStageShell() {
-  return `
-    <div class="stage-frame">
-      <div class="stage-bar">
-        <span><span class="dot-live"></span>NISAR · 3D</span>
-        <div class="btn-row" style="gap:6px;">
-          <button class="pill-btn pill-sm ${state.stageMode === 'ascii' ? 'active' : ''}" data-mode="ascii">ASCII</button>
-          <button class="pill-btn pill-sm ${state.stageMode === 'solid' ? 'active' : ''}" data-mode="solid">Solid</button>
-          <button class="pill-btn pill-sm ${state.stageMode === 'plate' ? 'active' : ''}" data-mode="plate">Photo</button>
-          <button class="pill-btn pill-sm" id="toggle-pause">${state.paused ? 'Play' : 'Pause'}</button>
-        </div>
-      </div>
-      <div class="stage-viewport" id="nisar-stage"></div>
-      <div class="stage-foot">
-        <span>Drag to rotate · Space</span>
-        <span id="stage-telemetry">AZ 000°</span>
-      </div>
-    </div>
-  `;
 }
 
 function renderHome() {
@@ -140,307 +141,271 @@ function renderHome() {
   const ev = EVIDENCE.find(e => e.id === state.activeEvidence) || EVIDENCE[0];
 
   return `
-    <section class="block" style="padding-top:36px;">
-      <div class="hero-split">
-        <div class="hero-left">
+    <section class="imax-hero">
+      <div class="imax-bg">
+        <img src="/assets/brand_plates/nisar_cinema_01_hero_orbit_1797593782266.jpg" alt="NISAR spacecraft orbiting Earth" />
+        <div class="imax-scrim"></div>
+      </div>
+
+      <div class="imax-body">
+        <div class="imax-kicker"><span class="pulse-dot"></span><span>LIVE NASA–ISRO DUAL-BAND RADAR OBSERVATORY</span></div>
+        <h1 class="imax-title" style="color:#fff;">Watch the planet move, through any cloud.</h1>
+        <p class="imax-sub">OpenNISAR turns raw satellite radar into five clear Earth maps every 12 days — free, open-source, and fast enough to run on your laptop.</p>
+        <div class="btn-row">
+          <a href="/core" data-route="/core" class="pill hero-primary">Explore ONR-CORE Engine →</a>
+          <a href="#evidence" class="pill hero-ghost">See Live Radar Scans</a>
+        </div>
+      </div>
+
+      <div class="citizen-bar">
+        <div class="citizen-bar-inner">
+          <div class="cb-cell">
+            <div class="cb-label"><span class="pulse-dot" style="width:6px;height:6px;box-shadow:none;"></span>WHERE NISAR IS RIGHT NOW</div>
+            <div class="cb-val" id="rt-place">Calculating live orbit...</div>
+            <div class="cb-sub" id="rt-place-sub">747 km above Earth · 26,900 km/h</div>
+          </div>
+          <div class="cb-cell">
+            <div class="cb-label">ARCHIVE LIVE</div>
+            <div class="cb-val">${(ov.granules_count || 1692).toLocaleString()} passes</div>
+            <div class="cb-sub">${ov.runs_count || 9} verified radar scans</div>
+          </div>
+          <div class="cb-cell">
+            <div class="cb-label">ENGINE SPEED</div>
+            <div class="cb-val">1.24 sec</div>
+            <div class="cb-sub">Reads only your region</div>
+          </div>
+          <div class="cb-cell">
+            <div class="cb-label">REPEAT CYCLE</div>
+            <div class="cb-val">Every 12 days</div>
+            <div class="cb-sub">240 km wide · Day &amp; night</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="sec" id="evidence">
+        <div class="sec-head">
           <div>
-            <h1>Open source radar for <a href="/core" data-route="/core">Earth</a></h1>
-            <p class="lead" style="margin-bottom:16px;">
-              Five clear Earth maps from NASA &amp; ISRO radar every 12 days — through clouds and darkness, in seconds on any CPU.
-            </p>
+            <div class="kicker"><b>01 /</b> LIVE SATELLITE SCANS</div>
+            <h2>Real measurements from orbit.</h2>
+            <p class="lead">Streamed directly from NASA's 2026 radar archive across six active regions.</p>
+          </div>
+          <div class="btn-row" id="ev-tabs">
+            ${EVIDENCE.map(e => `<button class="pill sm ${e.id === ev.id ? 'active' : ''}" data-ev="${e.id}">${e.label}</button>`).join('')}
+          </div>
+        </div>
+
+        <div class="ev-frame">
+          <div class="ev-img"><img src="${ev.img}" alt="${ev.title}" /></div>
+          <div class="ev-foot">
+            <div style="max-width:660px;">
+              <h3>${ev.title}</h3>
+              <p class="muted">${ev.summary}</p>
+            </div>
             <div class="btn-row">
-              <a href="/core" data-route="/core" class="pill-btn primary">Explore ONR-CORE →</a>
-              <a href="/mcp" data-route="/mcp" class="pill-btn">Live AI / MCP</a>
-              <a href="/node" data-route="/node" class="pill-btn">Join a Node</a>
+              ${ev.chips.map((c, i) => `<span class="chip ${i === 0 ? 'accent' : ''}">${c}</span>`).join('')}
             </div>
           </div>
+        </div>
+      </section>
 
-          <div class="telemetry-board">
-            <div class="telemetry-head">
-              <span><span class="dot-live"></span>REAL-TIME ORBITAL TELEMETRY · NISAR (747 km SSO)</span>
-              <span id="rt-utc">--:--:-- UTC</span>
-            </div>
-            <div class="telemetry-grid">
-              <div class="t-cell">
-                <div class="t-label">Sub-Satellite Position</div>
-                <div class="t-val accent" id="rt-latlon">+26.42° N, 092.68° E</div>
-                <div class="t-sub" id="rt-pass">Ascending · 98.4° incl.</div>
+      <section class="sec">
+        <div class="sec-head">
+          <div>
+            <div class="kicker"><b>02 /</b> THE HERO ENGINE · ONR-CORE</div>
+            <h2>Five Earth maps. Seconds on any CPU.</h2>
+            <p class="lead">Skips 99.8% of unused gigabytes so you get clean maps in under 100 MB of memory.</p>
+          </div>
+          <a href="/core" data-route="/core" class="pill solid">Full ONR-CORE Benchmarks →</a>
+        </div>
+
+        <div class="split-core">
+          <div class="layer-list">
+            ${LAYERS.map(l => `
+              <div class="layer-row">
+                <span class="layer-ico">${ICONS[l.ico]}</span>
+                <div>
+                  <h3>${l.name}</h3>
+                  <p class="muted">${l.desc}</p>
+                </div>
+                <span class="layer-res">${l.res}</span>
               </div>
-              <div class="t-cell">
-                <div class="t-label">Altitude &amp; Velocity</div>
-                <div class="t-val" id="rt-altvel">747.0 km · 7.48 km/s</div>
-                <div class="t-sub">99.8 min orbital period</div>
+            `).join('')}
+          </div>
+
+          <div class="bench-card">
+            <div class="kicker" style="margin-bottom:18px;"><b>MEASURED SPEED /</b> STREAM VS DOWNLOAD</div>
+            ${BENCH.map(b => `
+              <div class="bench-item">
+                <div class="bench-top">
+                  <span style="color:${b.slow ? 'var(--ink-dim)' : 'var(--ink)'};font-weight:${b.slow ? 400 : 500};">${b.name}</span>
+                  <span class="mono" style="color:${b.slow ? 'var(--ink-dim)' : 'var(--accent)'};font-weight:600;">${b.time}</span>
+                </div>
+                <div class="bench-track"><div class="bench-fill ${b.slow ? 'slow' : ''}" style="width:${b.pct}%;"></div></div>
               </div>
-              <div class="t-cell">
-                <div class="t-label">Active Swath &amp; Bands</div>
-                <div class="t-val">240 km · L+S</div>
-                <div class="t-sub">24 cm + 9 cm SweepSAR</div>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-head">
+          <div>
+            <div class="kicker"><b>03 /</b> DUAL-BAND RADAR LAB</div>
+            <h2>How L-band &amp; S-band see through clouds.</h2>
+            <p class="lead">Switch terrain below to watch live radar beams interact with Earth, alongside our rotatable 3D ASCII spacecraft.</p>
+          </div>
+          <div class="btn-row" id="radar-scene-tabs">
+            <button class="pill sm ${state.radarScene === 'forest' ? 'active' : ''}" data-rscene="forest">Forest</button>
+            <button class="pill sm ${state.radarScene === 'flood' ? 'active' : ''}" data-rscene="flood">Flood</button>
+            <button class="pill sm ${state.radarScene === 'city' ? 'active' : ''}" data-rscene="city">Sinking City</button>
+            <button class="pill sm ${state.radarScene === 'quake' ? 'active' : ''}" data-rscene="quake">Quake Fault</button>
+          </div>
+        </div>
+
+        <div class="lab-split">
+          <div class="ascii-box">
+            <pre id="live-radar-ascii"></pre>
+          </div>
+
+          <div class="stage-box">
+            <div class="stage-top">
+              <span>NISAR 12m · 3D</span>
+              <div class="btn-row" style="gap:6px;">
+                <button class="pill sm ${state.stageMode === 'ascii' ? 'active' : ''}" data-mode="ascii">ASCII</button>
+                <button class="pill sm ${state.stageMode === 'solid' ? 'active' : ''}" data-mode="solid">Solid</button>
+                <button class="pill sm" id="toggle-pause">${state.paused ? 'Play' : 'Pause'}</button>
               </div>
             </div>
-            <div class="telemetry-map">
-              <pre id="rt-groundtrack"></pre>
-            </div>
+            <div class="stage-view" id="nisar-stage"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec">
+        <div class="sec-head">
+          <div>
+            <div class="kicker"><b>04 /</b> OPEN ECOSYSTEM</div>
+            <h2>Built for citizens, developers, AI &amp; agencies.</h2>
           </div>
         </div>
 
-        <div class="hero-right">
-          ${renderStageShell()}
+        <div class="grid-4">
+          <a href="/core" data-route="/core" class="cell">
+            <span class="cell-ico">${ICONS.core}</span>
+            <h3>ONR-CORE</h3>
+            <p class="muted">Open-source Rust radar engine &amp; CLI. Apache-2.0.</p>
+            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">Benchmarks ↗</div>
+          </a>
+          <a href="/node" data-route="/node" class="cell">
+            <span class="cell-ico">${ICONS.node}</span>
+            <h3>ONR-NODE</h3>
+            <p class="muted">Idle desktop screensaver that crunches 5 km radar tiles.</p>
+            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">How it works ↗</div>
+          </a>
+          <a href="/mcp" data-route="/mcp" class="cell">
+            <span class="cell-ico">${ICONS.mcp}</span>
+            <h3>ONR-MCP</h3>
+            <p class="muted">Live AI endpoint for Claude, ChatGPT, and Cursor.</p>
+            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">Try live query ↗</div>
+          </a>
+          <a href="/pro" data-route="/pro" class="cell">
+            <span class="cell-ico">${ICONS.pro}</span>
+            <h3>ONR-PRO</h3>
+            <p class="muted">6-hour disaster briefings &amp; custom region alerts.</p>
+            <div class="mono" style="margin-top:14px;font-size:12px;color:var(--accent);">Plans &amp; SLA ↗</div>
+          </a>
         </div>
-      </div>
-
-      <div class="hgrid-4" style="margin-top:20px;">
-        <div class="cell alt">
-          <div class="cell-label"><span class="micon">${MICO.sat}</span>Satellite Passes</div>
-          <div class="cell-stat">${(ov.granules_count || 1692).toLocaleString()}</div>
-          <div class="muted">Live NASA archive</div>
-        </div>
-        <div class="cell alt">
-          <div class="cell-label"><span class="micon">${MICO.pulse}</span>Live Radar Scans</div>
-          <div class="cell-stat accent">${ov.runs_count || 9}</div>
-          <div class="muted">${ov.aois_count || 6} global zones</div>
-        </div>
-        <div class="cell alt">
-          <div class="cell-label"><span class="micon">${MICO.rapid}</span>Fastest Stream</div>
-          <div class="cell-stat">1.24 s</div>
-          <div class="muted">99.8% bytes skipped</div>
-        </div>
-        <div class="cell alt">
-          <div class="cell-label"><span class="micon">${MICO.grid}</span>Grid Scale</div>
-          <div class="cell-stat">~5 km</div>
-          <div class="muted">Neighbourhood safe</div>
-        </div>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="kicker"><span class="num">01 /</span> ONR-CORE · FIVE EARTH MAPS</div>
-      <h2>One lightweight engine. Five radar layers.</h2>
-
-      <div class="hgrid-5" style="margin-top:20px;">
-        ${LAYERS.map(l => `
-          <div class="cell">
-            <div class="cad-thumb">${CAD[l.cad]}</div>
-            <div class="cell-label">${l.num} · ${l.res}</div>
-            <h3 style="margin-top:6px;">${l.name}</h3>
-            <p class="muted" style="margin-top:4px;">${l.what}</p>
-          </div>
-        `).join('')}
-      </div>
-
-      <div class="btn-row" style="margin-top:20px;">
-        <a href="/core" data-route="/core" class="pill-btn primary">See ONR-CORE Benchmarks →</a>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="kicker"><span class="num">02 /</span> LIVE SATELLITE SCANS</div>
-      <h2>Real measurements from orbit</h2>
-      <p class="lead">
-        Select a region below to inspect live radar outputs generated by ONR-CORE directly from NASA's 2026 science archive.
-      </p>
-
-      <div class="btn-row" id="ev-tabs">
-        ${EVIDENCE.map(e => `
-          <button class="pill-btn pill-sm ${e.id === ev.id ? 'active' : ''}" data-ev="${e.id}">${e.label}</button>
-        `).join('')}
-      </div>
-
-      <div class="evidence-box">
-        <div class="evidence-img">
-          <img src="${ev.img}" alt="${ev.title}" />
-        </div>
-        <div class="evidence-meta">
-          <div style="max-width:650px;">
-            <h3>${ev.title}</h3>
-            <p class="muted">${ev.summary}</p>
-          </div>
-          <div class="btn-row">
-            ${ev.tags.map((t, i) => `<span class="tag ${i === 0 ? 'accent' : ''}">${t}</span>`).join('')}
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="kicker"><span class="num">03 /</span> LIVE ASCII INFOGRAPHIC</div>
-      <h2>How dual-band radar sees through clouds and canopy</h2>
-      <p class="lead">
-        Switch terrain modes below to watch how NISAR's 24 cm L-band and 9 cm S-band pulses interact with forests, floodwater, sinking cities, and earthquake faults in real time.
-      </p>
-
-      <div class="btn-row" id="radar-scene-tabs" style="margin-bottom:14px;">
-        <button class="pill-btn pill-sm ${state.radarScene === 'forest' ? 'active' : ''}" data-rscene="forest">Forest &amp; Canopy</button>
-        <button class="pill-btn pill-sm ${state.radarScene === 'flood' ? 'active' : ''}" data-rscene="flood">Monsoon Flood</button>
-        <button class="pill-btn pill-sm ${state.radarScene === 'city' ? 'active' : ''}" data-rscene="city">Sinking City</button>
-        <button class="pill-btn pill-sm ${state.radarScene === 'quake' ? 'active' : ''}" data-rscene="quake">Earthquake Fault</button>
-      </div>
-
-      <div class="ascii-infographic">
-        <pre id="live-radar-ascii"></pre>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="kicker"><span class="num">04 /</span> OPEN SOURCE MODULES</div>
-      <h2>Build with OpenNISAR</h2>
-      <p class="lead">
-        Everything in the core engine is Apache-2.0 open source. Use the CLI on your own machine, connect an AI assistant via MCP, or run a community node.
-      </p>
-
-      <div class="hgrid-3" style="margin-top:20px;">
-        ${MODULES.map(m => `
-          <div class="cell">
-            <div class="mod-head">
-              <span class="mod-icon">${MICO[m.icon]}</span>
-              <span class="cell-label">${m.kind}</span>
-            </div>
-            <h3>${m.name}</h3>
-            <p class="muted" style="margin-top:6px;">${m.desc}</p>
-            <div class="cell-foot">
-              <span>Apache-2.0</span>
-              <a href="${m.link}" data-route="${m.link}">${m.cta} ↗</a>
-            </div>
-          </div>
-        `).join('')}
-      </div>
-    </section>
+      </section>
+    </div>
   `;
 }
 
 function renderCorePage() {
   return `
-    <section class="block" style="padding-top:44px;">
-      <div class="kicker"><span class="num">ONR-CORE /</span> APACHE-2.0 RUST RADAR ENGINE</div>
-      <h1>ONR-CORE: fast planetary radar on ordinary hardware</h1>
-      <p class="lead">
-        Traditional satellite radar pipelines force you to download gigabytes of raw files onto a GPU cluster. ONR-CORE reads only the exact pixels of your region over HTTPS, cleans out space-weather distortion, and writes ready-to-use maps in seconds.
-      </p>
-      <div class="btn-row">
-        <a href="#bench" class="pill-btn primary">Jump to Live Benchmarks</a>
-        <a href="/mcp" data-route="/mcp" class="pill-btn">Query Live API</a>
-      </div>
+    <div class="wrap">
+      <section class="sec sec-subpage">
+        <div class="kicker"><b>ONR-CORE /</b> APACHE-2.0 RUST ENGINE</div>
+        <h1>Fast planetary radar on ordinary hardware.</h1>
+        <p class="lead">Streams only your region from gigabyte NASA &amp; ISRO passes, cleans atmospheric distortion, and outputs five clear maps in seconds.</p>
 
-      <div class="hgrid-4" style="margin-top:28px;">
-        <div class="cell alt">
-          <div class="cell-label">Fastest Live Read</div>
-          <div class="cell-stat accent">1.24 s</div>
-          <div class="muted">Assam soil moisture slice</div>
+        <div class="grid-4" style="margin-top:32px;">
+          <div class="cell alt"><div class="kicker" style="margin:0;">FASTEST STREAM</div><div class="stat-big accent">1.24 s</div><p class="muted">Assam soil moisture</p></div>
+          <div class="cell alt"><div class="kicker" style="margin:0;">MEMORY</div><div class="stat-big">&lt;100 MB</div><p class="muted">Single Rust binary</p></div>
+          <div class="cell alt"><div class="kicker" style="margin:0;">CLOUD SPEED</div><div class="stat-big">22.5 MB/s</div><p class="muted">Auto fallback mode</p></div>
+          <div class="cell alt"><div class="kicker" style="margin:0;">QUALITY</div><div class="stat-big">17 / 17</div><p class="muted">Physics tests · 0 warnings</p></div>
         </div>
-        <div class="cell alt">
-          <div class="cell-label">Memory Usage</div>
-          <div class="cell-stat">&lt; 100 MB</div>
-          <div class="muted">Single compiled Rust binary</div>
-        </div>
-        <div class="cell alt">
-          <div class="cell-label">Cloud Speed</div>
-          <div class="cell-stat">22.5 MB/s</div>
-          <div class="muted">Auto download-crop-delete fallback</div>
-        </div>
-        <div class="cell alt">
-          <div class="cell-label">Quality Gate</div>
-          <div class="cell-stat">17 / 17</div>
-          <div class="muted">Physics tests · 0 warnings</div>
-        </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="block">
-      <div class="kicker"><span class="num">01 /</span> PIPELINE ARCHITECTURE</div>
-      <h2>From 85 TB/day in orbit to a 1 MB local map</h2>
-      <div class="ascii-infographic" style="margin-top:16px;">
+      <section class="sec">
+        <div class="kicker"><b>01 /</b> ARCHITECTURE</div>
+        <h2 style="margin-bottom:20px;">From 85 TB/day in orbit to a 1 MB local map.</h2>
+        <div class="ascii-box">
 <pre>[ NASA ASF L-BAND ] + [ ISRO BHOONIDHI S-BAND ]
                      │
-                     ▼  (1) Authenticated catalog lookup &amp; filename audit
+                     ▼  (1) Authenticated lookup &amp; filename audit
          ┌───────────────────────┐
-         │   ONR-CORE STREAMER   │  Reads only your region's byte ranges
+         │   ONR-CORE STREAMER   │  Reads only your region's bytes
          │   &lt; 100 MB RAM · CPU  │  Skips 99.8% of unused swath data
          └───────────┬───────────┘
-                     ▼  (2) Atmosphere cleanup · Quality masks · Native grid
+                     ▼  (2) Atmosphere cleanup · Quality masks
   ┌──────────┬──────────┬──────────┬──────────┬──────────┐
   │  Motion  │  Change  │  Offsets │  Floods  │ Moisture │
   │   80 m   │   20 m   │   80 m   │  10-20m  │  200 m   │
   └────┬─────┴────┬─────┴────┬─────┴────┬─────┴────┬─────┘
        └──────────┴──────────┼──────────┴──────────┘
-                             ▼  (3) Neighbourhood stats + exact source IDs
+                             ▼  (3) Neighbourhood stats + source IDs
           [ Local Maps ] · [ AI / MCP ] · [ 6-Hour Event Alerts ]</pre>
-      </div>
-    </section>
+        </div>
+      </section>
 
-    <section class="block" id="bench">
-      <div class="kicker"><span class="num">02 /</span> MEASURED BENCHMARKS</div>
-      <h2>Timed end-to-end on live 2026 NASA granules</h2>
-      <p class="lead">
-        Every bar below was timed on a single standard CPU server reading real 149 MB – 2.34 GB NASA files over the open internet.
-      </p>
-
-      <table class="bench-table">
-        <thead>
-          <tr>
-            <th>Study Region</th>
-            <th>Input Granule</th>
-            <th>Speed Comparison (Shorter = Faster)</th>
-            <th>Time</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${BENCHMARKS.map(b => `
-            <tr>
-              <td style="color:var(--ink);font-weight:500;">${b.label}</td>
-              <td class="muted">${b.detail}</td>
-              <td class="bench-bar ${b.fast ? 'ac-red' : 'ac-dim'}">${b.bar}</td>
-              <td style="font-weight:600;color:${b.fast ? 'var(--ink)' : 'var(--ink-dim)'};">${b.sec.toFixed(2)} s</td>
-            </tr>
+      <section class="sec">
+        <div class="kicker"><b>02 /</b> MEASURED BENCHMARKS</div>
+        <h2 style="margin-bottom:20px;">Timed on live 2026 NASA granules.</h2>
+        <div class="bench-card">
+          ${BENCH.map(b => `
+            <div class="bench-item">
+              <div class="bench-top">
+                <span style="font-weight:500;color:${b.slow ? 'var(--ink-dim)' : 'var(--ink)'};">${b.name}</span>
+                <span class="mono" style="color:${b.slow ? 'var(--ink-dim)' : 'var(--accent)'};font-weight:600;">${b.time}</span>
+              </div>
+              <div class="bench-track"><div class="bench-fill ${b.slow ? 'slow' : ''}" style="width:${b.pct}%;"></div></div>
+            </div>
           `).join('')}
-        </tbody>
-      </table>
-    </section>
+        </div>
+      </section>
 
-    <section class="block">
-      <div class="kicker"><span class="num">03 /</span> ONE-COMMAND REPRODUCIBILITY</div>
-      <h2>Add any region as a config file, rebuild with one command</h2>
-      <div class="code-line" style="margin-top:14px;">$ opennisar catalog sync --aoi mexico_city --product GUNW
-$ opennisar run --aoi mexico_city --layer displacement --iono-correct on
+      <section class="sec">
+        <div class="kicker"><b>03 /</b> ONE-COMMAND REBUILD</div>
+        <h2 style="margin-bottom:16px;">Add any region as a config file.</h2>
+        <div class="code-box">$ opennisar run --aoi mexico_city --layer displacement --iono-correct on
 <span class="ac-ok">OK</span> mexico_city · 97.9% valid · P10 = -15.4 mm / 12d · elapsed 4.16s</div>
-    </section>
+      </section>
+    </div>
   `;
 }
 
 function renderMissionPage() {
   return `
-    <section class="block" style="padding-top:44px;">
-      <div class="kicker"><span class="num">SPACECRAFT /</span> NASA JPL + ISRO SAC</div>
-      <h1>Inspect the NISAR observatory</h1>
-      <p class="lead">
-        The first dual-band radar mission in space: a 12-meter gold-plated wire mesh reflector unfolded on a 9-meter boom above ISRO's I-3K bus. Switch between live 3D ASCII, Solid 3D, and our studio plates below.
-      </p>
-      ${renderStageShell()}
-    </section>
-
-    <section class="block">
-      <div class="kicker"><span class="num">01 /</span> HARDWARE BREAKDOWN</div>
-      <div class="hgrid-2">
-        <div class="cell">
-          <div class="cell-label">01 · Reflector</div>
-          <h3>12-Meter Gold Mesh Drum</h3>
-          <p class="muted">Spun from gold-plated molybdenum wire mesh. Unfolds like an umbrella in orbit to focus both L-band and S-band beams across a 240 km swath.</p>
+    <div class="wrap">
+      <section class="sec sec-subpage">
+        <div class="kicker"><b>SPACECRAFT /</b> NASA JPL + ISRO SAC</div>
+        <h1>Inspect the NISAR observatory.</h1>
+        <p class="lead">A 12-meter gold-plated wire mesh reflector unfolded on a 9-meter boom above ISRO's I-3K bus.</p>
+        <div class="stage-box" style="margin-top:28px;">
+          <div class="stage-top">
+            <span>NISAR 12m ASTROMESH · DRAG TO ORBIT</span>
+            <div class="btn-row" style="gap:6px;">
+              <button class="pill sm ${state.stageMode === 'ascii' ? 'active' : ''}" data-mode="ascii">ASCII</button>
+              <button class="pill sm ${state.stageMode === 'solid' ? 'active' : ''}" data-mode="solid">Solid</button>
+              <button class="pill sm" id="toggle-pause">${state.paused ? 'Play' : 'Pause'}</button>
+            </div>
+          </div>
+          <div class="stage-view" id="nisar-stage" style="min-height:460px;"></div>
         </div>
-        <div class="cell">
-          <div class="cell-label">02 · Dual Radar Feed</div>
-          <h3>L-Band (24 cm) + S-Band (9 cm)</h3>
-          <p class="muted">NASA's L-band penetrates deep forest canopies and soil; ISRO's S-band measures fine crops, roofs, and 2.5× finer phase shifts.</p>
-        </div>
-        <div class="cell">
-          <div class="cell-label">03 · Spacecraft Bus</div>
-          <h3>ISRO I-3K Platform</h3>
-          <p class="muted">Built in Bengaluru to power, point, and thermally regulate both radars in a 747 km sun-synchronous orbit.</p>
-        </div>
-        <div class="cell">
-          <div class="cell-label">04 · Cinema Archive</div>
-          <h3>100% Original Brand Assets</h3>
-          <p class="muted">All 3D geometry and studio plates are original OpenNISAR builds — zero third-party license restrictions.</p>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   `;
 }
 
@@ -449,168 +414,118 @@ function renderPulsePage() {
     { name: 'Mexico City Basin', region: 'Mexico', purpose: 'Tracking >2 cm/month urban sinking.' },
     { name: 'Delhi NCR', region: 'India', purpose: 'Groundwater subsidence & dual-band check.' },
     { name: 'Joshimath–Badrinath', region: 'Himalayas', purpose: 'Steep slope & landslide tracking.' },
-    { name: 'Aravalli Belt', region: 'Haryana / Rajasthan', purpose: 'Surface disturbance & quarrying detection.' },
+    { name: 'Aravalli Belt', region: 'Haryana / Rajasthan', purpose: 'Surface disturbance & quarrying.' },
     { name: 'Northern Venezuela', region: 'South America', purpose: 'June 2026 >26 cm earthquake rupture.' },
     { name: 'Assam Brahmaputra', region: 'India', purpose: 'Monsoon flood water & soil moisture.' }
   ];
   return `
-    <section class="block" style="padding-top:44px;">
-      <div class="kicker"><span class="num">ONR-PULSE /</span> PLANETARY VITAL SIGNS</div>
-      <h1>The Planetary Pulse Index</h1>
-      <p class="lead">Four open vital signs tracking how forests, water, Earth's crust, and cities change every 12 days — verified by 3-node quorum before publication.</p>
-      <div class="hgrid-4">
-        <div class="cell"><div class="cell-label">01 · Biosphere</div><h3>Forests &amp; Canopy</h3><p class="muted">Illegal logging, mangroves, biomass recovery.</p></div>
-        <div class="cell"><div class="cell-label">02 · Water</div><h3>Glaciers &amp; Floods</h3><p class="muted">Glacial lakes, monsoon extent, wetlands.</p></div>
-        <div class="cell"><div class="cell-label">03 · Crust</div><h3>Quakes &amp; Slopes</h3><p class="muted">Slow landslides, fault creep, volcanic swell.</p></div>
-        <div class="cell"><div class="cell-label">04 · Cities</div><h3>Urban Ground</h3><p class="muted">Sinking megacities, dams, land disturbance.</p></div>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="kicker"><span class="num">ACTIVE ZONES /</span> 6 PILOT REGIONS</div>
-      <div class="hgrid-3">
-        ${zones.map(z => `
-          <div class="cell">
-            <div class="cell-label">${z.region || 'Pilot Zone'}</div>
-            <h3 style="margin-top:6px;">${z.name || z.id}</h3>
-            <p class="muted" style="margin-top:6px;">${z.purpose || z.description || 'Active dual-band monitoring zone.'}</p>
-          </div>
-        `).join('')}
-      </div>
-    </section>
+    <div class="wrap">
+      <section class="sec sec-subpage">
+        <div class="kicker"><b>ONR-PULSE /</b> PLANETARY VITAL SIGNS</div>
+        <h1>The Planetary Pulse Index.</h1>
+        <p class="lead">Four open vital signs verified by 3-node consensus before entering the public record.</p>
+        <div class="grid-4" style="margin-top:28px;">
+          <div class="cell"><h3>Forests &amp; Canopy</h3><p class="muted">Logging, mangroves, biomass recovery.</p></div>
+          <div class="cell"><h3>Water &amp; Ice</h3><p class="muted">Glacial lakes, monsoon floods, wetlands.</p></div>
+          <div class="cell"><h3>Crust &amp; Quakes</h3><p class="muted">Landslides, fault creep, volcanic swell.</p></div>
+          <div class="cell"><h3>Cities &amp; Ground</h3><p class="muted">Sinking megacities, dams, disturbance.</p></div>
+        </div>
+      </section>
+      <section class="sec">
+        <div class="kicker"><b>ACTIVE STUDY ZONES /</b> 6 REGIONS</div>
+        <div class="grid-3" style="margin-top:20px;">
+          ${zones.map(z => `<div class="cell"><div class="kicker" style="margin-bottom:6px;">${z.region || 'Pilot'}</div><h3>${z.name || z.id}</h3><p class="muted">${z.purpose || z.description || ''}</p></div>`).join('')}
+        </div>
+      </section>
+    </div>
   `;
 }
 
 function renderNodePage() {
   return `
-    <section class="block" style="padding-top:44px;">
-      <div class="kicker"><span class="num">ONR-NODE /</span> IDLE COMPUTE &amp; VERIFICATION</div>
-      <h1>Watch the planet breathe while your screen sleeps</h1>
-      <p class="lead">Instead of downloading 85 TB of radar data in one place, ONR-NODE slices incoming satellite passes into tiny 5 km tiles and dispatches them to idle computers around the world.</p>
-      <div class="hgrid-3">
-        <div class="cell">
-          <div class="cell-label">01 · Idle Screensaver</div>
-          <h3>Background Radar Math</h3>
-          <p class="muted">Runs gently only when your machine is idle, rendering NISAR's live orbital track in ASCII/3D while processing your assigned 5 km tile.</p>
+    <div class="wrap">
+      <section class="sec sec-subpage">
+        <div class="kicker"><b>ONR-NODE /</b> PLANETARY SCREENSAVER</div>
+        <h1>Watch the planet breathe while your screen sleeps.</h1>
+        <p class="lead">Lend idle computer time to crunch 5 km radar tiles, and verify real discoveries in 5 seconds.</p>
+        <div class="grid-3" style="margin-top:28px;">
+          <div class="cell"><h3>01 · Idle Compute</h3><p class="muted">Runs gently only when your machine is idle.</p></div>
+          <div class="cell"><h3>02 · 5-Second Check</h3><p class="muted">Swipe a quick before/after card to confirm real change.</p></div>
+          <div class="cell"><h3>03 · 3-Node Quorum</h3><p class="muted">2 of 3 independent nodes must agree before publishing.</p></div>
         </div>
-        <div class="cell">
-          <div class="cell-label">02 · 5-Second Check</div>
-          <h3>Human Verification</h3>
-          <p class="muted">When your computer spots an unusual shift, swipe a quick before-and-after card to confirm real floods, logging, or slope creep.</p>
-        </div>
-        <div class="cell">
-          <div class="cell-label">03 · Consensus</div>
-          <h3>3-Node Quorum</h3>
-          <p class="muted">Every tile goes to 3 independent computers. Only when 2 of 3 agree does the result enter the public index with co-discovery credits.</p>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   `;
 }
 
 function renderMcpPage() {
   return `
-    <section class="block" style="padding-top:44px;">
-      <div class="kicker"><span class="num">ONR-MCP /</span> LIVE AI &amp; DEVELOPER ENDPOINT</div>
-      <h1>Ask Earth a question. Get a cited answer.</h1>
-      <p class="lead">Point Claude, ChatGPT, Cursor, or your own app to OpenNISAR's live MCP server. Every response returns exact NASA/ISRO granule IDs and neighbourhood-scale uncertainty.</p>
-      <div class="hgrid-2">
-        <div class="cell">
-          <div class="cell-label">Endpoints</div>
-          <div class="code-line" style="margin:12px 0;">GET  /.well-known/mcp.json
+    <div class="wrap">
+      <section class="sec sec-subpage">
+        <div class="kicker"><b>ONR-MCP /</b> AI &amp; DEVELOPER API</div>
+        <h1>Ask Earth a question. Get a cited answer.</h1>
+        <p class="lead">Connect Claude, ChatGPT, or Cursor directly to OpenNISAR's live satellite catalog.</p>
+        <div class="grid-2" style="margin-top:28px;">
+          <div class="cell">
+            <div class="code-box" style="margin-bottom:16px;">GET  /.well-known/mcp.json
 POST /mcp</div>
-          <button class="pill-btn primary" id="run-mcp-demo">Run Live Database Query →</button>
+            <button class="pill solid" id="run-mcp-demo">Run Live Query →</button>
+          </div>
+          <div class="cell alt">
+            <pre class="code-box" id="mcp-out" style="min-height:140px;background:#fff;">Click "Run Live Query" to fetch live catalog counts.</pre>
+          </div>
         </div>
-        <div class="cell alt">
-          <div class="cell-label">Live Output</div>
-          <pre class="code-line" id="mcp-out" style="margin-top:12px;min-height:150px;">Click "Run Live Database Query" to fetch live catalog counts from PostGIS.</pre>
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   `;
 }
 
 function renderProPage() {
   return `
-    <section class="block" style="padding-top:44px;">
-      <div class="kicker"><span class="num">ONR-PRO /</span> NEWSROOMS, INFRASTRUCTURE &amp; AGENCIES</div>
-      <h1>Open facts. Dedicated monitoring.</h1>
-      <p class="lead">The core engine and public observatory stay free forever. Paid plans fund custom region monitoring, 6-hour disaster briefings, and sovereign on-prem deployments.</p>
-      <div class="hgrid-4">
-        <div class="cell"><div class="cell-label">Community</div><div class="cell-stat">$0</div><p class="muted">Open-source ONR-CORE, public pilot maps, and free public MCP access.</p></div>
-        <div class="cell"><div class="cell-label">Newsroom / Research</div><div class="cell-stat">$49–99/mo</div><p class="muted">10 custom regions, citation-ready charts &amp; dossiers, 6-hour disaster briefings.</p></div>
-        <div class="cell alt"><div class="cell-label">Infrastructure &amp; Risk</div><div class="cell-stat accent">$499+/mo</div><p class="muted">100+ monitored corridors, automated subsidence &amp; flood alerts, dual-band check.</p></div>
-        <div class="cell"><div class="cell-label">Government / Agency</div><div class="cell-stat">Custom</div><p class="muted">Self-hosted single binary on agency servers, direct ISRO + NASA feeds, 6-hour SLA.</p></div>
-      </div>
-    </section>
+    <div class="wrap">
+      <section class="sec sec-subpage">
+        <div class="kicker"><b>ONR-PRO /</b> NEWSROOMS, RISK &amp; AGENCIES</div>
+        <h1>Open facts. Dedicated intelligence.</h1>
+        <p class="lead">The core engine stays free forever. Funded tiers power 6-hour disaster briefings and sovereign deployments.</p>
+        <div class="grid-4" style="margin-top:28px;">
+          <div class="cell"><div class="kicker">COMMUNITY</div><div class="stat-big">$0</div><p class="muted">Open-source CLI &amp; public MCP.</p></div>
+          <div class="cell"><div class="kicker">NEWSROOM</div><div class="stat-big">$49–99/mo</div><p class="muted">10 custom regions &amp; 6h briefings.</p></div>
+          <div class="cell alt"><div class="kicker">INFRASTRUCTURE</div><div class="stat-big accent">$499+/mo</div><p class="muted">100+ corridors &amp; dual-band alerts.</p></div>
+          <div class="cell"><div class="kicker">GOVERNMENT</div><div class="stat-big">Custom</div><p class="muted">On-prem binary &amp; Bhoonidhi feed.</p></div>
+        </div>
+      </section>
+    </div>
   `;
 }
 
-// Live Real-Time Orbital Telemetry (747 km / 98.4 deg SSO ground-track propagator)
-function startLiveTelemetry() {
-  const utcEl = document.getElementById('rt-utc');
-  const llEl = document.getElementById('rt-latlon');
-  const passEl = document.getElementById('rt-pass');
-  const altEl = document.getElementById('rt-altvel');
-  const mapEl = document.getElementById('rt-groundtrack');
-  if (!utcEl || !mapEl) return;
+function startCitizenTelemetry() {
+  const placeEl = document.getElementById('rt-place');
+  const subEl = document.getElementById('rt-place-sub');
+  if (!placeEl) return;
 
-  const periodSec = 99.8 * 60; // 5988 s
+  const periodSec = 99.8 * 60;
   const inclRad = (98.4 * Math.PI) / 180;
-  const cols = 62;
-  const rows = 8;
 
   const tick = () => {
     const now = new Date();
-    utcEl.textContent = now.toISOString().slice(11, 19) + ' UTC';
     const tSec = now.getTime() / 1000;
     const phase = ((tSec % periodSec) / periodSec) * 2 * Math.PI;
-    const latRad = Math.asin(Math.sin(inclRad) * Math.sin(phase));
-    const latDeg = (latRad * 180) / Math.PI;
-    const asc = Math.cos(phase) >= 0;
+    const latDeg = (Math.asin(Math.sin(inclRad) * Math.sin(phase)) * 180) / Math.PI;
     const earthRot = (tSec / 86400) * 360;
     let lonDeg = (((phase * 180) / Math.PI) - earthRot + 180) % 360 - 180;
     if (lonDeg < -180) lonDeg += 360;
 
-    const altKm = (747.0 + 1.4 * Math.sin(phase * 2)).toFixed(1);
-    const velKms = (7.48 - 0.01 * Math.sin(phase * 2)).toFixed(2);
-
-    if (llEl) {
-      llEl.textContent = `${latDeg >= 0 ? '+' : ''}${latDeg.toFixed(2)}° ${latDeg >= 0 ? 'N' : 'S'}, ${Math.abs(lonDeg).toFixed(2)}° ${lonDeg >= 0 ? 'E' : 'W'}`;
+    const loc = locatePlace(latDeg, lonDeg);
+    placeEl.textContent = loc.place;
+    if (subEl) {
+      subEl.textContent = `${loc.detail} · ${now.toISOString().slice(11, 19)} UTC · 747 km high`;
     }
-    if (passEl) {
-      passEl.textContent = `${asc ? 'Ascending' : 'Descending'} · 98.4° incl.`;
-    }
-    if (altEl) {
-      altEl.textContent = `${altKm} km · ${velKms} km/s`;
-    }
-
-    // Build live ASCII ground-track strip with sinusoidal orbit & moving red marker
-    const grid = Array.from({ length: rows }, () => Array(cols).fill('·'));
-    for (let x = 0; x < cols; x++) {
-      const p = phase - ((cols / 2 - x) * 0.08);
-      const yLat = Math.asin(Math.sin(inclRad) * Math.sin(p));
-      const y = Math.max(0, Math.min(rows - 1, Math.round(((Math.PI / 2 - yLat) / Math.PI) * (rows - 1))));
-      grid[y][x] = '─';
-    }
-    const cx = Math.floor(cols / 2);
-    const cy = Math.max(0, Math.min(rows - 1, Math.round(((Math.PI / 2 - latRad) / Math.PI) * (rows - 1))));
-    grid[cy][cx] = '@';
-
-    const lines = grid.map((r, ri) => {
-      const rowStr = r.join('').replace('@', '<span class="ac-red">◈</span>');
-      const latLbl = ri === 0 ? '+82°' : ri === rows - 1 ? '-82°' : ri === Math.floor(rows / 2) ? ' 00°' : '    ';
-      return `<span class="ac-dim">${latLbl} │</span>${rowStr}<span class="ac-dim">│</span>`;
-    });
-    mapEl.innerHTML = lines.join('\n') + `\n<span class="ac-dim">     └────────────────── LIVE GROUND TRACK (◈ NISAR) ──────────────────┘</span>`;
   };
-
   tick();
   const id = setInterval(tick, 1000);
   state.cleanups.push(() => clearInterval(id));
 }
 
-// Pure-ASCII Animated Interactive Dual-Band Radar Infographic (zero emojis, exact grid alignment)
 function startRadarAsciiInfographic() {
   const el = document.getElementById('live-radar-ascii');
   if (!el) return;
@@ -619,73 +534,63 @@ function startRadarAsciiInfographic() {
   const SCENES = {
     forest: {
       tag: 'BIOSPHERE · PENETRATES DENSE CANOPY',
-      lRow: '  ▲▲  ▲▲  ▲▲  ▲▲  ▲▲  ▲▲   ┃  L-BAND (24cm): reaches trunks & soil',
-      gRow: '▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ┃  S-BAND (9cm) : reads top leaf canopy',
+      lRow: '  ▲▲  ▲▲  ▲▲  ▲▲  ▲▲  ▲▲  ┃ L-BAND (24cm): trunks & soil',
+      gRow: '▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ┃ S-BAND (9cm) : top canopy',
       lDb: '-7.4 dB', sDb: '-11.8 dB', phase: 'Δ 0.8 mm'
     },
     flood: {
       tag: 'HYDROLOGY · OPEN WATER + FLOODED CROPS',
-      lRow: '  ≈≈≈≈≈≈≈≈≈  ┃┃┃┃┃┃┃┃┃┃┃   ┃  OPEN WATER   : dark mirror (-2.5 dB)',
-      gRow: '░░≈≈≈≈≈≈≈≈≈░░▓▓▓▓▓▓▓▓▓▓▓   ┃  FLOODED VEG  : bright double-bounce (+3.1 dB)',
+      lRow: '  ≈≈≈≈≈≈≈≈  ┃┃┃┃┃┃┃┃┃┃┃┃  ┃ OPEN WATER   : dark (-2.5 dB)',
+      gRow: '░░≈≈≈≈≈≈≈≈░░▓▓▓▓▓▓▓▓▓▓▓▓▓ ┃ FLOODED VEG  : bright (+3.1 dB)',
       lDb: '+3.1 dB', sDb: '-14.2 dB', phase: '6.9% / 9.0%'
     },
     city: {
-      tag: 'URBAN SUBSIDENCE · MILLIMETER GROUND MOTION',
-      lRow: '  ▄█▄ ██▄ ▄██▄ █▄  ▄█▄     ┃  COHERENCE    : 0.88 (high stability)',
-      gRow: '▓▓▓▓▓▼▼▼▼▼▓▓▓▓▓▓▓▓▓▓▓▓▓▓   ┃  SUBSIDENCE   : -15.4 mm / 12 days',
+      tag: 'URBAN SUBSIDENCE · MILLIMETER MOTION',
+      lRow: '  ▄█▄ ██▄ ▄██▄ █▄  ▄█▄    ┃ COHERENCE    : 0.88 stable',
+      gRow: '▓▓▓▓▓▼▼▼▼▼▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓ ┃ SUBSIDENCE   : -15.4 mm / 12d',
       lDb: '-4.1 dB', sDb: '-3.8 dB', phase: '-15.4 mm'
     },
     quake: {
       tag: 'TECTONICS · COSEISMIC FAULT RUPTURE',
-      lRow: '  ───────╱  ╲───────────   ┃  PHASE + OFFSETS cross-checked',
-      gRow: '▓▓▓▓▓▓▓▓╱ ◄► ╲▓▓▓▓▓▓▓▓▓▓   ┃  PEAK SHIFT   : > 26 cm dipole',
+      lRow: '  ───────╱  ╲──────────   ┃ PHASE + OFFSETS verified',
+      gRow: '▓▓▓▓▓▓▓▓╱ ◄► ╲▓▓▓▓▓▓▓▓▓▓▓ ┃ PEAK SHIFT   : > 26 cm',
       lDb: '-6.0 dB', sDb: '-8.2 dB', phase: '+150 / -112 mm'
     }
   };
 
   const render = () => {
     const sc = SCENES[state.radarScene] || SCENES.forest;
-    const x = 6 + (tick % 26);
+    const x = 4 + (tick % 20);
     const pad = ' '.repeat(x);
-    const pulsePhase = tick % 4;
-    const p1 = pulsePhase === 0 ? '╲   │   ╱' : pulsePhase === 1 ? ' ╲  │  ╱ ' : pulsePhase === 2 ? '  ╲ ▼ ╱  ' : '   ╲│╱   ';
-    const p2 = pulsePhase === 1 ? '  ╲ ▼ ╱  ' : pulsePhase === 2 ? ' ╲  ▲  ╱ ' : pulsePhase === 3 ? '╲   │   ╱' : '  · │ ·  ';
-    const scanIdx = tick % 28;
-    const swath = Array.from({ length: 28 }, (_, i) => (i === scanIdx ? '█' : i < scanIdx ? '▓' : '░')).join('');
-    const echo = Array.from({ length: 16 }, (_, i) => {
-      const h = Math.round((Math.sin((tick + i) * 0.65) + 1) * 3.5);
-      return '▁▂▃▄▅▆▇█'[Math.min(7, h)];
-    }).join('');
+    const p = tick % 4;
+    const p1 = p === 0 ? '╲   │   ╱' : p === 1 ? ' ╲  │  ╱ ' : p === 2 ? '  ╲ ▼ ╱  ' : '   ╲│╱   ';
+    const p2 = p === 1 ? '  ╲ ▼ ╱  ' : p === 2 ? ' ╲  ▲  ╱ ' : p === 3 ? '╲   │   ╱' : '  · │ ·  ';
+    const scanIdx = tick % 24;
+    const swath = Array.from({ length: 24 }, (_, i) => (i === scanIdx ? '█' : i < scanIdx ? '▓' : '░')).join('');
+    const echo = Array.from({ length: 12 }, (_, i) => '▁▂▃▄▅▆▇█'[Math.min(7, Math.round((Math.sin((tick + i) * 0.65) + 1) * 3.5))]).join('');
 
     el.innerHTML =
-`<span class="ac-dim">MODE          </span><span class="ac-red">${sc.tag}</span>
-<span class="ac-dim">──────────────────────────────────────────────────────────────────────────</span>
-<span class="ac-dim">ORBIT  747 km </span>${pad}<span class="ac-red">[===]═(◈ NISAR 12m)═[===]</span>
-<span class="ac-dim">BEAM   L + S  </span>${pad}        <span class="ac-red">${p1}</span>
-<span class="ac-dim">CLOUDS  10 km </span>  ░░░░░░░░░░░░░${pad.slice(0, 6)}<span class="ac-red">${p2}</span>░░░░░░░░░  <span class="ac-ok">[0% CLOUD LOSS]</span>
-<span class="ac-dim">SURFACE 30 m  </span>${sc.lRow}
-<span class="ac-dim">GROUND   0 m  </span>${sc.gRow}
-<span class="ac-dim">──────────────────────────────────────────────────────────────────────────</span>
-<span class="ac-dim">SWATH  240 km </span>[<span class="ac-red">${swath}</span>]  ECHO <span class="ac-red">${echo}</span>
-<span class="ac-dim">TELEMETRY     </span>L-BAND <span class="ac-ok">${sc.lDb}</span> · S-BAND ${sc.sDb} · SIGNAL <span class="ac-red">${sc.phase}</span>`;
+`<span class="ac-dim">MODE       </span><span class="ac-red">${sc.tag}</span>
+<span class="ac-dim">──────────────────────────────────────────────────────────────</span>
+<span class="ac-dim">ORBIT 747k </span>${pad}<span class="ac-red">[===]═(◈ NISAR)═[===]</span>
+<span class="ac-dim">BEAM  L+S  </span>${pad}      <span class="ac-red">${p1}</span>
+<span class="ac-dim">CLOUD 10km </span>  ░░░░░░░░░${pad.slice(0, 5)}<span class="ac-red">${p2}</span>░░░░░░  <span class="ac-ok">[0% LOSS]</span>
+<span class="ac-dim">CANOPY 30m </span>${sc.lRow}
+<span class="ac-dim">GROUND  0m </span>${sc.gRow}
+<span class="ac-dim">──────────────────────────────────────────────────────────────</span>
+<span class="ac-dim">SWATH 240k </span>[<span class="ac-red">${swath}</span>] ECHO <span class="ac-red">${echo}</span>
+<span class="ac-dim">SIGNAL     </span>L-BAND <span class="ac-ok">${sc.lDb}</span> · S-BAND ${sc.sDb} · <span class="ac-red">${sc.phase}</span>`;
     tick++;
   };
   render();
-  const id = setInterval(render, 180);
+  const id = setInterval(render, 190);
   state.cleanups.push(() => clearInterval(id));
 }
 
-// Live 3D ASCII + Solid 3D + Orbit Plate Stage
 async function mountNisarStage() {
   const mount = document.getElementById('nisar-stage');
   if (!mount) return;
-
-  if (state.stageMode === 'plate') {
-    mount.innerHTML = `<img src="/assets/brand_plates/nisar_cinema_01_hero_orbit_1797593782266.jpg" alt="NISAR in orbit" style="width:100%;height:100%;object-fit:cover;" />`;
-    return;
-  }
-
-  mount.innerHTML = `<div class="muted">Loading live 3D NISAR spacecraft...</div>`;
+  mount.innerHTML = `<div class="muted mono" style="font-size:12px;">Loading 3D spacecraft...</div>`;
 
   try {
     const THREE = await import('three');
@@ -697,15 +602,15 @@ async function mountNisarStage() {
     const isAscii = state.stageMode === 'ascii';
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(isAscii ? 0xffffff : 0xf7f7f5);
+    scene.background = new THREE.Color(isAscii ? 0xffffff : 0xf2f0ec);
 
-    const w = mount.clientWidth || 360;
-    const h = mount.clientHeight || 380;
+    const w = mount.clientWidth || 380;
+    const h = mount.clientHeight || 320;
     const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 200);
-    camera.position.set(11.8, 6.4, 12.6);
+    camera.position.set(11.6, 6.2, 12.2);
 
-    const asciiW = 74;
-    const asciiH = 54;
+    const asciiW = 68;
+    const asciiH = 48;
 
     const renderer = new THREE.WebGLRenderer({ antialias: !isAscii, preserveDrawingBuffer: isAscii });
     renderer.setSize(isAscii ? asciiW : w, isAscii ? asciiH : h);
@@ -719,139 +624,89 @@ async function mountNisarStage() {
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x999999, isAscii ? 2.2 : 1.0);
-    scene.add(hemi);
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x999999, isAscii ? 2.4 : 1.0));
     const key = new THREE.DirectionalLight(0xffffff, isAscii ? 4.2 : 2.8);
     key.position.set(14, 22, 16);
     scene.add(key);
 
-    const fill = new THREE.DirectionalLight(0xdbe6ff, isAscii ? 2.0 : 1.2);
-    fill.position.set(-14, -6, -12);
-    scene.add(fill);
-
-    const controlsTarget = isAscii ? mount : renderer.domElement;
-    const controls = new OrbitControls(camera, controlsTarget);
+    const controls = new OrbitControls(camera, isAscii ? mount : renderer.domElement);
     controls.enableDamping = true;
-    controls.enableZoom = true;
     controls.target.set(0, 3.6, 0);
 
-    let preEl = null;
-    let sampleCanvas = null;
-    let sampleCtx = null;
+    let preEl = null, sampleCtx = null;
     if (isAscii) {
       preEl = document.createElement('pre');
-      preEl.className = 'ascii-pre';
+      preEl.className = 'ascii-3d';
       mount.appendChild(preEl);
-      sampleCanvas = document.createElement('canvas');
-      sampleCanvas.width = asciiW;
-      sampleCanvas.height = asciiH;
-      sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+      const sc = document.createElement('canvas');
+      sc.width = asciiW; sc.height = asciiH;
+      sampleCtx = sc.getContext('2d', { willReadFrequently: true });
     }
 
-    let pivot = new THREE.Group();
+    const pivot = new THREE.Group();
     scene.add(pivot);
-
-    const loader = new GLTFLoader();
-    loader.load('/assets/blender/nisar_v7_web.glb', gltf => {
-      pivot.add(gltf.scene);
-    });
+    new GLTFLoader().load('/assets/blender/nisar_v7_web.glb', g => pivot.add(g.scene));
 
     const ramp = '@#8$0GCLft1i;:,. ';
-    const teleEl = document.getElementById('stage-telemetry');
     let rafId = 0;
-
     const animate = () => {
       rafId = requestAnimationFrame(animate);
-      if (!state.paused) {
-        pivot.rotation.y += 0.0045;
-      }
+      if (!state.paused) pivot.rotation.y += 0.005;
       controls.update();
       renderer.render(scene, camera);
 
-      if (teleEl) {
-        const deg = Math.round(((pivot.rotation.y * 180) / Math.PI) % 360);
-        teleEl.textContent = `AZ ${String((deg + 360) % 360).padStart(3, '0')}° · MODE ${state.stageMode.toUpperCase()} · 12-DAY REPEAT`;
-      }
-
       if (isAscii && sampleCtx && preEl) {
         sampleCtx.drawImage(renderer.domElement, 0, 0, asciiW, asciiH);
-        const pixels = sampleCtx.getImageData(0, 0, asciiW, asciiH).data;
+        const px = sampleCtx.getImageData(0, 0, asciiW, asciiH).data;
         let out = '';
         for (let y = 0; y < asciiH; y++) {
-          let line = '';
+          let row = '';
           for (let x = 0; x < asciiW; x++) {
-            const idx = (y * asciiW + x) * 4;
-            const rawLum = (0.299 * pixels[idx] + 0.587 * pixels[idx + 1] + 0.114 * pixels[idx + 2]) / 255;
-            const lum = Math.pow(rawLum, 0.55);
-            const ch = rawLum > 0.96 ? ' ' : ramp[Math.min(ramp.length - 1, Math.floor(lum * (ramp.length - 1)))];
-            line += ch;
+            const i = (y * asciiW + x) * 4;
+            const raw = (0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]) / 255;
+            const lum = Math.pow(raw, 0.55);
+            row += raw > 0.96 ? ' ' : ramp[Math.min(ramp.length - 1, Math.floor(lum * (ramp.length - 1)))];
           }
-          out += line + '\n';
+          out += row + '\n';
         }
         preEl.textContent = out;
       }
     };
     animate();
 
-    const onKey = e => {
-      if (e.code === 'Space' && document.activeElement.tagName !== 'BUTTON') {
-        e.preventDefault();
-        state.paused = !state.paused;
-        const b = document.getElementById('toggle-pause');
-        if (b) b.textContent = state.paused ? 'Play' : 'Pause';
-      }
-    };
-    window.addEventListener('keydown', onKey);
-
     state.cleanups.push(() => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('keydown', onKey);
       controls.dispose();
       renderer.dispose();
       pmrem.dispose();
     });
-  } catch (err) {
-    mount.innerHTML = `<div class="muted">3D preview unavailable in this browser.</div>`;
+  } catch (_) {
+    mount.innerHTML = `<div class="muted">3D preview unavailable.</div>`;
   }
 }
 
-function wireEvents(path) {
-  document.querySelectorAll('[data-mode]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.stageMode = btn.getAttribute('data-mode');
-      renderRoute(path);
+function wire(path) {
+  document.querySelectorAll('#ev-tabs [data-ev]').forEach(b => {
+    b.addEventListener('click', () => { state.activeEvidence = b.getAttribute('data-ev'); renderRoute('/'); });
+  });
+  document.querySelectorAll('#radar-scene-tabs [data-rscene]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.radarScene = b.getAttribute('data-rscene');
+      document.querySelectorAll('#radar-scene-tabs [data-rscene]').forEach(x => x.classList.toggle('active', x.getAttribute('data-rscene') === state.radarScene));
     });
   });
-
+  document.querySelectorAll('[data-mode]').forEach(b => {
+    b.addEventListener('click', () => { state.stageMode = b.getAttribute('data-mode'); renderRoute(path); });
+  });
   const pauseBtn = document.getElementById('toggle-pause');
   if (pauseBtn) {
-    pauseBtn.addEventListener('click', () => {
-      state.paused = !state.paused;
-      pauseBtn.textContent = state.paused ? 'Play' : 'Pause';
-    });
+    pauseBtn.addEventListener('click', () => { state.paused = !state.paused; pauseBtn.textContent = state.paused ? 'Play' : 'Pause'; });
   }
-
-  document.querySelectorAll('#ev-tabs [data-ev]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.activeEvidence = btn.getAttribute('data-ev');
-      renderRoute('/');
-    });
-  });
-
-  document.querySelectorAll('#radar-scene-tabs [data-rscene]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      state.radarScene = btn.getAttribute('data-rscene');
-      document.querySelectorAll('#radar-scene-tabs [data-rscene]').forEach(b =>
-        b.classList.toggle('active', b.getAttribute('data-rscene') === state.radarScene)
-      );
-    });
-  });
-
   const mcpBtn = document.getElementById('run-mcp-demo');
   if (mcpBtn) {
     mcpBtn.addEventListener('click', async () => {
       const out = document.getElementById('mcp-out');
-      out.textContent = 'Querying live OpenNISAR PostGIS catalog...';
+      out.textContent = 'Querying live OpenNISAR catalog...';
       try {
         const res = await fetch('/mcp', {
           method: 'POST',
@@ -859,18 +714,16 @@ function wireEvents(path) {
           body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_catalog_summary', arguments: {} } })
         });
         out.textContent = JSON.stringify(await res.json(), null, 2);
-      } catch (e) {
-        out.textContent = 'Query error: ' + e.message;
-      }
+      } catch (e) { out.textContent = 'Error: ' + e.message; }
     });
   }
 
-  if (path === '/' || path === '/mission') {
-    mountNisarStage();
-  }
   if (path === '/') {
-    startLiveTelemetry();
+    startCitizenTelemetry();
     startRadarAsciiInfographic();
+    mountNisarStage();
+  } else if (path === '/mission') {
+    mountNisarStage();
   }
 }
 
@@ -888,7 +741,8 @@ function renderRoute(rawPath) {
   else if (path === '/pro') app.innerHTML = renderProPage();
   else app.innerHTML = renderHome();
 
-  wireEvents(path);
+  updateTopbarStyle(path);
+  wire(path);
 }
 
 document.addEventListener('click', e => {
@@ -896,23 +750,17 @@ document.addEventListener('click', e => {
   if (!link) return;
   e.preventDefault();
   const next = link.getAttribute('data-route');
-  if (window.location.pathname !== next) {
-    window.history.pushState({}, '', next);
-  }
+  if (window.location.pathname !== next) window.history.pushState({}, '', next);
   renderRoute(next);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 });
 
 window.addEventListener('popstate', () => renderRoute(window.location.pathname));
-
-const topbar = document.querySelector('.topbar');
-window.addEventListener('scroll', () => {
-  if (topbar) topbar.classList.toggle('scrolled', window.scrollY > 36);
-}, { passive: true });
+window.addEventListener('scroll', () => updateTopbarStyle(window.location.pathname), { passive: true });
 
 (async function boot() {
   renderRoute(window.location.pathname);
-  await fetchLiveStats();
+  await fetchStats();
   if (window.location.pathname === '/' || window.location.pathname === '/pulse') {
     renderRoute(window.location.pathname);
   }

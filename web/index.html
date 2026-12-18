@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>OpenNISAR — Open source radar for Earth</title>
-  <meta name="description" content="Open source dual-band radar engine and observatory turning NASA and ISRO satellite passes into five clear Earth maps." />
+  <meta name="description" content="OpenNISAR turns NASA and ISRO dual-band satellite radar into five clear Earth maps every 12 days." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
   <script type="importmap">
   {
@@ -19,22 +19,21 @@
   </script>
 </head>
 <body>
-  <header class="topbar">
+  <header class="topbar" id="topbar">
     <div class="topbar-inner">
       <a class="brand" href="/" data-route="/">
-        <svg class="pixel-logo" width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-          <rect x="11" y="2" width="6" height="3" fill="#252523"/>
-          <rect x="6" y="5" width="4" height="3" fill="#252523"/>
-          <rect x="18" y="5" width="4" height="3" fill="#252523"/>
-          <rect x="3" y="9" width="3" height="10" fill="#252523"/>
-          <rect x="22" y="9" width="3" height="10" fill="#252523"/>
+        <svg width="22" height="22" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="11" y="2" width="6" height="3" fill="currentColor"/>
+          <rect x="6" y="5" width="4" height="3" fill="currentColor"/>
+          <rect x="18" y="5" width="4" height="3" fill="currentColor"/>
+          <rect x="3" y="9" width="3" height="10" fill="currentColor"/>
+          <rect x="22" y="9" width="3" height="10" fill="currentColor"/>
           <rect x="12" y="12" width="4" height="4" fill="#CD523D"/>
-          <rect x="16" y="9" width="3" height="3" fill="#CD523D" opacity="0.65"/>
-          <rect x="6" y="20" width="4" height="3" fill="#252523"/>
-          <rect x="18" y="20" width="4" height="3" fill="#252523"/>
-          <rect x="11" y="23" width="6" height="3" fill="#252523"/>
+          <rect x="6" y="20" width="4" height="3" fill="currentColor"/>
+          <rect x="18" y="20" width="4" height="3" fill="currentColor"/>
+          <rect x="11" y="23" width="6" height="3" fill="currentColor"/>
         </svg>
-        <span class="brand-name">OpenNISAR</span>
+        <span>OpenNISAR</span>
       </a>
       <nav class="nav" id="main-nav">
         <a href="/" data-route="/">Overview</a>
@@ -43,25 +42,25 @@
         <a href="/pulse" data-route="/pulse">Pulse</a>
         <a href="/node" data-route="/node">Node</a>
         <a href="/mcp" data-route="/mcp">AI / MCP</a>
-        <a href="/pro" data-route="/pro" class="pill-btn pill-sm">Pro &amp; Agencies</a>
+        <a href="/pro" data-route="/pro" class="nav-pill">Pro &amp; Agencies</a>
       </nav>
     </div>
   </header>
 
-  <main id="app" class="page"></main>
+  <main id="app"></main>
 
   <footer class="footer">
     <div class="footer-inner">
-      <div class="footer-col">
-        <div class="footer-title">OpenNISAR</div>
-        <p class="muted">Open source planetary radar engine &amp; observatory. Neighbourhood-scale (~5 km grid) measurements backed by open NASA and ISRO archives. Apache-2.0 licensed.</p>
+      <div>
+        <div class="footer-brand">OpenNISAR</div>
+        <p class="footer-note">Open-source planetary radar engine &amp; observatory. Neighbourhood-scale (~5 km) measurements from open NASA &amp; ISRO archives.</p>
       </div>
       <div class="footer-links">
         <a href="/core" data-route="/core">ONR-CORE</a>
-        <a href="/mission" data-route="/mission">Spacecraft 3D</a>
+        <a href="/mission" data-route="/mission">Spacecraft</a>
         <a href="/mcp" data-route="/mcp">AI / MCP</a>
         <a href="/.well-known/mcp.json" target="_blank" rel="noopener">mcp.json</a>
-        <a href="/healthz" target="_blank" rel="noopener">healthz</a>
+        <a href="/healthz" target="_blank" rel="noopener">Status</a>
       </div>
       <div class="footer-credit">
         Independent open planetary radar initiative · Credits: <a href="https://maplore.in" target="_blank" rel="noopener">Maplore</a>
