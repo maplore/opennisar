@@ -77,3 +77,16 @@
   - `opennisar check-auth`: **OK** (`uid=spxlabs`, `58.5 days remaining`)
   - `opennisar event poll`: **OK** (live USGS `significant_month` PAGER feed queried cleanly)
   - `ONR-MCP` (`/.well-known/mcp.json`, `POST /mcp` `tools/list`, `list_aois`, `get_zonal_stats`, `get_granule_provenance`): **All 200 OK**, neighbourhood-scale policy enforced.
+
+---
+
+## 5. ONR-NODE Worker Crate, Live 3-Node Quorum & Acceptance Polish (18 Dec 2026)
+
+- **New Workspace Crate (`crates/opennisar-node`):** Added standalone compiled Rust worker binary (`opennisar-node`) wired to `opennisar-core` physics and `opennisar-coordinator` HTTP endpoints (`--once` & continuous idle loop). `cargo clippy --workspace --all-targets -- -D warnings` = **0 warnings**; `cargo test --workspace` = **18 / 18 passing**.
+- **Live End-to-End 3-Node Quorum -> Human Verify -> ONR-PULSE Commit:**
+  - Enqueued `wu-mexico-h3-001` (`874995b80ffffff`, `displacement`, `L`-band).
+  - `node-bengaluru` & `node-berlin` independently leased & computed `16.13 mm` -> `Agreed` (2-of-3 quorum, `first_finder_node = node-bengaluru`).
+  - Confirmed via `POST /api/v1/verify/vote` -> committed to PostGIS -> `GET /api/v1/pulse` reports `committed_work_units: 1`, `geohazard_crust: 1`.
+- **Venezuela Coseismic Phase vs. Blended Offsets (`docs/validation_venezuela_phase_vs_offsets.png`):** Measured `P99 |LOS phase| = 25.4 cm` on `2026-06-20 -> 2026-07-02`; noted honestly that `PROVISIONAL P05023` `GUNW` blended `pixelOffsets` were NaN (requires `GOFF` or `VALIDATED P05036` reprocessing).
+- **Aravalli 3-Pair 20 m Coherence Persistence (`docs/validation_aravalli_quarry_persistence.png`):** Streamed `872,234` valid 20 m pixels across 3 sequential `T106-F74-D` pairs.
+- **S-Band Drop Folder Ready (`/srv/studio-nisar/data/sband_drop/`):** Confirmed via live NASA CMR (50 NISAR collections) that NASA distributes L-band only and ISRO Bhoonidhi is the sole distributor of `NISAR_S2_*.h5` / `NISAR_SSAR`. `ManualDropSource` is ready to auto-ingest any manual Bhoonidhi S-band `.h5` file placed in `/srv/studio-nisar/data/sband_drop/`.
