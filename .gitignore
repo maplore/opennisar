@@ -1,0 +1,7 @@
+.env
+*.env
+*.h5
+/target/
+/data/
+/scratch/
+.DS_Store
