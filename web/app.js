@@ -99,6 +99,7 @@ const BENCH = [
 const state = {
   overview: { granules_count: 1692, aois_count: 6, runs_count: 9 },
   aois: [],
+  liveLoc: { place: 'Calculating live orbit...', detail: '747 km above Earth', lat: 0, lon: 0, utc: '--:--:--' },
   activeEvidence: 'pilot',
   radarScene: 'forest',
   stageMode: 'ascii',
@@ -146,6 +147,7 @@ function renderHome() {
         <img src="/assets/brand_plates/nisar_cinema_01_hero_orbit_1797593782266.jpg" alt="NISAR spacecraft orbiting Earth" />
         <div class="imax-scrim"></div>
       </div>
+      <canvas id="hero-hud" class="hero-hud" aria-hidden="true"></canvas>
 
       <div class="imax-body">
         <div class="imax-kicker"><span class="pulse-dot"></span><span>LIVE NASA–ISRO DUAL-BAND RADAR OBSERVATORY</span></div>
@@ -516,14 +518,216 @@ function startCitizenTelemetry() {
     if (lonDeg < -180) lonDeg += 360;
 
     const loc = locatePlace(latDeg, lonDeg);
+    const utcStr = now.toISOString().slice(11, 19);
+    state.liveLoc = { place: loc.place, detail: loc.detail, lat: latDeg, lon: lonDeg, utc: utcStr };
     placeEl.textContent = loc.place;
     if (subEl) {
-      subEl.textContent = `${loc.detail} · ${now.toISOString().slice(11, 19)} UTC · 747 km high`;
+      subEl.textContent = `${loc.detail} · ${utcStr} UTC · 747 km high`;
     }
   };
   tick();
   const id = setInterval(tick, 1000);
   state.cleanups.push(() => clearInterval(id));
+}
+
+// 60fps Trippy Geometric Orbital HUD & Radar Interferometry Micrographics Overlay
+function startHeroHud() {
+  const canvas = document.getElementById('hero-hud');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let mx = 0.68, my = 0.44, tmx = 0.68, tmy = 0.44;
+
+  const resize = () => {
+    const rect = canvas.getBoundingClientRect();
+    w = rect.width || window.innerWidth;
+    h = rect.height || window.innerHeight;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener('resize', resize);
+
+  const onMove = e => {
+    tmx = e.clientX / (w || 1);
+    tmy = e.clientY / (h || 1);
+  };
+  window.addEventListener('mousemove', onMove, { passive: true });
+
+  let raf = 0;
+  const t0 = performance.now();
+
+  const draw = now => {
+    raf = requestAnimationFrame(draw);
+    const t = (now - t0) * 0.001;
+    mx += (tmx - mx) * 0.04;
+    my += (tmy - my) * 0.04;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle parallax anchor centered over the orbital spacecraft on the right
+    const cx = w * 0.72 + (mx - 0.5) * 26;
+    const cy = h * 0.43 + (my - 0.5) * 18;
+    const baseR = Math.min(w, h) * 0.24;
+
+    // 1. Subtle micro-crosshair matrix in background
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.065)';
+    ctx.lineWidth = 0.7;
+    const step = 96;
+    for (let gx = step; gx < w; gx += step) {
+      for (let gy = step; gy < h - 110; gy += step) {
+        const dist = Math.hypot(gx - cx, gy - cy);
+        const pulse = Math.sin(dist * 0.018 - t * 2.2) * 0.5 + 0.5;
+        if (pulse > 0.65) {
+          ctx.beginPath();
+          ctx.moveTo(gx - 3.5, gy); ctx.lineTo(gx + 3.5, gy);
+          ctx.moveTo(gx, gy - 3.5); ctx.lineTo(gx, gy + 3.5);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 2. Hypnotic expanding radar interferometry phase rings
+    for (let i = 0; i < 4; i++) {
+      const p = ((t * 0.22 + i * 0.25) % 1);
+      const r = baseR * (0.45 + p * 1.65);
+      const alpha = (1 - p) * 0.22;
+      ctx.strokeStyle = i % 2 === 0
+        ? `rgba(205, 82, 61, ${alpha * 1.15})`
+        : `rgba(255, 255, 255, ${alpha * 0.85})`;
+      ctx.lineWidth = i % 2 === 0 ? 1.1 : 0.7;
+      ctx.setLineDash(i % 2 === 0 ? [4, 8] : [2, 10]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+
+    // 3. Counter-rotating orbital azimuth rings & precision degree ticks
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Outer dashed orbital ring
+    ctx.rotate(t * 0.08);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.arc(0, 0, baseR * 1.08, 0, Math.PI * 2);
+    ctx.stroke();
+
+    for (let a = 0; a < 72; a++) {
+      const ang = (a / 72) * Math.PI * 2;
+      const major = a % 6 === 0;
+      const r1 = baseR * (major ? 1.03 : 1.06);
+      const r2 = baseR * 1.11;
+      ctx.strokeStyle = major ? 'rgba(205, 82, 61, 0.75)' : 'rgba(255, 255, 255, 0.22)';
+      ctx.lineWidth = major ? 1.2 : 0.7;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+      ctx.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2);
+      ctx.stroke();
+    }
+
+    // Counter-rotating inner elliptical swath plane (trippy 3D gyro feel)
+    ctx.rotate(-t * 0.19);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.26)';
+    ctx.lineWidth = 0.9;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, baseR * 0.82, baseR * 0.34, Math.PI * 0.18, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(205, 82, 61, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, baseR * 0.64, baseR * 0.24, -Math.PI * 0.24 + Math.sin(t * 0.4) * 0.12, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Sweeping radar beam sector
+    const sweep = (t * 0.55) % (Math.PI * 2);
+    const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, baseR * 1.06);
+    grad.addColorStop(0, 'rgba(205, 82, 61, 0.22)');
+    grad.addColorStop(1, 'rgba(205, 82, 61, 0.0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, baseR * 1.06, sweep, sweep + 0.42);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+
+    // 4. Sweeping harmonic L-band & S-band phase waveform ribbons across upper-right
+    const waveX = Math.max(w * 0.52, cx - baseR * 1.2);
+    const waveW = Math.min(340, w - waveX - 32);
+    const waveY = h * 0.73;
+    if (waveW > 140) {
+      // L-band (24 cm — long slow wave)
+      ctx.strokeStyle = 'rgba(205, 82, 61, 0.72)';
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      for (let i = 0; i <= waveW; i += 3) {
+        const y = waveY + Math.sin(i * 0.045 - t * 3.1) * 11 * Math.sin((i / waveW) * Math.PI);
+        if (i === 0) ctx.moveTo(waveX + i, y); else ctx.lineTo(waveX + i, y);
+      }
+      ctx.stroke();
+
+      // S-band (9 cm — tight fast wave)
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      for (let i = 0; i <= waveW; i += 2) {
+        const y = waveY + Math.sin(i * 0.12 - t * 5.4) * 6 * Math.sin((i / waveW) * Math.PI);
+        if (i === 0) ctx.moveTo(waveX + i, y); else ctx.lineTo(waveX + i, y);
+      }
+      ctx.stroke();
+
+      ctx.font = '10px "Geist Mono", monospace';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+      ctx.fillText('L-BAND 24cm  /  S-BAND 9cm  PHASE LOCK', waveX, waveY + 24);
+    }
+
+    // 5. Crisp architectural elbow leader-line calling out live satellite place-name over the hero
+    if (w > 860) {
+      const lx = cx - baseR * 0.78;
+      const ly = cy - baseR * 0.72;
+      const ex = lx - 48;
+      const ey = ly - 28;
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.lineWidth = 0.9;
+      ctx.beginPath();
+      ctx.moveTo(cx - baseR * 0.32, cy - baseR * 0.28);
+      ctx.lineTo(lx, ly);
+      ctx.lineTo(ex - 165, ey);
+      ctx.stroke();
+
+      // Glowing vermilion target node
+      ctx.fillStyle = '#CD523D';
+      ctx.beginPath();
+      ctx.arc(cx - baseR * 0.32, cy - baseR * 0.28, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = '600 10.5px "Geist Mono", monospace';
+      ctx.fillStyle = '#CD523D';
+      ctx.fillText('◈ LIVE ORBITAL LOCK', ex - 165, ey - 18);
+
+      ctx.font = '500 13px "Inter", sans-serif';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.fillText(state.liveLoc.place.toUpperCase(), ex - 165, ey - 3);
+
+      ctx.font = '10px "Geist Mono", monospace';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+      const coord = `${state.liveLoc.lat >= 0 ? '+' : ''}${state.liveLoc.lat.toFixed(2)}°  ${state.liveLoc.lon >= 0 ? '+' : ''}${state.liveLoc.lon.toFixed(2)}° · ${state.liveLoc.utc} UTC`;
+      ctx.fillText(coord, ex - 165, ey + 14);
+    }
+  };
+
+  raf = requestAnimationFrame(draw);
+  state.cleanups.push(() => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener('resize', resize);
+    window.removeEventListener('mousemove', onMove);
+  });
 }
 
 function startRadarAsciiInfographic() {
@@ -720,6 +924,7 @@ function wire(path) {
 
   if (path === '/') {
     startCitizenTelemetry();
+    startHeroHud();
     startRadarAsciiInfographic();
     mountNisarStage();
   } else if (path === '/mission') {

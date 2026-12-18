@@ -137,6 +137,14 @@ img { display: block; max-width: 100%; }
     radial-gradient(ellipse at 72% 42%, rgba(7,9,13,0.06) 0%, rgba(7,9,13,0.68) 76%),
     linear-gradient(180deg, rgba(7,9,13,0.52) 0%, rgba(7,9,13,0.16) 44%, rgba(7,9,13,0.88) 100%);
 }
+.hero-hud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
 .imax-body {
   position: relative;
   z-index: 2;
