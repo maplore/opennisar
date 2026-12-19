@@ -347,6 +347,29 @@ async fn well_known_mcp() -> Json<Value> {
     }))
 }
 
+
+async fn mcp_server_card() -> Json<Value> {
+    Json(json!({
+        "serverId": "org.opennisar/radar",
+        "name": "OpenNISAR Radar MCP (ONR-MCP)",
+        "version": env!("CARGO_PKG_VERSION"),
+        "description": "Open NASA-ISRO NISAR dual-band L+S radar observatory: neighbourhood-scale ground motion, flood extent, surface change, soil moisture, and 6-hour disaster telemetry.",
+        "transport": "streamable-http",
+        "endpoint": "/mcp",
+        "auth": { "type": "none", "proBearerOptional": true },
+        "docsUrl": "/pro",
+        "scalePolicy": "Neighbourhood & H3-7 (~5 km) aggregates only — never building-level.",
+        "tools": [
+            "list_aois",
+            "get_catalog_summary",
+            "get_zonal_stats",
+            "get_granule_provenance",
+            "get_rapid_events",
+            "get_evidence_card"
+        ]
+    }))
+}
+
 async fn mcp_endpoint(
     State(st): State<Arc<AppState>>,
     Json(req): Json<JsonRpcRequest>,
@@ -611,7 +634,8 @@ async fn main() -> Result<()> {
         .route("/api/v1/verify/vote", post(api_verify_vote))
         .route("/api/v1/events", get(api_events))
         .route("/.well-known/mcp.json", get(well_known_mcp))
-        .route("/mcp", post(mcp_endpoint))
+        .route("/mcp/server-card", get(mcp_server_card))
+        .route("/mcp", axum::routing::get_service(ServeFile::new(&index_html)).post(mcp_endpoint))
         .nest_service("/static", ServeDir::new(&args.web_dir))
         .nest_service("/assets", ServeDir::new(&args.assets_dir))
         .fallback_service(ServeFile::new(&index_html))

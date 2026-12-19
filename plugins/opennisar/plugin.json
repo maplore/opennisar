@@ -1,0 +1,12 @@
+{
+  "name": "opennisar",
+  "version": "0.1.0",
+  "description": "Open NASA-ISRO NISAR dual-band L+S planetary radar intelligence: neighbourhood-scale ground motion, flood extent, surface change, soil moisture, and 6-hour disaster provenance.",
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "homepage": "https://opennisar.org/mcp",
+  "author": {
+    "name": "OpenNISAR (Independent Open Planetary Radar Initiative)",
+    "url": "https://opennisar.org"
+  }
+}

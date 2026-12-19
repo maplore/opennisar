@@ -86,8 +86,10 @@ const state = {
   axonMode: 'deployed',
   axonPart: 0,
   ambientMode: 'glance', // 'zeroui' | 'glance' | 'radar'
+  ambientMission: 'himalayas', // 'himalayas' | 'cities' | 'forests' | 'floods'
   mcpAoi: 'assam_flood_2026',
   mcpClient: 'claude', // 'claude' | 'chatgpt' | 'hermes' | 'raw'
+  mcpCfgTab: 'chatgpt', // 'chatgpt' | 'claude' | 'hermes' | 'curl'
   mcpCard: null,
   verifyCard: null,
   cleanups: []
@@ -126,13 +128,22 @@ function setActiveNav(path) {
 }
 
 function renderAmbientStage() {
+  const m = state.ambientMission;
   return `
     <div class="ambient-stage" id="ambient-stage">
-      <div class="ambient-hud-bar">
-        <button class="pill sm ${state.ambientMode === 'zeroui' ? 'active-dark' : 'ghost-dark'}" data-amb="zeroui">Zero-UI</button>
-        <button class="pill sm ${state.ambientMode === 'glance' ? 'active-dark' : 'ghost-dark'}" data-amb="glance">Glance</button>
-        <button class="pill sm ${state.ambientMode === 'radar' ? 'active-dark' : 'ghost-dark'}" data-amb="radar">5 km Radar</button>
-        <button class="pill sm light" id="btn-fullscreen">Fullscreen ↗</button>
+      <div class="ambient-hud-bar" style="left:16px;right:16px;justify-content:space-between;flex-wrap:wrap;">
+        <div class="btn-row" style="gap:6px;">
+          <button class="pill sm ${m === 'himalayas' ? 'active-dark' : 'ghost-dark'}" data-amiss="himalayas">Himalayan Lakes</button>
+          <button class="pill sm ${m === 'cities' ? 'active-dark' : 'ghost-dark'}" data-amiss="cities">Sinking Cities</button>
+          <button class="pill sm ${m === 'forests' ? 'active-dark' : 'ghost-dark'}" data-amiss="forests">Rainforest Shield</button>
+          <button class="pill sm ${m === 'floods' ? 'active-dark' : 'ghost-dark'}" data-amiss="floods">Monsoon Floods</button>
+        </div>
+        <div class="btn-row" style="gap:6px;">
+          <button class="pill sm ${state.ambientMode === 'zeroui' ? 'active-dark' : 'ghost-dark'}" data-amb="zeroui">Zero-UI</button>
+          <button class="pill sm ${state.ambientMode === 'glance' ? 'active-dark' : 'ghost-dark'}" data-amb="glance">Glance</button>
+          <button class="pill sm ${state.ambientMode === 'radar' ? 'active-dark' : 'ghost-dark'}" data-amb="radar">5 km Radar</button>
+          <button class="pill sm light" id="btn-fullscreen">Fullscreen ↗</button>
+        </div>
       </div>
       <div class="ambient-canvas">
         <canvas id="screensaver-canvas"></canvas>
@@ -315,7 +326,7 @@ function renderHome() {
               <div><div class="ledger-title">The NISAR Spacecraft</div><p class="muted">70mm hardware gallery, 12-meter gold mesh reflector specs, and interactive 3D studio.</p></div>
               <span class="ledger-meta" style="color:var(--accent);">Inspect ↗</span>
             </a>
-            <a href="/api" data-route="/api" class="ledger-row linkable">
+            <a href="/mcp" data-route="/mcp" class="ledger-row linkable">
               <span class="ledger-num">04</span>
               <div><div class="ledger-title">AI / MCP &amp; Agency Briefings</div><p class="muted">Query live radar data from Claude or ChatGPT, or deploy 6-hour disaster response feeds.</p></div>
               <span class="ledger-meta" style="color:var(--accent);">Try Live ↗</span>
@@ -457,25 +468,25 @@ function renderNodePage() {
 
         <div class="verify-split">
           <div class="verify-media">
-            <img src="/assets/validation/validation_assam_gcov_flood.png" alt="Assam Flood Signature" />
+            <img id="v-img" src="/assets/validation/validation_assam_gcov_flood.png" alt="Live Radar Verification Tile" />
           </div>
           <div class="verify-panel">
             <div>
-              <div class="kicker" style="margin-bottom:8px;"><b>TRY A 5-SECOND CHECK · ASSAM FLOODPLAIN</b></div>
-              <h3 style="font-size:20px;color:#fff;font-weight:500;margin-bottom:10px;">Two idle nodes flagged sudden flooding along the Brahmaputra</h3>
-              <p class="muted">Blue marks smooth open floodwater (6.9%) and red marks submerged crops (9.0%) mapped straight through monsoon clouds. Help confirm whether this is real flooding or normal seasonal farming.</p>
+              <div class="kicker" style="margin-bottom:8px;"><b id="v-kicker">LIVE POSTGIS QUEUE · LOADING TILE...</b></div>
+              <h3 id="v-title" style="font-size:20px;color:#fff;font-weight:500;margin-bottom:10px;">Loading next queued 5 km verification card...</h3>
+              <p id="v-desc" class="muted">Connecting to live PostGIS work_units queue (GET /api/v1/verify/next).</p>
               <div style="margin-top:20px;">
                 <div class="dock-lbl">NETWORK CONSENSUS</div>
                 <div class="q-bar">
                   <span class="q-seg ok"></span>
                   <span class="q-seg ok"></span>
                   <span class="q-seg" id="q-dot-3"></span>
-                  <span class="mono muted" id="q-status" style="font-size:11px;margin-left:8px;">2 / 3 Agreed · Cast check</span>
+                  <span class="mono muted" id="q-status" style="font-size:11px;margin-left:8px;">2 / 3 Nodes Agreed · Cast human check</span>
                 </div>
               </div>
             </div>
             <div class="btn-row">
-              <button class="pill light" id="btn-verify-real">Confirm Real Flood →</button>
+              <button class="pill light" id="btn-verify-real">Confirm Real Change →</button>
               <button class="pill ghost-dark" id="btn-verify-season">Seasonal / Normal</button>
             </div>
           </div>
@@ -591,7 +602,7 @@ function renderCorePage() {
 OK mexico_city · 97.9% valid · P10 = -15.4 mm · 4.16s</div>
             <div class="btn-row">
               <a href="https://github.com/maplore/opennisar" target="_blank" rel="noopener" class="pill ink">Browse Source on GitHub ↗</a>
-              <a href="/api" data-route="/api" class="pill">Try Live AI / MCP</a>
+              <a href="/mcp" data-route="/mcp" class="pill">Try Live AI / MCP</a>
             </div>
           </div>
           <div class="bench-list">
@@ -838,19 +849,17 @@ function renderMcpPage() {
       <div class="container container-tight">
         <div class="spread">
           <div>
-            <div class="kicker"><b>02 /</b> CONNECT YOUR AGENT</div>
-            <h2 class="display-md" style="margin-bottom:14px;">Drop into Claude, ChatGPT, Hermes, or Cursor in 10 seconds.</h2>
-            <p class="lead">Zero API keys required for public pilot regions. Every response enforces neighbourhood-scale aggregation (~5 km) and cites exact NASA/ISRO granule IDs.</p>
+            <div class="kicker"><b>02 /</b> CONNECT YOUR AGENT (COUNTERFOIL MCP SPEC)</div>
+            <h2 class="display-md" style="margin-bottom:14px;">Same URL for humans &amp; AI agents: <code>/mcp</code>.</h2>
+            <p class="lead" style="margin-bottom:20px;"><code>GET /mcp</code> serves this page; <code>POST /mcp</code> serves live Streamable-HTTP JSON-RPC 2.0. Discovery cards live at <a href="/mcp/server-card" target="_blank">/mcp/server-card</a> and <a href="/.well-known/mcp.json" target="_blank">/.well-known/mcp.json</a>.</p>
+            <div class="btn-row" id="mcp-cfg-tabs">
+              <button class="pill sm ${state.mcpCfgTab === 'chatgpt' ? 'ink' : ''}" data-mcfg="chatgpt">ChatGPT / OpenAI</button>
+              <button class="pill sm ${state.mcpCfgTab === 'claude' ? 'ink' : ''}" data-mcfg="claude">Claude Desktop</button>
+              <button class="pill sm ${state.mcpCfgTab === 'hermes' ? 'ink' : ''}" data-mcfg="hermes">Grok / Hermes / Cursor</button>
+              <button class="pill sm ${state.mcpCfgTab === 'curl' ? 'ink' : ''}" data-mcfg="curl">curl / JSON-RPC</button>
+            </div>
           </div>
-          <div class="code-panel">{
-  "mcpServers": {
-    "opennisar": {
-      "transport": "streamable-http",
-      "url": "https://opennisar.org/mcp",
-      "discovery": "https://opennisar.org/.well-known/mcp.json"
-    }
-  }
-}</div>
+          <pre class="code-panel" id="mcp-cfg-code" style="min-height:220px;"></pre>
         </div>
       </div>
     </section>
@@ -1284,21 +1293,28 @@ function startScreensaverPreview() {
       ctx.stroke();
     }
 
-    // 5. Apple-Aerial Whisper Corner Typography (hidden in Zero-UI; OLED ±3px drift)
+    // 5. Apple-Aerial Whisper Corner Typography (mission-aware, hidden in Zero-UI, OLED ±3px drift)
+    const MISSIONS = {
+      himalayas: { title: 'Himalayan Glacial Lakes', sub: 'Nepal–Uttarakhand · 747 km · Watching lake walls & slopes', band: 'L-BAND 24 CM · COHERENCE & OFFSETS' },
+      cities: { title: 'Sinking Megacities', sub: 'Mexico City & Delhi NCR · 747 km · Measuring mm/yr subsidence', band: 'L+S DUAL-BAND · INTERFEROMETRIC MOTION' },
+      forests: { title: 'Rainforest & Mangrove Shield', sub: 'Western Ghats & Sundarbans · 747 km · Seeing through clouds', band: 'L-BAND 24 CM · CANOPY PENETRATION' },
+      floods: { title: 'Monsoon Flood & River Watch', sub: 'Assam Brahmaputra · 747 km · Open water + flooded crops', band: 'L-BAND 24 CM · BACKSCATTER LOG-RATIO' }
+    };
+    const ms = MISSIONS[state.ambientMission] || MISSIONS.himalayas;
     if (mode !== 'zeroui') {
       const driftX = Math.sin(t * 0.08) * 3;
       const driftY = Math.cos(t * 0.06) * 2;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.76)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
       ctx.font = '500 16px "Inter", sans-serif';
-      ctx.fillText('Himalayan Glacial Lakes', 28 + driftX, h - 44 + driftY);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+      ctx.fillText(ms.title, 28 + driftX, h - 44 + driftY);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.44)';
       ctx.font = '11px "Geist Mono", monospace';
-      ctx.fillText('Dawn–Dusk Orbit · 747 km · Quietly scanning 5 km patch', 28 + driftX, h - 24 + driftY);
+      ctx.fillText(ms.sub, 28 + driftX, h - 24 + driftY);
 
       if (mode === 'radar') {
         ctx.textAlign = 'right';
-        ctx.fillStyle = 'rgba(205, 82, 61, 0.75)';
-        ctx.fillText('L-BAND 24 CM · COHERENCE & MOTION', w - 28 - driftX, h - 24 + driftY);
+        ctx.fillStyle = 'rgba(205, 82, 61, 0.78)';
+        ctx.fillText(ms.band, w - 28 - driftX, h - 24 + driftY);
         ctx.textAlign = 'left';
       }
     }
@@ -1821,7 +1837,96 @@ function renderMcpCardPreview() {
   `;
 }
 
+function renderMcpConfigCode() {
+  const el = document.getElementById('mcp-cfg-code');
+  if (!el) return;
+  const base = window.location.origin;
+  const cfgs = {
+    chatgpt: `{
+  "mcpServers": {
+    "opennisar": {
+      "type": "streamable-http",
+      "url": "${base}/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": { "type": "none" }
+        }
+      }
+    }
+  }
+}`,
+    claude: `{
+  "mcpServers": {
+    "opennisar": {
+      "type": "streamable-http",
+      "url": "${base}/mcp"
+    }
+  }
+}`,
+    hermes: `# Grok / Hermes / Cursor MCP Connector
+endpoint: ${base}/mcp
+server_card: ${base}/mcp/server-card
+discovery: ${base}/.well-known/mcp.json
+auth: none (optional Bearer token for ONR-PRO)`,
+    curl: `curl -sS -X POST ${base}/mcp \\
+  -H "Content-Type: application/json" \\
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_evidence_card","arguments":{"aoi_id":"${state.mcpAoi}"}}}'`
+  };
+  el.textContent = cfgs[state.mcpCfgTab] || cfgs.chatgpt;
+}
+
+async function loadLiveVerifyCard() {
+  const kEl = document.getElementById('v-kicker');
+  const tEl = document.getElementById('v-title');
+  const dEl = document.getElementById('v-desc');
+  const imgEl = document.getElementById('v-img');
+  const stEl = document.getElementById('q-status');
+  const d3 = document.getElementById('q-dot-3');
+  if (!kEl) return;
+  try {
+    const res = await fetch('/api/v1/verify/next').then(r => r.json());
+    const card = res.card;
+    state.verifyCard = card;
+    if (!card) {
+      kEl.textContent = 'LIVE POSTGIS QUEUE · ALL CAUGHT UP';
+      tEl.textContent = 'Every queued 5 km radar tile has been verified.';
+      dEl.textContent = 'New Work Units arrive automatically as ONR-NODE volunteers complete 2-of-3 quorum checks.';
+      if (stEl) stEl.textContent = 'Queue empty · Standby';
+      return;
+    }
+    const cj = card.committed_json || {};
+    const imgMap = {
+      assam_flood_2026: '/assets/validation/validation_assam_gcov_flood.png',
+      aravalli_hr_rj: '/assets/validation/validation_aravalli_quarry_persistence.png',
+      mexico_city: '/assets/validation/validation_mexico_city_iono.png',
+      delhi_ncr: '/assets/validation/validation_delhi_ncr_iono.png'
+    };
+    kEl.textContent = `LIVE POSTGIS TILE · ${card.work_unit_id.toUpperCase()} · H3 ${card.h3_index}`;
+    tEl.textContent = cj.summary || `${card.aoi_id} — ${card.layer} anomaly flagged by 2 nodes`;
+    dEl.textContent = `Agreed by ${(cj.agreeing_nodes || []).join(' & ')} · Band ${card.band} · Granule ${(card.granule_ids || [])[0] || 'NASA L2'}.`;
+    if (imgEl && imgMap[card.aoi_id]) imgEl.src = imgMap[card.aoi_id];
+    if (d3) d3.className = 'q-seg';
+    if (stEl) stEl.textContent = '2 / 3 Nodes Agreed · Cast human check';
+  } catch (_) {}
+}
+
 function wire(path) {
+  document.querySelectorAll('[data-amiss]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.ambientMission = b.getAttribute('data-amiss');
+      document.querySelectorAll('[data-amiss]').forEach(x => {
+        const on = x.getAttribute('data-amiss') === state.ambientMission;
+        x.className = 'pill sm ' + (on ? 'active-dark' : 'ghost-dark');
+      });
+    });
+  });
+  document.querySelectorAll('#mcp-cfg-tabs [data-mcfg]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.mcpCfgTab = b.getAttribute('data-mcfg');
+      document.querySelectorAll('#mcp-cfg-tabs [data-mcfg]').forEach(x => x.className = 'pill sm ' + (x.getAttribute('data-mcfg') === state.mcpCfgTab ? 'ink' : ''));
+      renderMcpConfigCode();
+    });
+  });
   document.querySelectorAll('[data-amb]').forEach(b => {
     b.addEventListener('click', () => {
       state.ambientMode = b.getAttribute('data-amb');
@@ -1866,13 +1971,23 @@ function wire(path) {
   const vReal = document.getElementById('btn-verify-real');
   const vSeason = document.getElementById('btn-verify-season');
   if (vReal && vSeason) {
-    const done = (msg, ok) => {
+    const castVote = async (confirmed) => {
       const d3 = document.getElementById('q-dot-3'), st = document.getElementById('q-status');
-      if (d3) d3.className = 'q-seg ' + (ok ? 'ok' : 'accent');
-      if (st) st.textContent = msg;
+      if (state.verifyCard?.work_unit_id) {
+        try {
+          await fetch('/api/v1/verify/vote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ work_unit_id: state.verifyCard.work_unit_id, confirmed, note: confirmed ? 'Human check confirmed via web' : 'Marked seasonal via web' })
+          });
+        } catch (_) {}
+      }
+      if (d3) d3.className = 'q-seg ' + (confirmed ? 'ok' : 'accent');
+      if (st) st.textContent = confirmed ? '3 / 3 Consensus · Committed to PostGIS (+1 Credit)' : 'Held for review · Excluded from alerts';
+      setTimeout(loadLiveVerifyCard, 1800);
     };
-    vReal.addEventListener('click', () => done('3 / 3 Consensus · Published (+1 Co-Discovery Credit)', true));
-    vSeason.addEventListener('click', () => done('Held for review · Excluded from alerts', false));
+    vReal.addEventListener('click', () => castVote(true));
+    vSeason.addEventListener('click', () => castVote(false));
   }
   const mcpBtn = document.getElementById('run-mcp-demo');
   if (mcpBtn) {
@@ -1909,12 +2024,14 @@ function wire(path) {
   } else if (path === '/node' || path === '/pulse') {
     startScreensaverPreview();
     startNodePoolDiagram();
+    loadLiveVerifyCard();
   } else if (path === '/core') {
     startCorePipelineDiagram();
   } else if (path === '/mission') {
     startAxonometricSpacecraft();
   } else if (path === '/api' || path === '/mcp') {
     loadMcpEvidenceCard();
+    renderMcpConfigCode();
   }
 }
 

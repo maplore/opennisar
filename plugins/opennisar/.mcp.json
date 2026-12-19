@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "opennisar": {
+      "type": "streamable-http",
+      "url": "https://opennisar.org/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "none"
+          }
+        }
+      }
+    }
+  }
+}
