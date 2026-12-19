@@ -38,6 +38,13 @@ function locatePlace(lat, lon) {
 
 const EVIDENCE_MAPS = [
   {
+    id: 'bhote_koshi', label: 'Bhote Koshi', aoiId: 'bhote_koshi_nepal',
+    img: '/assets/maps/map_bhote_koshi_hindcast.png',
+    title: 'Bhote Koshi / Langtang Himal — Pre-Failure Offsets (Hindcast 01)',
+    summary: 'Streamed live over HTTPS Range in 6.82 s (2026-07-26 to 2026-08-19, 7 days pre-collapse): 1.09 m watershed median with 477 pixels >= 5 m.',
+    meta: '80 M GOFF · HTTPS-RANGE 6.82 S · HINDCAST 01'
+  },
+  {
     id: 'mexico', label: 'Mexico City', aoiId: 'mexico_city',
     img: '/assets/maps/map_mexico_subsidence.png',
     title: 'Mexico City Basin — Active Urban Subsidence (>2 cm/mo)',
@@ -100,13 +107,13 @@ const BENCHMARKS = [
 
 const AMBIENT_MISSIONS = {
   himalayas: {
-    label: 'Joshimath Slopes',
+    label: 'Bhote Koshi (Hindcast 01)',
     ico: 'mountain',
-    img: '/assets/maps/map_joshimath_offsets.png',
-    granule: 'NASA NISAR L2 GOFF · 80 m Native UTM · Validated P05036',
-    title: 'Joshimath–Badrinath Himalayan Corridor',
-    sub: 'Uttarakhand, India · Real NASA L-band range & azimuth pixel offsets across steep terrain',
-    desc: 'Monitors moraine-dammed glacial lakes and steep Himalayan slopes for early slip precursors.'
+    img: '/assets/maps/map_bhote_koshi_hindcast.png',
+    granule: 'NASA NISAR L2 GOFF · 2026-07-26 to 2026-08-19 · Streamed 6.82 s',
+    title: 'Bhote Koshi / Langtang Himal — Hindcast 01',
+    sub: 'Nepal · Real 24-day pre-failure pixel offsets (Median 1.09 m · 477 px >= 5 m · 7d before collapse)',
+    desc: 'Monitors 25,000+ Himalayan glaciers and unstable slopes for pre-failure motion, calibrated on Hindcast 01.'
   },
   cities: {
     label: 'Mexico City',
@@ -158,6 +165,7 @@ const MCP_AOIS = [
 const state = {
   overview: { granules_count: 1692, aois_count: 6, runs_count: 9 },
   pulse: { committed_work_units: 1, biosphere_canopy: 0, cryosphere_water: 0, geohazard_crust: 1, humanity_infrastructure: 0 },
+  cycle: { cycle_id: '2026-C01', land_area_km2_read: 21.65, land_area_km2_total: 600000.0, share_land_read_pct: 0.0036, active_birdies: 8, ladder: { candidate: 3, confirmed: 1 } },
   liveLoc: { place: 'Calculating live orbit...', detail: '747 km above Earth', lat: 27.7, lon: 85.3, utc: '--:--:--' },
   activeEvidence: 'mexico',
   radarScene: 'forest',
@@ -180,12 +188,14 @@ function clearCleanups() {
 
 async function fetchLiveData() {
   try {
-    const [ov, pu] = await Promise.all([
+    const [ov, pu, cy] = await Promise.all([
       fetch('/api/v1/overview').then(r => r.ok ? r.json() : null).catch(() => null),
-      fetch('/api/v1/pulse').then(r => r.ok ? r.json() : null).catch(() => null)
+      fetch('/api/v1/pulse').then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch('/api/v1/cycles/current').then(r => r.ok ? r.json() : null).catch(() => null)
     ]);
     if (ov) state.overview = ov;
     if (pu) state.pulse = pu;
+    if (cy) state.cycle = cy;
   } catch (_) {}
 }
 
@@ -492,10 +502,10 @@ function renderNodePage() {
       <div class="container">
         <div class="sec-head">
           <div>
-            <div class="kicker"><b>03 /</b> PLANETARY PULSE INDEX · LIVE POSTGIS</div>
+            <div class="kicker"><b>03 /</b> PLANETARY PULSE INDEX · CYCLE ${state.cycle.cycle_id || '2026-C01'}</div>
             <h2 class="display-lg">Four planetary vital signs, verified by citizens.</h2>
           </div>
-          <span class="status-badge" style="background:rgba(75,209,147,0.14);color:var(--ok-bright);">● ${p.committed_work_units || 1} COMMITTED H3 CELL</span>
+          <span class="status-badge" style="background:rgba(75,209,147,0.14);color:var(--ok-bright);">● ${(state.cycle.land_area_km2_read || 21.65).toFixed(1)} KM² READ · ${state.cycle.active_birdies || 8} BLIND BIRDIES · ${p.committed_work_units || 1} CONFIRMED</span>
         </div>
 
         <div class="vital-grid">

@@ -1,0 +1,49 @@
+name: Release Cross-Platform Zero-FFI Binaries
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build-binaries:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            artifact: opennisar-linux-x86_64
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            artifact: opennisar-macos-arm64
+          - os: macos-13
+            target: x86_64-apple-darwin
+            artifact: opennisar-macos-x86_64
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            artifact: opennisar-windows-x86_64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - name: Verify #![no_std] ESP32-S3-compatible opennisar-edge
+        run: cargo check -p opennisar-edge --no-default-features
+      - name: Build zero-FFI release binaries (opennisar-node, opennisar-scout, opennisar-cli)
+        run: |
+          cargo build --release --target ${{ matrix.target }} -p opennisar-node -p opennisar-scout -p opennisar-cli
+      - name: Verify zero libhdf5 runtime linkage (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          ldd target/${{ matrix.target }}/release/opennisar-node
+          ! ldd target/${{ matrix.target }}/release/opennisar-node | grep -i hdf5
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            target/${{ matrix.target }}/release/opennisar-node*
+            target/${{ matrix.target }}/release/opennisar-scout*
+            target/${{ matrix.target }}/release/opennisar*

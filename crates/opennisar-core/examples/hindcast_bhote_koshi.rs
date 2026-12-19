@@ -59,5 +59,19 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     println!("Grid    : {}x{} (EPSG:{epsg}) | Window: ({r0},{c0}) {rows}x{cols}", ys.len(), xs.len());
     println!("Timing  : open_http={:.2}s | 3-layer hyperslab={:.2}s | total={:.2}s", t_open.as_secs_f64(), t_read.as_secs_f64(), t0.elapsed().as_secs_f64());
     println!("Valid px: {n}/{} (SNR>=5) | Median={med:.2} m | P95={p95:.2} m | P99={p99:.2} m | Pixels>=5m: {gt5}", rg.len());
+    let mut grid = vec![f32::NAN; rg.len()];
+    for i in 0..rg.len() {
+        if rg[i].is_finite() && az[i].is_finite() && snr[i].is_finite() && snr[i] >= 5.0 {
+            let m = (rg[i] * rg[i] + az[i] * az[i]).sqrt();
+            if m.is_finite() && m < 50.0 {
+                grid[i] = m;
+            }
+        }
+    }
+    let mut raw_out = Vec::with_capacity(grid.len() * 4);
+    for v in &grid {
+        raw_out.extend_from_slice(&v.to_le_bytes());
+    }
+    std::fs::write("/scratch/bhote_koshi_mag.f32", &raw_out)?;
     Ok(())
 }
