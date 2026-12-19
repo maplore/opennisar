@@ -1,54 +1,39 @@
-# OpenNISAR
+# OpenNISAR (`ONR`)
 
-**OpenNISAR** is an open-source, end-to-end Rust processing engine, CLI, and geospatial data platform that turns raw NASA–ISRO NISAR L-band and S-band synthetic aperture radar (SAR) granules into **five analysis-ready, provenance-locked Earth-observation layers** for any Area of Interest (AOI).
+**Open planetary radar engine, zero-FFI HDF5 streaming runtime, distributed citizen verification network, and remote MCP server for NASA–ISRO NISAR (L-band & S-band).**
 
-> Built under [Maplore](https://maplore.in). Native-grid rasters, neighbourhood-scale polygon and H3 hexagonal statistics, full granule-to-row traceability, and zero silent interpolation.
-
----
-
-## Five Analysis-Ready Layers
-
-| # | Layer | Source Products | Native Grid | Key Outputs |
-|---|---|---|---|---|
-| 1 | **Displacement** | `GUNW` (L & S) | 80 m UTM | Toggleable ionosphere/troposphere/solid-Earth-tide corrections, fixed reference region, sequential chain sum with explicit gap & whole-cycle jump flags, Asc+Desc vertical & east-west decomposition, velocity + uncertainty |
-| 2 | **Coherence Change** | `GUNW` 20 m wrapped coherence | 20 m UTM | Per-pixel coherence baseline + seasonal term, 2-pair persistence or backscatter confirmation, confidence score |
-| 3 | **Pixel Offsets** | `GOFF` + `GUNW` blended offsets | 80 m UTM | SNR-filtered, outlier-removed, median-filtered range & azimuth offsets (metres from metadata spacing), phase cross-check |
-| 4 | **Backscatter Change** | `GCOV` (L & S) | 10 m / 20 m / 80 m UTM | Strict like-with-like dB log-ratio (same band, track, frame, direction, bandwidth mode, pol), darkening (open water) + brightening (flooded vegetation), HV/HH cross-pol ratio |
-| 5 | **Soil Moisture** | `SME2` (L-band only) | 200 m EASE-Grid 2.0 | Full quality-flag honouring, polygon aggregation, explicitly labeled `PROVISIONAL` until validated release |
+> **Repository Status:** Private pre-launch development (`studio-01` loopback preview). Nothing is deployed publicly yet.
 
 ---
 
-## Product Ecosystem
+## Architecture & Crates
 
-One deterministic Rust crate (`opennisar-core`) powers every surface with zero physics drift:
-
-1. **`opennisar` Engine & CLI** *(Apache-2.0)* — Single binary for developers, GIS engineers, and researchers. One command rebuilds any AOI, layer, and band end-to-end.
-2. **OpenNISAR Public MCP** *(Streamable HTTP + `/.well-known/mcp.json`)* — Free read-only access for citizens, researchers, and AI agents to verified neighbourhood/H3-scale aggregates with exact NASA/ISRO granule IDs, CRIDs, maturity, and uncertainty.
-3. **Planetary Pulse Index & Distributed Compute Network** *(Stage C)* — Tauri + Rust idle-compute screensaver slicing ~5 km H3 Work Units, 3-node quorum consensus (2/3 physical agreement), 5-second visual verification cards, Biome Guilds, and permanent Co-Discovery Citations.
-4. **Pro, Newsroom, B2B & Government Plans** — Custom AOIs & corridors, 6-hour Urgent Response (UR) disaster feeds (USGS PAGER orange/red, archived & auto-superseded by PR), downloadable publication dossiers, dual-band L+S verification, and sovereign on-prem single-binary deployments.
-
----
-
-## Documentation
-
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — Complete scientific pipeline specification, Phase 0 Recon findings, Planetary Pulse Index, MCP & monetization model, and 3-stage build plan.
-- [`docs/INFRASTRUCTURE.md`](docs/INFRASTRUCTURE.md) — Isolated `studio-nisar` container architecture, resource caps, PostGIS schema, credential handling, and Maplore parent linkage.
-- [`docs/ASSUMPTIONS.md`](docs/ASSUMPTIONS.md) — Living log of every verified HDF5/catalog fact and every unverified assumption.
-- [`migrations/0001_init.sql`](migrations/0001_init.sql) — PostgreSQL 17 + PostGIS + H3 schema.
-- [`aois/`](aois/) — Config-driven pilot AOI definitions (TOML).
+| Crate | Role | Key Properties |
+|---|---|---|
+| `opennisar-edge` | `#![no_std]` ESP32-S3 & SIMD radar kernels | **`#![forbid(unsafe_code)]`**, **0 B malloc**, `< 2 KB` stack; **`25.35 GB/s`** 4-byte HDF5 unshuffle (**9.86×** speedup), **`1.35 Gpx/s`** branchless backscatter dB (`< 0.0005 dB` error, **11.2×** speedup) |
+| `opennisar-core` | 5-layer NISAR engine + pure-Rust HDF5 | **`#![forbid(unsafe_code)]`**, zero `libhdf5` FFI (`flate2`/`zlib-rs`), local `pread` + **`HttpRangeReader`** (streams `512×512` chunks directly from NASA ASF CloudFront), CRID/maturity provenance, `ExclusionMask` border policy, USGS PAGER event mode |
+| `opennisar-cli` | Single-binary CLI | `check-auth`, `catalog`, `run`, `event poll`, `stats` |
+| `opennisar-coordinator` | Planetary Discovery Network coordinator | PostGIS 17 H3-7 (~5 km) Work Units, 2-of-3 tolerance quorum, **blind Birdies** (`birdies.rs`), **5-stage Verification Ladder** (`ladder.rs`: `Flag → Candidate → Corroborated → Confirmed → Acted On`), 12-day Cycle Headline Metric |
+| `opennisar-node` | Idle-compute radar worker | Runs `opennisar-edge` fused zero-alloc kernels, signs submissions with Ed25519 |
+| `opennisar-scout` | Tiered Mixture-of-Scouts LLM worker | Queries `ONR-MCP` structured Evidence Dossiers (never raw phase), runs Tier-2 open-weight VLM falsification with Tier-1 deterministic graceful fallback |
+| `opennisar-mcp` / `opennisar-web` | Counterfoil-standard remote MCP + Observatory | `POST /mcp` (JSON-RPC 2.0, 6 live PostGIS tools), `GET /mcp/server-card`, `/.well-known/mcp.json`, `/api/v1/cycles/current`, `/api/v1/missions`, `/api/v1/pulse`, `/api/v1/verify/{next,vote}` |
 
 ---
 
-## Quickstart (Isolated Container Stack)
+## Verified Live Results (2026 NASA NISAR Data)
+
+- **Hindcast 01 — Bhote Koshi / Rasuwa, Nepal (`2026-07-26 → 2026-08-19` pre-failure `GOFF`):** Streamed directly over HTTPS Range via `PureHdf5Handle::open_http` in **`6.82 s`** (zero 1.1 GB download): `21,640/25,600` valid px (`SNR ≥ 5`), **Median = `1.09 m`**, **P99 = `24.30 m`**, **`477` px `≥ 5 m`** — see [`docs/HINDCAST_01_BHOTE_KOSHI.md`](docs/HINDCAST_01_BHOTE_KOSHI.md).
+- **6 Validated Pilot AOIs:** Mexico City (>2 cm/mo subsidence, Iono ON/OFF), Delhi NCR, Northern Venezuela (>26 cm coseismic rupture), Aravalli Belt (20 m wrapped coherence), Joshimath–Badrinath (steep slope offsets), Assam Brahmaputra (cloud-free monsoon flood + `PROVISIONAL` soil moisture).
+- **Zero-FFI Pure-Rust HDF5 Parity (`maplore-nisar` companion verification):** Bit-exact parity against `libhdf5` across 13.2 GB (4 real Dec 2026 granules, 15 datasets), `3.3 MB` static binary, `4.4 MB` startup RSS, `171–179 tiles/sec` (3.8× faster than `libhdf5`), and machine-checked `cargo-kani` proofs.
+
+---
+
+## Quick Verification
 
 ```bash
-# Start PostgreSQL 17 + PostGIS and the Rust compute container
-docker-compose up -d
-
-# Run commands inside the isolated studio-nisar container
-docker exec -it studio-nisar cargo --version
+cargo check -p opennisar-edge --no-default-features
+cargo clippy --workspace --all-targets -- -D warnings
+cargo test --workspace
 ```
 
-## License
-
-Apache-2.0
+An independent open planetary radar initiative · Credits: [Maplore](https://maplore.in)

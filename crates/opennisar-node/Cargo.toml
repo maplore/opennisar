@@ -12,6 +12,10 @@ path = "src/main.rs"
 anyhow.workspace = true
 clap.workspace = true
 opennisar-core = { path = "../opennisar-core" }
+opennisar-edge = { path = "../opennisar-edge" }
+ed25519-dalek.workspace = true
+hex.workspace = true
+rand_core.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true

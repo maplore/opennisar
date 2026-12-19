@@ -19,7 +19,7 @@ use ohdr::{
     read_object_header, DataLayout, Datatype, Filter, MSG_DATASPACE, MSG_DATATYPE, MSG_DATA_LAYOUT,
     MSG_FILL_VALUE, MSG_FILL_VALUE_OLD, MSG_FILTER_PIPELINE,
 };
-use reader::{FileReader, UNDEF_ADDR};
+use reader::{FileReader, HttpRangeReader, UNDEF_ADDR};
 use std::collections::{HashMap, VecDeque};
 use std::path::Path;
 use std::sync::{Arc, Mutex, RwLock};
@@ -93,6 +93,17 @@ pub struct PureHdf5Handle {
 impl PureHdf5Handle {
     pub fn open(path: &Path) -> Result<Self, String> {
         let reader = FileReader::open(path)?;
+        Self::from_reader(reader)
+    }
+
+    /// Open a remote HDF5 granule over HTTP Range (resolves ASF 303 -> CloudFront without downloading the full GB file).
+    pub async fn open_http(url: &str, bearer_token: Option<&str>) -> Result<Self, String> {
+        let http = HttpRangeReader::open(url, bearer_token).await?;
+        let reader = FileReader::from_source(Arc::new(http));
+        Self::from_reader(reader)
+    }
+
+    fn from_reader(reader: FileReader) -> Result<Self, String> {
         let sb = read_superblock(&reader)?;
         Ok(Self {
             reader,
