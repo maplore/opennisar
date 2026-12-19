@@ -31,32 +31,32 @@ function locatePlace(lat, lon) {
 
 const EVIDENCE = [
   {
-    id: 'pilot', label: '6-Region Pilot',
-    img: '/assets/validation/validation_pilot_6aoi.png',
-    title: 'Six live regions scanned from NASA radar archives',
-    summary: 'Sinking ground in Mexico City, >26 cm earthquake rupture in Venezuela, Himalayan slope tracking, Aravalli ridge disturbance, and monsoon soil moisture in Assam.',
-    meta: '6 REGIONS · 1.2s–20.8s STREAM'
-  },
-  {
     id: 'mexico', label: 'Mexico City',
-    img: '/assets/validation/validation_mexico_city_iono.png',
-    title: 'Isolating >2 cm/month urban sinking',
-    summary: 'Removing 17 mm of upper-atmosphere space-weather tilt across three passes exposes the true central subsidence bowl.',
-    meta: '3 PASSES · 17 MM NOISE REMOVED'
+    img: '/assets/maps/map_mexico_subsidence.png',
+    title: 'Mexico City Basin — Active Urban Subsidence (>2 cm/mo)',
+    summary: 'Full-frame 80 m L-band interferometry (Validated P05036) isolating the subsiding central aquifer basin with 100% valid coverage.',
+    meta: '80 M NATIVE UTM · 100% VALID'
   },
   {
-    id: 'delhi', label: 'Delhi NCR',
-    img: '/assets/validation/validation_delhi_ncr_iono.png',
-    title: 'Cleaning 40 mm of atmospheric noise over Delhi NCR',
-    summary: 'Without atmospheric cleanup, solar interference mimics a fake 40 mm tilt across NCR. ONR-CORE restores a clear baseline along the Yamuna.',
-    meta: '3 PASSES · 39.8 MM CLEANED'
+    id: 'aravalli', label: 'Aravalli 20 m',
+    img: '/assets/maps/map_aravalli_ridge_20m.png',
+    title: 'Aravalli Belt — 20 m Wrapped Coherence Ridge Baseline',
+    summary: 'Ultra-sharp 20 m L-band coherence resolving the Aravalli ridge structure and surface disturbance along the Haryana–Rajasthan border.',
+    meta: '20 M NATIVE UTM · 90.1% VALID'
   },
   {
-    id: 'assam', label: 'Assam Flood',
-    img: '/assets/validation/validation_assam_gcov_flood.png',
-    title: 'Open floodwater + flooded crops through monsoon clouds',
-    summary: 'Dry vs. monsoon radar over the braided Brahmaputra separates 6.9% open floodwater (blue) from 9.0% submerged vegetation (red).',
-    meta: '6.9% WATER · 9.0% FLOODED VEG'
+    id: 'venezuela', label: 'Venezuela Quake',
+    img: '/assets/maps/map_venezuela_rupture.png',
+    title: 'Northern Venezuela — June 2026 >26 cm Fault Rupture',
+    summary: 'Coseismic 12-day pair (2026-06-20 to 2026-07-02) capturing -112.6 mm to +150.2 mm line-of-sight rupture displacement.',
+    meta: 'COSEISMIC PAIR · >26 CM DIPOLE'
+  },
+  {
+    id: 'assam', label: 'Assam Moisture',
+    img: '/assets/maps/map_assam_soil_moisture.png',
+    title: 'Assam Brahmaputra — Monsoon Soil Moisture (PROVISIONAL)',
+    summary: '200 m EASE-Grid 2.0 topsoil moisture filtered strictly by NASA quality flags over the Brahmaputra floodplain.',
+    meta: '200 M EASE-GRID · PROVISIONAL'
   }
 ];
 
@@ -81,7 +81,7 @@ const state = {
   overview: { granules_count: 1692, aois_count: 6, runs_count: 9 },
   aois: [],
   liveLoc: { place: 'Calculating live orbit...', detail: '747 km above Earth', lat: 0, lon: 0, utc: '--:--:--' },
-  activeEvidence: 'pilot',
+  activeEvidence: 'mexico',
   radarScene: 'forest',
   axonMode: 'deployed',
   axonPart: 0,
@@ -127,11 +127,40 @@ function setActiveNav(path) {
   });
 }
 
+const AMBIENT_MISSIONS = {
+  himalayas: {
+    img: '/assets/screensaver/onr_screensaver_himalayas.jpg',
+    title: 'Himalayan Glacial Lakes',
+    sub: 'Nepal–Uttarakhand · 747 km Dawn–Dusk Orbit · Watching lake walls & slopes',
+    tag: 'L-BAND 24 CM · COHERENCE & OFFSETS'
+  },
+  cities: {
+    img: '/assets/screensaver/onr_screensaver_himalayas.jpg',
+    title: 'Sinking Megacities',
+    sub: 'Indo-Gangetic Plain & Mexico City · 747 km · Measuring mm/yr subsidence',
+    tag: 'L+S DUAL-BAND · GROUND MOTION'
+  },
+  forests: {
+    img: '/assets/screensaver/onr_screensaver_delta.jpg',
+    title: 'Rainforest & Mangrove Shield',
+    sub: 'Sundarbans & Western Ghats · 747 km · Seeing straight through cloud cover',
+    tag: 'L-BAND 24 CM · CANOPY PENETRATION'
+  },
+  floods: {
+    img: '/assets/screensaver/onr_screensaver_delta.jpg',
+    title: 'Monsoon Flood & River Watch',
+    sub: 'Brahmaputra & Bengal Delta · 747 km · Open floodwater + submerged crops',
+    tag: 'L-BAND 24 CM · BACKSCATTER LOG-RATIO'
+  }
+};
+
 function renderAmbientStage() {
   const m = state.ambientMission;
+  const cfg = AMBIENT_MISSIONS[m] || AMBIENT_MISSIONS.himalayas;
+  const hideWhisper = state.ambientMode === 'zeroui';
   return `
     <div class="ambient-stage" id="ambient-stage">
-      <div class="ambient-hud-bar" style="left:16px;right:16px;justify-content:space-between;flex-wrap:wrap;">
+      <div class="ambient-hud-bar">
         <div class="btn-row" style="gap:6px;">
           <button class="pill sm ${m === 'himalayas' ? 'active-dark' : 'ghost-dark'}" data-amiss="himalayas">Himalayan Lakes</button>
           <button class="pill sm ${m === 'cities' ? 'active-dark' : 'ghost-dark'}" data-amiss="cities">Sinking Cities</button>
@@ -141,12 +170,19 @@ function renderAmbientStage() {
         <div class="btn-row" style="gap:6px;">
           <button class="pill sm ${state.ambientMode === 'zeroui' ? 'active-dark' : 'ghost-dark'}" data-amb="zeroui">Zero-UI</button>
           <button class="pill sm ${state.ambientMode === 'glance' ? 'active-dark' : 'ghost-dark'}" data-amb="glance">Glance</button>
-          <button class="pill sm ${state.ambientMode === 'radar' ? 'active-dark' : 'ghost-dark'}" data-amb="radar">5 km Radar</button>
           <button class="pill sm light" id="btn-fullscreen">Fullscreen ↗</button>
         </div>
       </div>
       <div class="ambient-canvas">
-        <canvas id="screensaver-canvas"></canvas>
+        <img class="ambient-img" id="ambient-img" src="${cfg.img}" alt="${cfg.title}" />
+        <div class="ambient-vignette"></div>
+        <div class="ambient-whisper ${hideWhisper ? 'hidden' : ''}" id="ambient-whisper">
+          <div>
+            <div class="ambient-whisper-title" id="aw-title">${cfg.title}</div>
+            <div class="ambient-whisper-sub" id="aw-sub">${cfg.sub}</div>
+          </div>
+          <div class="ambient-whisper-sub" id="aw-tag" style="color:rgba(232,155,124,0.85);">${cfg.tag}</div>
+        </div>
       </div>
     </div>
   `;
@@ -1152,175 +1188,19 @@ function startHeroHud() {
   state.cleanups.push(() => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); window.removeEventListener('mousemove', onMove); });
 }
 
-// Museum-Grade Calm-Tech Ambient Screensaver (Apple Aerial + NASA Eyes Dawn-Dusk Terminator)
 function startScreensaverPreview() {
-  const canvas = document.getElementById('screensaver-canvas');
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let w = 0, h = 0;
-
-  // Deterministic quiet starfield & night-side city micro-lights
-  const stars = Array.from({ length: 75 }, (_, i) => ({
-    x: ((i * 197 + 41) % 1000) / 1000,
-    y: ((i * 353 + 17) % 620) / 1000,
-    a: 0.12 + ((i * 29) % 100) / 340,
-    r: i % 5 === 0 ? 1.2 : 0.7
-  }));
-  const cities = Array.from({ length: 34 }, (_, i) => ({
-    ang: -0.78 + (i / 34) * 1.56,
-    depth: 0.04 + ((i * 47) % 100) / 520,
-    b: 0.25 + ((i * 73) % 100) / 220
-  }));
-
-  const resize = () => {
-    const r = canvas.getBoundingClientRect();
-    w = r.width || 720; h = r.height || 480;
-    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  };
-  resize();
-  window.addEventListener('resize', resize);
-
-  const t0 = performance.now();
-  let raf = 0;
-  const draw = now => {
-    raf = requestAnimationFrame(draw);
-    const t = (now - t0) * 0.001;
-    const mode = state.ambientMode;
-
-    // 1. Deep nocturnal cosmic sky (low-luminance room-friendly obsidian)
-    const sky = ctx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#030509');
-    sky.addColorStop(0.65, '#070b14');
-    sky.addColorStop(1, '#0c1018');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, h);
-
-    // Subtle stars
-    for (const s of stars) {
-      ctx.fillStyle = `rgba(235, 240, 255, ${s.a * (0.75 + 0.25 * Math.sin(t * 0.5 + s.x * 10))})`;
-      ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // 2. Curved Earth Limb with Dawn-Dusk Rayleigh Terminator Glow (NISAR 6am/6pm SSO)
-    const earthR = Math.max(w * 1.18, h * 1.75);
-    const ex = w * 0.52;
-    const ey = h * 0.64 + earthR;
-
-    // Atmospheric twilight halo (soft indigo -> warm dusk amber)
-    const atmo = ctx.createRadialGradient(ex, ey, earthR * 0.985, ex, ey, earthR * 1.065);
-    atmo.addColorStop(0, 'rgba(205, 118, 72, 0.34)');
-    atmo.addColorStop(0.28, 'rgba(96, 134, 210, 0.24)');
-    atmo.addColorStop(0.65, 'rgba(34, 54, 102, 0.08)');
-    atmo.addColorStop(1, 'rgba(3, 5, 9, 0)');
-    ctx.fillStyle = atmo;
-    ctx.beginPath(); ctx.arc(ex, ey, earthR * 1.065, Math.PI * 1.15, Math.PI * 1.85); ctx.fill();
-
-    // Shaded Earth surface body
-    const bodyGrad = ctx.createLinearGradient(0, h * 0.52, w, h);
-    bodyGrad.addColorStop(0, '#0b101b');
-    bodyGrad.addColorStop(0.55, '#080c14');
-    bodyGrad.addColorStop(1, '#05070c');
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath(); ctx.arc(ex, ey, earthR, 0, Math.PI * 2); ctx.fill();
-
-    // Crisp luminous horizon rim
-    const rimGrad = ctx.createLinearGradient(w * 0.1, h * 0.6, w * 0.9, h * 0.6);
-    rimGrad.addColorStop(0, 'rgba(120, 165, 240, 0.15)');
-    rimGrad.addColorStop(0.45, 'rgba(235, 168, 115, 0.62)');
-    rimGrad.addColorStop(0.75, 'rgba(130, 175, 245, 0.45)');
-    rimGrad.addColorStop(1, 'rgba(120, 165, 240, 0.08)');
-    ctx.strokeStyle = rimGrad;
-    ctx.lineWidth = 1.6;
-    ctx.beginPath(); ctx.arc(ex, ey, earthR, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke();
-
-    // Warm night-side city lights drifting gently with Earth's rotation
-    for (const c of cities) {
-      const a = -Math.PI / 2 + c.ang + Math.sin(t * 0.04) * 0.06;
-      const rr = earthR * (1 - c.depth);
-      const cx = ex + Math.cos(a) * rr;
-      const cy = ey + Math.sin(a) * rr;
-      if (cy > h * 0.56 && cy < h - 20) {
-        ctx.fillStyle = `rgba(245, 198, 130, ${c.b * 0.55})`;
-        ctx.beginPath(); ctx.arc(cx, cy, 1.3, 0, Math.PI * 2); ctx.fill();
-      }
-    }
-
-    // 3. Meditative NISAR Orbital Arc & Soft 240 km Swath Ribbon
-    const satAng = -Math.PI / 2 - 0.24 + Math.sin(t * 0.14) * 0.26;
-    const orbitR = earthR + Math.min(h * 0.19, 88);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-    ctx.lineWidth = 0.85;
-    ctx.beginPath(); ctx.arc(ex, ey, orbitR, Math.PI * 1.28, Math.PI * 1.72); ctx.stroke();
-
-    const sx = ex + Math.cos(satAng) * orbitR;
-    const sy = ey + Math.sin(satAng) * orbitR;
-    const gx = ex + Math.cos(satAng) * (earthR * 0.985);
-    const gy = ey + Math.sin(satAng) * (earthR * 0.985);
-
-    // Soft translucent radar swath curtain
-    const beam = ctx.createLinearGradient(sx, sy, gx, gy);
-    beam.addColorStop(0, 'rgba(205, 82, 61, 0.22)');
-    beam.addColorStop(1, 'rgba(205, 82, 61, 0.01)');
-    ctx.fillStyle = beam;
-    ctx.beginPath();
-    ctx.moveTo(sx, sy);
-    ctx.lineTo(gx - 42, gy + 10);
-    ctx.lineTo(gx + 42, gy + 10);
-    ctx.closePath();
-    ctx.fill();
-
-    // Subtle satellite point
-    ctx.fillStyle = '#E89B7C';
-    ctx.beginPath(); ctx.arc(sx, sy, 2.8, 0, Math.PI * 2); ctx.fill();
-
-    // 4. Organic Flowing Interferometric Topographic Contours (Calm Radar Focus mode or subtle ambient mist)
-    const contourAlpha = mode === 'radar' ? 0.36 : 0.12;
-    for (let k = 0; k < 7; k++) {
-      ctx.strokeStyle = k === 3
-        ? `rgba(205, 82, 61, ${contourAlpha * 1.45})`
-        : `rgba(220, 230, 245, ${contourAlpha * (0.4 + (k / 10))})`;
-      ctx.lineWidth = k === 3 ? 1.15 : 0.7;
-      ctx.beginPath();
-      const baseY = h * 0.74 + (k - 3) * 14;
-      for (let x = 0; x <= w; x += 12) {
-        const y = baseY
-          + Math.sin(x * 0.008 + t * 0.35 + k * 0.55) * 11
-          + Math.cos(x * 0.017 - t * 0.22 + k) * 5;
-        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-
-    // 5. Apple-Aerial Whisper Corner Typography (mission-aware, hidden in Zero-UI, OLED ±3px drift)
-    const MISSIONS = {
-      himalayas: { title: 'Himalayan Glacial Lakes', sub: 'Nepal–Uttarakhand · 747 km · Watching lake walls & slopes', band: 'L-BAND 24 CM · COHERENCE & OFFSETS' },
-      cities: { title: 'Sinking Megacities', sub: 'Mexico City & Delhi NCR · 747 km · Measuring mm/yr subsidence', band: 'L+S DUAL-BAND · INTERFEROMETRIC MOTION' },
-      forests: { title: 'Rainforest & Mangrove Shield', sub: 'Western Ghats & Sundarbans · 747 km · Seeing through clouds', band: 'L-BAND 24 CM · CANOPY PENETRATION' },
-      floods: { title: 'Monsoon Flood & River Watch', sub: 'Assam Brahmaputra · 747 km · Open water + flooded crops', band: 'L-BAND 24 CM · BACKSCATTER LOG-RATIO' }
-    };
-    const ms = MISSIONS[state.ambientMission] || MISSIONS.himalayas;
-    if (mode !== 'zeroui') {
-      const driftX = Math.sin(t * 0.08) * 3;
-      const driftY = Math.cos(t * 0.06) * 2;
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
-      ctx.font = '500 16px "Inter", sans-serif';
-      ctx.fillText(ms.title, 28 + driftX, h - 44 + driftY);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.44)';
-      ctx.font = '11px "Geist Mono", monospace';
-      ctx.fillText(ms.sub, 28 + driftX, h - 24 + driftY);
-
-      if (mode === 'radar') {
-        ctx.textAlign = 'right';
-        ctx.fillStyle = 'rgba(205, 82, 61, 0.78)';
-        ctx.fillText(ms.band, w - 28 - driftX, h - 24 + driftY);
-        ctx.textAlign = 'left';
-      }
-    }
-  };
-  raf = requestAnimationFrame(draw);
-  state.cleanups.push(() => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); });
+  // Photorealistic Ken-Burns plates run natively via GPU-composited CSS animation;
+  // subtle OLED whisper drift handled cleanly with zero CPU load.
+  const wh = document.getElementById('ambient-whisper');
+  if (!wh) return;
+  let step = 0;
+  const id = setInterval(() => {
+    step++;
+    const dx = Math.round(Math.sin(step * 0.7) * 3);
+    const dy = Math.round(Math.cos(step * 0.5) * 2);
+    wh.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+  }, 15000);
+  state.cleanups.push(() => clearInterval(id));
 }
 
 function startSpatialRadarLab() {
@@ -1800,32 +1680,47 @@ function renderMcpCardPreview() {
   if (!el || !c) return;
   const p = c.provenance || {};
 
+  const PROMPTS = {
+    assam_flood_2026: 'Show me the latest NISAR radar analysis for Assam monsoon soil moisture and flooding.',
+    mexico_city: 'How fast is Mexico City sinking according to the latest validated NASA NISAR passes?',
+    delhi_ncr: 'Does L-band ionosphere distortion affect ground motion measurements over Delhi NCR?',
+    venezuela_20260624: 'What ground shift did NISAR measure from the June 2026 Northern Venezuela earthquakes?',
+    aravalli_hr_rj: 'Show me the 20 m NISAR surface coherence baseline across the Aravalli hills.',
+    joshimath_badrinath: 'How much valid radar coverage does NISAR get over the steep Joshimath–Badrinath corridor?'
+  };
+  const CLEAN_MAPS = {
+    assam_flood_2026: '/assets/maps/map_assam_soil_moisture.png',
+    mexico_city: '/assets/maps/map_mexico_subsidence.png',
+    delhi_ncr: '/assets/maps/map_delhi_yamuna_motion.png',
+    venezuela_20260624: '/assets/maps/map_venezuela_rupture.png',
+    aravalli_hr_rj: '/assets/maps/map_aravalli_ridge_20m.png',
+    joshimath_badrinath: '/assets/maps/map_joshimath_offsets.png'
+  };
+
   if (state.mcpClient === 'raw') {
+    el.className = 'mcp-card-preview';
     el.innerHTML = `<pre class="code-panel" style="margin:0;">${JSON.stringify(c, null, 2)}</pre>`;
     return;
   }
-  if (state.mcpClient === 'hermes') {
-    el.innerHTML = `
-      <div class="hermes-card">
-        <div style="color:#CD523D;margin-bottom:8px;">◈ GROK / HERMES AGENT · TOOL RESULT [opennisar.evidence_card.v1]</div>
-        <div style="color:#fff;font-size:15px;margin-bottom:8px;">${c.headline}</div>
-        <div style="color:#a0a6b3;margin-bottom:12px;">${c.summary}</div>
-        <div style="color:#4BD193;margin-bottom:10px;">METRIC: ${c.primary_metric?.label} = ${c.primary_metric?.value}</div>
-        <img class="mcp-card-img" src="${c.map_image_url}" alt="${c.headline}" />
-        <div style="color:#8b92a2;font-size:11px;">BAND ${p.band} · CRID ${p.crid} · ${p.maturity} · ${p.indexed_granules} PASSES · ${p.scale_policy}</div>
-      </div>
-    `;
-    return;
-  }
-  const cls = state.mcpClient === 'claude' ? 'claude-card' : 'chatgpt-card';
-  const badge = state.mcpClient === 'claude' ? 'CLAUDE ARTIFACT · OPENNISAR MCP' : 'CHATGPT CITATION CARD · OPENNISAR MCP';
+
+  const isDark = state.mcpClient === 'hermes';
+  el.className = 'mcp-card-preview' + (isDark ? ' dark-chat' : '');
+  const mapUrl = CLEAN_MAPS[c.aoi_id] || c.map_image_url;
+  const promptText = PROMPTS[c.aoi_id] || `Query OpenNISAR for ${c.aoi_name}.`;
+
   el.innerHTML = `
-    <div class="${cls}">
-      <div class="kicker" style="margin-bottom:6px;"><b>${badge}</b></div>
-      <h3 style="font-size:21px;font-weight:500;color:var(--ink);margin-bottom:6px;">${c.headline}</h3>
-      <p class="muted" style="margin-bottom:14px;">${c.summary}</p>
-      <div class="mono" style="font-size:13px;color:var(--accent);font-weight:600;">${c.primary_metric?.label}: ${c.primary_metric?.value}</div>
-      <img class="mcp-card-img" src="${c.map_image_url}" alt="${c.headline}" />
+    <div class="chat-user">${promptText}</div>
+    <div class="chat-assistant">
+      <div class="chat-tool">
+        <span class="pulse-dot" style="width:6px;height:6px;box-shadow:none;"></span>
+        <span>Called <strong>opennisar · get_evidence_card</strong>(aoi_id="${c.aoi_id}") → 200 OK</span>
+      </div>
+      <h3 style="font-size:20px;font-weight:500;margin-bottom:8px;color:${isDark ? '#fff' : 'var(--ink)'};">${c.headline}</h3>
+      <p style="margin-bottom:12px;color:${isDark ? '#b4bac6' : 'var(--ink-mid)'};">${c.summary}</p>
+      <div class="mono" style="font-size:13px;color:var(--accent);font-weight:600;margin-bottom:6px;">
+        ${c.primary_metric?.label}: ${c.primary_metric?.value}
+      </div>
+      <img class="mcp-card-img" src="${mapUrl}" alt="${c.headline}" />
       <div class="mcp-prov-bar">
         <span>BAND ${p.band}</span>
         <span>CRID ${p.crid}</span>
@@ -1918,6 +1813,15 @@ function wire(path) {
         const on = x.getAttribute('data-amiss') === state.ambientMission;
         x.className = 'pill sm ' + (on ? 'active-dark' : 'ghost-dark');
       });
+      const cfg = AMBIENT_MISSIONS[state.ambientMission];
+      const img = document.getElementById('ambient-img');
+      const t = document.getElementById('aw-title');
+      const s = document.getElementById('aw-sub');
+      const g = document.getElementById('aw-tag');
+      if (cfg && img) img.src = cfg.img;
+      if (cfg && t) t.textContent = cfg.title;
+      if (cfg && s) s.textContent = cfg.sub;
+      if (cfg && g) g.textContent = cfg.tag;
     });
   });
   document.querySelectorAll('#mcp-cfg-tabs [data-mcfg]').forEach(b => {
@@ -1934,6 +1838,8 @@ function wire(path) {
         const on = x.getAttribute('data-amb') === state.ambientMode;
         x.className = 'pill sm ' + (on ? 'active-dark' : 'ghost-dark');
       });
+      const wh = document.getElementById('ambient-whisper');
+      if (wh) wh.classList.toggle('hidden', state.ambientMode === 'zeroui');
     });
   });
   const fsBtn = document.getElementById('btn-fullscreen');
