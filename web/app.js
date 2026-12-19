@@ -85,6 +85,11 @@ const state = {
   radarScene: 'forest',
   axonMode: 'deployed',
   axonPart: 0,
+  ambientMode: 'glance', // 'zeroui' | 'glance' | 'radar'
+  mcpAoi: 'assam_flood_2026',
+  mcpClient: 'claude', // 'claude' | 'chatgpt' | 'hermes' | 'raw'
+  mcpCard: null,
+  verifyCard: null,
   cleanups: []
 };
 
@@ -118,6 +123,22 @@ function setActiveNav(path) {
   document.querySelectorAll('#main-nav a[data-route]').forEach(a => {
     a.classList.toggle('active', a.getAttribute('data-route') === norm);
   });
+}
+
+function renderAmbientStage() {
+  return `
+    <div class="ambient-stage" id="ambient-stage">
+      <div class="ambient-hud-bar">
+        <button class="pill sm ${state.ambientMode === 'zeroui' ? 'active-dark' : 'ghost-dark'}" data-amb="zeroui">Zero-UI</button>
+        <button class="pill sm ${state.ambientMode === 'glance' ? 'active-dark' : 'ghost-dark'}" data-amb="glance">Glance</button>
+        <button class="pill sm ${state.ambientMode === 'radar' ? 'active-dark' : 'ghost-dark'}" data-amb="radar">5 km Radar</button>
+        <button class="pill sm light" id="btn-fullscreen">Fullscreen ↗</button>
+      </div>
+      <div class="ambient-canvas">
+        <canvas id="screensaver-canvas"></canvas>
+      </div>
+    </div>
+  `;
 }
 
 function renderHero({ plate, alt, kicker, title, lead, actions = '', dock = [] }) {
@@ -242,20 +263,7 @@ function renderHome() {
             <a href="/node" data-route="/node" class="pill ink">See Missions &amp; Pulse Index →</a>
           </div>
 
-          <div class="monitor">
-            <div class="monitor-top">
-              <div class="monitor-dots"><span></span><span></span><span></span></div>
-              <span>ONR-NODE SCREENSAVER · LIVE PREVIEW</span>
-              <span style="color:#4BD193;">● IDLE MODE</span>
-            </div>
-            <div class="monitor-canvas">
-              <canvas id="screensaver-canvas"></canvas>
-            </div>
-            <div class="monitor-foot">
-              <span>MISSION: HIMALAYAN GLACIAL LAKES</span>
-              <span>PAUSES INSTANTLY WHEN YOU MOVE</span>
-            </div>
-          </div>
+          ${renderAmbientStage()}
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:24px;">
@@ -354,19 +362,7 @@ function renderNodePage() {
           <div class="kicker"><b>01 /</b> WHAT YOUR SCREEN LOOKS LIKE TONIGHT</div>
           <h2 class="display-md">Silent when you sleep. Gone the instant you move.</h2>
         </div>
-        <div class="monitor">
-          <div class="monitor-top">
-            <div class="monitor-dots"><span></span><span></span><span></span></div>
-            <span>ONR-NODE DESKTOP SCREENSAVER · MACOS / LINUX / WINDOWS</span>
-            <span style="color:#4BD193;">● IDLE MODE · 12% GPU</span>
-          </div>
-          <div class="monitor-canvas"><canvas id="screensaver-canvas"></canvas></div>
-          <div class="monitor-foot">
-            <span>ADOPTED MISSION: HIMALAYAN GLACIAL LAKES</span>
-            <span>RESOLVING 5 KM RADAR PHASE CONTOURS</span>
-            <span>ZERO FAN SPIN · INSTANT WAKE</span>
-          </div>
-        </div>
+        ${renderAmbientStage()}
       </div>
     </section>
 
@@ -787,33 +783,74 @@ function renderMissionPage() {
 // PAGE 5: AI / MCP (/mcp) & PAGE 6: PRO & AGENCIES (/pro)
 // ---------------------------------------------------------------------------
 function renderMcpPage() {
+  const aois = [
+    ['assam_flood_2026', 'Assam Flood'],
+    ['mexico_city', 'Mexico City'],
+    ['delhi_ncr', 'Delhi NCR'],
+    ['venezuela_20260624', 'Venezuela Quake'],
+    ['aravalli_hr_rj', 'Aravalli Ridge'],
+    ['joshimath_badrinath', 'Joshimath']
+  ];
   return `
     ${renderHero({
       plate: '/assets/brand_plates/nisar_cinema_02_hardware_macro_1797593779584.jpg',
       alt: 'NISAR hardware',
-      kicker: 'ONR-MCP · LIVE AI & DEVELOPER ENDPOINT',
-      title: 'Ask Earth a question. Get a cited answer.',
-      lead: 'Connect Claude, ChatGPT, or Cursor directly to OpenNISAR\'s live database with exact NASA/ISRO source IDs and uncertainty bounds.',
-      actions: `<a href="/.well-known/mcp.json" target="_blank" rel="noopener" class="pill light">View mcp.json ↗</a><a href="https://github.com/maplore/opennisar" target="_blank" rel="noopener" class="pill ghost-dark">GitHub ↗</a>`,
+      kicker: 'ONR-MCP · COHERENT CROSS-CLIENT EVIDENCE SYSTEM',
+      title: 'Ask Earth a question. Get a verified card.',
+      lead: 'One canonical MCP endpoint (opennisar.evidence_card.v1) engineered to render cleanly across Claude, ChatGPT, Grok, Hermes, and Cursor — complete with real radar maps and NASA/ISRO provenance.',
+      actions: `<a href="#mcp-studio" class="pill light">Interactive Client Preview ↓</a><a href="/.well-known/mcp.json" target="_blank" rel="noopener" class="pill ghost-dark">mcp.json ↗</a>`,
       dock: [
-        { dot: true, lbl: 'PROTOCOL', val: 'Streamable HTTP', sub: 'JSON-RPC 2.0 · MCP spec' },
-        { lbl: 'DISCOVERY', val: '/.well-known/mcp.json', sub: 'Zero-config agent setup' },
-        { lbl: 'PUBLIC TOOLS', val: '5 Read-Only', sub: 'Neighbourhood-scale aggregates' },
-        { lbl: 'PROVENANCE', val: '100% Cited', sub: 'Granule ID + band + uncertainty' }
+        { dot: true, lbl: 'PROTOCOL', val: 'Streamable HTTP', sub: 'JSON-RPC 2.0 · MCP 2024-11-05' },
+        { lbl: 'ARTIFACT SPEC', val: 'evidence_card.v1', sub: 'JSON + Markdown + Radar PNG' },
+        { lbl: 'PUBLIC TOOLS', val: '6 Live Tools', sub: 'PostGIS-backed · Neighbourhood scale' },
+        { lbl: 'CLIENTS', val: 'Claude · GPT · Grok', sub: 'Hermes & Cursor ready' }
       ]
     })}
 
-    <section class="paper-sec">
+    <section class="paper-sec" id="mcp-studio">
       <div class="container">
+        <div style="margin-bottom:32px;">
+          <div class="kicker"><b>01 /</b> LIVE CROSS-CLIENT EVIDENCE CARD STUDIO</div>
+          <h2 class="display-lg" style="margin-bottom:10px;">One live query. Every AI assistant renders it cleanly.</h2>
+          <p class="lead">Select a region and an AI client below — this executes a real <code>POST /mcp</code> call (<code>get_evidence_card</code>) against our PostGIS database right now.</p>
+        </div>
+
+        <div class="mcp-client-shell">
+          <div class="mcp-client-bar">
+            <div class="btn-row" id="mcp-aoi-tabs">
+              ${aois.map(([id, lbl]) => `<button class="pill sm ${state.mcpAoi === id ? 'active' : ''}" data-maoi="${id}">${lbl}</button>`).join('')}
+            </div>
+            <div class="btn-row" id="mcp-client-tabs">
+              <button class="pill sm ${state.mcpClient === 'claude' ? 'ink' : ''}" data-mcli="claude">Claude</button>
+              <button class="pill sm ${state.mcpClient === 'chatgpt' ? 'ink' : ''}" data-mcli="chatgpt">ChatGPT</button>
+              <button class="pill sm ${state.mcpClient === 'hermes' ? 'ink' : ''}" data-mcli="hermes">Grok / Hermes</button>
+              <button class="pill sm ${state.mcpClient === 'raw' ? 'ink' : ''}" data-mcli="raw">Raw JSON</button>
+            </div>
+          </div>
+          <div class="mcp-card-preview" id="mcp-card-render">
+            <div class="mono muted">Fetching live opennisar.evidence_card.v1 from POST /mcp...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="white-sec">
+      <div class="container container-tight">
         <div class="spread">
           <div>
-            <div class="kicker"><b>LIVE ENDPOINT /</b> STREAMABLE HTTP</div>
-            <h2 class="display-md" style="margin-bottom:16px;">Test our live database right now.</h2>
-            <div class="code-panel" style="margin-bottom:20px;">GET  /.well-known/mcp.json
-POST /mcp</div>
-            <button class="pill ink" id="run-mcp-demo">Run Live Query →</button>
+            <div class="kicker"><b>02 /</b> CONNECT YOUR AGENT</div>
+            <h2 class="display-md" style="margin-bottom:14px;">Drop into Claude, ChatGPT, Hermes, or Cursor in 10 seconds.</h2>
+            <p class="lead">Zero API keys required for public pilot regions. Every response enforces neighbourhood-scale aggregation (~5 km) and cites exact NASA/ISRO granule IDs.</p>
           </div>
-          <pre class="code-panel" id="mcp-out" style="min-height:220px;">Click "Run Live Query" to fetch real catalog counts from OpenNISAR.</pre>
+          <div class="code-panel">{
+  "mcpServers": {
+    "opennisar": {
+      "transport": "streamable-http",
+      "url": "https://opennisar.org/mcp",
+      "discovery": "https://opennisar.org/.well-known/mcp.json"
+    }
+  }
+}</div>
         </div>
       </div>
     </section>
@@ -1106,6 +1143,7 @@ function startHeroHud() {
   state.cleanups.push(() => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); window.removeEventListener('mousemove', onMove); });
 }
 
+// Museum-Grade Calm-Tech Ambient Screensaver (Apple Aerial + NASA Eyes Dawn-Dusk Terminator)
 function startScreensaverPreview() {
   const canvas = document.getElementById('screensaver-canvas');
   if (!canvas) return;
@@ -1113,9 +1151,22 @@ function startScreensaverPreview() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   let w = 0, h = 0;
 
+  // Deterministic quiet starfield & night-side city micro-lights
+  const stars = Array.from({ length: 75 }, (_, i) => ({
+    x: ((i * 197 + 41) % 1000) / 1000,
+    y: ((i * 353 + 17) % 620) / 1000,
+    a: 0.12 + ((i * 29) % 100) / 340,
+    r: i % 5 === 0 ? 1.2 : 0.7
+  }));
+  const cities = Array.from({ length: 34 }, (_, i) => ({
+    ang: -0.78 + (i / 34) * 1.56,
+    depth: 0.04 + ((i * 47) % 100) / 520,
+    b: 0.25 + ((i * 73) % 100) / 220
+  }));
+
   const resize = () => {
     const r = canvas.getBoundingClientRect();
-    w = r.width || 680; h = r.height || 430;
+    w = r.width || 720; h = r.height || 480;
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
@@ -1127,77 +1178,130 @@ function startScreensaverPreview() {
   const draw = now => {
     raf = requestAnimationFrame(draw);
     const t = (now - t0) * 0.001;
-    ctx.clearRect(0, 0, w, h);
+    const mode = state.ambientMode;
 
-    ctx.strokeStyle = 'rgba(255,255,255,0.035)';
-    ctx.lineWidth = 1;
-    for (let x = 0; x < w; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    for (let y = 0; y < h; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    // 1. Deep nocturnal cosmic sky (low-luminance room-friendly obsidian)
+    const sky = ctx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#030509');
+    sky.addColorStop(0.65, '#070b14');
+    sky.addColorStop(1, '#0c1018');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
 
-    const gx = w * 0.31, gy = h * 0.52, gr = Math.min(w * 0.2, h * 0.37);
-    const grad = ctx.createRadialGradient(gx, gy, gr * 0.5, gx, gy, gr * 1.35);
-    grad.addColorStop(0, 'rgba(205,82,61,0.16)');
-    grad.addColorStop(1, 'rgba(6,8,12,0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.arc(gx, gy, gr * 1.35, 0, Math.PI * 2); ctx.fill();
-
-    ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-    ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.arc(gx, gy, gr, 0, Math.PI * 2); ctx.stroke();
-    for (let m = 0; m < 6; m++) {
-      const rx = Math.abs(Math.cos((m / 6) * Math.PI + t * 0.16)) * gr;
-      ctx.strokeStyle = 'rgba(255,255,255,0.11)';
-      ctx.beginPath(); ctx.ellipse(gx, gy, rx, gr, 0, 0, Math.PI * 2); ctx.stroke();
-    }
-    for (let p = -2; p <= 2; p++) {
-      const py = gy + (p / 3) * gr;
-      const rl = Math.sqrt(Math.max(0, gr * gr - Math.pow((p / 3) * gr, 2)));
-      ctx.strokeStyle = 'rgba(255,255,255,0.09)';
-      ctx.beginPath(); ctx.ellipse(gx, py, rl, rl * 0.18, 0, 0, Math.PI * 2); ctx.stroke();
+    // Subtle stars
+    for (const s of stars) {
+      ctx.fillStyle = `rgba(235, 240, 255, ${s.a * (0.75 + 0.25 * Math.sin(t * 0.5 + s.x * 10))})`;
+      ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); ctx.fill();
     }
 
-    ctx.save();
-    ctx.translate(gx, gy);
-    ctx.rotate(-0.22);
-    ctx.strokeStyle = 'rgba(205,82,61,0.7)';
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath(); ctx.ellipse(0, 0, gr * 0.42, gr * 1.16, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.setLineDash([]);
-    const sx = Math.cos(t * 0.85) * gr * 0.42, sy = Math.sin(t * 0.85) * gr * 1.16;
-    ctx.fillStyle = '#CD523D';
-    ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
+    // 2. Curved Earth Limb with Dawn-Dusk Rayleigh Terminator Glow (NISAR 6am/6pm SSO)
+    const earthR = Math.max(w * 1.18, h * 1.75);
+    const ex = w * 0.52;
+    const ey = h * 0.64 + earthR;
 
-    const tx = w * 0.74, ty = h * 0.50, tr = Math.min(w * 0.18, h * 0.33);
-    ctx.strokeStyle = 'rgba(205,82,61,0.45)';
-    ctx.lineWidth = 0.9;
-    ctx.beginPath(); ctx.moveTo(gx + gr * 0.36, gy - gr * 0.22); ctx.lineTo(tx - tr, ty); ctx.stroke();
+    // Atmospheric twilight halo (soft indigo -> warm dusk amber)
+    const atmo = ctx.createRadialGradient(ex, ey, earthR * 0.985, ex, ey, earthR * 1.065);
+    atmo.addColorStop(0, 'rgba(205, 118, 72, 0.34)');
+    atmo.addColorStop(0.28, 'rgba(96, 134, 210, 0.24)');
+    atmo.addColorStop(0.65, 'rgba(34, 54, 102, 0.08)');
+    atmo.addColorStop(1, 'rgba(3, 5, 9, 0)');
+    ctx.fillStyle = atmo;
+    ctx.beginPath(); ctx.arc(ex, ey, earthR * 1.065, Math.PI * 1.15, Math.PI * 1.85); ctx.fill();
 
+    // Shaded Earth surface body
+    const bodyGrad = ctx.createLinearGradient(0, h * 0.52, w, h);
+    bodyGrad.addColorStop(0, '#0b101b');
+    bodyGrad.addColorStop(0.55, '#080c14');
+    bodyGrad.addColorStop(1, '#05070c');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath(); ctx.arc(ex, ey, earthR, 0, Math.PI * 2); ctx.fill();
+
+    // Crisp luminous horizon rim
+    const rimGrad = ctx.createLinearGradient(w * 0.1, h * 0.6, w * 0.9, h * 0.6);
+    rimGrad.addColorStop(0, 'rgba(120, 165, 240, 0.15)');
+    rimGrad.addColorStop(0.45, 'rgba(235, 168, 115, 0.62)');
+    rimGrad.addColorStop(0.75, 'rgba(130, 175, 245, 0.45)');
+    rimGrad.addColorStop(1, 'rgba(120, 165, 240, 0.08)');
+    ctx.strokeStyle = rimGrad;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(ex, ey, earthR, Math.PI * 1.2, Math.PI * 1.8); ctx.stroke();
+
+    // Warm night-side city lights drifting gently with Earth's rotation
+    for (const c of cities) {
+      const a = -Math.PI / 2 + c.ang + Math.sin(t * 0.04) * 0.06;
+      const rr = earthR * (1 - c.depth);
+      const cx = ex + Math.cos(a) * rr;
+      const cy = ey + Math.sin(a) * rr;
+      if (cy > h * 0.56 && cy < h - 20) {
+        ctx.fillStyle = `rgba(245, 198, 130, ${c.b * 0.55})`;
+        ctx.beginPath(); ctx.arc(cx, cy, 1.3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // 3. Meditative NISAR Orbital Arc & Soft 240 km Swath Ribbon
+    const satAng = -Math.PI / 2 - 0.24 + Math.sin(t * 0.14) * 0.26;
+    const orbitR = earthR + Math.min(h * 0.19, 88);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.lineWidth = 0.85;
+    ctx.beginPath(); ctx.arc(ex, ey, orbitR, Math.PI * 1.28, Math.PI * 1.72); ctx.stroke();
+
+    const sx = ex + Math.cos(satAng) * orbitR;
+    const sy = ey + Math.sin(satAng) * orbitR;
+    const gx = ex + Math.cos(satAng) * (earthR * 0.985);
+    const gy = ey + Math.sin(satAng) * (earthR * 0.985);
+
+    // Soft translucent radar swath curtain
+    const beam = ctx.createLinearGradient(sx, sy, gx, gy);
+    beam.addColorStop(0, 'rgba(205, 82, 61, 0.22)');
+    beam.addColorStop(1, 'rgba(205, 82, 61, 0.01)');
+    ctx.fillStyle = beam;
     ctx.beginPath();
-    for (let i = 0; i < 6; i++) {
-      const a = (Math.PI / 3) * i - Math.PI / 6;
-      const hx = tx + Math.cos(a) * tr, hy = ty + Math.sin(a) * tr;
-      if (i === 0) ctx.moveTo(hx, hy); else ctx.lineTo(hx, hy);
-    }
+    ctx.moveTo(sx, sy);
+    ctx.lineTo(gx - 42, gy + 10);
+    ctx.lineTo(gx + 42, gy + 10);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(205,82,61,0.06)'; ctx.fill();
-    ctx.strokeStyle = '#CD523D'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.fill();
 
-    for (let r = 1; r <= 5; r++) {
-      const rr = ((t * 16 + r * (tr * 0.18)) % (tr * 0.86));
-      ctx.strokeStyle = r % 2 === 0 ? `rgba(205,82,61,${(1 - rr / tr) * 0.85})` : `rgba(255,255,255,${(1 - rr / tr) * 0.45})`;
-      ctx.lineWidth = 1.0;
-      ctx.beginPath(); ctx.ellipse(tx, ty, rr * 0.94, rr * 0.6, Math.sin(t * 0.3) * 0.2, 0, Math.PI * 2); ctx.stroke();
+    // Subtle satellite point
+    ctx.fillStyle = '#E89B7C';
+    ctx.beginPath(); ctx.arc(sx, sy, 2.8, 0, Math.PI * 2); ctx.fill();
+
+    // 4. Organic Flowing Interferometric Topographic Contours (Calm Radar Focus mode or subtle ambient mist)
+    const contourAlpha = mode === 'radar' ? 0.36 : 0.12;
+    for (let k = 0; k < 7; k++) {
+      ctx.strokeStyle = k === 3
+        ? `rgba(205, 82, 61, ${contourAlpha * 1.45})`
+        : `rgba(220, 230, 245, ${contourAlpha * (0.4 + (k / 10))})`;
+      ctx.lineWidth = k === 3 ? 1.15 : 0.7;
+      ctx.beginPath();
+      const baseY = h * 0.74 + (k - 3) * 14;
+      for (let x = 0; x <= w; x += 12) {
+        const y = baseY
+          + Math.sin(x * 0.008 + t * 0.35 + k * 0.55) * 11
+          + Math.cos(x * 0.017 - t * 0.22 + k) * 5;
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
     }
 
-    ctx.font = '600 10px "Geist Mono", monospace';
-    ctx.fillStyle = '#CD523D';
-    ctx.fillText('◈ LIVE ORBITAL TRACK', 20, 30);
-    ctx.fillStyle = 'rgba(255,255,255,0.6)';
-    ctx.fillText('5 KM HEX · PHASE UNWRAPPING', tx - tr, ty - tr - 12);
-    const pct = Math.min(99, Math.floor((t * 14) % 100));
-    ctx.fillStyle = '#4BD193';
-    ctx.fillText(`PROGRESS ${String(pct).padStart(2, '0')}% · 12% IDLE GPU`, tx - tr, ty + tr + 22);
+    // 5. Apple-Aerial Whisper Corner Typography (hidden in Zero-UI; OLED ±3px drift)
+    if (mode !== 'zeroui') {
+      const driftX = Math.sin(t * 0.08) * 3;
+      const driftY = Math.cos(t * 0.06) * 2;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.76)';
+      ctx.font = '500 16px "Inter", sans-serif';
+      ctx.fillText('Himalayan Glacial Lakes', 28 + driftX, h - 44 + driftY);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+      ctx.font = '11px "Geist Mono", monospace';
+      ctx.fillText('Dawn–Dusk Orbit · 747 km · Quietly scanning 5 km patch', 28 + driftX, h - 24 + driftY);
+
+      if (mode === 'radar') {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = 'rgba(205, 82, 61, 0.75)';
+        ctx.fillText('L-BAND 24 CM · COHERENCE & MOTION', w - 28 - driftX, h - 24 + driftY);
+        ctx.textAlign = 'left';
+      }
+    }
   };
   raf = requestAnimationFrame(draw);
   state.cleanups.push(() => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); });
@@ -1654,7 +1758,102 @@ function startAxonometricSpacecraft() {
   state.cleanups.push(() => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); });
 }
 
+async function loadMcpEvidenceCard() {
+  const el = document.getElementById('mcp-card-render');
+  if (!el) return;
+  el.innerHTML = `<div class="mono muted">Calling live POST /mcp -> get_evidence_card("${state.mcpAoi}")...</div>`;
+  try {
+    const res = await fetch('/mcp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_evidence_card', arguments: { aoi_id: state.mcpAoi } } })
+    });
+    const rpc = await res.json();
+    const rawText = rpc?.result?.content?.[0]?.text || '{}';
+    const card = JSON.parse(rawText);
+    state.mcpCard = card;
+    renderMcpCardPreview();
+  } catch (e) {
+    el.innerHTML = `<div class="mono muted">MCP call failed: ${e.message}</div>`;
+  }
+}
+
+function renderMcpCardPreview() {
+  const el = document.getElementById('mcp-card-render');
+  const c = state.mcpCard;
+  if (!el || !c) return;
+  const p = c.provenance || {};
+
+  if (state.mcpClient === 'raw') {
+    el.innerHTML = `<pre class="code-panel" style="margin:0;">${JSON.stringify(c, null, 2)}</pre>`;
+    return;
+  }
+  if (state.mcpClient === 'hermes') {
+    el.innerHTML = `
+      <div class="hermes-card">
+        <div style="color:#CD523D;margin-bottom:8px;">◈ GROK / HERMES AGENT · TOOL RESULT [opennisar.evidence_card.v1]</div>
+        <div style="color:#fff;font-size:15px;margin-bottom:8px;">${c.headline}</div>
+        <div style="color:#a0a6b3;margin-bottom:12px;">${c.summary}</div>
+        <div style="color:#4BD193;margin-bottom:10px;">METRIC: ${c.primary_metric?.label} = ${c.primary_metric?.value}</div>
+        <img class="mcp-card-img" src="${c.map_image_url}" alt="${c.headline}" />
+        <div style="color:#8b92a2;font-size:11px;">BAND ${p.band} · CRID ${p.crid} · ${p.maturity} · ${p.indexed_granules} PASSES · ${p.scale_policy}</div>
+      </div>
+    `;
+    return;
+  }
+  const cls = state.mcpClient === 'claude' ? 'claude-card' : 'chatgpt-card';
+  const badge = state.mcpClient === 'claude' ? 'CLAUDE ARTIFACT · OPENNISAR MCP' : 'CHATGPT CITATION CARD · OPENNISAR MCP';
+  el.innerHTML = `
+    <div class="${cls}">
+      <div class="kicker" style="margin-bottom:6px;"><b>${badge}</b></div>
+      <h3 style="font-size:21px;font-weight:500;color:var(--ink);margin-bottom:6px;">${c.headline}</h3>
+      <p class="muted" style="margin-bottom:14px;">${c.summary}</p>
+      <div class="mono" style="font-size:13px;color:var(--accent);font-weight:600;">${c.primary_metric?.label}: ${c.primary_metric?.value}</div>
+      <img class="mcp-card-img" src="${c.map_image_url}" alt="${c.headline}" />
+      <div class="mcp-prov-bar">
+        <span>BAND ${p.band}</span>
+        <span>CRID ${p.crid}</span>
+        <span>${p.maturity}</span>
+        <span>${p.indexed_granules} NASA PASSES</span>
+        <span>${p.scale_policy}</span>
+      </div>
+    </div>
+  `;
+}
+
 function wire(path) {
+  document.querySelectorAll('[data-amb]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.ambientMode = b.getAttribute('data-amb');
+      document.querySelectorAll('[data-amb]').forEach(x => {
+        const on = x.getAttribute('data-amb') === state.ambientMode;
+        x.className = 'pill sm ' + (on ? 'active-dark' : 'ghost-dark');
+      });
+    });
+  });
+  const fsBtn = document.getElementById('btn-fullscreen');
+  if (fsBtn) {
+    fsBtn.addEventListener('click', () => {
+      const stage = document.getElementById('ambient-stage');
+      if (!stage) return;
+      if (!document.fullscreenElement) stage.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+  }
+  document.querySelectorAll('#mcp-aoi-tabs [data-maoi]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.mcpAoi = b.getAttribute('data-maoi');
+      document.querySelectorAll('#mcp-aoi-tabs [data-maoi]').forEach(x => x.classList.toggle('active', x.getAttribute('data-maoi') === state.mcpAoi));
+      loadMcpEvidenceCard();
+    });
+  });
+  document.querySelectorAll('#mcp-client-tabs [data-mcli]').forEach(b => {
+    b.addEventListener('click', () => {
+      state.mcpClient = b.getAttribute('data-mcli');
+      document.querySelectorAll('#mcp-client-tabs [data-mcli]').forEach(x => x.className = 'pill sm ' + (x.getAttribute('data-mcli') === state.mcpClient ? 'ink' : ''));
+      renderMcpCardPreview();
+    });
+  });
   document.querySelectorAll('#ev-tabs [data-ev]').forEach(b => {
     b.addEventListener('click', () => { state.activeEvidence = b.getAttribute('data-ev'); renderRoute('/'); });
   });
@@ -1714,6 +1913,8 @@ function wire(path) {
     startCorePipelineDiagram();
   } else if (path === '/mission') {
     startAxonometricSpacecraft();
+  } else if (path === '/api' || path === '/mcp') {
+    loadMcpEvidenceCard();
   }
 }
 

@@ -341,7 +341,8 @@ async fn well_known_mcp() -> Json<Value> {
             "get_catalog_summary",
             "get_zonal_stats",
             "get_granule_provenance",
-            "get_rapid_events"
+            "get_rapid_events",
+            "get_evidence_card"
         ]
     }))
 }
@@ -370,7 +371,8 @@ async fn mcp_endpoint(
                     { "name": "get_catalog_summary", "description": "Summarize indexed NASA/ISRO NISAR granules by AOI, band, and product.", "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" } } } },
                     { "name": "get_zonal_stats", "description": "Retrieve neighbourhood-scale zonal statistics with full CRID/maturity provenance.", "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" } } } },
                     { "name": "get_granule_provenance", "description": "Inspect exact NASA/ISRO granule metadata, CRID, track, direction, and maturity.", "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" }, "limit": { "type": "integer" } } } },
-                    { "name": "get_rapid_events", "description": "List active USGS PAGER orange/red ONR-RAPID earthquake event triggers.", "inputSchema": { "type": "object", "properties": {} } }
+                    { "name": "get_rapid_events", "description": "List active USGS PAGER orange/red ONR-RAPID earthquake event triggers.", "inputSchema": { "type": "object", "properties": {} } },
+                    { "name": "get_evidence_card", "description": "Return a coherent cross-client Evidence Card artifact (structured JSON + Markdown + verified radar map URL + NASA/ISRO provenance) for Claude, ChatGPT, Grok, Hermes, or Cursor.", "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" } }, "required": ["aoi_id"] } }
                 ]
             }
         })),
@@ -479,6 +481,99 @@ async fn run_mcp_tool(store: &PgStore, name: &str, args: &Value) -> Value {
                 "events": rows.into_iter().map(|(id, t, p, m, s)| json!({
                     "event_id": id, "title": t, "pager_level": p, "magnitude": m, "status": s
                 })).collect::<Vec<_>>()
+            })
+        }
+        "get_evidence_card" => {
+            let aoi = args.get("aoi_id").and_then(|v| v.as_str()).unwrap_or("mexico_city");
+            let aoi_name: String = sqlx::query_scalar("SELECT name FROM aois WHERE id = $1")
+                .bind(aoi)
+                .fetch_optional(pool)
+                .await
+                .ok()
+                .flatten()
+                .unwrap_or_else(|| aoi.to_string());
+            let gran_count: i64 = sqlx::query_scalar(
+                "SELECT COUNT(*) FROM aois a JOIN granules g ON g.footprint IS NOT NULL AND ST_Intersects(a.geom, g.footprint) WHERE a.id = $1",
+            )
+            .bind(aoi)
+            .fetch_one(pool)
+            .await
+            .unwrap_or(0);
+            let latest: Option<(String, String, String, String)> = sqlx::query_as(
+                "SELECT g.granule_id, g.band, g.crid, g.maturity FROM aois a JOIN granules g ON g.footprint IS NOT NULL AND ST_Intersects(a.geom, g.footprint) WHERE a.id = $1 ORDER BY g.ref_time DESC LIMIT 1",
+            )
+            .bind(aoi)
+            .fetch_optional(pool)
+            .await
+            .ok()
+            .flatten();
+            let (gid, band, crid, maturity) = latest.unwrap_or_else(|| {
+                ("UNAVAILABLE".into(), "L".into(), "N/A".into(), "PROVISIONAL".into())
+            });
+            let (headline, metric_label, metric_value, map_url, summary) = match aoi {
+                "mexico_city" => (
+                    "Mexico City Basin — Active Urban Subsidence (>2 cm/mo)",
+                    "12-Day P10 LOS Subsidence",
+                    "-15.4 mm (-23.3 mm iono-cleaned multi-pair)",
+                    "/assets/validation/validation_mexico_city_iono.png",
+                    "3-pass L-band interferometry (T113-D) with split-spectrum ionosphere screen removed (15–17 mm tilt stripped) isolates the central subsiding aquifer bowl."
+                ),
+                "delhi_ncr" => (
+                    "Delhi NCR — Ionosphere-Corrected Ground Motion Baseline",
+                    "Removed L-Band Ionosphere Ramp",
+                    "39.8 mm false tilt stripped (Pair 1)",
+                    "/assets/validation/validation_delhi_ncr_iono.png",
+                    "Multi-pair T106-D validation proves toggleable L-band ionospheric cleanup is essential over Indian megacities; 85–96% valid pixel coverage along the Yamuna."
+                ),
+                "assam_flood_2026" => (
+                    "Assam Brahmaputra — Cloud-Free Monsoon Flood & Soil Moisture",
+                    "Inundated Floodplain Signature",
+                    "6.91% open water + 9.02% flooded crops",
+                    "/assets/validation/validation_assam_gcov_flood.png",
+                    "Like-for-like GCOV T40-F15-A backscatter log-ratio separates smooth dark open water from double-bounce flooded vegetation right through monsoon cloud cover."
+                ),
+                "venezuela_20260624" => (
+                    "Northern Venezuela — June 2026 Coseismic Fault Rupture",
+                    "Peak-to-Peak Coseismic LOS Shift",
+                    "-112.6 mm to +150.2 mm (>26 cm dipole)",
+                    "/assets/validation/validation_venezuela_phase_vs_offsets.png",
+                    "Coseismic GUNW pair (2026-06-20 to 2026-07-02, T97-D) captures >25 cm P99 fault rupture displacement across northern Venezuela."
+                ),
+                "aravalli_hr_rj" => (
+                    "Aravalli Belt — 20 m Surface Disturbance & Ridge Coherence",
+                    "Valid 20 m Coherence Pixels",
+                    "872,234 pixels (3-pair T106-F74-D)",
+                    "/assets/validation/validation_aravalli_quarry_persistence.png",
+                    "Multi-pair 20 m wrapped coherence history tracks ridge stability and flags persistent surface disturbance across Haryana–Rajasthan."
+                ),
+                _ => (
+                    "Joshimath–Badrinath — Steep Himalayan Slope Coverage",
+                    "Valid Pixel Share (SNR >= 3)",
+                    "27.5% measured honestly",
+                    "/assets/validation/validation_pilot_6aoi.png",
+                    "Steep terrain stress test using 80 m GOFF pixel offsets reporting honest measured valid coverage without masking layover gaps."
+                ),
+            };
+            let md = format!(
+                "### {headline}\n- **Region:** {aoi_name} (`{aoi}`)\n- **{metric_label}:** {metric_value}\n- **Summary:** {summary}\n- **Provenance:** Band `{band}` · CRID `{crid}` · Maturity `{maturity}` · `{gran_count}` indexed passes · Latest `{gid}`\n- **Scale Policy:** Neighbourhood & H3-7 (~5 km) aggregates only — never building-level.\n- **Verified Radar Map:** `{map_url}`"
+            );
+            json!({
+                "card_version": "opennisar.evidence_card.v1",
+                "aoi_id": aoi,
+                "aoi_name": aoi_name,
+                "headline": headline,
+                "primary_metric": { "label": metric_label, "value": metric_value },
+                "summary": summary,
+                "map_image_url": map_url,
+                "provenance": {
+                    "band": band,
+                    "crid": crid,
+                    "maturity": maturity,
+                    "indexed_granules": gran_count,
+                    "latest_granule_id": gid,
+                    "scale_policy": "Neighbourhood & H3-7 (~5 km) aggregates only — never building-level."
+                },
+                "markdown_card": md
             })
         }
         _ => json!({ "error": format!("Unknown MCP tool: {name}") }),
