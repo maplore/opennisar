@@ -308,6 +308,72 @@ async fn api_verify_vote(
     }
 }
 
+
+async fn api_cycle_current(State(st): State<Arc<AppState>>) -> Json<Value> {
+    let row = sqlx::query_as::<_, (String, i32, f64, f64, String)>(
+        "SELECT cycle_id, cycle_number, land_area_km2_read, land_area_km2_total, status FROM cycles ORDER BY cycle_number DESC LIMIT 1",
+    )
+    .fetch_optional(st.store.pool())
+    .await
+    .ok()
+    .flatten();
+    let birdies: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM birdies WHERE active = TRUE")
+        .fetch_one(st.store.pool())
+        .await
+        .unwrap_or(0);
+    let candidates: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM work_units WHERE ladder_stage = 'candidate' OR status = 'verifying'")
+        .fetch_one(st.store.pool())
+        .await
+        .unwrap_or(0);
+    let confirmed: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM work_units WHERE ladder_stage IN ('confirmed', 'acted_on') OR status = 'committed'")
+        .fetch_one(st.store.pool())
+        .await
+        .unwrap_or(0);
+
+    let (cycle_id, cycle_number, read_km2, total_km2, status) =
+        row.unwrap_or_else(|| ("2026-C01".into(), 1, 21.65, 600000.0, "active".into()));
+    let share_pct = if total_km2 > 0.0 {
+        ((read_km2 / total_km2) * 100.0).clamp(0.0, 100.0)
+    } else {
+        0.0
+    };
+    Json(json!({
+        "cycle_id": cycle_id,
+        "cycle_number": cycle_number,
+        "status": status,
+        "land_area_km2_read": read_km2,
+        "land_area_km2_total": total_km2,
+        "share_land_read_pct": share_pct,
+        "active_birdies": birdies,
+        "ladder": {
+            "candidate": candidates,
+            "confirmed": confirmed
+        }
+    }))
+}
+
+async fn api_missions(State(st): State<Arc<AppState>>) -> Json<Value> {
+    let rows = sqlx::query_as::<_, (String, String, String, String, Option<String>)>(
+        "SELECT mission_id, title, mission_type, domain, named_recipient FROM missions WHERE active = TRUE ORDER BY created_at ASC",
+    )
+    .fetch_all(st.store.pool())
+    .await
+    .unwrap_or_default();
+    let items: Vec<Value> = rows
+        .into_iter()
+        .map(|(id, title, mtype, domain, rec)| {
+            json!({
+                "mission_id": id,
+                "title": title,
+                "mission_type": mtype,
+                "domain": domain,
+                "named_recipient": rec
+            })
+        })
+        .collect();
+    Json(json!({ "missions": items }))
+}
+
 async fn api_events(State(st): State<Arc<AppState>>) -> (StatusCode, Json<Value>) {
     let rows = sqlx::query_as::<_, EventAlertRow>(
         r#"
@@ -633,6 +699,8 @@ async fn main() -> Result<()> {
         .route("/api/v1/verify/next", get(api_verify_next))
         .route("/api/v1/verify/vote", post(api_verify_vote))
         .route("/api/v1/events", get(api_events))
+        .route("/api/v1/cycles/current", get(api_cycle_current))
+        .route("/api/v1/missions", get(api_missions))
         .route("/.well-known/mcp.json", get(well_known_mcp))
         .route("/mcp/server-card", get(mcp_server_card))
         .route("/mcp", axum::routing::get_service(ServeFile::new(&index_html)).post(mcp_endpoint))
