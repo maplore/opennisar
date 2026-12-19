@@ -1,8 +1,12 @@
+#![forbid(unsafe_code)]
+
 pub mod auth;
 pub mod catalog;
 pub mod config;
 pub mod db;
 pub mod error;
+pub mod exclusion;
+pub mod hdf5_pure;
 pub mod ingest;
 pub mod layers;
 pub mod events;

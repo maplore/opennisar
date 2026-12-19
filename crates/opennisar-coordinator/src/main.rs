@@ -5,6 +5,8 @@
 //! - Exposes visual verification queue (`GET /api/v1/verify/next`, `POST /api/v1/verify/vote`)
 //!   and the live open Planetary Pulse Index (`GET /api/v1/pulse`).
 
+mod birdies;
+mod ladder;
 mod quorum;
 
 use anyhow::{Context, Result};
