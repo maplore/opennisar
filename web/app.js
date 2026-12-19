@@ -100,43 +100,39 @@ const BENCHMARKS = [
 
 const AMBIENT_MISSIONS = {
   himalayas: {
-    label: 'Himalayan Lakes',
+    label: 'Joshimath Slopes',
     ico: 'mountain',
-    img: '/assets/screensaver/onr_screensaver_himalayas.jpg',
-    tile: '/assets/maps/map_joshimath_offsets.png',
-    wu: 'wu-joshimath-h3-004 · 873da109fffffff',
-    title: 'Himalayan Glacial Lakes',
-    sub: 'Nepal–Uttarakhand · 747 km Dawn–Dusk Orbit · Watching lake walls & slopes',
+    img: '/assets/maps/map_joshimath_offsets.png',
+    granule: 'NASA NISAR L2 GOFF · 80 m Native UTM · Validated P05036',
+    title: 'Joshimath–Badrinath Himalayan Corridor',
+    sub: 'Uttarakhand, India · Real NASA L-band range & azimuth pixel offsets across steep terrain',
     desc: 'Monitors moraine-dammed glacial lakes and steep Himalayan slopes for early slip precursors.'
   },
   cities: {
-    label: 'Sinking Cities',
+    label: 'Mexico City',
     ico: 'building',
-    img: '/assets/screensaver/onr_screensaver_cities.jpg',
-    tile: '/assets/maps/map_mexico_subsidence.png',
-    wu: 'wu-mexico-h3-001 · 874995b80ffffff',
-    title: 'Sinking Megacities',
-    sub: 'Mexico City & Indo-Gangetic Plain · 747 km · Measuring mm/yr subsidence',
+    img: '/assets/maps/map_mexico_subsidence.png',
+    granule: 'NASA NISAR L2 GUNW · 80 m Native UTM · Validated P05036',
+    title: 'Mexico City Basin Subsidence',
+    sub: 'Central Mexico · Real 12-day L-band interferometry isolating >2 cm/mo aquifer sinking',
     desc: 'Tracks aquifer depletion and urban sinking across coastal and basin megacities every 12 days.'
   },
   forests: {
-    label: 'Rainforest Shield',
+    label: 'Aravalli 20 m',
     ico: 'trees',
-    img: '/assets/screensaver/onr_screensaver_forests.jpg',
-    tile: '/assets/maps/map_aravalli_ridge_20m.png',
-    wu: 'wu-aravalli-h3-003 · 873da1482ffffff',
-    title: 'Rainforest & Mangrove Shield',
-    sub: 'Sundarbans, Aravalli & Western Ghats · 747 km · Seeing through cloud cover',
+    img: '/assets/maps/map_aravalli_ridge_20m.png',
+    granule: 'NASA NISAR L2 GUNW · 20 m Native UTM · Validated P05036',
+    title: 'Aravalli Ridge 20 m Coherence',
+    sub: 'Haryana–Rajasthan, India · Real 20 m L-band coherence resolving ridge & quarry disturbance',
     desc: 'Uses 24 cm L-band penetration to flag illegal clearing, mining faces, and mangrove loss.'
   },
   floods: {
-    label: 'Monsoon Floods',
+    label: 'Assam Moisture',
     ico: 'droplets',
-    img: '/assets/screensaver/onr_screensaver_delta.jpg',
-    tile: '/assets/maps/map_assam_soil_moisture.png',
-    wu: 'wu-assam-h3-002 · 873d4c2a1ffffff',
-    title: 'Monsoon Flood & River Watch',
-    sub: 'Brahmaputra & Bengal Delta · 747 km · Open floodwater + submerged crops',
+    img: '/assets/maps/map_assam_soil_moisture.png',
+    granule: 'NASA NISAR L2 SME2 · 200 m EASE-Grid 2.0 · PROVISIONAL',
+    title: 'Assam Brahmaputra Floodplain',
+    sub: 'Assam, India · Real cloud-free L-band monsoon topsoil moisture & river basin saturation',
     desc: 'Maps cloud-free flood inundation and topsoil saturation during heavy monsoon storms.'
   }
 };
@@ -258,28 +254,17 @@ function renderScreensaverStage() {
       </div>
 
       <div class="ss-viewport">
-        <img class="ss-plate" id="ss-plate" src="${cfg.img}" alt="${cfg.title}" />
-        <div class="ss-vignette"></div>
-        <canvas class="ss-canvas" id="ss-live-layer"></canvas>
+        <img class="ss-plate" id="ss-plate" src="${cfg.img}" alt="${cfg.title}" style="object-fit:contain;padding:24px 24px 88px;background:#05070a;animation:none;" />
+        <div class="ss-vignette" style="background:linear-gradient(180deg, rgba(4,6,10,0.45) 0%, rgba(4,6,10,0) 24%, rgba(4,6,10,0) 72%, rgba(4,6,10,0.92) 100%);"></div>
 
-        <div class="ss-caption ${hideHud ? 'hidden' : ''}" id="ss-caption">
-          <div class="ss-clock">${icon('satellite', 'ico ico-sm')}<span id="ss-clock-txt">LIVE ORBITAL PASS · --:--:-- UTC · 747 KM</span></div>
-          <div class="ss-title" id="ss-title">${cfg.title}</div>
-          <div class="ss-sub" id="ss-sub">${cfg.sub}</div>
-        </div>
-
-        <div class="ss-tile ${hideHud ? 'hidden' : ''}" id="ss-tile">
-          <div class="ss-tile-head">
-            <span style="color:#f09582;display:inline-flex;align-items:center;gap:6px;"><span class="pulse-dot" style="width:6px;height:6px;box-shadow:none;"></span>COMPUTING 5 KM TILE</span>
-            <span id="at-pct">00%</span>
+        <div class="ss-caption ${hideHud ? 'hidden' : ''}" id="ss-caption" style="max-width:calc(100% - 56px);display:flex;justify-content:space-between;align-items:flex-end;gap:24px;right:28px;">
+          <div>
+            <div class="ss-clock">${icon('satellite', 'ico ico-sm')}<span id="ss-clock-txt">REAL NASA NISAR PASS · ${cfg.granule}</span></div>
+            <div class="ss-title" id="ss-title">${cfg.title}</div>
+            <div class="ss-sub" id="ss-sub">${cfg.sub}</div>
           </div>
-          <div class="ss-tile-imgwrap">
-            <img id="at-img" src="${cfg.tile}" alt="Live NASA radar tile" />
-            <canvas class="ss-tile-scan" id="ss-tile-scan"></canvas>
-          </div>
-          <div class="ss-tile-foot">
-            <span id="at-wu">${cfg.wu}</span>
-            <span style="color:var(--ok-bright);">2/3 QUORUM</span>
+          <div class="mono" id="ss-live-orbit" style="font-size:11.5px;color:rgba(255,255,255,0.68);text-align:right;flex-shrink:0;">
+            LIVE ORBIT · 747 KM
           </div>
         </div>
       </div>
@@ -353,13 +338,13 @@ function renderHome() {
           </div>
         </div>
         <div class="map-stage">
-          <div class="map-stage-img"><img src="${ev.img}" alt="${ev.title}" /></div>
+          <div class="map-stage-img"><img id="ev-img" src="${ev.img}" alt="${ev.title}" /></div>
           <div class="map-stage-cap">
             <div style="max-width:680px;">
-              <h3 style="font-size:20px;font-weight:500;color:#fff;margin-bottom:4px;">${ev.title}</h3>
-              <p class="muted">${ev.summary}</p>
+              <h3 id="ev-title" style="font-size:20px;font-weight:500;color:#fff;margin-bottom:4px;">${ev.title}</h3>
+              <p id="ev-summary" class="muted">${ev.summary}</p>
             </div>
-            <span class="mono" style="font-size:11.5px;color:#f09582;">${ev.meta}</span>
+            <span id="ev-meta" class="mono" style="font-size:11.5px;color:#f09582;">${ev.meta}</span>
           </div>
         </div>
       </div>
@@ -490,7 +475,7 @@ function renderNodePage() {
             <div class="card">
               <div style="display:flex;justify-content:space-between;align-items:center;">
                 <span class="card-icon">${icon(item.ico)}</span>
-                <span class="card-meta">${item.wu.split('·')[0].trim()}</span>
+                <span class="card-meta">${item.granule.split('·')[0].trim()}</span>
               </div>
               <div class="card-title">${item.title}</div>
               <p class="muted">${item.desc}</p>
@@ -1001,6 +986,12 @@ function startTelemetry() {
     state.liveLoc = { place: loc.place, detail: loc.detail, lat: latDeg, lon: lonDeg, utc };
     if (placeEl) placeEl.textContent = loc.place;
     if (subEl) subEl.textContent = `${loc.detail} · ${utc} UTC · 747 km high`;
+    const orbEl = document.getElementById('ss-live-orbit');
+    if (orbEl) {
+      const latS = latDeg >= 0 ? `${latDeg.toFixed(1)}°N` : `${(-latDeg).toFixed(1)}°S`;
+      const lonS = lonDeg >= 0 ? `${lonDeg.toFixed(1)}°E` : `${(-lonDeg).toFixed(1)}°W`;
+      orbEl.textContent = `${loc.place.toUpperCase()} · ${latS}, ${lonS} · ${utc} UTC`;
+    }
   };
   tick();
   const id = setInterval(tick, 1000);
@@ -1143,13 +1134,11 @@ function wire(path) {
       const plate = document.getElementById('ss-plate');
       const title = document.getElementById('ss-title');
       const sub = document.getElementById('ss-sub');
-      const atImg = document.getElementById('at-img');
-      const atWu = document.getElementById('at-wu');
+      const clk = document.getElementById('ss-clock-txt');
       if (plate) { plate.src = cfg.img; plate.alt = cfg.title; }
       if (title) title.textContent = cfg.title;
       if (sub) sub.textContent = cfg.sub;
-      if (atImg) atImg.src = cfg.tile;
-      if (atWu) atWu.textContent = cfg.wu;
+      if (clk) clk.textContent = `REAL NASA NISAR PASS · ${cfg.granule}`;
     });
   });
 
@@ -1176,11 +1165,22 @@ function wire(path) {
     });
   }
 
-  // Evidence tabs on Home
+  // Evidence tabs on Home — update in-place with zero full-page re-render flicker
   document.querySelectorAll('#ev-tabs [data-ev]').forEach(b => {
     b.addEventListener('click', () => {
       state.activeEvidence = b.getAttribute('data-ev');
-      renderRoute('/');
+      document.querySelectorAll('#ev-tabs [data-ev]').forEach(x => {
+        x.classList.toggle('active', x.getAttribute('data-ev') === state.activeEvidence);
+      });
+      const ev = EVIDENCE_MAPS.find(e => e.id === state.activeEvidence) || EVIDENCE_MAPS[0];
+      const img = document.getElementById('ev-img');
+      const title = document.getElementById('ev-title');
+      const sum = document.getElementById('ev-summary');
+      const meta = document.getElementById('ev-meta');
+      if (img) { img.src = ev.img; img.alt = ev.title; }
+      if (title) title.textContent = ev.title;
+      if (sum) sum.textContent = ev.summary;
+      if (meta) meta.textContent = ev.meta;
     });
   });
 
