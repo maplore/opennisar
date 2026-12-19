@@ -37,7 +37,6 @@ def render_map(tif_path, out_name, title, subtitle, cmap, vmin, vmax, unit, scal
         arr = arr - np.nanmedian(arr)
 
     cropped, _ = crop_valid(arr)
-    # Trim any remaining sparse edge columns (<25% valid) so there are ZERO ugly empty half-frames!
     v_col = np.isfinite(cropped).mean(axis=0)
     good_cols = np.where(v_col > 0.25)[0]
     if len(good_cols) > 40:
@@ -46,6 +45,14 @@ def render_map(tif_path, out_name, title, subtitle, cmap, vmin, vmax, unit, scal
     good_rows = np.where(v_row > 0.25)[0]
     if len(good_rows) > 40:
         cropped = cropped[good_rows[0]:good_rows[-1] + 1, :]
+
+    valid_vals = cropped[np.isfinite(cropped)]
+    if vmin is None or vmax is None:
+        if center_med:
+            lim = float(np.percentile(np.abs(valid_vals), 97))
+            vmin, vmax = -max(lim, 1e-3), max(lim, 1e-3)
+        else:
+            vmin, vmax = float(np.percentile(valid_vals, 2)), float(np.percentile(valid_vals, 98))
 
     fig, ax = plt.subplots(figsize=(10.5, 6.2), facecolor="#07090e")
     ax.set_facecolor("#0b0e16")
@@ -74,31 +81,33 @@ def find_first(pattern):
     matches = sorted(glob.glob(pattern, recursive=True))
     return matches[-1] if matches else None
 
+RAD_TO_MM = -0.2384 / (4.0 * np.pi) * 1000.0  # -18.971 mm/rad (L-band 1.257 GHz)
+
 jobs = [
     ("mexico_city", "*displacement.tif", "map_mexico_subsidence.png",
      "Mexico City Basin — L-Band Ground Motion",
-     "NASA NISAR GUNW · 80 m Native UTM · Validated P05036 · LOS Displacement",
-     "RdBu_r", -30, 30, "LOS Displacement (mm)", 1.0, False, True),
+     "NASA NISAR GUNW · 80 m Native UTM · Validated P05036 · 12-Day LOS Displacement",
+     "RdBu_r", None, None, "LOS Displacement (mm)", RAD_TO_MM, False, True),
     ("delhi_ncr", "*displacement.tif", "map_delhi_yamuna_motion.png",
      "Delhi NCR — Yamuna Corridor Ground Motion",
-     "NASA NISAR GUNW · 80 m Native UTM · Validated P05036 · LOS Displacement",
-     "RdBu_r", -25, 25, "LOS Displacement (mm)", 1.0, False, True),
+     "NASA NISAR GUNW · 80 m Native UTM · Validated P05036 · 12-Day LOS Displacement",
+     "RdBu_r", None, None, "LOS Displacement (mm)", RAD_TO_MM, False, True),
     ("venezuela_20260624", "*displacement.tif", "map_venezuela_rupture.png",
      "Northern Venezuela — June 2026 Coseismic Fault Rupture",
      "NASA NISAR GUNW · 80 m Native UTM · 2026-06-20 to 2026-07-02 · >26 cm Dipole",
-     "RdBu_r", -180, 180, "Coseismic LOS Shift (mm)", 1.0, False, True),
+     "RdBu_r", None, None, "Coseismic LOS Shift (mm)", RAD_TO_MM, False, True),
     ("aravalli_hr_rj", "*coherence.tif", "map_aravalli_ridge_20m.png",
      "Aravalli Belt — 20 m Wrapped Interferometric Coherence",
      "NASA NISAR GUNW · 20 m Native UTM · Validated P05036 · Ridge Disturbance Baseline",
-     "magma", 0.1, 0.88, "Coherence (0–1)", 1.0, False, False),
+     "magma", 0.12, 0.88, "Coherence (0–1)", 1.0, False, False),
     ("joshimath_badrinath", "*offsets.tif", "map_joshimath_offsets.png",
      "Joshimath–Badrinath — Steep Himalayan Corridor Pixel Offsets",
      "NASA NISAR GOFF · 80 m Native UTM · Validated P05036 · SNR-Filtered",
-     "coolwarm", -1.5, 1.5, "Slant Range Offset (m)", 1.0, False, True),
+     "coolwarm", None, None, "Slant Range Offset (m)", 0.01, False, True),
     ("assam_flood_2026", "*soil_moisture.tif", "map_assam_soil_moisture.png",
      "Assam Brahmaputra — Monsoon Topsoil Moisture (PROVISIONAL)",
      "NASA NISAR SME2 · 200 m EASE-Grid 2.0 · Quality-Flag Filtered · PROVISIONAL",
-     "YlGnBu", 0.05, 0.55, "Soil Moisture (m³/m³)", 1.0, False, False),
+     "YlGnBu", 0.12, 0.52, "Soil Moisture (m³/m³)", 1.0, False, False),
 ]
 
 all_tifs = sorted(glob.glob("/data/subsets/**/*.tif", recursive=True))

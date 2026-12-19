@@ -87,10 +87,9 @@ const state = {
   axonPart: 0,
   ambientMode: 'glance', // 'zeroui' | 'glance' | 'radar'
   ambientMission: 'himalayas', // 'himalayas' | 'cities' | 'forests' | 'floods'
-  mcpAoi: 'assam_flood_2026',
-  mcpClient: 'claude', // 'claude' | 'chatgpt' | 'hermes' | 'raw'
-  mcpCfgTab: 'chatgpt', // 'chatgpt' | 'claude' | 'hermes' | 'curl'
-  mcpCard: null,
+  mcpAoi: 'mexico_city',
+  mcpTool: 'get_evidence_card',
+  mcpCfgTab: 'claude',
   verifyCard: null,
   cleanups: []
 };
@@ -830,72 +829,129 @@ function renderMissionPage() {
 // PAGE 5: AI / MCP (/mcp) & PAGE 6: PRO & AGENCIES (/pro)
 // ---------------------------------------------------------------------------
 function renderMcpPage() {
-  const aois = [
-    ['assam_flood_2026', 'Assam Flood'],
-    ['mexico_city', 'Mexico City'],
-    ['delhi_ncr', 'Delhi NCR'],
-    ['venezuela_20260624', 'Venezuela Quake'],
-    ['aravalli_hr_rj', 'Aravalli Ridge'],
-    ['joshimath_badrinath', 'Joshimath']
+  const base = window.location.origin;
+  const tools = [
+    ['get_evidence_card', 'Verified radar evidence summary + map URL + provenance'],
+    ['list_aois', 'All configured regions with live PostGIS granule counts'],
+    ['get_catalog_summary', 'Indexed NASA/ISRO passes by AOI, band, product & maturity'],
+    ['get_zonal_stats', 'Neighbourhood-scale zonal statistics with uncertainty'],
+    ['get_granule_provenance', 'Exact NASA/ISRO granule IDs, track, direction & CRID'],
+    ['get_rapid_events', 'Active USGS PAGER orange/red 6-hour disaster triggers']
   ];
   return `
     ${renderHero({
       plate: '/assets/brand_plates/nisar_cinema_02_hardware_macro_1797593779584.jpg',
       alt: 'NISAR hardware',
-      kicker: 'ONR-MCP · COHERENT CROSS-CLIENT EVIDENCE SYSTEM',
-      title: 'Ask Earth a question. Get a verified card.',
-      lead: 'One canonical MCP endpoint (opennisar.evidence_card.v1) engineered to render cleanly across Claude, ChatGPT, Grok, Hermes, and Cursor — complete with real radar maps and NASA/ISRO provenance.',
-      actions: `<a href="#mcp-studio" class="pill light">Interactive Client Preview ↓</a><a href="/.well-known/mcp.json" target="_blank" rel="noopener" class="pill ghost-dark">mcp.json ↗</a>`,
+      kicker: 'ONR-MCP · HOSTED REMOTE MCP CONNECTOR',
+      title: 'Connect OpenNISAR to your AI assistant.',
+      lead: 'One remote Streamable-HTTP endpoint backed live by PostGIS. Connect Claude, ChatGPT, Cursor, or Hermes in seconds — zero local Docker, zero API keys for public regions.',
+      actions: `<a href="#mcp-connect" class="pill light">Connect a Client ↓</a><a href="#mcp-playground" class="pill ghost-dark">Live Tool Explorer</a>`,
       dock: [
-        { dot: true, lbl: 'PROTOCOL', val: 'Streamable HTTP', sub: 'JSON-RPC 2.0 · MCP 2024-11-05' },
-        { lbl: 'ARTIFACT SPEC', val: 'evidence_card.v1', sub: 'JSON + Markdown + Radar PNG' },
-        { lbl: 'PUBLIC TOOLS', val: '6 Live Tools', sub: 'PostGIS-backed · Neighbourhood scale' },
-        { lbl: 'CLIENTS', val: 'Claude · GPT · Grok', sub: 'Hermes & Cursor ready' }
+        { dot: true, lbl: 'REMOTE ENDPOINT', val: '/mcp', sub: 'Streamable HTTP · JSON-RPC 2.0' },
+        { lbl: 'AUTHENTICATION', val: 'Open Read-Only', sub: 'Optional Bearer key for ONR-PRO' },
+        { lbl: 'DISCOVERY', val: '/mcp/server-card', sub: '+ /.well-known/mcp.json' },
+        { lbl: 'LIVE TOOLS', val: '6 Verified Tools', sub: 'Neighbourhood-scale (~5 km) only' }
       ]
     })}
 
-    <section class="paper-sec" id="mcp-studio">
+    <!-- 01: LINEAR / STRIPE / SUPABASE STYLE CONNECTOR HUB -->
+    <section class="paper-sec" id="mcp-connect">
       <div class="container">
         <div style="margin-bottom:32px;">
-          <div class="kicker"><b>01 /</b> LIVE CROSS-CLIENT EVIDENCE CARD STUDIO</div>
-          <h2 class="display-lg" style="margin-bottom:10px;">One live query. Every AI assistant renders it cleanly.</h2>
-          <p class="lead">Select a region and an AI client below — this executes a real <code>POST /mcp</code> call (<code>get_evidence_card</code>) against our PostGIS database right now.</p>
+          <div class="kicker"><b>01 /</b> ONE-CLICK REMOTE CONNECTOR</div>
+          <h2 class="display-lg" style="margin-bottom:10px;">Add OpenNISAR to Claude, ChatGPT, Cursor, or Hermes.</h2>
+          <p class="lead">Copy the hosted endpoint URL below or pick your AI client for the exact connector snippet.</p>
         </div>
 
-        <div class="mcp-client-shell">
-          <div class="mcp-client-bar">
-            <div class="btn-row" id="mcp-aoi-tabs">
-              ${aois.map(([id, lbl]) => `<button class="pill sm ${state.mcpAoi === id ? 'active' : ''}" data-maoi="${id}">${lbl}</button>`).join('')}
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;padding:16px 20px;border:1px solid var(--rule);background:var(--white);margin-bottom:28px;">
+          <div class="mono" style="font-size:13.5px;color:var(--ink);">
+            <span style="color:var(--ok);font-weight:600;margin-right:10px;">● READ-ONLY</span>${base}/mcp
+          </div>
+          <div class="btn-row">
+            <button class="pill sm ink" id="btn-copy-mcp">Copy Endpoint URL</button>
+            <a href="/mcp/server-card" target="_blank" class="pill sm">server-card ↗</a>
+            <a href="/.well-known/mcp.json" target="_blank" class="pill sm">mcp.json ↗</a>
+          </div>
+        </div>
+
+        <div class="spread">
+          <div class="ledger">
+            <div class="ledger-row linkable" data-mcfg="claude" style="cursor:pointer;">
+              <span class="ledger-num">01</span>
+              <div><div class="ledger-title">Claude (Web, Desktop &amp; Claude Code)</div><p class="muted">Settings → Connectors → Add Custom Connector, or run <code>claude mcp add</code>.</p></div>
+              <span class="ledger-meta" style="color:var(--accent);">Select →</span>
             </div>
-            <div class="btn-row" id="mcp-client-tabs">
-              <button class="pill sm ${state.mcpClient === 'claude' ? 'ink' : ''}" data-mcli="claude">Claude</button>
-              <button class="pill sm ${state.mcpClient === 'chatgpt' ? 'ink' : ''}" data-mcli="chatgpt">ChatGPT</button>
-              <button class="pill sm ${state.mcpClient === 'hermes' ? 'ink' : ''}" data-mcli="hermes">Grok / Hermes</button>
-              <button class="pill sm ${state.mcpClient === 'raw' ? 'ink' : ''}" data-mcli="raw">Raw JSON</button>
+            <div class="ledger-row linkable" data-mcfg="chatgpt" style="cursor:pointer;">
+              <span class="ledger-num">02</span>
+              <div><div class="ledger-title">ChatGPT &amp; OpenAI Apps</div><p class="muted">Packaged <code>plugins/opennisar/.mcp.json</code> with <code>com.openai.auth = none</code>.</p></div>
+              <span class="ledger-meta" style="color:var(--accent);">Select →</span>
+            </div>
+            <div class="ledger-row linkable" data-mcfg="cursor" style="cursor:pointer;">
+              <span class="ledger-num">03</span>
+              <div><div class="ledger-title">Cursor, Windsurf &amp; VS Code</div><p class="muted">Drop into <code>.cursor/mcp.json</code> via <code>mcp-remote</code> or native HTTP transport.</p></div>
+              <span class="ledger-meta" style="color:var(--accent);">Select →</span>
+            </div>
+            <div class="ledger-row linkable" data-mcfg="hermes" style="cursor:pointer;">
+              <span class="ledger-num">04</span>
+              <div><div class="ledger-title">Grok, Hermes &amp; Custom HTTP Agents</div><p class="muted">Direct <code>POST /mcp</code> JSON-RPC 2.0 with automatic <code>/mcp/server-card</code> discovery.</p></div>
+              <span class="ledger-meta" style="color:var(--accent);">Select →</span>
             </div>
           </div>
-          <div class="mcp-card-preview" id="mcp-card-render">
-            <div class="mono muted">Fetching live opennisar.evidence_card.v1 from POST /mcp...</div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span class="kicker" style="margin:0;"><b id="mcp-cfg-label">CLAUDE CONNECTOR CONFIG</b></span>
+              <button class="pill sm" id="btn-copy-cfg">Copy Snippet</button>
+            </div>
+            <pre class="code-panel" id="mcp-cfg-code" style="min-height:260px;"></pre>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="white-sec">
-      <div class="container container-tight">
+    <!-- 02: LIVE INTERACTIVE TOOL EXPLORER (STRIPE / SWAGGER API STYLE) -->
+    <section class="white-sec" id="mcp-playground">
+      <div class="container">
+        <div style="margin-bottom:32px;">
+          <div class="kicker"><b>02 /</b> LIVE TOOL EXPLORER</div>
+          <h2 class="display-lg" style="margin-bottom:10px;">Execute real JSON-RPC calls against PostGIS.</h2>
+          <p class="lead">Select any of the 6 live MCP tools and inspect the exact payload returned to connected AI agents.</p>
+        </div>
+
         <div class="spread">
           <div>
-            <div class="kicker"><b>02 /</b> CONNECT YOUR AGENT (COUNTERFOIL MCP SPEC)</div>
-            <h2 class="display-md" style="margin-bottom:14px;">Same URL for humans &amp; AI agents: <code>/mcp</code>.</h2>
-            <p class="lead" style="margin-bottom:20px;"><code>GET /mcp</code> serves this page; <code>POST /mcp</code> serves live Streamable-HTTP JSON-RPC 2.0. Discovery cards live at <a href="/mcp/server-card" target="_blank">/mcp/server-card</a> and <a href="/.well-known/mcp.json" target="_blank">/.well-known/mcp.json</a>.</p>
-            <div class="btn-row" id="mcp-cfg-tabs">
-              <button class="pill sm ${state.mcpCfgTab === 'chatgpt' ? 'ink' : ''}" data-mcfg="chatgpt">ChatGPT / OpenAI</button>
-              <button class="pill sm ${state.mcpCfgTab === 'claude' ? 'ink' : ''}" data-mcfg="claude">Claude Desktop</button>
-              <button class="pill sm ${state.mcpCfgTab === 'hermes' ? 'ink' : ''}" data-mcfg="hermes">Grok / Hermes / Cursor</button>
-              <button class="pill sm ${state.mcpCfgTab === 'curl' ? 'ink' : ''}" data-mcfg="curl">curl / JSON-RPC</button>
+            <div class="ledger" id="mcp-tool-list" style="margin-bottom:20px;">
+              ${tools.map(([name, desc], i) => `
+                <div class="ledger-row linkable" data-mtool="${name}" style="cursor:pointer;padding:16px 0;">
+                  <span class="ledger-num">0${i + 1}</span>
+                  <div>
+                    <div class="mono" style="font-size:13.5px;font-weight:600;color:${state.mcpTool === name ? 'var(--accent)' : 'var(--ink)'};">${name}</div>
+                    <p class="muted" style="font-size:13px;">${desc}</p>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="btn-row">
+              <select id="mcp-aoi-select" class="pill sm" style="padding:9px 14px;background:#fff;">
+                <option value="mexico_city">aoi_id: mexico_city</option>
+                <option value="delhi_ncr">aoi_id: delhi_ncr</option>
+                <option value="assam_flood_2026">aoi_id: assam_flood_2026</option>
+                <option value="venezuela_20260624">aoi_id: venezuela_20260624</option>
+                <option value="aravalli_hr_rj">aoi_id: aravalli_hr_rj</option>
+                <option value="joshimath_badrinath">aoi_id: joshimath_badrinath</option>
+              </select>
+              <button class="pill ink" id="btn-run-tool">Execute POST /mcp →</button>
             </div>
           </div>
-          <pre class="code-panel" id="mcp-cfg-code" style="min-height:220px;"></pre>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <span class="kicker" style="margin:0;"><b>LIVE RESPONSE</b></span>
+              <span class="mono muted" id="mcp-latency" style="font-size:11px;">Ready</span>
+            </div>
+            <pre class="code-panel" id="mcp-tool-out" style="min-height:380px;max-height:520px;overflow:auto;">Click "Execute POST /mcp →" to run a live JSON-RPC tool call.</pre>
+          </div>
         </div>
       </div>
     </section>
@@ -1654,89 +1710,54 @@ function startAxonometricSpacecraft() {
   state.cleanups.push(() => { cancelAnimationFrame(raf); window.removeEventListener('resize', resize); });
 }
 
-async function loadMcpEvidenceCard() {
-  const el = document.getElementById('mcp-card-render');
-  if (!el) return;
-  el.innerHTML = `<div class="mono muted">Calling live POST /mcp -> get_evidence_card("${state.mcpAoi}")...</div>`;
+async function runLiveMcpTool() {
+  const out = document.getElementById('mcp-tool-out');
+  const lat = document.getElementById('mcp-latency');
+  if (!out) return;
+  const sel = document.getElementById('mcp-aoi-select');
+  const aoi = sel ? sel.value : state.mcpAoi;
+  state.mcpAoi = aoi;
+  const tool = state.mcpTool || 'get_evidence_card';
+  const args = (tool === 'list_aois' || tool === 'get_rapid_events') ? {} : { aoi_id: aoi };
+
+  out.textContent = `POST /mcp -> ${tool}(${JSON.stringify(args)}) ...`;
+  const t0 = performance.now();
   try {
     const res = await fetch('/mcp', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_evidence_card', arguments: { aoi_id: state.mcpAoi } } })
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: tool, arguments: args } })
     });
+    const ms = Math.round(performance.now() - t0);
     const rpc = await res.json();
-    const rawText = rpc?.result?.content?.[0]?.text || '{}';
-    const card = JSON.parse(rawText);
-    state.mcpCard = card;
-    renderMcpCardPreview();
+    if (lat) lat.textContent = `${res.status} OK · ${ms} ms`;
+    const inner = rpc?.result?.content?.[0]?.text;
+    out.textContent = inner ? JSON.stringify(JSON.parse(inner), null, 2) : JSON.stringify(rpc, null, 2);
   } catch (e) {
-    el.innerHTML = `<div class="mono muted">MCP call failed: ${e.message}</div>`;
+    if (lat) lat.textContent = 'Error';
+    out.textContent = 'MCP error: ' + e.message;
   }
-}
-
-function renderMcpCardPreview() {
-  const el = document.getElementById('mcp-card-render');
-  const c = state.mcpCard;
-  if (!el || !c) return;
-  const p = c.provenance || {};
-
-  const PROMPTS = {
-    assam_flood_2026: 'Show me the latest NISAR radar analysis for Assam monsoon soil moisture and flooding.',
-    mexico_city: 'How fast is Mexico City sinking according to the latest validated NASA NISAR passes?',
-    delhi_ncr: 'Does L-band ionosphere distortion affect ground motion measurements over Delhi NCR?',
-    venezuela_20260624: 'What ground shift did NISAR measure from the June 2026 Northern Venezuela earthquakes?',
-    aravalli_hr_rj: 'Show me the 20 m NISAR surface coherence baseline across the Aravalli hills.',
-    joshimath_badrinath: 'How much valid radar coverage does NISAR get over the steep Joshimath–Badrinath corridor?'
-  };
-  const CLEAN_MAPS = {
-    assam_flood_2026: '/assets/maps/map_assam_soil_moisture.png',
-    mexico_city: '/assets/maps/map_mexico_subsidence.png',
-    delhi_ncr: '/assets/maps/map_delhi_yamuna_motion.png',
-    venezuela_20260624: '/assets/maps/map_venezuela_rupture.png',
-    aravalli_hr_rj: '/assets/maps/map_aravalli_ridge_20m.png',
-    joshimath_badrinath: '/assets/maps/map_joshimath_offsets.png'
-  };
-
-  if (state.mcpClient === 'raw') {
-    el.className = 'mcp-card-preview';
-    el.innerHTML = `<pre class="code-panel" style="margin:0;">${JSON.stringify(c, null, 2)}</pre>`;
-    return;
-  }
-
-  const isDark = state.mcpClient === 'hermes';
-  el.className = 'mcp-card-preview' + (isDark ? ' dark-chat' : '');
-  const mapUrl = CLEAN_MAPS[c.aoi_id] || c.map_image_url;
-  const promptText = PROMPTS[c.aoi_id] || `Query OpenNISAR for ${c.aoi_name}.`;
-
-  el.innerHTML = `
-    <div class="chat-user">${promptText}</div>
-    <div class="chat-assistant">
-      <div class="chat-tool">
-        <span class="pulse-dot" style="width:6px;height:6px;box-shadow:none;"></span>
-        <span>Called <strong>opennisar · get_evidence_card</strong>(aoi_id="${c.aoi_id}") → 200 OK</span>
-      </div>
-      <h3 style="font-size:20px;font-weight:500;margin-bottom:8px;color:${isDark ? '#fff' : 'var(--ink)'};">${c.headline}</h3>
-      <p style="margin-bottom:12px;color:${isDark ? '#b4bac6' : 'var(--ink-mid)'};">${c.summary}</p>
-      <div class="mono" style="font-size:13px;color:var(--accent);font-weight:600;margin-bottom:6px;">
-        ${c.primary_metric?.label}: ${c.primary_metric?.value}
-      </div>
-      <img class="mcp-card-img" src="${mapUrl}" alt="${c.headline}" />
-      <div class="mcp-prov-bar">
-        <span>BAND ${p.band}</span>
-        <span>CRID ${p.crid}</span>
-        <span>${p.maturity}</span>
-        <span>${p.indexed_granules} NASA PASSES</span>
-        <span>${p.scale_policy}</span>
-      </div>
-    </div>
-  `;
 }
 
 function renderMcpConfigCode() {
   const el = document.getElementById('mcp-cfg-code');
+  const lbl = document.getElementById('mcp-cfg-label');
   if (!el) return;
   const base = window.location.origin;
+  const labels = {
+    claude: 'CLAUDE (WEB / DESKTOP / CLAUDE CODE)',
+    chatgpt: 'CHATGPT / OPENAI PLUGIN (.mcp.json)',
+    cursor: 'CURSOR / WINDSURF / VS CODE',
+    hermes: 'GROK / HERMES / CUSTOM HTTP AGENT'
+  };
+  if (lbl) lbl.textContent = labels[state.mcpCfgTab] || labels.claude;
   const cfgs = {
+    claude: `# Claude Code CLI (one command)
+claude mcp add --transport http opennisar ${base}/mcp
+
+# Or Claude Desktop / Web:
+# Settings → Connectors → Add Custom Connector
+# URL: ${base}/mcp`,
     chatgpt: `{
   "mcpServers": {
     "opennisar": {
@@ -1750,24 +1771,20 @@ function renderMcpConfigCode() {
     }
   }
 }`,
-    claude: `{
+    cursor: `{
   "mcpServers": {
     "opennisar": {
-      "type": "streamable-http",
-      "url": "${base}/mcp"
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "${base}/mcp"]
     }
   }
 }`,
-    hermes: `# Grok / Hermes / Cursor MCP Connector
-endpoint: ${base}/mcp
-server_card: ${base}/mcp/server-card
-discovery: ${base}/.well-known/mcp.json
-auth: none (optional Bearer token for ONR-PRO)`,
-    curl: `curl -sS -X POST ${base}/mcp \\
+    hermes: `# Direct Streamable-HTTP JSON-RPC 2.0
+curl -sS -X POST ${base}/mcp \\
   -H "Content-Type: application/json" \\
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_evidence_card","arguments":{"aoi_id":"${state.mcpAoi}"}}}'`
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"get_evidence_card","arguments":{"aoi_id":"mexico_city"}}}'`
   };
-  el.textContent = cfgs[state.mcpCfgTab] || cfgs.chatgpt;
+  el.textContent = cfgs[state.mcpCfgTab] || cfgs.claude;
 }
 
 async function loadLiveVerifyCard() {
@@ -1824,13 +1841,41 @@ function wire(path) {
       if (cfg && g) g.textContent = cfg.tag;
     });
   });
-  document.querySelectorAll('#mcp-cfg-tabs [data-mcfg]').forEach(b => {
+  document.querySelectorAll('[data-mcfg]').forEach(b => {
     b.addEventListener('click', () => {
       state.mcpCfgTab = b.getAttribute('data-mcfg');
-      document.querySelectorAll('#mcp-cfg-tabs [data-mcfg]').forEach(x => x.className = 'pill sm ' + (x.getAttribute('data-mcfg') === state.mcpCfgTab ? 'ink' : ''));
       renderMcpConfigCode();
     });
   });
+  const copyMcp = document.getElementById('btn-copy-mcp');
+  if (copyMcp) {
+    copyMcp.addEventListener('click', () => {
+      navigator.clipboard?.writeText(window.location.origin + '/mcp');
+      copyMcp.textContent = 'Copied ✓';
+      setTimeout(() => { copyMcp.textContent = 'Copy Endpoint URL'; }, 1600);
+    });
+  }
+  const copyCfg = document.getElementById('btn-copy-cfg');
+  if (copyCfg) {
+    copyCfg.addEventListener('click', () => {
+      const code = document.getElementById('mcp-cfg-code')?.textContent || '';
+      navigator.clipboard?.writeText(code);
+      copyCfg.textContent = 'Copied ✓';
+      setTimeout(() => { copyCfg.textContent = 'Copy Snippet'; }, 1600);
+    });
+  }
+  document.querySelectorAll('#mcp-tool-list [data-mtool]').forEach(row => {
+    row.addEventListener('click', () => {
+      state.mcpTool = row.getAttribute('data-mtool');
+      document.querySelectorAll('#mcp-tool-list [data-mtool]').forEach(r => {
+        const lbl = r.querySelector('.mono');
+        if (lbl) lbl.style.color = r.getAttribute('data-mtool') === state.mcpTool ? 'var(--accent)' : 'var(--ink)';
+      });
+      runLiveMcpTool();
+    });
+  });
+  const runToolBtn = document.getElementById('btn-run-tool');
+  if (runToolBtn) runToolBtn.addEventListener('click', runLiveMcpTool);
   document.querySelectorAll('[data-amb]').forEach(b => {
     b.addEventListener('click', () => {
       state.ambientMode = b.getAttribute('data-amb');
@@ -1936,8 +1981,8 @@ function wire(path) {
   } else if (path === '/mission') {
     startAxonometricSpacecraft();
   } else if (path === '/api' || path === '/mcp') {
-    loadMcpEvidenceCard();
     renderMcpConfigCode();
+    runLiveMcpTool();
   }
 }
 
