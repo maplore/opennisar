@@ -1210,6 +1210,7 @@ dependencies = [
  "chrono",
  "flate2",
  "futures-util",
+ "opennisar-edge",
  "reqwest",
  "serde",
  "serde_json",
@@ -1221,6 +1222,10 @@ dependencies = [
  "url",
  "uuid",
 ]
+
+[[package]]
+name = "opennisar-edge"
+version = "0.1.0"
 
 [[package]]
 name = "opennisar-mcp"

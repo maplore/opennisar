@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/opennisar-core", "crates/opennisar-cli", "crates/opennisar-mcp", "crates/opennisar-coordinator", "crates/opennisar-web", "crates/opennisar-node", "crates/opennisar-scout"]
+members = ["crates/opennisar-edge", "crates/opennisar-core", "crates/opennisar-cli", "crates/opennisar-mcp", "crates/opennisar-coordinator", "crates/opennisar-web", "crates/opennisar-node", "crates/opennisar-scout"]
 resolver = "2"
 
 [workspace.package]

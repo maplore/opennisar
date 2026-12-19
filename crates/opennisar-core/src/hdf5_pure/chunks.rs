@@ -96,6 +96,16 @@ pub fn unshuffle_bytes(src: &[u8], elem_bytes: usize) -> Vec<u8> {
     if elem_bytes <= 1 || src.len() < elem_bytes {
         return src.to_vec();
     }
+    if elem_bytes == 4 {
+        let mut dst = vec![0u8; src.len()];
+        opennisar_edge::unshuffle_4_fast(src, &mut dst);
+        return dst;
+    }
+    if elem_bytes == 2 {
+        let mut dst = vec![0u8; src.len()];
+        opennisar_edge::unshuffle_2_fast(src, &mut dst);
+        return dst;
+    }
     let n_elems = src.len() / elem_bytes;
     let remainder = src.len() % elem_bytes;
     let mut dst = vec![0u8; src.len()];
