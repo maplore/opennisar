@@ -3,206 +3,285 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>OpenNISAR — Open Planetary Radar Engine &amp; Observatory</title>
-  <meta name="description" content="Radar sees the earth move before a city or valley feels it. Zero-dependency Rust HDF5 engine, live 2026 NASA L-band & ISRO S-band maps, citizen verification, and AI MCP connector." />
+  <title>OpenNISAR — Live 3D Terrain Radar Observatory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css" />
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <style>
+    :root {
+      --glass: rgba(9, 12, 17, 0.84);
+      --glass-solid: #0b0f15;
+      --line: rgba(255, 255, 255, 0.14);
+      --ink: #f4f6fa;
+      --muted: #98a3b4;
+      --accent: #e8542f;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'Geist Mono', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      background: #05070a; color: var(--ink); font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    #map { position: fixed; inset: 0; width: 100vw; height: 100vh; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+    /* Whisper-thin floating HUD (@tokufxug + @orbatmapper style) */
+    .hud-tl {
+      position: fixed; top: 16px; left: 16px; z-index: 20;
+      width: 370px; max-width: calc(100vw - 32px);
+      background: var(--glass); backdrop-filter: blur(14px);
+      border: 1px solid var(--line); padding: 14px 16px;
+    }
+    .brand-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--font-mono); font-size: 12px; font-weight: 600; letter-spacing: 0.12em;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .prod-pills { display: inline-flex; gap: 6px; font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); }
+    .prod-pills span.on { color: var(--ink); font-weight: 600; }
+
+    .scene-kicker {
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--accent);
+      letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px;
+    }
+    .scene-q { font-size: 19px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.18; margin: 0 0 6px; }
+    .scene-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 10px; }
+    .scene-metric {
+      font-family: var(--font-mono); font-size: 11.5px; color: #f6b29f;
+      padding: 7px 9px; background: rgba(232, 84, 47, 0.12); border-left: 2px solid var(--accent);
+      margin-bottom: 10px;
+    }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 11.5px; color: #d1dae8; margin-bottom: 8px; }
+    .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .leg-sw { width: 10px; height: 10px; border: 1px solid rgba(255,255,255,0.35); }
+    .scene-caveat { font-size: 11px; color: var(--muted); line-height: 1.45; margin: 0; }
+
+    /* Floating Top-Right 3D / Radar Controls */
+    .hud-tr {
+      position: fixed; top: 16px; right: 16px; z-index: 20;
+      width: 240px; background: var(--glass); backdrop-filter: blur(14px);
+      border: 1px solid var(--line); padding: 12px 14px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .ctrl-head {
+      display: flex; justify-content: space-between; font-family: var(--font-mono);
+      font-size: 10.5px; color: var(--muted); letter-spacing: 0.06em;
+    }
+    .ctrl-range { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .ctrl-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .cbtn {
+      font-family: var(--font-mono); font-size: 10.5px; padding: 6px 8px;
+      background: rgba(255,255,255,0.05); color: var(--muted);
+      border: 1px solid var(--line); cursor: pointer;
+    }
+    .cbtn:hover { color: var(--ink); }
+    .cbtn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .coords-readout {
+      font-family: var(--font-mono); font-size: 10.5px; color: var(--muted);
+      border-top: 1px solid var(--line); padding-top: 8px;
+      display: flex; justify-content: space-between;
+    }
+
+    /* Bottom Floating 8-Scene 3D Flight Strip */
+    .hud-bottom {
+      position: fixed; bottom: 16px; left: 16px; right: 16px; z-index: 20;
+      display: grid; grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 1px; background: var(--line); border: 1px solid var(--line);
+    }
+    .s-btn {
+      background: var(--glass); backdrop-filter: blur(12px);
+      border: none; padding: 9px 10px; text-align: left; color: var(--muted);
+      cursor: pointer; min-width: 0;
+    }
+    .s-btn:hover { background: rgba(20, 26, 36, 0.92); color: var(--ink); }
+    .s-btn.active { background: rgba(24, 31, 44, 0.96); color: #fff; box-shadow: inset 0 2px 0 0 var(--accent); }
+    .s-tag { display: block; font-family: var(--font-mono); font-size: 9.5px; color: var(--accent); text-transform: uppercase; margin-bottom: 2px; }
+    .s-name { display: block; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .maplibregl-ctrl-bottom-right { bottom: 68px !important; right: 16px !important; }
+    @media (max-width: 960px) {
+      .hud-bottom { grid-template-columns: repeat(2, 1fr); }
+      .hud-tr { display: none; }
+    }
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="#top"><span class="brand-dot"></span>OPENNISAR</a>
-      <nav class="nav" aria-label="Sections">
-        <a href="#maps">Live Maps</a>
-        <a href="#verify">Verify</a>
-        <a href="#engine">Open Engine</a>
-        <a href="#mcp">AI Connector</a>
-      </nav>
-      <div class="topbar-meta mono">NASA L-BAND + ISRO S-BAND &middot; 12-DAY CYCLE</div>
+  <div id="map"></div>
+
+  <div class="hud-tl">
+    <div class="brand-row">
+      <div class="brand"><span class="dot"></span>OPENNISAR</div>
+      <div class="prod-pills">
+        <span>Core</span>
+        <span id="pill-archive" class="on">Archive</span>
+        <span id="pill-watch">Watch</span>
+        <span>Pulse</span>
+      </div>
     </div>
-  </header>
+    <div class="scene-kicker" id="sc-kicker">ARCHIVE · NASA L-BAND (P05036)</div>
+    <h1 class="scene-q" id="sc-question">Loading live 3D radar scene...</h1>
+    <p class="scene-sub" id="sc-subtitle"></p>
+    <div class="scene-metric" id="sc-metric"></div>
+    <div class="legend-row" id="sc-legend"></div>
+    <p class="scene-caveat" id="sc-caveat"></p>
+  </div>
 
-  <main id="top">
-    <!-- 1. MAP-FIRST SPLIT OBSERVATORY -->
-    <section id="maps" class="hero-band">
-      <div class="wrap">
-        <div class="hero-head">
-          <div>
-            <h1>Radar sees the earth move before a city or valley feels it.</h1>
-            <p class="hero-sub">Every 12 days, NASA L-band and ISRO S-band radar scan Earth through every cloud. Streamed live in seconds by our open Rust engine — zero multi-gigabyte downloads.</p>
-          </div>
-          <div class="hero-stats mono">
-            <div><strong>8</strong><span>2026 Live Regions</span></div>
-            <div><strong>5–10 s</strong><span>HTTPS-Range Stream</span></div>
-            <div><strong>0 C libs</strong><span>Pure Rust + WASM</span></div>
-          </div>
-        </div>
-
-        <div class="map-workbench">
-          <div class="map-hud">
-            <div class="map-hud-left">
-              <span class="badge-band mono" id="mw-band">NASA L-BAND · 48-DAY STACK</span>
-              <strong id="mw-title">Campi Flegrei Caldera, Naples Italy</strong>
-              <span class="mono muted" id="mw-coords">40.827°N, 14.139°E</span>
-            </div>
-            <div class="map-hud-right">
-              <button type="button" class="hud-btn active" id="mw-mode-split">Split Compare</button>
-              <button type="button" class="hud-btn" id="mw-mode-single">Full Frame</button>
-            </div>
-          </div>
-
-          <div class="map-stage" id="mw-stage">
-            <div class="map-pane" id="mw-pane-left">
-              <div class="pane-tag mono" id="mw-left-tag">SINGLE 12-DAY PASS (DEC 2 → DEC 14, 2026)</div>
-              <img id="mw-img-left" src="/assets/maps/engine_campi_flegrei_it.png" alt="Single 12-day radar pass" />
-            </div>
-            <div class="map-pane" id="mw-pane-right">
-              <div class="pane-tag mono accent" id="mw-right-tag">4-PASS 48-DAY VELOCITY STACK (MM / YR)</div>
-              <img id="mw-img-right" src="/assets/maps/engine_vel_campi_flegrei_it.png" alt="Multi-pass velocity stack" />
-            </div>
-          </div>
-
-          <div class="map-caption-bar">
-            <div class="map-caption-text">
-              <strong id="mw-finding">Pozzuoli / Solfatara volcanic uplift bullseye (+128 mm/yr p95) across 16,075 coherent pixels — streamed across 4 NASA granules in 21.2 s.</strong>
-              <span id="mw-desc">Multi-pass stacking cancels single-pass atmospheric noise so real ground velocity stands out clearly against the Bay of Naples coastline.</span>
-            </div>
-          </div>
-
-          <div class="region-bar" id="region-bar" role="tablist" aria-label="Real 2026 Radar Artifacts"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. INLINE 5-SECOND CITIZEN VERIFICATION -->
-    <section id="verify" class="band">
-      <div class="wrap">
-        <div class="band-head">
-          <span class="kicker mono">01 / CITIZEN VERIFICATION</span>
-          <h2>Help verify a real pass in 5 seconds.</h2>
-          <p class="sub">Automated radar catches everything — including weather noise. Independent human votes, calibrated against <strong id="v-birdies">558</strong> hidden historical &amp; stable-slope benchmarks, keep partner watchlists accurate.</p>
-        </div>
-
-        <div class="verify-grid">
-          <div class="verify-visual">
-            <div class="map-hud" style="border-bottom:1px solid var(--line);">
-              <span class="mono" id="v-region">BRAHMAPUTRA FLOODPLAIN, ASSAM</span>
-              <span class="mono muted" id="v-granule">LIVE POSTGIS QUEUE</span>
-            </div>
-            <div class="verify-img-box">
-              <img id="v-img" src="/assets/maps/map_assam_soil_moisture.png" alt="Live candidate radar pass" />
-            </div>
-          </div>
-
-          <div class="verify-controls">
-            <div class="kicker mono" style="margin-bottom:6px;">OPEN FOR REVIEW</div>
-            <h3>Does this show coherent ground or water change?</h3>
-            <p class="muted" id="v-summary" style="margin:6px 0 16px;font-size:14px;">Loading live candidate from PostGIS...</p>
-            <div class="guide-box">
-              <strong>How to tell:</strong> Real changes follow natural shapes — river valleys, craters, fault lines, or field parcels. Noise looks like scattered static or straight streaks.
-            </div>
-            <div class="vote-row">
-              <button type="button" class="btn btn-green" data-vote="confirm">Yes — Real Change</button>
-              <button type="button" class="btn" data-vote="reject">No — Noise / Artifact</button>
-              <button type="button" class="btn" data-vote="unsure">Unsure / Skip</button>
-            </div>
-            <div id="v-feedback" class="feedback" style="display:none;"></div>
-            <div class="mono muted" style="font-size:11.5px;margin-top:auto;">Reviewed this session: <strong id="v-count" style="color:var(--ink);">0</strong></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. DECOUPLED OPEN-SOURCE PACKAGE -->
-    <section id="engine" class="band">
-      <div class="wrap">
-        <div class="band-head">
-          <span class="kicker mono">02 / OPEN-SOURCE ENGINE</span>
-          <h2>Three decoupled Rust crates. Zero C dependencies.</h2>
-          <p class="sub">Traditional radar pipelines lock satellite science behind fragile <code>libhdf5</code> C libraries and 5 GB downloads. OpenNISAR splits cleanly into three standalone open-source packages for servers, browsers, and microcontrollers.</p>
-        </div>
-
-        <div class="crate-grid">
-          <div class="crate-cell">
-            <div class="mono accent" style="font-size:11px;margin-bottom:8px;">CRATE 01 · #![NO_STD]</div>
-            <h3>opennisar-edge</h3>
-            <p class="muted">Zero dependencies, zero heap allocations, <code>&lt;2 KB</code> stack. Runs 25.35 GB/s byte-unshuffle and 1.35 Gpx/s branchless dB on ESP32-S3, WASM, and servers.</p>
-            <code class="cmd mono">cargo add opennisar-edge</code>
-          </div>
-          <div class="crate-cell">
-            <div class="mono accent" style="font-size:11px;margin-bottom:8px;">CRATE 02 · ZERO-FFI HDF5</div>
-            <h3>opennisar-core</h3>
-            <p class="muted">Pure-Rust HDF5 hyperslab &amp; HTTPS Byte-Range reader + NASA L-band &amp; ISRO V1.2.1 S-band physics. Optional <code>db</code> feature keeps the core library Postgres-free.</p>
-            <code class="cmd mono">cargo add opennisar-core --no-default-features</code>
-          </div>
-          <div class="crate-cell">
-            <div class="mono accent" style="font-size:11px;margin-bottom:8px;">CRATE 03 · MAPLORE STUDIO</div>
-            <h3>opennisar-wasm</h3>
-            <p class="muted">Drop-in WebAssembly radar tile layer (<code>GUNW</code>, <code>GCOV</code>, <code>GOFF</code>) rendering RGBA8 tiles directly inside Canvas2D / WebGL with zero server round-trip.</p>
-            <code class="cmd mono">plugins/maplore-studio-radar/radar-layer.js</code>
-          </div>
-        </div>
-
-        <div class="table-wrap" style="margin-top:20px;">
-          <table>
-            <thead>
-              <tr><th>Measured on 13.2 GB Real Dec 2026 Granules</th><th>Legacy C libhdf5</th><th>OpenNISAR Pure Rust</th><th>Gain</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>External C Libraries (<code>ldd</code>)</td><td class="mono">libhdf5 + libsz + libaec</td><td class="mono">0 external radar libs</td><td class="good mono">Single static binary</td></tr>
-              <tr><td>Startup / Peak Scan Memory (<code>VmHWM</code>)</td><td class="mono">13.8 MB / 45.8 MB</td><td class="mono">4.4 MB / 14.6 MB</td><td class="good mono">3.1&times; lower RAM</td></tr>
-              <tr><td>64-Tile Parallel Throughput</td><td class="mono">44.8 – 48.3 tiles/s</td><td class="mono">171.1 – 179.3 tiles/s</td><td class="good mono">3.8&times; faster</td></tr>
-              <tr><td>Formal Safety Verification (<code>cargo-kani</code>)</td><td class="mono">Manual testing</td><td class="mono">0 failures (308 + 683 checks)</td><td class="good mono">Machine-proved</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. ONE-LINE AI CONNECTOR (MCP) -->
-    <section id="mcp" class="band" style="border-bottom:none;">
-      <div class="wrap">
-        <div class="band-head">
-          <span class="kicker mono">03 / AI CONNECTOR (MCP)</span>
-          <h2>Query verified Earth radar from Claude, ChatGPT, or Grok.</h2>
-          <p class="sub">Connect one Streamable HTTP endpoint to pull real NASA &amp; ISRO radar evidence cards straight into any AI assistant.</p>
-        </div>
-
-        <div class="mcp-grid">
-          <div class="code-box">
-            <div class="code-head">
-              <div class="tab-row" id="mcp-tabs">
-                <button type="button" class="hud-btn active" data-cli="claude">Claude Code</button>
-                <button type="button" class="hud-btn" data-cli="desktop">Claude Desktop</button>
-                <button type="button" class="hud-btn" data-cli="codex">ChatGPT / Codex</button>
-                <button type="button" class="hud-btn" data-cli="curl">Raw JSON-RPC</button>
-              </div>
-              <button type="button" class="hud-btn" id="mcp-copy">Copy</button>
-            </div>
-            <pre class="code-pre" id="mcp-code"></pre>
-          </div>
-
-          <div class="code-box">
-            <div class="code-head">
-              <span class="mono">LIVE POSTGIS RESPONSE · POST /mcp</span>
-              <button type="button" class="hud-btn active" id="mcp-test-btn">Run Live Query</button>
-            </div>
-            <pre class="code-pre" id="mcp-live-out" style="max-height:240px;overflow-y:auto;">Click "Run Live Query" to call get_evidence_card("assam_flood_2026") live against PostGIS...</pre>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <span class="mono" style="font-size:12px;color:var(--ink);">OPENNISAR</span>
-      <span class="muted" style="font-size:12.5px;">L-band data: NASA / JPL-Caltech / ASF DAAC &middot; S-band data: ISRO / NRSC Bhoonidhi &middot; Built by <a href="https://maplore.in" target="_blank" rel="noopener">Maplore</a></span>
+  <div class="hud-tr">
+    <div>
+      <div class="ctrl-head"><span>RADAR OVERLAY</span><span id="op-val">88%</span></div>
+      <input class="ctrl-range" id="op-slider" type="range" min="0" max="100" value="88" />
     </div>
-  </footer>
+    <div class="ctrl-btns">
+      <button type="button" class="cbtn active" id="btn-3d">3D TERRAIN</button>
+      <button type="button" class="cbtn" id="btn-opt">OPTICAL ONLY</button>
+      <button type="button" class="cbtn" id="btn-2d">TOP-DOWN 2D</button>
+      <button type="button" class="cbtn" id="btn-reset">RESET VIEW</button>
+    </div>
+    <div class="coords-readout">
+      <span id="hud-coords">40.827°N, 14.139°E</span>
+      <span>CC BY 4.0</span>
+    </div>
+  </div>
 
-  <script src="/static/app.js"></script>
+  <div class="hud-bottom" id="scene-strip"></div>
+
+  <script>
+    let scenes = [];
+    let activeIdx = 0;
+    let radarOpacity = 0.88;
+    let terrainOn = true;
+
+    const map = new maplibregl.Map({
+      container: 'map',
+      center: [14.139, 40.827],
+      zoom: 12.2,
+      pitch: 58,
+      bearing: -18,
+      maxPitch: 75,
+      antialias: true,
+      style: {
+        version: 8,
+        sources: {
+          esri: {
+            type: 'raster',
+            tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
+            tileSize: 256,
+            attribution: 'Esri, Maxar · NASA NISAR L-Band (P05036) · OpenNISAR'
+          },
+          terrarium: {
+            type: 'raster-dem',
+            tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
+            encoding: 'terrarium',
+            tileSize: 256,
+            maxzoom: 14
+          }
+        },
+        layers: [
+          { id: 'esri-sat', type: 'raster', source: 'esri', paint: { 'raster-saturation': -0.25, 'raster-brightness-max': 0.88 } }
+        ],
+        terrain: { source: 'terrarium', exaggeration: 1.45 }
+      }
+    });
+
+    function mountRadarLayer(sc) {
+      if (map.getLayer('nisar-radar-layer')) map.removeLayer('nisar-radar-layer');
+      if (map.getSource('nisar-radar')) map.removeSource('nisar-radar');
+      map.addSource('nisar-radar', {
+        type: 'image',
+        url: sc.image_url,
+        coordinates: sc.coordinates
+      });
+      map.addLayer({
+        id: 'nisar-radar-layer',
+        type: 'raster',
+        source: 'nisar-radar',
+        paint: {
+          'raster-opacity': radarOpacity,
+          'raster-fade-duration': 150
+        }
+      });
+    }
+
+    function updateHud(sc) {
+      document.getElementById('sc-kicker').textContent = `${sc.product.toUpperCase()} · ${sc.title.toUpperCase()}`;
+      document.getElementById('sc-question').textContent = sc.question;
+      document.getElementById('sc-subtitle').textContent = sc.subtitle;
+      document.getElementById('sc-metric').textContent = sc.metric;
+      document.getElementById('sc-caveat').textContent = sc.caveat;
+      document.getElementById('pill-archive').classList.toggle('on', sc.product === 'Archive');
+      document.getElementById('pill-watch').classList.toggle('on', sc.product === 'Watch');
+      document.getElementById('hud-coords').textContent = `${Math.abs(sc.lat).toFixed(3)}°${sc.lat >= 0 ? 'N' : 'S'}, ${Math.abs(sc.lon).toFixed(3)}°${sc.lon >= 0 ? 'E' : 'W'}`;
+      document.getElementById('sc-legend').innerHTML = (sc.legend || [])
+        .map(([col, lbl]) => `<span class="leg-item"><span class="leg-sw" style="background:${col};"></span>${lbl}</span>`)
+        .join('');
+      document.querySelectorAll('#scene-strip .s-btn').forEach((b, i) => b.classList.toggle('active', i === activeIdx));
+    }
+
+    function selectScene(idx, instant = false) {
+      activeIdx = idx;
+      const sc = scenes[idx];
+      if (!sc) return;
+      updateHud(sc);
+      mountRadarLayer(sc);
+      const opts = { center: [sc.lon, sc.lat], zoom: sc.zoom, pitch: terrainOn ? sc.pitch : 0, bearing: sc.bearing };
+      if (instant) map.jumpTo(opts);
+      else map.flyTo({ ...opts, duration: 1400, essential: true });
+    }
+
+    map.on('load', async () => {
+      const res = await fetch('/assets/layers/catalog.json');
+      const cat = await res.json();
+      scenes = cat.scenes || [];
+      const strip = document.getElementById('scene-strip');
+      strip.innerHTML = scenes.map((s, i) =>
+        `<button type="button" class="s-btn${i === 0 ? ' active' : ''}" data-idx="${i}"><span class="s-tag">${s.product}</span><span class="s-name">${s.title}</span></button>`
+      ).join('');
+      strip.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-idx]');
+        if (b) selectScene(Number(b.getAttribute('data-idx')));
+      });
+      if (scenes.length) selectScene(0, true);
+    });
+
+    document.getElementById('op-slider').addEventListener('input', (e) => {
+      radarOpacity = Number(e.target.value) / 100;
+      document.getElementById('op-val').textContent = `${e.target.value}%`;
+      document.getElementById('btn-opt').classList.toggle('active', radarOpacity === 0);
+      if (map.getLayer('nisar-radar-layer')) map.setPaintProperty('nisar-radar-layer', 'raster-opacity', radarOpacity);
+    });
+
+    document.getElementById('btn-opt').addEventListener('click', (e) => {
+      const turnOff = radarOpacity > 0;
+      radarOpacity = turnOff ? 0 : 0.88;
+      document.getElementById('op-slider').value = String(Math.round(radarOpacity * 100));
+      document.getElementById('op-val').textContent = `${Math.round(radarOpacity * 100)}%`;
+      e.currentTarget.classList.toggle('active', turnOff);
+      if (map.getLayer('nisar-radar-layer')) map.setPaintProperty('nisar-radar-layer', 'raster-opacity', radarOpacity);
+    });
+
+    document.getElementById('btn-3d').addEventListener('click', (e) => {
+      terrainOn = !terrainOn;
+      e.currentTarget.classList.toggle('active', terrainOn);
+      map.setTerrain(terrainOn ? { source: 'terrarium', exaggeration: 1.45 } : null);
+      const sc = scenes[activeIdx];
+      if (sc) map.easeTo({ pitch: terrainOn ? sc.pitch : 0, duration: 500 });
+    });
+
+    document.getElementById('btn-2d').addEventListener('click', () => {
+      map.easeTo({ pitch: 0, bearing: 0, duration: 500 });
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      selectScene(activeIdx, false);
+    });
+  </script>
 </body>
 </html>
