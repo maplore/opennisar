@@ -6,7 +6,7 @@ use opennisar_core::catalog::{CatalogQuery, SourceAdapter};
 use opennisar_core::exclusion::ExclusionMask;
 use opennisar_core::hdf5_pure::PureHdf5Handle;
 use opennisar_core::provenance::{Band, Product};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::time::Instant;
@@ -647,4 +647,171 @@ pub async fn run_wrapped_20m(
         low_coh_pct: low_pct,
         elapsed_secs: (t0.elapsed().as_secs_f64() * 100.0).round() / 100.0,
     })
+}
+
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct PlateSite {
+    pub site_id: String,
+    pub name: String,
+    pub lat: f64,
+    pub lon: f64,
+}
+
+async fn stream_gcov_plate_20m(
+    url: &str,
+    token: &str,
+    lat: f64,
+    lon: f64,
+    win_r: usize,
+    win_c: usize,
+) -> Result<(usize, usize, usize, Vec<f32>)> {
+    let handle = PureHdf5Handle::open_http(url, Some(token))
+        .await
+        .map_err(|e| anyhow!("open_http failed: {e}"))?;
+
+    tokio::task::spawn_blocking(move || {
+        let grid_root = "/science/LSAR/GCOV/grids/frequencyA";
+        let hh_path = format!("{grid_root}/HHHH");
+        let dims = handle.dims(&hh_path).map_err(|e| anyhow!("dims {hh_path}: {e}"))?;
+        let rows_total = dims[0] as usize;
+        let cols_total = dims[1] as usize;
+        let wr = win_r.min(rows_total);
+        let wc = win_c.min(cols_total);
+
+        let (mut r0, mut c0) = (
+            rows_total.saturating_sub(wr) / 2,
+            cols_total.saturating_sub(wc) / 2,
+        );
+        let epsg = handle.read_i32_scalar(&format!("{grid_root}/projection")).unwrap_or(0);
+        if let (Ok(xs), Ok(ys)) = (
+            handle.read_f64_1d(&format!("{grid_root}/xCoordinates")),
+            handle.read_f64_1d(&format!("{grid_root}/yCoordinates")),
+        ) {
+            if let Some((easting, northing)) = crate::stream_scan::latlon_to_utm(lat, lon, epsg) {
+                if let (Some(cx), Some(cy)) = (
+                    crate::stream_scan::nearest_index(&xs, easting),
+                    crate::stream_scan::nearest_index(&ys, northing),
+                ) {
+                    r0 = cy.saturating_sub(wr / 2).min(rows_total.saturating_sub(wr));
+                    c0 = cx.saturating_sub(wc / 2).min(cols_total.saturating_sub(wc));
+                }
+            }
+        }
+
+        let lin = handle
+            .read_f32_hyperslab_2d(&hh_path, r0 as u64, c0 as u64, wr as u64, wc as u64, 1, 1)
+            .map_err(|e| anyhow!("read HHHH 20m: {e}"))?;
+
+        let mut valid_px = 0usize;
+        let db: Vec<f32> = lin
+            .into_iter()
+            .map(|p| {
+                if p.is_finite() && p > 0.0 {
+                    valid_px += 1;
+                    opennisar_edge::fast_linear_to_db(p)
+                } else {
+                    f32::NAN
+                }
+            })
+            .collect();
+        Ok((wr, wc, valid_px, db))
+    })
+    .await?
+}
+
+pub async fn run_gcov_plates(
+    token: &EarthdataToken,
+    manifest_path: &Path,
+    date_start: Option<DateTime<Utc>>,
+    date_end: Option<DateTime<Utc>>,
+    concurrency: usize,
+) -> Result<()> {
+    let sites: Vec<PlateSite> = serde_json::from_str(&std::fs::read_to_string(manifest_path)?)?;
+    let t_all = Instant::now();
+    let bearer_hdr = token.bearer_header_value();
+    let tok_shared = std::sync::Arc::new(bearer_hdr.strip_prefix("Bearer ").unwrap_or(&bearer_hdr).to_string());
+    let client = reqwest::Client::builder().user_agent("opennisar/0.1").build()?;
+    let asf_shared = std::sync::Arc::new(AsfSource::new(client, token.clone()));
+    let sem = std::sync::Arc::new(tokio::sync::Semaphore::new(concurrency.max(1)));
+    let mut js = tokio::task::JoinSet::new();
+
+    for site in sites {
+        let permit = sem.clone().acquire_owned().await?;
+        let tok = tok_shared.clone();
+        let asf = asf_shared.clone();
+        js.spawn(async move {
+            let _permit = permit;
+            let t0 = Instant::now();
+            let out_dir = Path::new("/scratch/gcov_plates");
+            let _ = std::fs::create_dir_all(out_dir);
+            let f32_path = out_dir.join(format!("{}.f32", site.site_id));
+            let meta_path = out_dir.join(format!("{}.meta.json", site.site_id));
+            if f32_path.exists() && meta_path.exists() {
+                println!("  {:22} | cached", site.site_id);
+                return;
+            }
+            let query = CatalogQuery {
+                bbox: [site.lon - 0.14, site.lat - 0.14, site.lon + 0.14, site.lat + 0.14],
+                band: Band::L,
+                products: vec![Product::GCOV],
+                tracks: vec![],
+                direction: None,
+                date_start,
+                date_end,
+            };
+            let mut granules = match asf.search(&query).await {
+                Ok(g) => g,
+                Err(e) => {
+                    println!("  {:22} | cmr_err: {e}", site.site_id);
+                    return;
+                }
+            };
+            granules.retain(|g| g.download_url.as_deref().map(|u| u.ends_with(".h5")).unwrap_or(false));
+            granules.sort_by(|a, b| {
+                let av = a.crid == "P05036";
+                let bv = b.crid == "P05036";
+                bv.cmp(&av).then_with(|| b.ref_time.cmp(&a.ref_time))
+            });
+            // Native 20 m widescreen 640 rows x 960 cols = 12.8 km x 19.2 km!
+            let mut best = None;
+            for g in granules.into_iter().take(4) {
+                let url = g.download_url.as_deref().unwrap_or_default();
+                if let Ok((wr, wc, vpx, db)) = stream_gcov_plate_20m(url, &tok, site.lat, site.lon, 640, 960).await {
+                    let better = best.as_ref().map(|b: &(_, usize, usize, usize, Vec<f32>)| vpx > b.3).unwrap_or(true);
+                    if better {
+                        best = Some((g, wr, wc, vpx, db));
+                    }
+                    if vpx >= 450_000 {
+                        break;
+                    }
+                }
+            }
+            if let Some((g, wr, wc, vpx, db)) = best {
+                if vpx >= 50_000 {
+                    let bytes: Vec<u8> = db.iter().flat_map(|v| v.to_le_bytes()).collect();
+                    let _ = std::fs::write(&f32_path, &bytes);
+                    let secs = (t0.elapsed().as_secs_f64() * 100.0).round() / 100.0;
+                    let meta = serde_json::json!({
+                        "site_id": site.site_id,
+                        "name": site.name,
+                        "rows": wr,
+                        "cols": wc,
+                        "valid_px": vpx,
+                        "granule": g.granule_id,
+                        "crid": g.crid,
+                        "acquired_utc": g.ref_time.to_rfc3339(),
+                        "stream_secs": secs
+                    });
+                    let _ = std::fs::write(&meta_path, meta.to_string() + "\n");
+                    println!("  {:22} | {:6} | {}x{} | valid={:6} | {:.2}s | ok", site.site_id, g.crid, wc, wr, vpx, secs);
+                    return;
+                }
+            }
+            println!("  {:22} | no_20m_gcov", site.site_id);
+        });
+    }
+    while js.join_next().await.is_some() {}
+    println!("=== 20 m GCOV SILVER PLATES COMPLETE in {:.2}s ===", t_all.elapsed().as_secs_f64());
+    Ok(())
 }

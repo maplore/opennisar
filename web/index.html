@@ -752,8 +752,9 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8</div>
       const aCount = cat.counts?.archive ?? SCENES.filter(s => s.product === 'Archive').length;
       document.getElementById('totalBadge').textContent = `${wCount} WATCH · ${aCount} ARCHIVE`;
 
-      // Start on Campi Flegrei (Archive) or South Lhonak (Watch)
-      const initial = SCENES.find(s => s.id === 'south_lhonak') || SCENES[0];
+      // Support deep-link hash /#<site_id> from the Visual Case Gallery
+      const hashId = (window.location.hash || '').replace('#', '').trim();
+      const initial = SCENES.find(s => s.id === hashId) || SCENES.find(s => s.id === 'south_lhonak') || SCENES[0];
       currentMode = initial ? initial.product : 'Watch';
 
       map = new maplibregl.Map({

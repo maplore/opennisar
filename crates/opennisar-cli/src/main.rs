@@ -53,6 +53,18 @@ enum Commands {
         action: EventAction,
     },
 
+    /// Stream native 20 m GCOV HHHH widescreen silver-halide radar plates (960x640)
+    GcovPlates {
+        #[arg(long)]
+        manifest: PathBuf,
+        #[arg(long, default_value = "2026-10-20")]
+        start: String,
+        #[arg(long, default_value = "2026-12-20")]
+        end: String,
+        #[arg(long, default_value_t = 8)]
+        concurrency: usize,
+    },
+
     /// Stream 5 Himalayan hazard corridors live over HTTPS Byte-Range (zero multi-GB downloads)
     StreamScan {
         #[arg(long, default_value = "2026-07-01")]
@@ -290,6 +302,12 @@ async fn main() -> Result<()> {
                     ev.lon
                 );
             }
+        }
+        Commands::GcovPlates { manifest, start, end, concurrency } => {
+            let token = EarthdataToken::load(cli.env_file.as_deref())?;
+            let ds = parse_opt_date(Some(&start), false);
+            let de = parse_opt_date(Some(&end), true);
+            velocity_stack::run_gcov_plates(&token, &manifest, ds, de, concurrency).await?;
         }
         Commands::StreamScan { start, end, out, manifest, concurrency } => {
             let token = EarthdataToken::load(cli.env_file.as_deref())?;
