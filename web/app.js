@@ -80,43 +80,108 @@
       img: '/assets/maps/map_assam_soil_moisture.png',
       title: 'Brahmaputra Floodplain, Assam',
       category: 'Monsoon Flooding & Soil Moisture',
-      summary: 'Radar detected open floodwater and submerged farmland along the Brahmaputra river corridor through monsoon cloud cover.',
+      summary: 'Radar detected open floodwater and heavily saturated floodplain banks along the Brahmaputra river through monsoon clouds.',
+      legend: [
+        { color: '#0b0e14', label: 'Open river / standing floodwater' },
+        { color: '#244b8f', label: 'Heavily saturated floodplain soil' },
+        { color: '#e5e7a4', label: 'Drier upland ground (control)' },
+      ],
+      pins: [
+        { x: 46, y: 54, label: 'Main River Channel', note: 'Smooth open water reflects radar away from the satellite, appearing pitch black along the braided Brahmaputra channel.' },
+        { x: 30, y: 40, label: 'Saturated North Bank', note: 'Deep blue zone shows soil moisture above 0.45 m³/m³ — flooded farmland and waterlogged riverbanks.' },
+        { x: 64, y: 74, label: 'Drier Control Terrace', note: 'Pale yellow-green terrain on higher ground stays drier, confirming the dark blue flooding is real and not a calibration offset.' },
+      ],
+    },
+    bhote_koshi_2026: {
+      img: '/assets/maps/map_bhote_koshi_hindcast.png',
+      title: 'Bhote Koshi Valley, Nepal',
+      category: 'Mountain Slope Motion',
+      summary: 'Radar detected localized slope movement exceeding 5 meters on a steep Himalayan ridge weeks before the August 2026 avalanche.',
+      legend: [
+        { color: '#fce03b', label: 'Fast slope shift (5+ meters)' },
+        { color: '#b4346a', label: 'Moderate creep (2–4 meters)' },
+        { color: '#2b0d4c', label: 'Stable bedrock (< 1 meter)' },
+      ],
+      pins: [
+        { x: 35, y: 42, label: 'Active High-Motion Cluster', note: 'Bright yellow pixels show localized rock and ice shifting over 5 meters in 24 days along the upper ridge.' },
+        { x: 61, y: 69, label: 'Lower Valley Talus', note: 'Secondary cluster of high-offset pixels along steep valley walls — verify whether it tracks the ridge contour.' },
+        { x: 47, y: 55, label: 'Stable Bedrock Background', note: 'Uniform dark purple confirms the surrounding mountain rock barely moved (~1 m median noise floor).' },
+      ],
     },
     mexico_city_2026: {
       img: '/assets/maps/map_mexico_subsidence.png',
       title: 'Mexico City Basin',
       category: 'Urban Land Subsidence',
       summary: 'Radar measured ongoing sinking over ancient lakebed clay in eastern Mexico City.',
+      legend: [
+        { color: '#c4322b', label: 'Active sinking (subsidence bowl)' },
+        { color: '#e5e7eb', label: 'Stable ground (~0 mm)' },
+        { color: '#2b5ea8', label: 'Slight rebound / reference' },
+      ],
+      pins: [
+        { x: 52, y: 52, label: 'Lakebed Subsidence Bowl', note: 'Concentrated sinking zone over soft clay sediments where groundwater pumping compacts the soil.' },
+        { x: 32, y: 44, label: 'Stable Volcanic Foothills', note: 'Neutral-colored volcanic rock on the basin edge serves as the zero-motion reference.' },
+      ],
     },
     delhi_ncr_2026: {
       img: '/assets/maps/map_delhi_yamuna_motion.png',
       title: 'Delhi NCR & Yamuna Floodplain',
       category: 'Urban Ground Motion',
       summary: 'Radar detected differential ground compaction along the Yamuna alluvial corridor.',
+      legend: [
+        { color: '#c4322b', label: 'Downward compaction' },
+        { color: '#e5e7eb', label: 'Stable quartzite ridge' },
+        { color: '#2b5ea8', label: 'Relative uplift / stable' },
+      ],
+      pins: [
+        { x: 55, y: 48, label: 'Yamuna Alluvial Corridor', note: 'Soft river sediments show gradual subsidence relative to the neighboring quartzite ridge.' },
+        { x: 38, y: 58, label: 'Delhi Ridge Bedrock', note: 'Hard bedrock remains stable across repeat 12-day passes.' },
+      ],
     },
     venezuela_quake_2026: {
       img: '/assets/maps/map_venezuela_rupture.png',
       title: 'Zulia Fault Corridor, Venezuela',
       category: 'Earthquake Ground Shift',
       summary: 'Radar captured sudden ground displacement along the fault trace.',
+      legend: [
+        { color: '#c4322b', label: 'Ground shift toward satellite' },
+        { color: '#e5e7eb', label: 'Zero-shift nodal line' },
+        { color: '#2b5ea8', label: 'Ground shift away from satellite' },
+      ],
+      pins: [
+        { x: 48, y: 50, label: 'Fault Rupture Line', note: 'Sharp color transition marks where opposite sides of the fault slipped suddenly during the quake.' },
+        { x: 64, y: 42, label: 'Coseismic Lobe', note: 'Smooth broad deformation lobe confirming a true tectonic rupture rather than local atmospheric noise.' },
+      ],
     },
     aravalli_ridge_2026: {
       img: '/assets/maps/map_aravalli_ridge_20m.png',
       title: 'Aravalli Ridge, India',
       category: 'Surface Land Change',
       summary: 'Repeat 20-meter radar passes flagged persistent surface disturbance.',
+      legend: [
+        { color: '#d94826', label: 'Persistent surface disturbance' },
+        { color: '#3b82f6', label: 'Coherent unchanged rock' },
+        { color: '#111827', label: 'Masked shadow / water' },
+      ],
+      pins: [
+        { x: 50, y: 52, label: 'Persistent Quarry Zone', note: 'Localized 20-meter coherence loss persisting across multiple passes indicates active excavation.' },
+        { x: 34, y: 42, label: 'Intact Ridge Slope', note: 'High coherence on surrounding undisturbed hillslopes confirms clean radar geometry.' },
+      ],
     },
     joshimath_2026: {
       img: '/assets/maps/map_joshimath_offsets.png',
       title: 'Joshimath–Badrinath Corridor',
       category: 'Steep Mountain Slope',
-      summary: 'Radar offset tracking flagged localized movement on steep valley walls.',
-    },
-    bhote_koshi_2026: {
-      img: '/assets/maps/map_bhote_koshi_hindcast.png',
-      title: 'Bhote Koshi Valley, Nepal',
-      category: 'Mountain Slope Motion',
-      summary: 'Radar detected localized slope movement exceeding 5 meters on a steep Himalayan ridge.',
+      summary: 'Radar offset tracking flagged localized movement along steep valley walls.',
+      legend: [
+        { color: '#c92a2a', label: 'High slant-range offset (+1.5 m)' },
+        { color: '#e9ecef', label: 'Stable valley terrain (0 m)' },
+        { color: '#3b5bdb', label: 'Opposite-direction offset (-1.5 m)' },
+      ],
+      pins: [
+        { x: 42, y: 55, label: 'Steep Corridor Seam', note: 'Linear high-offset zone following the steep river gorge and highway cut.' },
+        { x: 26, y: 38, label: 'Stable Upper Slope', note: 'Muted light-blue/white background shows stable rock away from the active corridor.' },
+      ],
     },
   };
 
@@ -206,8 +271,63 @@ curl -sS https://opennisar.org/.well-known/mcp.json | jq .`,
     atlasIdx: 0,
     mcpClient: 'claude_code',
     mcpAoi: 'assam_flood_2026',
+    chatHost: 'claude',
+    pluginMode: 'gunw',
+    pluginOpacity: 100,
+    pluginContrast: 100,
     readerCard: null,
     readerCount: 0,
+    readerZoom: 1,
+    readerPanX: 0,
+    readerPanY: 0,
+    readerShowAnno: true,
+    readerActivePin: 0,
+    readerAoiId: 'assam_flood_2026',
+  };
+
+  const CHAT_HOSTS = {
+    claude: {
+      name: 'Claude',
+      badge: 'Claude Artifact · OpenNISAR MCP',
+      theme: '',
+    },
+    chatgpt: {
+      name: 'ChatGPT',
+      badge: 'ChatGPT Custom Connector · OpenNISAR',
+      theme: '',
+    },
+    grok: {
+      name: 'Grok',
+      badge: 'Grok Live Tool · OpenNISAR MCP',
+      theme: 'theme-grok',
+    },
+  };
+
+  const PLUGIN_MODES = {
+    gunw: {
+      label: 'Ground Motion (GUNW)',
+      region: 'Mexico City Basin · L-Band Unwrapped Phase',
+      img: '/assets/maps/map_mexico_subsidence.png',
+      fn: 'render_gunw_rgba(phase, coh, 0.2384, 0.30, 80.0)',
+      legend: '-80 mm (Sinking)  <------>  +80 mm (Uplift)',
+      tileMs: '0.38 ms / 256×256 tile',
+    },
+    gcov: {
+      label: 'Flood & Moisture (GCOV)',
+      region: 'Assam Brahmaputra · L-Band Backscatter',
+      img: '/assets/maps/map_assam_soil_moisture.png',
+      fn: 'render_gcov_rgba(power, -20.0, 0.0)',
+      legend: '-20 dB (Open Water)  <------>  0 dB (Urban / Canopy)',
+      tileMs: '0.29 ms / 256×256 tile',
+    },
+    offsets: {
+      label: 'Steep Slopes (GOFF)',
+      region: 'Bhote Koshi, Nepal · 24-Day Pixel Offsets',
+      img: '/assets/maps/map_bhote_koshi_hindcast.png',
+      fn: 'render_offsets_rgba(offset_m, snr, 5.0, 6.0)',
+      legend: '0 m (Stable Bedrock)  <------>  6+ m (Active Slide)',
+      tileMs: '0.34 ms / 256×256 tile',
+    },
   };
 
   function esc(str) {
@@ -537,16 +657,35 @@ curl -sS https://opennisar.org/.well-known/mcp.json | jq .`,
           <div class="reader-grid">
             <div class="radar-frame">
               <div class="radar-frame-bar">
-                <span id="rc-region">Loading live radar pass...</span>
-                <span id="rc-category" style="color:#f47657;">NASA L-Band Radar</span>
+                <span id="rc-region">Brahmaputra Floodplain, Assam</span>
+                <span id="rc-category" style="color:#f47657;">Monsoon Flooding &amp; Soil Moisture</span>
               </div>
-              <div class="radar-stage">
-                <img id="rc-img" src="/assets/maps/map_assam_soil_moisture.png" alt="Live NASA NISAR radar snapshot for review" />
+              <div class="viewer-toolbar">
+                <div class="viewer-btn-group">
+                  <button type="button" class="vbtn" id="v-zoom-out" title="Zoom out">&minus;</button>
+                  <span class="mono" id="v-zoom-pct" style="font-size:12px;color:#cbd5e1;min-width:42px;text-align:center;">100%</span>
+                  <button type="button" class="vbtn" id="v-zoom-in" title="Zoom in">+</button>
+                  <button type="button" class="vbtn" id="v-reset">Reset</button>
+                </div>
+                <div class="viewer-btn-group">
+                  <button type="button" class="vbtn active" id="v-toggle-anno">Annotations: On</button>
+                  <button type="button" class="vbtn" id="v-next-region">Next Pass &rarr;</button>
+                </div>
               </div>
+              <div class="panzoom-viewport" id="panzoom-viewport" title="Drag to pan · Scroll to zoom · Click pins to inspect">
+                <div class="panzoom-canvas" id="panzoom-canvas">
+                  <img id="rc-img" src="/assets/maps/map_assam_soil_moisture.png" alt="Live NASA NISAR radar snapshot for review" />
+                  <div class="anno-layer" id="rc-anno-layer"></div>
+                </div>
+              </div>
+              <div class="anno-detail-bar" id="rc-anno-detail">
+                Click any numbered pin on the radar map to zoom into that feature and see what to look for. Drag to pan or scroll to zoom.
+              </div>
+              <div class="legend-strip" id="rc-legend"></div>
               <div class="radar-caption">
                 <div>
-                  <strong id="rc-title">Preparing next verification card...</strong>
-                  <span id="rc-meta" class="mono" style="font-size:12px;color:#9aa7bc;"></span>
+                  <strong id="rc-title">Brahmaputra Floodplain, Assam</strong>
+                  <span id="rc-meta" class="mono" style="font-size:12px;color:#9aa7bc;">Drag to pan &middot; Scroll to zoom &middot; Click pins to inspect</span>
                 </div>
               </div>
             </div>
@@ -583,6 +722,62 @@ curl -sS https://opennisar.org/.well-known/mcp.json | jq .`,
     `;
   }
 
+  function applyReaderTransform(dragging = false) {
+    const canvas = document.getElementById('panzoom-canvas');
+    const pct = document.getElementById('v-zoom-pct');
+    if (canvas) {
+      canvas.classList.toggle('dragging', dragging);
+      canvas.style.transform = `translate(${state.readerPanX}px, ${state.readerPanY}px) scale(${state.readerZoom})`;
+    }
+    if (pct) pct.textContent = `${Math.round(state.readerZoom * 100)}%`;
+  }
+
+  function renderReaderAnnotations(aoiId) {
+    const info = AOI_MAP_FALLBACK[aoiId] || AOI_MAP_FALLBACK.assam_flood_2026;
+    const layer = document.getElementById('rc-anno-layer');
+    const legend = document.getElementById('rc-legend');
+    const detail = document.getElementById('rc-anno-detail');
+    if (legend) {
+      legend.innerHTML = (info.legend || [])
+        .map(
+          (l) => `<span class="legend-item"><span class="legend-swatch" style="background:${esc(l.color)};"></span>${esc(l.label)}</span>`
+        )
+        .join('');
+    }
+    if (layer) {
+      layer.style.display = state.readerShowAnno ? 'block' : 'none';
+      layer.innerHTML = (info.pins || [])
+        .map(
+          (p, i) =>
+            `<button type="button" class="anno-pin${i === state.readerActivePin ? ' active' : ''}" data-pin-idx="${i}" style="left:${p.x}%;top:${p.y}%;"><span class="anno-dot">${i + 1}</span>${esc(p.label)}</button>`
+        )
+        .join('');
+    }
+    const active = (info.pins || [])[state.readerActivePin];
+    if (detail && active) {
+      detail.innerHTML = `<strong style="color:#f47657;">Pin ${state.readerActivePin + 1} &middot; ${esc(active.label)}:</strong> ${esc(active.note)}`;
+    }
+  }
+
+  function showReaderRegion(aoiId, customSummary, granuleRef) {
+    state.readerAoiId = AOI_MAP_FALLBACK[aoiId] ? aoiId : 'assam_flood_2026';
+    state.readerZoom = 1;
+    state.readerPanX = 0;
+    state.readerPanY = 0;
+    state.readerActivePin = 0;
+    const info = AOI_MAP_FALLBACK[state.readerAoiId];
+    const setTxt = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
+    setTxt('rc-region', info.title);
+    setTxt('rc-category', info.category);
+    setTxt('rc-title', info.title);
+    setTxt('rc-summary', customSummary || info.summary);
+    setTxt('rc-meta', `Reference pass: ${granuleRef || 'NASA L-Band 2026'} · Drag to pan · Scroll to zoom`);
+    const img = document.getElementById('rc-img');
+    if (img) img.src = info.img;
+    applyReaderTransform(false);
+    renderReaderAnnotations(state.readerAoiId);
+  }
+
   async function loadNextReaderCard() {
     try {
       const res = await fetch('/api/v1/verify/next');
@@ -592,21 +787,99 @@ curl -sS https://opennisar.org/.well-known/mcp.json | jq .`,
       if (!card) return;
       state.readerCard = card;
       const cj = card.committed_json || {};
-      const info = AOI_MAP_FALLBACK[card.aoi_id] || AOI_MAP_FALLBACK.bhote_koshi_2026;
-      const setTxt = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
-      setTxt('rc-region', info.title);
-      setTxt('rc-category', info.category);
-      setTxt('rc-title', info.title);
-      setTxt('rc-summary', cj.summary || info.summary);
-      setTxt('rc-meta', `Reference pass: ${(card.granule_ids || ['NASA L-Band 2026'])[0]}`);
-      const img = document.getElementById('rc-img');
-      if (img) img.src = card.patch_url || info.img;
-    } catch (_) {}
+      showReaderRegion(card.aoi_id, cj.summary, (card.granule_ids || ['NASA L-Band 2026'])[0]);
+    } catch (_) {
+      showReaderRegion(state.readerAoiId);
+    }
   }
 
   function bindRead() {
     renderMissionsInto('missions-live-grid');
+    showReaderRegion(state.readerAoiId);
     loadNextReaderCard();
+
+    const clampZoom = (z) => Math.max(1, Math.min(4, z));
+    document.getElementById('v-zoom-in')?.addEventListener('click', () => {
+      state.readerZoom = clampZoom(state.readerZoom + 0.5);
+      applyReaderTransform(false);
+    });
+    document.getElementById('v-zoom-out')?.addEventListener('click', () => {
+      state.readerZoom = clampZoom(state.readerZoom - 0.5);
+      if (state.readerZoom === 1) { state.readerPanX = 0; state.readerPanY = 0; }
+      applyReaderTransform(false);
+    });
+    document.getElementById('v-reset')?.addEventListener('click', () => {
+      state.readerZoom = 1;
+      state.readerPanX = 0;
+      state.readerPanY = 0;
+      applyReaderTransform(false);
+    });
+    document.getElementById('v-toggle-anno')?.addEventListener('click', (e) => {
+      state.readerShowAnno = !state.readerShowAnno;
+      e.currentTarget.classList.toggle('active', state.readerShowAnno);
+      e.currentTarget.textContent = `Annotations: ${state.readerShowAnno ? 'On' : 'Off'}`;
+      renderReaderAnnotations(state.readerAoiId);
+    });
+    document.getElementById('v-next-region')?.addEventListener('click', () => {
+      const keys = Object.keys(AOI_MAP_FALLBACK);
+      const next = keys[(keys.indexOf(state.readerAoiId) + 1) % keys.length];
+      showReaderRegion(next);
+    });
+
+    // Click any numbered annotation pin -> zoom smoothly onto that exact spot!
+    document.getElementById('rc-anno-layer')?.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-pin-idx]');
+      if (!btn) return;
+      e.stopPropagation();
+      const idx = Number(btn.getAttribute('data-pin-idx'));
+      const info = AOI_MAP_FALLBACK[state.readerAoiId];
+      const pin = info?.pins?.[idx];
+      if (!pin) return;
+      state.readerActivePin = idx;
+      state.readerZoom = 2.0;
+      const vp = document.getElementById('panzoom-viewport');
+      const w = vp ? vp.clientWidth : 640;
+      const h = vp ? vp.clientHeight : 410;
+      state.readerPanX = Math.round(((50 - pin.x) / 100) * w * 0.9);
+      state.readerPanY = Math.round(((50 - pin.y) / 100) * h * 0.9);
+      applyReaderTransform(false);
+      renderReaderAnnotations(state.readerAoiId);
+    });
+
+    // Mouse-drag pan + scroll-wheel zoom
+    const vp = document.getElementById('panzoom-viewport');
+    if (vp) {
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let origX = 0;
+      let origY = 0;
+      vp.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.anno-pin')) return;
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = state.readerPanX;
+        origY = state.readerPanY;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        state.readerPanX = origX + (e.clientX - startX);
+        state.readerPanY = origY + (e.clientY - startY);
+        applyReaderTransform(true);
+      });
+      window.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+        applyReaderTransform(false);
+      });
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        state.readerZoom = clampZoom(state.readerZoom + (e.deltaY < 0 ? 0.25 : -0.25));
+        if (state.readerZoom === 1) { state.readerPanX = 0; state.readerPanY = 0; }
+        applyReaderTransform(false);
+      }, { passive: false });
+    }
     document.querySelectorAll('button[data-vote]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const verdict = btn.getAttribute('data-vote');
@@ -733,39 +1006,68 @@ curl -sS https://opennisar.org/.well-known/mcp.json | jq .`,
 
       <section class="section section-white">
         <div class="container">
-          <p class="kicker">Live Preview</p>
-          <h2>Test what an AI assistant receives.</h2>
-          <p class="lead">Pick any 2026 region below to query our live database and inspect both the radar map and the structured evidence card returned to AI tools.</p>
-          <div class="pill-bar" id="mcp-aoi-pills">
-            ${ATLAS.map(
-              (a) =>
-                `<button type="button" class="pill${a.id === state.mcpAoi ? ' active' : ''}" data-mcp-aoi="${esc(a.id)}">${esc(a.short)}</button>`
-            ).join('')}
+          <p class="kicker">How Evidence Cards Appear Inside AI Chats</p>
+          <h2>What users actually see in Claude, ChatGPT, and Grok.</h2>
+          <p class="lead">Switch both the AI assistant and the 2026 region below — the card and the live PostGIS response update together.</p>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px;">
+            <div class="pill-bar" id="mcp-aoi-pills" style="margin-bottom:0;">
+              ${ATLAS.map(
+                (a) =>
+                  `<button type="button" class="pill${a.id === state.mcpAoi ? ' active' : ''}" data-mcp-aoi="${esc(a.id)}">${esc(a.short)}</button>`
+              ).join('')}
+            </div>
+            <div class="pill-bar" id="chat-host-pills" style="margin-bottom:0;">
+              ${Object.entries(CHAT_HOSTS)
+                .map(
+                  ([k, v]) =>
+                    `<button type="button" class="pill${k === state.chatHost ? ' active' : ''}" data-chat-host="${k}">${esc(v.name)}</button>`
+                )
+                .join('')}
+            </div>
           </div>
 
           <div class="grid-2" style="align-items:start;">
-            <div class="radar-frame">
-              <div class="radar-frame-bar">
-                <span>Live Evidence Card</span>
-                <span id="mcp-card-status" style="color:#4ade80;">200 OK</span>
+            <div class="chat-shell ${esc(CHAT_HOSTS[state.chatHost].theme)}" id="chat-preview-shell">
+              <div class="chat-topbar">
+                <span id="chat-host-label">${esc(CHAT_HOSTS[state.chatHost].badge)}</span>
+                <span id="mcp-card-status" style="color:var(--green);font-family:var(--font-mono);font-size:12px;">200 OK</span>
               </div>
-              <div class="radar-stage">
-                <img id="mcp-card-img" src="/assets/maps/map_assam_soil_moisture.png" alt="MCP evidence card radar map" />
-              </div>
-              <div class="radar-caption">
-                <div>
-                  <strong id="mcp-card-title">Assam Monsoon Floods</strong>
-                  <span id="mcp-card-desc">Querying live evidence card...</span>
+              <div class="chat-body">
+                <div class="chat-user-msg" id="chat-user-prompt">
+                  Show me the latest verified NASA radar analysis for Assam monsoon floods.
+                </div>
+                <div class="chat-tool-pill" id="chat-tool-call">
+                  ${I.check} Called opennisar &middot; get_evidence_card(aoi_id="assam_flood_2026")
+                </div>
+                <div class="chat-evidence-card">
+                  <div class="chat-evidence-head">
+                    <div>
+                      <div style="font-size:11.5px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:0.06em;" id="chat-card-cat">Monsoon Floods</div>
+                      <h3 style="margin:3px 0 4px;" id="mcp-card-title">Cloud-Free Monsoon Flood Map — Assam &amp; Brahmaputra</h3>
+                      <div style="font-size:13.5px;font-weight:600;color:var(--accent);" id="chat-card-stat">6.9% open floodwater + 9.0% submerged farmland seen right through storm clouds</div>
+                    </div>
+                  </div>
+                  <div class="chat-evidence-img">
+                    <img id="mcp-card-img" src="/assets/maps/map_assam_soil_moisture.png" alt="AI chat evidence card radar map" />
+                  </div>
+                  <div style="padding:14px 18px;font-size:13.5px;" id="mcp-card-desc">
+                    Optical cameras are blinded by monsoon clouds just when flood maps are needed most.
+                  </div>
+                  <div class="chat-evidence-foot">
+                    <span>Source: NASA NISAR L-Band &middot; Verified via OpenNISAR</span>
+                    <span class="mono">Regional H3-7 aggregate</span>
+                  </div>
                 </div>
               </div>
             </div>
 
             <div class="code-box">
               <div class="code-head">
-                <span>Structured Response (JSON-RPC)</span>
+                <span>Live PostGIS JSON-RPC Response</span>
                 <button type="button" class="copy-btn" data-copy-target="mcp-json-out">Copy JSON</button>
               </div>
-              <pre class="code-pre" id="mcp-json-out" style="max-height:460px;overflow-y:auto;">Loading live response...</pre>
+              <pre class="code-pre" id="mcp-json-out" style="max-height:580px;overflow-y:auto;">Loading live response...</pre>
             </div>
           </div>
         </div>
@@ -783,6 +1085,12 @@ curl -sS https://opennisar.org/.well-known/mcp.json | jq .`,
     if (img) img.src = match.img;
     if (title) title.textContent = match.title;
     if (desc) desc.textContent = match.summary;
+    const setTxt = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
+    setTxt('chat-card-cat', match.category);
+    setTxt('chat-card-stat', match.headlineStat);
+    setTxt('chat-user-prompt', `Show me the latest verified NASA radar analysis for ${match.region}.`);
+    const pill = document.getElementById('chat-tool-call');
+    if (pill) pill.innerHTML = `${I.check} Called opennisar &middot; get_evidence_card(aoi_id="${esc(aoiId)}")`;
 
     try {
       const res = await fetch('/mcp', {
@@ -830,6 +1138,22 @@ curl -sS https://opennisar.org/.well-known/mcp.json | jq .`,
         state.mcpAoi = id;
         aBar.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.getAttribute('data-mcp-aoi') === id));
         callMcpEvidence(id);
+      });
+    }
+
+    const hBar = document.getElementById('chat-host-pills');
+    if (hBar) {
+      hBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-chat-host]');
+        if (!btn) return;
+        const key = btn.getAttribute('data-chat-host');
+        if (!CHAT_HOSTS[key]) return;
+        state.chatHost = key;
+        hBar.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.getAttribute('data-chat-host') === key));
+        const shell = document.getElementById('chat-preview-shell');
+        const lbl = document.getElementById('chat-host-label');
+        if (shell) shell.className = `chat-shell ${CHAT_HOSTS[key].theme}`.trim();
+        if (lbl) lbl.textContent = CHAT_HOSTS[key].badge;
       });
     }
     callMcpEvidence(state.mcpAoi);
@@ -951,8 +1275,61 @@ curl -sS https://opennisar.org/.well-known/mcp.json | jq .`,
           <p class="kicker">4. Maplore Studio Radar Plugin (opennisar-wasm)</p>
           <h2>Render radar tiles right inside the browser.</h2>
           <p class="lead">
-            Drop our WebAssembly radar layer into Maplore Studio or any MapLibre / Canvas2D map — zero server rendering required.
+            Drop our WebAssembly radar layer into Maplore Studio or any MapLibre / Canvas2D map — zero server rendering required. Switch radar modes and adjust layer styling below.
           </p>
+
+          <div class="studio-window">
+            <div class="studio-chrome">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <span class="studio-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+                <strong>Maplore Studio &middot; OpenNISAR Radar Tile Layer</strong>
+              </div>
+              <span class="mono" style="color:#4ade80;" id="plugin-tile-ms">${esc(PLUGIN_MODES[state.pluginMode].tileMs)}</span>
+            </div>
+            <div class="studio-grid">
+              <div class="studio-viewport">
+                <div class="studio-canvas-wrap">
+                  <img id="plugin-preview-img" src="${esc(PLUGIN_MODES[state.pluginMode].img)}" alt="Maplore Studio radar layer preview" style="opacity:${state.pluginOpacity / 100};filter:contrast(${state.pluginContrast}%);" />
+                </div>
+                <div style="width:100%;display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:#9eb0c7;">
+                  <span id="plugin-region-lbl">${esc(PLUGIN_MODES[state.pluginMode].region)}</span>
+                  <span class="mono" id="plugin-legend-lbl">${esc(PLUGIN_MODES[state.pluginMode].legend)}</span>
+                </div>
+              </div>
+              <div class="studio-inspector">
+                <div>
+                  <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#f47657;margin-bottom:8px;">Radar Layer Mode</div>
+                  <div class="pill-bar" id="plugin-mode-pills" style="margin-bottom:0;">
+                    ${Object.entries(PLUGIN_MODES)
+                      .map(
+                        ([k, v]) =>
+                          `<button type="button" class="pill${k === state.pluginMode ? ' active' : ''}" data-plugin-mode="${k}" style="font-size:12px;padding:6px 11px;">${esc(v.label)}</button>`
+                      )
+                      .join('')}
+                  </div>
+                </div>
+                <div>
+                  <div class="studio-control-lbl">
+                    <span>Layer Opacity</span>
+                    <span class="mono" id="plugin-opacity-val">${state.pluginOpacity}%</span>
+                  </div>
+                  <input class="studio-range" id="plugin-opacity-slider" type="range" min="25" max="100" value="${state.pluginOpacity}" />
+                </div>
+                <div>
+                  <div class="studio-control-lbl">
+                    <span>Signal Contrast</span>
+                    <span class="mono" id="plugin-contrast-val">${state.pluginContrast}%</span>
+                  </div>
+                  <input class="studio-range" id="plugin-contrast-slider" type="range" min="70" max="150" value="${state.pluginContrast}" />
+                </div>
+                <div style="background:#0a0e14;border:1px solid #243041;border-radius:8px;padding:10px 12px;font-size:11.5px;color:#cbd5e1;">
+                  <div style="color:#8ea1bc;margin-bottom:4px;">Active WASM Kernel Call:</div>
+                  <code class="mono" id="plugin-fn-lbl" style="color:#f8fafc;word-break:break-all;">${esc(PLUGIN_MODES[state.pluginMode].fn)}</code>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="code-box">
             <div class="code-head">
               <span>plugins/maplore-studio-radar/radar-layer.js</span>
@@ -975,6 +1352,52 @@ const imageData = layer.renderTile(256, 256, { unwrappedPhase, coherence });</pr
         </div>
       </section>
     `;
+  }
+
+  function bindDevelopers() {
+    const pBar = document.getElementById('plugin-mode-pills');
+    const img = document.getElementById('plugin-preview-img');
+    const opSlider = document.getElementById('plugin-opacity-slider');
+    const ctSlider = document.getElementById('plugin-contrast-slider');
+    const applyStyle = () => {
+      if (img) {
+        img.style.opacity = String(state.pluginOpacity / 100);
+        img.style.filter = `contrast(${state.pluginContrast}%)`;
+      }
+      const opVal = document.getElementById('plugin-opacity-val');
+      const ctVal = document.getElementById('plugin-contrast-val');
+      if (opVal) opVal.textContent = `${state.pluginOpacity}%`;
+      if (ctVal) ctVal.textContent = `${state.pluginContrast}%`;
+    };
+    if (pBar) {
+      pBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-plugin-mode]');
+        if (!btn) return;
+        const mode = btn.getAttribute('data-plugin-mode');
+        if (!PLUGIN_MODES[mode]) return;
+        state.pluginMode = mode;
+        const m = PLUGIN_MODES[mode];
+        pBar.querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.getAttribute('data-plugin-mode') === mode));
+        if (img) img.src = m.img;
+        const setTxt = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v; };
+        setTxt('plugin-tile-ms', m.tileMs);
+        setTxt('plugin-region-lbl', m.region);
+        setTxt('plugin-legend-lbl', m.legend);
+        setTxt('plugin-fn-lbl', m.fn);
+      });
+    }
+    if (opSlider) {
+      opSlider.addEventListener('input', () => {
+        state.pluginOpacity = Number(opSlider.value);
+        applyStyle();
+      });
+    }
+    if (ctSlider) {
+      ctSlider.addEventListener('input', () => {
+        state.pluginContrast = Number(ctSlider.value);
+        applyStyle();
+      });
+    }
   }
 
   // ---------------- PAGE 6: PARTNERS (/pro) ----------------
@@ -1054,6 +1477,7 @@ const imageData = layer.renderTile(256, 256, { unwrappedPhase, coherence });</pr
       bindRead();
     } else if (r === '/developers') {
       app.innerHTML = renderDevelopers();
+      bindDevelopers();
     } else if (r === '/mcp') {
       app.innerHTML = renderMcp();
       bindMcp();
