@@ -409,16 +409,16 @@ pub async fn run_gcov_diff(
     };
     let granules = asf.search(&query).await?;
 
-    let mut groups: BTreeMap<(i32, i32, String), Vec<_>> = BTreeMap::new();
+    let mut groups: BTreeMap<(i32, String), Vec<_>> = BTreeMap::new();
     for g in granules {
         if g.download_url.as_deref().map(|u| u.ends_with(".h5")).unwrap_or(false) {
-            groups.entry((g.track, g.frame.unwrap_or(0), g.crid.clone())).or_default().push(g);
+            groups.entry((g.track, g.crid.clone())).or_default().push(g);
         }
     }
-    let ((track, _frame, crid), mut list) = groups
+    let ((track, crid), mut list) = groups
         .into_iter()
         .filter(|(_, v)| v.len() >= 2)
-        .max_by_key(|((_, _, c), v)| (c == "P05036", v.len()))
+        .max_by_key(|((_, c), v)| (c == "P05036", v.len()))
         .ok_or_else(|| anyhow!("need >= 2 like-for-like GCOV passes for {site_id}"))?;
 
     list.sort_by_key(|g| g.ref_time);
@@ -486,6 +486,145 @@ pub async fn run_gcov_diff(
         median_delta_hh_db: pct_sorted(&vals, 0.50),
         darkening_pct: (10000.0 * dark as f64 / n).round() / 100.0,
         brightening_pct: (10000.0 * bright as f64 / n).round() / 100.0,
+        elapsed_secs: (t0.elapsed().as_secs_f64() * 100.0).round() / 100.0,
+    })
+}
+
+#[derive(Debug, Serialize)]
+pub struct Wrapped20mReport {
+    pub site_id: String,
+    pub name: String,
+    pub lat: f64,
+    pub lon: f64,
+    pub granule_id: String,
+    pub crid: String,
+    pub posting_m: u32,
+    pub valid_pixels: usize,
+    pub median_coherence: Option<f32>,
+    pub low_coh_pct: f64,
+    pub elapsed_secs: f64,
+}
+
+/// Stream a native 20 m (`wrappedInterferogram/HH/coherenceMagnitude`) 240x240 (4.8 km x 4.8 km)
+/// high-resolution window directly from a NASA GUNW granule over HTTPS Byte-Range (4x finer than 80 m GUNW).
+pub async fn run_wrapped_20m(
+    token: &EarthdataToken,
+    site_id: &str,
+    name: &str,
+    lat: f64,
+    lon: f64,
+    date_start: Option<DateTime<Utc>>,
+    date_end: Option<DateTime<Utc>>,
+) -> Result<Wrapped20mReport> {
+    let t0 = Instant::now();
+    if !ExclusionMask::default_baseline().is_permitted(lat, lon) {
+        return Err(anyhow!("site {site_id} blocked by sensitive-site exclusion mask"));
+    }
+
+    let client = reqwest::Client::builder().user_agent("opennisar/0.1").build()?;
+    let asf = AsfSource::new(client, token.clone());
+    let bearer_hdr = token.bearer_header_value();
+    let raw_tok = bearer_hdr.strip_prefix("Bearer ").unwrap_or(&bearer_hdr).to_string();
+
+    let query = CatalogQuery {
+        bbox: [lon - 0.12, lat - 0.12, lon + 0.12, lat + 0.12],
+        band: Band::L,
+        products: vec![Product::GUNW],
+        tracks: vec![],
+        direction: None,
+        date_start,
+        date_end,
+    };
+    let granules = asf.search(&query).await?;
+    let chosen = granules
+        .into_iter()
+        .filter(|g| g.download_url.as_deref().map(|u| u.ends_with(".h5")).unwrap_or(false))
+        .max_by_key(|g| (g.crid == "P05036", g.ref_time))
+        .ok_or_else(|| anyhow!("no GUNW granule found for 20m wrapped stream on {site_id}"))?;
+
+    let url = chosen.download_url.as_deref().unwrap_or_default().to_string();
+    let handle = PureHdf5Handle::open_http(&url, Some(&raw_tok))
+        .await
+        .map_err(|e| anyhow!("open_http failed: {e}"))?;
+
+    let (rows, cols, grid, valid_px, med, low_pct) = tokio::task::spawn_blocking(move || {
+        let grid_root = "/science/LSAR/GUNW/grids/frequencyA/wrappedInterferogram";
+        let coh_path = format!("{grid_root}/HH/coherenceMagnitude");
+        let dims = handle
+            .dims(&coh_path)
+            .map_err(|e| anyhow!("dims failed on {coh_path}: {e}"))?;
+        let rows_total = dims[0] as usize;
+        let cols_total = dims[1] as usize;
+        let win_r = 240usize.min(rows_total);
+        let win_c = 240usize.min(cols_total);
+
+        let (mut r0, mut c0) = (
+            rows_total.saturating_sub(win_r) / 2,
+            cols_total.saturating_sub(win_c) / 2,
+        );
+        if let (Ok(epsg), Ok(xs), Ok(ys)) = (
+            handle.read_i32_scalar(&format!("{grid_root}/projection"))
+                .or_else(|_| handle.read_i32_scalar("/science/LSAR/GUNW/grids/frequencyA/projection")),
+            handle.read_f64_1d(&format!("{grid_root}/xCoordinates")),
+            handle.read_f64_1d(&format!("{grid_root}/yCoordinates")),
+        ) {
+            if let Some((easting, northing)) = latlon_to_utm(lat, lon, epsg) {
+                if let (Some(ci), Some(ri)) =
+                    (nearest_index(&xs, easting), nearest_index(&ys, northing))
+                {
+                    r0 = ri.saturating_sub(win_r / 2).min(rows_total.saturating_sub(win_r));
+                    c0 = ci.saturating_sub(win_c / 2).min(cols_total.saturating_sub(win_c));
+                }
+            }
+        }
+
+        let coh = handle
+            .read_f32_hyperslab_2d(&coh_path, r0 as u64, c0 as u64, win_r as u64, win_c as u64, 1, 1)
+            .map_err(|e| anyhow!("read 20m coherenceMagnitude: {e}"))?;
+
+        let mut vals = Vec::with_capacity(coh.len());
+        let mut low = 0usize;
+        for &v in &coh {
+            if v.is_finite() && (0.0..=1.0).contains(&v) {
+                vals.push(v);
+                if v < 0.30 {
+                    low += 1;
+                }
+            }
+        }
+        vals.sort_by(|a, b| a.total_cmp(b));
+        let n = vals.len().max(1) as f64;
+        let med = pct_sorted(&vals, 0.50);
+        let low_pct = (10000.0 * low as f64 / n).round() / 100.0;
+        Ok::<_, anyhow::Error>((win_r, win_c, coh, vals.len(), med, low_pct))
+    })
+    .await??;
+
+    let dump_dir = Path::new("/scratch/live_grids");
+    let _ = std::fs::create_dir_all(dump_dir);
+    let raw_bytes: Vec<u8> = grid.iter().flat_map(|v| v.to_le_bytes()).collect();
+    let _ = std::fs::write(dump_dir.join(format!("w20_{site_id}.f32")), &raw_bytes);
+    let _ = std::fs::write(
+        dump_dir.join(format!("w20_{site_id}.meta.json")),
+        format!(
+            "{{\"site_id\":\"w20_{site_id}\",\"name\":\"{name}\",\"mode\":\"Wrapped20m\",\"rows\":{rows},\"cols\":{cols},\"granule\":\"{}\",\"crid\":\"{}\",\"valid_px\":{valid_px},\"median\":{:?},\"low_coh_pct\":{low_pct:.2}}}\n",
+            chosen.granule_id,
+            chosen.crid,
+            med.unwrap_or(0.0),
+        ),
+    );
+
+    Ok(Wrapped20mReport {
+        site_id: site_id.to_string(),
+        name: name.to_string(),
+        lat,
+        lon,
+        granule_id: chosen.granule_id,
+        crid: chosen.crid,
+        posting_m: 20,
+        valid_pixels: valid_px,
+        median_coherence: med,
+        low_coh_pct: low_pct,
         elapsed_secs: (t0.elapsed().as_secs_f64() * 100.0).round() / 100.0,
     })
 }

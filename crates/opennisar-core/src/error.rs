@@ -40,6 +40,7 @@ pub enum OpenNisarError {
     #[error("Subsetting / GDAL error: {0}")]
     Subset(String),
 
+    #[cfg(feature = "db")]
     #[error("Database error: {0}")]
     Db(#[from] sqlx::Error),
 

@@ -3,60 +3,206 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>OpenNISAR — Planetary Radar Observatory</title>
-  <meta name="description" content="Explore real 2026 NASA L-band and ISRO S-band radar maps of landslides, sinking cities, earthquakes, and monsoon floods — updated every 12 days." />
+  <title>OpenNISAR — Open Planetary Radar Engine &amp; Observatory</title>
+  <meta name="description" content="Radar sees the earth move before a city or valley feels it. Zero-dependency Rust HDF5 engine, live 2026 NASA L-band & ISRO S-band maps, citizen verification, and AI MCP connector." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="/" data-route="/">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span>OPENNISAR</span>
-      </a>
-      <nav class="main-nav" aria-label="Primary">
-        <a href="/" data-route="/">Observatory</a>
-        <a href="/read" data-route="/read">Verify</a>
-        <a href="/spacecraft" data-route="/spacecraft">Satellite</a>
-        <a href="/mcp" data-route="/mcp">AI Connector</a>
-        <a href="/developers" data-route="/developers">Developers</a>
-        <a href="/pro" data-route="/pro">Partners</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top"><span class="brand-dot"></span>OPENNISAR</a>
+      <nav class="nav" aria-label="Sections">
+        <a href="#maps">Live Maps</a>
+        <a href="#verify">Verify</a>
+        <a href="#engine">Open Engine</a>
+        <a href="#mcp">AI Connector</a>
       </nav>
-      <div class="header-right">
-        <span class="header-live mono"><span class="live-dot"></span> 12-DAY CYCLE</span>
-        <a class="btn-sharp btn-accent" href="/read" data-route="/read">Verify a Pass &rarr;</a>
-      </div>
+      <div class="topbar-meta mono">NASA L-BAND + ISRO S-BAND &middot; 12-DAY CYCLE</div>
     </div>
   </header>
 
-  <main id="app" class="app-main" aria-live="polite"></main>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div>
-        <div class="brand" style="margin-bottom:10px;">
-          <span class="brand-dot" aria-hidden="true"></span>
-          <span>OPENNISAR</span>
+  <main id="top">
+    <!-- 1. MAP-FIRST SPLIT OBSERVATORY -->
+    <section id="maps" class="hero-band">
+      <div class="wrap">
+        <div class="hero-head">
+          <div>
+            <h1>Radar sees the earth move before a city or valley feels it.</h1>
+            <p class="hero-sub">Every 12 days, NASA L-band and ISRO S-band radar scan Earth through every cloud. Streamed live in seconds by our open Rust engine — zero multi-gigabyte downloads.</p>
+          </div>
+          <div class="hero-stats mono">
+            <div><strong>8</strong><span>2026 Live Regions</span></div>
+            <div><strong>5–10 s</strong><span>HTTPS-Range Stream</span></div>
+            <div><strong>0 C libs</strong><span>Pure Rust + WASM</span></div>
+          </div>
         </div>
-        <p class="footer-note">
-          Independent open planetary radar observatory. L-band data courtesy of NASA / JPL-Caltech / ASF DAAC; S-band data courtesy of ISRO / NRSC Bhoonidhi. Built by <a href="https://maplore.in" target="_blank" rel="noopener">Maplore</a>.
-        </p>
+
+        <div class="map-workbench">
+          <div class="map-hud">
+            <div class="map-hud-left">
+              <span class="badge-band mono" id="mw-band">NASA L-BAND · 48-DAY STACK</span>
+              <strong id="mw-title">Campi Flegrei Caldera, Naples Italy</strong>
+              <span class="mono muted" id="mw-coords">40.827°N, 14.139°E</span>
+            </div>
+            <div class="map-hud-right">
+              <button type="button" class="hud-btn active" id="mw-mode-split">Split Compare</button>
+              <button type="button" class="hud-btn" id="mw-mode-single">Full Frame</button>
+            </div>
+          </div>
+
+          <div class="map-stage" id="mw-stage">
+            <div class="map-pane" id="mw-pane-left">
+              <div class="pane-tag mono" id="mw-left-tag">SINGLE 12-DAY PASS (DEC 2 → DEC 14, 2026)</div>
+              <img id="mw-img-left" src="/assets/maps/engine_campi_flegrei_it.png" alt="Single 12-day radar pass" />
+            </div>
+            <div class="map-pane" id="mw-pane-right">
+              <div class="pane-tag mono accent" id="mw-right-tag">4-PASS 48-DAY VELOCITY STACK (MM / YR)</div>
+              <img id="mw-img-right" src="/assets/maps/engine_vel_campi_flegrei_it.png" alt="Multi-pass velocity stack" />
+            </div>
+          </div>
+
+          <div class="map-caption-bar">
+            <div class="map-caption-text">
+              <strong id="mw-finding">Pozzuoli / Solfatara volcanic uplift bullseye (+128 mm/yr p95) across 16,075 coherent pixels — streamed across 4 NASA granules in 21.2 s.</strong>
+              <span id="mw-desc">Multi-pass stacking cancels single-pass atmospheric noise so real ground velocity stands out clearly against the Bay of Naples coastline.</span>
+            </div>
+          </div>
+
+          <div class="region-bar" id="region-bar" role="tablist" aria-label="Real 2026 Radar Artifacts"></div>
+        </div>
       </div>
-      <div class="footer-links">
-        <a href="/" data-route="/">Observatory</a>
-        <a href="/read" data-route="/read">Verify</a>
-        <a href="/spacecraft" data-route="/spacecraft">Satellite</a>
-        <a href="/mcp" data-route="/mcp">AI Connector</a>
-        <a href="/developers" data-route="/developers">Developers</a>
-        <a href="/pro" data-route="/pro">Partners</a>
+    </section>
+
+    <!-- 2. INLINE 5-SECOND CITIZEN VERIFICATION -->
+    <section id="verify" class="band">
+      <div class="wrap">
+        <div class="band-head">
+          <span class="kicker mono">01 / CITIZEN VERIFICATION</span>
+          <h2>Help verify a real pass in 5 seconds.</h2>
+          <p class="sub">Automated radar catches everything — including weather noise. Independent human votes, calibrated against <strong id="v-birdies">558</strong> hidden historical &amp; stable-slope benchmarks, keep partner watchlists accurate.</p>
+        </div>
+
+        <div class="verify-grid">
+          <div class="verify-visual">
+            <div class="map-hud" style="border-bottom:1px solid var(--line);">
+              <span class="mono" id="v-region">BRAHMAPUTRA FLOODPLAIN, ASSAM</span>
+              <span class="mono muted" id="v-granule">LIVE POSTGIS QUEUE</span>
+            </div>
+            <div class="verify-img-box">
+              <img id="v-img" src="/assets/maps/map_assam_soil_moisture.png" alt="Live candidate radar pass" />
+            </div>
+          </div>
+
+          <div class="verify-controls">
+            <div class="kicker mono" style="margin-bottom:6px;">OPEN FOR REVIEW</div>
+            <h3>Does this show coherent ground or water change?</h3>
+            <p class="muted" id="v-summary" style="margin:6px 0 16px;font-size:14px;">Loading live candidate from PostGIS...</p>
+            <div class="guide-box">
+              <strong>How to tell:</strong> Real changes follow natural shapes — river valleys, craters, fault lines, or field parcels. Noise looks like scattered static or straight streaks.
+            </div>
+            <div class="vote-row">
+              <button type="button" class="btn btn-green" data-vote="confirm">Yes — Real Change</button>
+              <button type="button" class="btn" data-vote="reject">No — Noise / Artifact</button>
+              <button type="button" class="btn" data-vote="unsure">Unsure / Skip</button>
+            </div>
+            <div id="v-feedback" class="feedback" style="display:none;"></div>
+            <div class="mono muted" style="font-size:11.5px;margin-top:auto;">Reviewed this session: <strong id="v-count" style="color:var(--ink);">0</strong></div>
+          </div>
+        </div>
       </div>
+    </section>
+
+    <!-- 3. DECOUPLED OPEN-SOURCE PACKAGE -->
+    <section id="engine" class="band">
+      <div class="wrap">
+        <div class="band-head">
+          <span class="kicker mono">02 / OPEN-SOURCE ENGINE</span>
+          <h2>Three decoupled Rust crates. Zero C dependencies.</h2>
+          <p class="sub">Traditional radar pipelines lock satellite science behind fragile <code>libhdf5</code> C libraries and 5 GB downloads. OpenNISAR splits cleanly into three standalone open-source packages for servers, browsers, and microcontrollers.</p>
+        </div>
+
+        <div class="crate-grid">
+          <div class="crate-cell">
+            <div class="mono accent" style="font-size:11px;margin-bottom:8px;">CRATE 01 · #![NO_STD]</div>
+            <h3>opennisar-edge</h3>
+            <p class="muted">Zero dependencies, zero heap allocations, <code>&lt;2 KB</code> stack. Runs 25.35 GB/s byte-unshuffle and 1.35 Gpx/s branchless dB on ESP32-S3, WASM, and servers.</p>
+            <code class="cmd mono">cargo add opennisar-edge</code>
+          </div>
+          <div class="crate-cell">
+            <div class="mono accent" style="font-size:11px;margin-bottom:8px;">CRATE 02 · ZERO-FFI HDF5</div>
+            <h3>opennisar-core</h3>
+            <p class="muted">Pure-Rust HDF5 hyperslab &amp; HTTPS Byte-Range reader + NASA L-band &amp; ISRO V1.2.1 S-band physics. Optional <code>db</code> feature keeps the core library Postgres-free.</p>
+            <code class="cmd mono">cargo add opennisar-core --no-default-features</code>
+          </div>
+          <div class="crate-cell">
+            <div class="mono accent" style="font-size:11px;margin-bottom:8px;">CRATE 03 · MAPLORE STUDIO</div>
+            <h3>opennisar-wasm</h3>
+            <p class="muted">Drop-in WebAssembly radar tile layer (<code>GUNW</code>, <code>GCOV</code>, <code>GOFF</code>) rendering RGBA8 tiles directly inside Canvas2D / WebGL with zero server round-trip.</p>
+            <code class="cmd mono">plugins/maplore-studio-radar/radar-layer.js</code>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:20px;">
+          <table>
+            <thead>
+              <tr><th>Measured on 13.2 GB Real Dec 2026 Granules</th><th>Legacy C libhdf5</th><th>OpenNISAR Pure Rust</th><th>Gain</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>External C Libraries (<code>ldd</code>)</td><td class="mono">libhdf5 + libsz + libaec</td><td class="mono">0 external radar libs</td><td class="good mono">Single static binary</td></tr>
+              <tr><td>Startup / Peak Scan Memory (<code>VmHWM</code>)</td><td class="mono">13.8 MB / 45.8 MB</td><td class="mono">4.4 MB / 14.6 MB</td><td class="good mono">3.1&times; lower RAM</td></tr>
+              <tr><td>64-Tile Parallel Throughput</td><td class="mono">44.8 – 48.3 tiles/s</td><td class="mono">171.1 – 179.3 tiles/s</td><td class="good mono">3.8&times; faster</td></tr>
+              <tr><td>Formal Safety Verification (<code>cargo-kani</code>)</td><td class="mono">Manual testing</td><td class="mono">0 failures (308 + 683 checks)</td><td class="good mono">Machine-proved</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ONE-LINE AI CONNECTOR (MCP) -->
+    <section id="mcp" class="band" style="border-bottom:none;">
+      <div class="wrap">
+        <div class="band-head">
+          <span class="kicker mono">03 / AI CONNECTOR (MCP)</span>
+          <h2>Query verified Earth radar from Claude, ChatGPT, or Grok.</h2>
+          <p class="sub">Connect one Streamable HTTP endpoint to pull real NASA &amp; ISRO radar evidence cards straight into any AI assistant.</p>
+        </div>
+
+        <div class="mcp-grid">
+          <div class="code-box">
+            <div class="code-head">
+              <div class="tab-row" id="mcp-tabs">
+                <button type="button" class="hud-btn active" data-cli="claude">Claude Code</button>
+                <button type="button" class="hud-btn" data-cli="desktop">Claude Desktop</button>
+                <button type="button" class="hud-btn" data-cli="codex">ChatGPT / Codex</button>
+                <button type="button" class="hud-btn" data-cli="curl">Raw JSON-RPC</button>
+              </div>
+              <button type="button" class="hud-btn" id="mcp-copy">Copy</button>
+            </div>
+            <pre class="code-pre" id="mcp-code"></pre>
+          </div>
+
+          <div class="code-box">
+            <div class="code-head">
+              <span class="mono">LIVE POSTGIS RESPONSE · POST /mcp</span>
+              <button type="button" class="hud-btn active" id="mcp-test-btn">Run Live Query</button>
+            </div>
+            <pre class="code-pre" id="mcp-live-out" style="max-height:240px;overflow-y:auto;">Click "Run Live Query" to call get_evidence_card("assam_flood_2026") live against PostGIS...</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span class="mono" style="font-size:12px;color:var(--ink);">OPENNISAR</span>
+      <span class="muted" style="font-size:12.5px;">L-band data: NASA / JPL-Caltech / ASF DAAC &middot; S-band data: ISRO / NRSC Bhoonidhi &middot; Built by <a href="https://maplore.in" target="_blank" rel="noopener">Maplore</a></span>
     </div>
   </footer>
 
-  <script src="/static/icons.js"></script>
   <script src="/static/app.js"></script>
 </body>
 </html>

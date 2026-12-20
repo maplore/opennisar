@@ -84,6 +84,16 @@ enum Commands {
         #[arg(long, default_value = "2026-12-20")] end: String,
     },
 
+    /// Native 20 m wrapped interferogram coherence stream over HTTPS Byte-Range
+    Wrapped20m {
+        #[arg(long)] site_id: String,
+        #[arg(long)] name: String,
+        #[arg(long, allow_hyphen_values = true)] lat: f64,
+        #[arg(long, allow_hyphen_values = true)] lon: f64,
+        #[arg(long, default_value = "2026-10-01")] start: String,
+        #[arg(long, default_value = "2026-12-20")] end: String,
+    },
+
     /// Rebuild any AOI, layer, and band end-to-end (config-driven)
     Run {
         #[arg(long)]
@@ -299,6 +309,13 @@ async fn main() -> Result<()> {
             let ds = parse_opt_date(Some(&start), false);
             let de = parse_opt_date(Some(&end), true);
             let rep = velocity_stack::run_gcov_diff(&token, &site_id, &name, lat, lon, ds, de).await?;
+            println!("{}", serde_json::to_string_pretty(&rep)?);
+        }
+        Commands::Wrapped20m { site_id, name, lat, lon, start, end } => {
+            let token = EarthdataToken::load(cli.env_file.as_deref())?;
+            let ds = parse_opt_date(Some(&start), false);
+            let de = parse_opt_date(Some(&end), true);
+            let rep = velocity_stack::run_wrapped_20m(&token, &site_id, &name, lat, lon, ds, de).await?;
             println!("{}", serde_json::to_string_pretty(&rep)?);
         }
         Commands::Run {
