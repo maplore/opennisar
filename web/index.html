@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>OpenNISAR — See How Earth Moves, Through Every Cloud</title>
-  <meta name="description" content="OpenNISAR turns NASA and ISRO's 12-day radar satellite passes into clear, verified maps of landslides, sinking cities, earthquakes, and floods that anyone can explore and help verify." />
+  <title>OpenNISAR — Planetary Radar Observatory</title>
+  <meta name="description" content="Explore real 2026 NASA L-band and ISRO S-band radar maps of landslides, sinking cities, earthquakes, and monsoon floods — updated every 12 days." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -12,49 +12,43 @@
 </head>
 <body>
   <header class="site-header">
-    <div class="container header-inner">
+    <div class="header-inner">
       <a class="brand" href="/" data-route="/">
         <span class="brand-dot" aria-hidden="true"></span>
-        <span class="brand-name">OpenNISAR</span>
+        <span>OPENNISAR</span>
       </a>
       <nav class="main-nav" aria-label="Primary">
-        <a href="/" data-route="/">Overview</a>
-        <a href="/read" data-route="/read">Help Verify</a>
-        <a href="/spacecraft" data-route="/spacecraft">The Satellite</a>
+        <a href="/" data-route="/">Observatory</a>
+        <a href="/read" data-route="/read">Verify</a>
+        <a href="/spacecraft" data-route="/spacecraft">Satellite</a>
         <a href="/mcp" data-route="/mcp">AI Connector</a>
         <a href="/developers" data-route="/developers">Developers</a>
         <a href="/pro" data-route="/pro">Partners</a>
       </nav>
-      <div class="header-actions">
-        <a class="btn btn-sm btn-accent" href="/read" data-route="/read">Verify a Pass</a>
+      <div class="header-right">
+        <span class="header-live mono"><span class="live-dot"></span> 12-DAY CYCLE</span>
+        <a class="btn-sharp btn-accent" href="/read" data-route="/read">Verify a Pass &rarr;</a>
       </div>
     </div>
   </header>
-
-  <div class="announce-bar">
-    <div class="container announce-inner">
-      <span class="live-dot" aria-hidden="true"></span>
-      <span>NASA &amp; ISRO's NISAR satellite scans Earth's land every 12 days &middot; <strong>7 real 2026 radar maps</strong> are live to explore.</span>
-      <a href="/read" data-route="/read" class="announce-link">Try the 5-second reader &rarr;</a>
-    </div>
-  </div>
 
   <main id="app" class="app-main" aria-live="polite"></main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <div class="footer-left">
-        <div class="footer-brand">
+      <div>
+        <div class="brand" style="margin-bottom:10px;">
           <span class="brand-dot" aria-hidden="true"></span>
-          <span>OpenNISAR</span>
+          <span>OPENNISAR</span>
         </div>
         <p class="footer-note">
-          An open planetary radar observatory helping citizens, scientists, and relief teams spot real Earth changes faster. Satellite radar data courtesy of NASA / JPL-Caltech / ASF DAAC and ISRO / NRSC Bhoonidhi. Built by <a href="https://maplore.in" target="_blank" rel="noopener">Maplore</a>.
+          Independent open planetary radar observatory. L-band data courtesy of NASA / JPL-Caltech / ASF DAAC; S-band data courtesy of ISRO / NRSC Bhoonidhi. Built by <a href="https://maplore.in" target="_blank" rel="noopener">Maplore</a>.
         </p>
       </div>
       <div class="footer-links">
-        <a href="/read" data-route="/read">Help Verify</a>
-        <a href="/spacecraft" data-route="/spacecraft">The Satellite</a>
+        <a href="/" data-route="/">Observatory</a>
+        <a href="/read" data-route="/read">Verify</a>
+        <a href="/spacecraft" data-route="/spacecraft">Satellite</a>
         <a href="/mcp" data-route="/mcp">AI Connector</a>
         <a href="/developers" data-route="/developers">Developers</a>
         <a href="/pro" data-route="/pro">Partners</a>
