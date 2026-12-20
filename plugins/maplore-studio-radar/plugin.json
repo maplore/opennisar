@@ -1,0 +1,14 @@
+{
+  "id": "org.opennisar.maplore-radar-layer",
+  "name": "OpenNISAR Living Radar Layer",
+  "version": "0.1.0",
+  "target": "maplore-studio",
+  "engine": "opennisar-wasm (zero-FFI #![forbid(unsafe_code)])",
+  "layers": [
+    { "id": "gunw_displacement", "label": "12-Day Ground Motion (mm)", "resolution_m": 80, "band": "L" },
+    { "id": "goff_offsets", "label": "Glacier & Landslide Offsets (m)", "resolution_m": 80, "band": "L" },
+    { "id": "gcov_flood_canopy", "label": "Cloud-Free Flood & Canopy", "resolution_m": 20, "band": "L" }
+  ],
+  "tileEndpoint": "/api/v1/radar-tiles/{layer}/{z}/{x}/{y}.png",
+  "mcpEndpoint": "https://opennisar.org/mcp"
+}

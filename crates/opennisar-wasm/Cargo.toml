@@ -1,0 +1,12 @@
+[package]
+name = "opennisar-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Zero-FFI WASM & native radar tile renderer plugin for Maplore Studio (wraps opennisar-edge)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+opennisar-edge = { path = "../opennisar-edge" }
