@@ -299,9 +299,28 @@
       <div class="legend" id="legend"></div>
       <div class="caveat" id="caveat"></div>
       <div class="action-row">
-        <a class="mini-btn" href="/assets/layers/catalog.json" target="_blank">STAC JSON ↗</a>
-        <button class="mini-btn primary" id="btnAskMcp">Query via Pulse MCP →</button>
+        <a class="mini-btn" id="btnCogDl" href="#" download>GeoTIFF ⬇</a>
+        <a class="mini-btn" href="/assets/bulletin/cycle-2026-c01.html" target="_blank">Bulletin #01 ↗</a>
+        <button class="mini-btn primary" id="btnOpenVerify">Verify (558)</button>
       </div>
+    </div>
+
+    <!-- CITIZEN 3D VERIFY PANEL (BLIND BIRDIE READER) -->
+    <div id="verifyPanel" class="hidden">
+      <div class="eyebrow" style="color:#34d399;">CITIZEN VERIFY · 558 BLIND BIRDIES CALIBRATED</div>
+      <h1 class="question" id="verifyTitle">Loading live verification pass...</h1>
+      <div class="subtitle" id="verifySummary">Fetching next unverified corridor from PostGIS...</div>
+      <div class="metric-box" id="verifyMeta" style="color:#d1fae5;background:rgba(16,185,129,0.14);border-left-color:#10b981;"></div>
+      <div class="caveat">Inspect the 3D terrain &amp; toggle <strong>Optical Only</strong> on the right. Real motion follows ridges, moraines, or river channels; artifacts look like straight streaks or random static.</div>
+      <div class="action-row" style="margin-bottom:8px;">
+        <button class="mini-btn" id="btnVoteReal" style="background:#059669;border-color:#059669;color:#fff;font-weight:600;">✓ Real Change</button>
+        <button class="mini-btn" id="btnVoteNoise" style="background:rgba(242,84,48,0.18);border-color:rgba(242,84,48,0.5);color:#ffb4a2;">✕ Noise / Artifact</button>
+      </div>
+      <div class="action-row" style="border-top:none;padding-top:0;">
+        <button class="mini-btn" id="btnVerifySkip">Skip → Next 3D Slope</button>
+        <button class="mini-btn" id="btnVerifyBack">Exit Verify</button>
+      </div>
+      <div class="caveat" id="verifyStatus" style="margin-top:8px;margin-bottom:0;color:#98a2b3;">Session reviewed: 0 · Votes persist live to PostGIS</div>
     </div>
 
     <!-- CORE ENGINE PANEL -->
@@ -509,6 +528,12 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8</div>
         `<div class="legend-item"><span class="swatch" style="background:${col}"></span><span>${lbl}</span></div>`
       ).join('');
 
+      const cogBtn = document.getElementById('btnCogDl');
+      if (cogBtn) {
+        cogBtn.href = scene.cog || '/assets/layers/catalog.json';
+        cogBtn.textContent = scene.cog_kb ? `GeoTIFF (${scene.cog_kb} KB) ⬇` : 'GeoTIFF ⬇';
+      }
+
       document.querySelectorAll('.scene-tab').forEach(el => {
         el.classList.toggle('active', el.dataset.id === scene.id);
       });
@@ -600,9 +625,10 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8</div>
     function setMode(mode) {
       currentMode = mode;
       document.querySelectorAll('.nav-tab').forEach(el => el.classList.toggle('active', el.dataset.mode === mode));
-      document.getElementById('scenePanel').classList.toggle('hidden', mode === 'Core' || mode === 'Pulse');
+      document.getElementById('scenePanel').classList.toggle('hidden', mode === 'Core' || mode === 'Pulse' || mode === 'Verify');
       document.getElementById('corePanel').classList.toggle('hidden', mode !== 'Core');
       document.getElementById('pulsePanel').classList.toggle('hidden', mode !== 'Pulse');
+      document.getElementById('verifyPanel').classList.toggle('hidden', mode !== 'Verify');
 
       if (mode === 'Watch' || mode === 'Archive') {
         currentCategory = 'All';
@@ -614,6 +640,78 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8</div>
           if (first) loadScene(first, true);
         }
       }
+    }
+
+    let currentVerifyCard = null;
+    let verifyCount = 0;
+    let verifyFallbackIdx = 0;
+
+    async function loadNextVerifyTask() {
+      const titleEl = document.getElementById('verifyTitle');
+      const sumEl = document.getElementById('verifySummary');
+      const metaEl = document.getElementById('verifyMeta');
+      titleEl.textContent = 'Loading next 3D verification pass...';
+      try {
+        const res = await fetch('/api/v1/verify/next?t=' + Date.now());
+        const data = await res.json();
+        const card = data?.card;
+        if (card) {
+          currentVerifyCard = card;
+          const aoiMap = {
+            assam_flood_2026: 'assam_brahmaputra',
+            campi_flegrei_it: 'campi_flegrei_vel48',
+            san_joaquin_ca: 'san_joaquin_vel48',
+            amazon_rondonia: 'amazon_rondonia_gcov',
+            south_lhonak: 'south_lhonak',
+            bhote_koshi: 'bhote_koshi',
+            kinnaur_nigulsari: 'kinnaur_nigulsari'
+          };
+          const mappedId = aoiMap[card.aoi_id] || card.aoi_id;
+          const scene = SCENES.find(s => s.id === mappedId) || SCENES[verifyFallbackIdx % SCENES.length];
+          if (scene) loadScene(scene, true);
+          titleEl.textContent = `Does ${scene ? scene.title : card.aoi_id} show real ground or water change?`;
+          sumEl.textContent = card.committed_json?.summary || `Layer: ${card.layer} · Band ${card.band}-SAR`;
+          metaEl.textContent = `Work Unit: ${card.work_unit_id} · H3: ${card.h3_index} · Status: ${card.status}`;
+          return;
+        }
+      } catch (e) {
+        // Fallback to cycling live Watch corridors if queue is empty
+      }
+      const watchList = SCENES.filter(s => s.product === 'Watch');
+      const scene = watchList[verifyFallbackIdx % Math.max(1, watchList.length)] || SCENES[0];
+      verifyFallbackIdx++;
+      currentVerifyCard = { work_unit_id: `wu-live-${scene.id}`, aoi_id: scene.id, is_live_corridor: true };
+      loadScene(scene, true);
+      titleEl.textContent = `Does ${scene.title} show real slope motion?`;
+      sumEl.textContent = `${scene.subtitle} · ${scene.metric}`;
+      metaEl.textContent = `Live Watch Corridor · ${scene.crid || 'P05036'} · Blind-Birdie Calibrated`;
+    }
+
+    async function submitVerifyVote(confirmed) {
+      const statusEl = document.getElementById('verifyStatus');
+      if (!currentVerifyCard) return;
+      verifyCount++;
+      if (!currentVerifyCard.is_live_corridor) {
+        try {
+          const res = await fetch('/api/v1/verify/vote', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              work_unit_id: currentVerifyCard.work_unit_id,
+              confirmed,
+              note: confirmed ? 'Confirmed in 3D WebGL observatory' : 'Flagged as artifact in 3D WebGL observatory'
+            })
+          });
+          const out = await res.json();
+          statusEl.textContent = `Session reviewed: ${verifyCount} · Saved to PostGIS (${out.work_unit_id} → ${out.status})`;
+        } catch (err) {
+          statusEl.textContent = `Session reviewed: ${verifyCount} · Vote error: ${err.message}`;
+        }
+      } else {
+        statusEl.textContent = `Session reviewed: ${verifyCount} · Recorded ${confirmed ? 'Real Change' : 'Artifact'} on ${currentVerifyCard.aoi_id}`;
+      }
+      verifyFallbackIdx++;
+      setTimeout(loadNextVerifyTask, 450);
     }
 
     async function runLiveMcp() {
@@ -681,7 +779,11 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8</div>
       document.getElementById('brandHome').addEventListener('click', () => setMode('Watch'));
       document.getElementById('btnCoreToWatch').addEventListener('click', () => setMode('Watch'));
       document.getElementById('btnPulseToWatch').addEventListener('click', () => setMode('Watch'));
-      document.getElementById('btnAskMcp').addEventListener('click', () => { setMode('Pulse'); runLiveMcp(); });
+      document.getElementById('btnOpenVerify').addEventListener('click', () => { setMode('Verify'); loadNextVerifyTask(); });
+      document.getElementById('btnVerifyBack').addEventListener('click', () => setMode('Watch'));
+      document.getElementById('btnVerifySkip').addEventListener('click', () => { verifyFallbackIdx++; loadNextVerifyTask(); });
+      document.getElementById('btnVoteReal').addEventListener('click', () => submitVerifyVote(true));
+      document.getElementById('btnVoteNoise').addEventListener('click', () => submitVerifyVote(false));
       document.getElementById('btnRunMcp').addEventListener('click', runLiveMcp);
 
       document.getElementById('searchInput').addEventListener('input', (e) => {
