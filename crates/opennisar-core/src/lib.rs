@@ -7,6 +7,7 @@ pub mod db;
 pub mod error;
 pub mod exclusion;
 pub mod hdf5_pure;
+mod kani_proofs;
 pub mod ingest;
 pub mod layers;
 pub mod events;
@@ -132,5 +133,21 @@ mod tests {
         assert!((s.median.unwrap() - 3.0).abs() < 1e-6);
         assert!((s.p10.unwrap() - 1.4).abs() < 1e-6);
         assert!((s.p90.unwrap() - 4.6).abs() < 1e-6);
+    }
+
+    #[test]
+    fn parse_isro_v121_sband_compact_pol_filename() {
+        let parsed = parse_nisar_filename(
+            "NISAR_S1_PR_RSLC_025_019_D_075_2500_CRNA_A_20260709T124208_20260709T124245_P00500_M_F_I_001.h5",
+        )
+        .unwrap();
+        assert_eq!(parsed.band, Band::S);
+        assert_eq!(parsed.product, Product::RSLC);
+        assert_eq!(parsed.bandwidth_mode.as_deref(), Some("2500"));
+        assert_eq!(parsed.polarization.as_deref(), Some("CRNA"));
+        assert_eq!(parsed.crid, "P00500");
+        assert!(hdf5_pure::isro_v121::is_sband_compact_pol(
+            parsed.polarization.as_deref().unwrap()
+        ));
     }
 }

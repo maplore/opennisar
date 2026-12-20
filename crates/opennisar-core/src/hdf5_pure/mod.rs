@@ -7,6 +7,7 @@ pub mod chunks;
 pub mod group;
 pub mod ohdr;
 pub mod reader;
+pub mod isro_v121;
 pub mod superblock;
 
 use chunks::{

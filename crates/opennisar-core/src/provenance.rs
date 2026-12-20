@@ -35,28 +35,46 @@ impl fmt::Display for Band {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub enum Product {
-    GUNW,
-    GOFF,
+    RSLC,
+    GSLC,
     GCOV,
+    RIFG,
+    RUNW,
+    GUNW,
+    ROFF,
+    GOFF,
     SME2,
+    VSSM,
 }
 
 impl Product {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Product::GUNW => "GUNW",
-            Product::GOFF => "GOFF",
+            Product::RSLC => "RSLC",
+            Product::GSLC => "GSLC",
             Product::GCOV => "GCOV",
+            Product::RIFG => "RIFG",
+            Product::RUNW => "RUNW",
+            Product::GUNW => "GUNW",
+            Product::ROFF => "ROFF",
+            Product::GOFF => "GOFF",
             Product::SME2 => "SME2",
+            Product::VSSM => "VSSM",
         }
     }
 
     pub fn parse_str(s: &str) -> Result<Self> {
         match s.trim().to_ascii_uppercase().as_str() {
-            "GUNW" => Ok(Product::GUNW),
-            "GOFF" => Ok(Product::GOFF),
+            "RSLC" => Ok(Product::RSLC),
+            "GSLC" => Ok(Product::GSLC),
             "GCOV" => Ok(Product::GCOV),
+            "RIFG" => Ok(Product::RIFG),
+            "RUNW" => Ok(Product::RUNW),
+            "GUNW" => Ok(Product::GUNW),
+            "ROFF" => Ok(Product::ROFF),
+            "GOFF" => Ok(Product::GOFF),
             "SME2" => Ok(Product::SME2),
+            "VSSM" => Ok(Product::VSSM),
             other => Err(OpenNisarError::InvalidFilename(format!(
                 "Unsupported product type: {other}"
             ))),
@@ -276,7 +294,7 @@ pub fn parse_nisar_filename(name: &str) -> Result<ParsedGranuleName> {
         .rsplit('/')
         .next()
         .unwrap_or(name)
-        .trim_end_matches(".h5");
+        .trim_end_matches(".h5").trim_end_matches(".met").trim_end_matches(".jpg");
     let parts: Vec<&str> = stem.split('_').collect();
     if parts.len() < 14 || parts[0] != "NISAR" {
         return Err(OpenNisarError::InvalidFilename(name.to_string()));
@@ -310,11 +328,11 @@ pub fn parse_nisar_filename(name: &str) -> Result<ParsedGranuleName> {
     let frame = parts[7].parse::<i32>().ok();
 
     let (bandwidth_mode, polarization) = match product {
-        Product::GUNW | Product::GOFF => (
+        Product::GUNW | Product::GOFF | Product::RIFG | Product::RUNW | Product::ROFF => (
             parts.get(9).map(|s| (*s).to_string()),
             parts.get(10).map(|s| (*s).to_string()),
         ),
-        Product::GCOV | Product::SME2 => (
+        Product::GCOV | Product::SME2 | Product::RSLC | Product::GSLC | Product::VSSM => (
             parts.get(8).map(|s| (*s).to_string()),
             parts.get(9).map(|s| (*s).to_string()),
         ),
@@ -328,7 +346,7 @@ pub fn parse_nisar_filename(name: &str) -> Result<ParsedGranuleName> {
     }
     let ref_time = timestamps[0];
     let sec_time = match product {
-        Product::GUNW | Product::GOFF if timestamps.len() >= 3 => Some(timestamps[2]),
+        Product::GUNW | Product::GOFF | Product::RIFG | Product::RUNW | Product::ROFF if timestamps.len() >= 3 => Some(timestamps[2]),
         _ => None,
     };
 

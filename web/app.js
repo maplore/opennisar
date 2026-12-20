@@ -67,11 +67,31 @@
       id: 'assam_flood_2026',
       short: 'Assam Floods',
       region: 'Brahmaputra Valley, Assam',
-      category: 'Monsoon Floods',
+      category: 'Monsoon Floods · L-Band',
       title: 'Cloud-Free Monsoon Flood Map — Assam & Brahmaputra',
       headlineStat: '6.9% open floodwater + 9.0% submerged farmland seen right through storm clouds',
       summary: 'Optical cameras are blinded by monsoon clouds just when flood maps are needed most. Radar slices right through the storm to distinguish open floodwater from submerged crops across the floodplain.',
       img: '/assets/maps/map_assam_soil_moisture.png',
+    },
+    {
+      id: 'vembanad_sband_2026',
+      short: 'Vembanad (S-Band)',
+      region: 'Vembanad-Kol Ramsar Wetland, Kerala',
+      category: 'ISRO S-Band Radar (10 cm)',
+      title: 'Vembanad-Kol Ramsar Wetland — ISRO S-Band SAR (Jan 2026)',
+      headlineStat: '10 cm ISRO S-band radar maps fine coastal wetlands, water channels & paddy fields',
+      summary: 'Official ISRO S-band acquisition over Kerala\'s largest Ramsar wetland. Shorter 10 cm S-band wavelengths capture fine surface roughness, crop structure, and wetland water boundaries alongside NASA\'s L-band.',
+      img: '/assets/isro_sband/vembanad_kol_sband.png',
+    },
+    {
+      id: 'chilika_sband_2026',
+      short: 'Chilika (S-Band)',
+      region: 'Chilika Coastal Lagoon, Odisha',
+      category: 'ISRO S-Band Radar (10 cm)',
+      title: 'Chilika Coastal Lagoon — ISRO S-Band SAR (Jan 2026)',
+      headlineStat: 'Cloud-free S-band mapping of Asia\'s largest brackish coastal lagoon',
+      summary: 'Official ISRO S-band pass from the Bhoonidhi 2026 release, resolving tidal channels, coastal sandbars, and surrounding agricultural mosaics with high sensitivity to water-land edges.',
+      img: '/assets/isro_sband/chilika_lagoon_sband.png',
     },
   ];
 
@@ -944,6 +964,50 @@ curl -sS https://opennisar.org/.well-known/mcp.json | jq .`,
       </section>
 
       <section class="section-tight section-white">
+        <div class="container">
+          <p class="kicker">Official ISRO S-Band Release &middot; Bhoonidhi 2026</p>
+          <h2>Live imagery from ISRO's 10 cm S-Band radar.</h2>
+          <p class="lead">
+            Sourced directly from ISRO / NRSC's public 2026 S-SAR collection on Bhoonidhi — complementing NASA's L-band with crisp sensitivity to wetlands, coastal lagoons, glaciers, and crops.
+          </p>
+          <div class="grid-2" style="margin-top:20px;">
+            <figure class="photo-card" style="margin:0;">
+              <img src="/assets/isro_sband/vembanad_kol_sband.png" alt="Vembanad-Kol Ramsar Wetland imaged by ISRO NISAR S-band SAR" />
+              <figcaption class="photo-card-body">
+                <div style="font-size:12px;color:var(--accent);font-weight:600;margin-bottom:4px;">ISRO / NRSC Bhoonidhi &middot; 26 Jan 2026</div>
+                <h3>Vembanad-Kol Ramsar Wetland, Kerala</h3>
+                <p style="margin:4px 0 0;font-size:14px;color:var(--ink-muted);">Fine-scale S-band mapping of backwater channels, coastal rice paddies, and wetland habitats.</p>
+              </figcaption>
+            </figure>
+            <figure class="photo-card" style="margin:0;">
+              <img src="/assets/isro_sband/chilika_lagoon_sband.png" alt="Chilika Coastal Lagoon imaged by ISRO NISAR S-band SAR" />
+              <figcaption class="photo-card-body">
+                <div style="font-size:12px;color:var(--accent);font-weight:600;margin-bottom:4px;">ISRO / NRSC Bhoonidhi &middot; 29 Jan 2026</div>
+                <h3>Chilika Coastal Lagoon, Odisha</h3>
+                <p style="margin:4px 0 0;font-size:14px;color:var(--ink-muted);">High-contrast S-band coastal lagoon boundary and tidal barrier island mapping.</p>
+              </figcaption>
+            </figure>
+            <figure class="photo-card" style="margin:0;">
+              <img src="/assets/isro_sband/rennick_glacier_sband.png" alt="Rennick Glacier Antarctica imaged by ISRO NISAR S-band SAR" />
+              <figcaption class="photo-card-body">
+                <div style="font-size:12px;color:var(--accent);font-weight:600;margin-bottom:4px;">ISRO / NRSC Bhoonidhi &middot; 09 Jan 2026</div>
+                <h3>Rennick Glacier, Antarctica</h3>
+                <p style="margin:4px 0 0;font-size:14px;color:var(--ink-muted);">Cryosphere ice-stream and crevasse structure captured by ISRO's S-band radar.</p>
+              </figcaption>
+            </figure>
+            <figure class="photo-card" style="margin:0;">
+              <img src="/assets/isro_sband/isro_ssar_crna_20260709.jpg" alt="ISRO S-SAR Compact Circular Polarized CRNA browse product July 2026" />
+              <figcaption class="photo-card-body">
+                <div style="font-size:12px;color:var(--accent);font-weight:600;margin-bottom:4px;">ISRO S-SAR Daily Release &middot; 09 Jul 2026 &middot; CRNA</div>
+                <h3>Compact Circular Polarized (CRNA) S-SAR Pass</h3>
+                <p style="margin:4px 0 0;font-size:14px;color:var(--ink-muted);">Parsed natively by OpenNISAR's ISRO V1.2.1 reader (25 MHz compact-circular polarization, CRID P00500).</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-tight">
         <div class="container">
           <p class="kicker">Mission Facts</p>
           <h2>How NISAR's two radars complement each other.</h2>

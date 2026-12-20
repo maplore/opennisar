@@ -40,6 +40,7 @@ impl AsfSource {
                 "NISAR_L3_SME2_PROVISIONAL_V1",
                 "NISAR_L3_SME2_BETA_V1",
             ],
+            Product::RSLC | Product::GSLC | Product::RIFG | Product::RUNW | Product::ROFF | Product::VSSM => &[],
         }
     }
 }
