@@ -1,3 +1,4 @@
+mod velocity_stack;
 mod stream_scan;
 use anyhow::{Context, Result};
 use chrono::{NaiveDate, Utc};
@@ -60,6 +61,27 @@ enum Commands {
         end: String,
         #[arg(long)]
         out: Option<PathBuf>,
+    },
+
+    /// Multi-pass GUNW velocity stack (mm/yr) over HTTPS Byte-Range
+    VelocityStack {
+        #[arg(long)] site_id: String,
+        #[arg(long)] name: String,
+        #[arg(long, allow_hyphen_values = true)] lat: f64,
+        #[arg(long, allow_hyphen_values = true)] lon: f64,
+        #[arg(long, default_value = "2026-10-01")] start: String,
+        #[arg(long, default_value = "2026-12-20")] end: String,
+        #[arg(long, default_value_t = 4)] max_pairs: usize,
+    },
+
+    /// Like-for-like GCOV backscatter change (dB) over HTTPS Byte-Range
+    GcovDiff {
+        #[arg(long)] site_id: String,
+        #[arg(long)] name: String,
+        #[arg(long, allow_hyphen_values = true)] lat: f64,
+        #[arg(long, allow_hyphen_values = true)] lon: f64,
+        #[arg(long, default_value = "2026-08-01")] start: String,
+        #[arg(long, default_value = "2026-12-20")] end: String,
     },
 
     /// Rebuild any AOI, layer, and band end-to-end (config-driven)
@@ -264,6 +286,20 @@ async fn main() -> Result<()> {
             for s in &report.sites {
                 println!("  {:18} | {:8} | valid={:5} | med={:?} | p99={:?} | >=5m={:4} | {:.2}s | {}", s.site_id, s.crid.as_deref().unwrap_or("-"), s.valid_pixels, s.median_m, s.p99_m, s.px_ge_5m, s.stream_secs, s.status);
             }
+        }
+        Commands::VelocityStack { site_id, name, lat, lon, start, end, max_pairs } => {
+            let token = EarthdataToken::load(cli.env_file.as_deref())?;
+            let ds = parse_opt_date(Some(&start), false);
+            let de = parse_opt_date(Some(&end), true);
+            let rep = velocity_stack::run_velocity_stack(&token, &site_id, &name, lat, lon, ds, de, max_pairs).await?;
+            println!("{}", serde_json::to_string_pretty(&rep)?);
+        }
+        Commands::GcovDiff { site_id, name, lat, lon, start, end } => {
+            let token = EarthdataToken::load(cli.env_file.as_deref())?;
+            let ds = parse_opt_date(Some(&start), false);
+            let de = parse_opt_date(Some(&end), true);
+            let rep = velocity_stack::run_gcov_diff(&token, &site_id, &name, lat, lon, ds, de).await?;
+            println!("{}", serde_json::to_string_pretty(&rep)?);
         }
         Commands::Run {
             aoi,

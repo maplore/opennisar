@@ -1234,6 +1234,7 @@ dependencies = [
  "chrono",
  "clap",
  "opennisar-core",
+ "opennisar-edge",
  "reqwest",
  "serde",
  "serde_json",

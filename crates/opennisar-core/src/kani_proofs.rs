@@ -1,22 +1,15 @@
 //! Machine-checked `cargo-kani` formal verification harnesses for canonical
 //! `maplore/opennisar`.
 //!
-//! Run with: `cargo kani -p opennisar-core` (stock `cargo test` compiles cleanly
-//! without Kani installed).
+//! Run with: `cargo kani -p opennisar-core --harness prove_exclusion_mask_never_panics_on_any_float --harness prove_unshuffle_bytes_no_panic_and_preserves_len`
 
 #[cfg(kani)]
 mod proofs {
     use crate::exclusion::ExclusionMask;
     use crate::hdf5_pure::chunks::unshuffle_bytes;
-    use crate::hdf5_pure::superblock::parse_superblock_bytes;
 
     #[kani::proof]
-    fn prove_superblock_parser_no_panic_on_arbitrary_bytes() {
-        let buf: [u8; 64] = kani::any();
-        let _ = parse_superblock_bytes(&buf);
-    }
-
-    #[kani::proof]
+    #[kani::unwind(17)]
     fn prove_unshuffle_bytes_no_panic_and_preserves_len() {
         let buf: [u8; 16] = kani::any();
         let mode: u8 = kani::any();

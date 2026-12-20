@@ -111,7 +111,7 @@ fn percentile_sorted(sorted: &[f32], p: f64) -> Option<f32> {
 }
 
 /// Standard Transverse Mercator WGS84 (lat, lon) -> UTM (easting, northing) for EPSG 32601..32660 / 32701..32760.
-fn latlon_to_utm(lat_deg: f64, lon_deg: f64, epsg: i32) -> Option<(f64, f64)> {
+pub(crate) fn latlon_to_utm(lat_deg: f64, lon_deg: f64, epsg: i32) -> Option<(f64, f64)> {
     let (zone, south) = if (32601..=32660).contains(&epsg) {
         (epsg - 32600, false)
     } else if (32701..=32760).contains(&epsg) {
@@ -160,7 +160,7 @@ fn latlon_to_utm(lat_deg: f64, lon_deg: f64, epsg: i32) -> Option<(f64, f64)> {
     Some((easting, northing))
 }
 
-fn nearest_index(coords: &[f64], target: f64) -> Option<usize> {
+pub(crate) fn nearest_index(coords: &[f64], target: f64) -> Option<usize> {
     if coords.is_empty() {
         return None;
     }
