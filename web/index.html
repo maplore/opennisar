@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>OpenNISAR — Planetary Radar Verification Network</title>
-  <meta name="description" content="Open-source zero-FFI Rust radar engine, 558-event blind verification benchmark, and planetary discovery network built on NASA–ISRO NISAR." />
+  <title>OpenNISAR — See How Earth Moves, Through Every Cloud</title>
+  <meta name="description" content="OpenNISAR turns NASA and ISRO's 12-day radar satellite passes into clear, verified maps of landslides, sinking cities, earthquakes, and floods that anyone can explore and help verify." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -16,36 +16,26 @@
       <a class="brand" href="/" data-route="/">
         <span class="brand-dot" aria-hidden="true"></span>
         <span class="brand-name">OpenNISAR</span>
-        <span class="brand-tag">v2</span>
       </a>
       <nav class="main-nav" aria-label="Primary">
-        <a href="/" data-route="/">Observatory</a>
-        <a href="/read" data-route="/read">Read</a>
-        <a href="/engine" data-route="/engine">Engine</a>
-        <a href="/mcp" data-route="/mcp">MCP</a>
-        <a href="/spacecraft" data-route="/spacecraft">Spacecraft</a>
-        <a href="/pro" data-route="/pro">Pro</a>
+        <a href="/" data-route="/">Overview</a>
+        <a href="/read" data-route="/read">Help Verify</a>
+        <a href="/spacecraft" data-route="/spacecraft">The Satellite</a>
+        <a href="/mcp" data-route="/mcp">AI Connector</a>
+        <a href="/developers" data-route="/developers">Developers</a>
+        <a href="/pro" data-route="/pro">Partners</a>
       </nav>
       <div class="header-actions">
-        <a class="btn btn-sm btn-primary" href="/read" data-route="/read">Start Reading</a>
+        <a class="btn btn-sm btn-accent" href="/read" data-route="/read">Verify a Pass</a>
       </div>
     </div>
   </header>
 
-  <div class="telemetry-strip" aria-label="Live Cycle 01 Telemetry">
-    <div class="container telemetry-inner">
-      <div class="telemetry-item">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span class="mono" id="tel-cycle">CYCLE 2026-C01</span>
-      </div>
-      <div class="telemetry-sep" aria-hidden="true"></div>
-      <div class="telemetry-item mono" id="tel-birdies">558 BLIND BIRDIES</div>
-      <div class="telemetry-sep" aria-hidden="true"></div>
-      <div class="telemetry-item mono" id="tel-passes">1,692 NASA PASSES</div>
-      <div class="telemetry-sep" aria-hidden="true"></div>
-      <div class="telemetry-item mono">6.82 s HTTPS-RANGE STREAM</div>
-      <div class="telemetry-sep" aria-hidden="true"></div>
-      <div class="telemetry-item mono">25.35 GB/s NO_STD EDGE</div>
+  <div class="announce-bar">
+    <div class="container announce-inner">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span>NASA &amp; ISRO's NISAR satellite scans Earth's land every 12 days &middot; <strong>7 real 2026 radar maps</strong> are live to explore.</span>
+      <a href="/read" data-route="/read" class="announce-link">Try the 5-second reader &rarr;</a>
     </div>
   </div>
 
@@ -59,15 +49,15 @@
           <span>OpenNISAR</span>
         </div>
         <p class="footer-note">
-          Independent open-source planetary radar observatory &amp; verification network. Radar data courtesy of NASA / JPL-Caltech / ASF DAAC and ISRO / NRSC Bhoonidhi. Built by <a href="https://maplore.in" target="_blank" rel="noopener">Maplore</a>.
+          An open planetary radar observatory helping citizens, scientists, and relief teams spot real Earth changes faster. Satellite radar data courtesy of NASA / JPL-Caltech / ASF DAAC and ISRO / NRSC Bhoonidhi. Built by <a href="https://maplore.in" target="_blank" rel="noopener">Maplore</a>.
         </p>
       </div>
       <div class="footer-links">
-        <a href="/read" data-route="/read">Web Reader</a>
-        <a href="/engine" data-route="/engine">ONR-CORE &amp; Edge</a>
-        <a href="/mcp" data-route="/mcp">MCP Server</a>
-        <a href="/spacecraft" data-route="/spacecraft">Spacecraft</a>
-        <a href="/.well-known/mcp.json" target="_blank" rel="noopener">mcp.json</a>
+        <a href="/read" data-route="/read">Help Verify</a>
+        <a href="/spacecraft" data-route="/spacecraft">The Satellite</a>
+        <a href="/mcp" data-route="/mcp">AI Connector</a>
+        <a href="/developers" data-route="/developers">Developers</a>
+        <a href="/pro" data-route="/pro">Partners</a>
       </div>
     </div>
   </footer>
