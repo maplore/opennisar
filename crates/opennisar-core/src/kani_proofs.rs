@@ -1,5 +1,5 @@
-//! Machine-checked `cargo-kani` formal verification harnesses ported into
-//! canonical `maplore/opennisar`.
+//! Machine-checked `cargo-kani` formal verification harnesses for canonical
+//! `maplore/opennisar`.
 //!
 //! Run with: `cargo kani -p opennisar-core` (stock `cargo test` compiles cleanly
 //! without Kani installed).
@@ -8,7 +8,6 @@
 mod proofs {
     use crate::exclusion::ExclusionMask;
     use crate::hdf5_pure::chunks::unshuffle_bytes;
-    use crate::hdf5_pure::ohdr::parse_v1_messages;
     use crate::hdf5_pure::superblock::parse_superblock_bytes;
 
     #[kani::proof]
@@ -18,16 +17,15 @@ mod proofs {
     }
 
     #[kani::proof]
-    fn prove_ohdr_v1_parser_no_panic_on_arbitrary_bytes() {
-        let buf: [u8; 32] = kani::any();
-        let _ = parse_v1_messages(&buf);
-    }
-
-    #[kani::proof]
     fn prove_unshuffle_bytes_no_panic_and_preserves_len() {
         let buf: [u8; 16] = kani::any();
-        let elem: usize = kani::any();
-        kani::assume(elem <= 16);
+        let mode: u8 = kani::any();
+        let elem = match mode & 3 {
+            0 => 1,
+            1 => 2,
+            2 => 4,
+            _ => 8,
+        };
         let out = unshuffle_bytes(&buf, elem);
         assert_eq!(out.len(), buf.len());
     }

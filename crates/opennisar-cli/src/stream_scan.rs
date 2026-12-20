@@ -11,12 +11,19 @@ use std::path::Path;
 use std::time::Instant;
 use tracing::{info, warn};
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ScanMode {
+    Goff,
+    Gunw,
+}
+
 #[derive(Debug, Clone)]
 pub struct TargetSite {
     pub site_id: &'static str,
     pub name: &'static str,
     pub lat: f64,
     pub lon: f64,
+    pub mode: ScanMode,
 }
 
 pub const HIMALAYA_ARC_TARGETS: &[TargetSite] = &[
@@ -25,30 +32,42 @@ pub const HIMALAYA_ARC_TARGETS: &[TargetSite] = &[
         name: "Bhote Koshi / Rasuwa, Nepal",
         lat: 28.271,
         lon: 85.377,
-    },
-    TargetSite {
-        site_id: "joshimath",
-        name: "Joshimath-Badrinath Corridor, Uttarakhand",
-        lat: 30.556,
-        lon: 79.566,
+        mode: ScanMode::Goff,
     },
     TargetSite {
         site_id: "south_lhonak",
         name: "South Lhonak Moraine Dam, Sikkim",
         lat: 27.912,
         lon: 88.193,
+        mode: ScanMode::Goff,
     },
     TargetSite {
         site_id: "kinnaur_nigulsari",
         name: "Kinnaur Nigulsari Corridor, Himachal",
         lat: 31.529,
         lon: 78.268,
+        mode: ScanMode::Goff,
     },
     TargetSite {
         site_id: "imja_tsho",
         name: "Imja Tsho Moraine, Khumbu Nepal",
         lat: 28.004,
         lon: 86.853,
+        mode: ScanMode::Goff,
+    },
+    TargetSite {
+        site_id: "san_joaquin_ca",
+        name: "San Joaquin Valley Aquifer, California",
+        lat: 36.112,
+        lon: -119.584,
+        mode: ScanMode::Gunw,
+    },
+    TargetSite {
+        site_id: "campi_flegrei_it",
+        name: "Campi Flegrei Caldera, Naples Italy",
+        lat: 40.827,
+        lon: 14.139,
+        mode: ScanMode::Gunw,
     },
 ];
 
@@ -159,12 +178,13 @@ fn nearest_index(coords: &[f64], target: f64) -> Option<usize> {
 
 /// Stream a 160x160 (~12.8 km) SNR-filtered GOFF pixel-offset window centered on
 /// the exact target `(lat, lon)` directly from NASA ASF CloudFront over HTTPS Byte-Range.
+/// Returns `(valid_px, total_px, median, p95, p99, ge_5m, win_r, win_c, grid_f32)`.
 async fn stream_goff_window(
     url: &str,
     token: &str,
     lat: f64,
     lon: f64,
-) -> Result<(usize, usize, Option<f32>, Option<f32>, Option<f32>, usize)> {
+) -> Result<(usize, usize, Option<f32>, Option<f32>, Option<f32>, usize, usize, usize, Vec<f32>)> {
     let handle = PureHdf5Handle::open_http(url, Some(token))
         .await
         .map_err(|e| anyhow!("open_http failed: {e}"))?;
@@ -187,7 +207,6 @@ async fn stream_goff_window(
         let win_r = 160usize.min(rows_total);
         let win_c = 160usize.min(cols_total);
 
-        // Project exact (lat, lon) to native UTM (row, col) via granule xCoordinates/yCoordinates
         let (mut r0, mut c0) = (
             rows_total.saturating_sub(win_r) / 2,
             cols_total.saturating_sub(win_c) / 2,
@@ -219,15 +238,17 @@ async fn stream_goff_window(
             .map_err(|e| anyhow!("read snr: {e}"))?;
 
         let total = win_r * win_c;
+        let mut grid = vec![f32::NAN; total];
         let mut mags: Vec<f32> = Vec::with_capacity(total);
         let mut ge_5m = 0usize;
-        for i in 0..slant.len().min(along.len()).min(snr.len()) {
+        for i in 0..slant.len().min(along.len()).min(snr.len()).min(total) {
             let s = slant[i];
             let a = along[i];
             let q = snr[i];
             if s.is_finite() && a.is_finite() && q.is_finite() && q >= 5.0 {
                 let m = s.hypot(a);
                 if m.is_finite() && m < 200.0 {
+                    grid[i] = m;
                     if m >= 5.0 {
                         ge_5m += 1;
                     }
@@ -239,7 +260,103 @@ async fn stream_goff_window(
         let med = percentile_sorted(&mags, 0.50);
         let p95 = percentile_sorted(&mags, 0.95);
         let p99 = percentile_sorted(&mags, 0.99);
-        Ok((mags.len(), total, med, p95, p99, ge_5m))
+        Ok((mags.len(), total, med, p95, p99, ge_5m, win_r, win_c, grid))
+    })
+    .await?
+}
+
+/// Stream a 160x160 (~12.8 km) coherence-masked GUNW unwrapped displacement window (mm)
+/// centered on exact `(lat, lon)` over HTTPS Byte-Range, subtracting NISAR ionosphere phase when available.
+async fn stream_gunw_window(
+    url: &str,
+    token: &str,
+    lat: f64,
+    lon: f64,
+) -> Result<(usize, usize, Option<f32>, Option<f32>, Option<f32>, usize, usize, usize, Vec<f32>)> {
+    let handle = PureHdf5Handle::open_http(url, Some(token))
+        .await
+        .map_err(|e| anyhow!("open_http failed: {e}"))?;
+
+    tokio::task::spawn_blocking(move || {
+        let grid_root = "/science/LSAR/GUNW/grids/frequencyA";
+        let base = format!("{grid_root}/unwrappedInterferogram/HH");
+        let phase_path = format!("{base}/unwrappedPhase");
+        let coh_path = format!("{base}/coherenceMagnitude");
+        let iono_path = format!("{base}/ionospherePhaseScreen");
+
+        let dims = handle
+            .dims(&phase_path)
+            .map_err(|e| anyhow!("dims failed on {phase_path}: {e}"))?;
+        if dims.len() < 2 {
+            return Err(anyhow!("unexpected GUNW dims: {dims:?}"));
+        }
+        let rows_total = dims[0] as usize;
+        let cols_total = dims[1] as usize;
+        let win_r = 160usize.min(rows_total);
+        let win_c = 160usize.min(cols_total);
+
+        let (mut r0, mut c0) = (
+            rows_total.saturating_sub(win_r) / 2,
+            cols_total.saturating_sub(win_c) / 2,
+        );
+        if let (Ok(epsg), Ok(xs), Ok(ys)) = (
+            handle.read_i32_scalar(&format!("{grid_root}/unwrappedInterferogram/projection"))
+                .or_else(|_| handle.read_i32_scalar(&format!("{grid_root}/projection"))),
+            handle.read_f64_1d(&format!("{grid_root}/unwrappedInterferogram/xCoordinates"))
+                .or_else(|_| handle.read_f64_1d(&format!("{grid_root}/xCoordinates"))),
+            handle.read_f64_1d(&format!("{grid_root}/unwrappedInterferogram/yCoordinates"))
+                .or_else(|_| handle.read_f64_1d(&format!("{grid_root}/yCoordinates"))),
+        ) {
+            if let Some((easting, northing)) = latlon_to_utm(lat, lon, epsg) {
+                if let (Some(ci), Some(ri)) = (nearest_index(&xs, easting), nearest_index(&ys, northing)) {
+                    r0 = ri.saturating_sub(win_r / 2).min(rows_total.saturating_sub(win_r));
+                    c0 = ci.saturating_sub(win_c / 2).min(cols_total.saturating_sub(win_c));
+                }
+            }
+        }
+
+        let phase = handle
+            .read_f32_hyperslab_2d(&phase_path, r0 as u64, c0 as u64, win_r as u64, win_c as u64, 1, 1)
+            .map_err(|e| anyhow!("read unwrappedPhase: {e}"))?;
+        let coh = handle
+            .read_f32_hyperslab_2d(&coh_path, r0 as u64, c0 as u64, win_r as u64, win_c as u64, 1, 1)
+            .map_err(|e| anyhow!("read coherenceMagnitude: {e}"))?;
+        let iono = handle
+            .read_f32_hyperslab_2d(&iono_path, r0 as u64, c0 as u64, win_r as u64, win_c as u64, 1, 1)
+            .ok();
+
+        // L-band wavelength 23.84 cm -> displacement_mm = -phase * (238.4 / (4*pi))
+        let scale_mm = -238.4_f32 / (4.0 * std::f32::consts::PI);
+        let total = win_r * win_c;
+        let mut grid = vec![f32::NAN; total];
+        let mut vals: Vec<f32> = Vec::with_capacity(total);
+        let mut ge_20mm = 0usize;
+
+        for i in 0..phase.len().min(coh.len()).min(total) {
+            let ph = phase[i];
+            let c = coh[i];
+            if ph.is_finite() && ph != 0.0 && c.is_finite() && c >= 0.30 {
+                let ph_corr = match &iono {
+                    Some(iv) if i < iv.len() && iv[i].is_finite() => ph - iv[i],
+                    _ => ph,
+                };
+                if ph_corr.is_finite() {
+                    let mm = ph_corr * scale_mm;
+                    if mm.is_finite() {
+                        grid[i] = mm;
+                        if mm.abs() >= 20.0 {
+                            ge_20mm += 1;
+                        }
+                        vals.push(mm);
+                    }
+                }
+            }
+        }
+        vals.sort_by(|a, b| a.total_cmp(b));
+        let med = percentile_sorted(&vals, 0.50);
+        let p95 = percentile_sorted(&vals, 0.95);
+        let p99 = percentile_sorted(&vals, 0.99);
+        Ok((vals.len(), total, med, p95, p99, ge_20mm, win_r, win_c, grid))
     })
     .await?
 }
@@ -285,10 +402,14 @@ pub async fn run_himalaya_arc_scan(
             continue;
         }
 
+        let product = match site.mode {
+            ScanMode::Goff => Product::GOFF,
+            ScanMode::Gunw => Product::GUNW,
+        };
         let query = CatalogQuery {
             bbox: [site.lon - 0.12, site.lat - 0.12, site.lon + 0.12, site.lat + 0.12],
             band: Band::L,
-            products: vec![Product::GOFF],
+            products: vec![product],
             tracks: vec![],
             direction: None,
             date_start,
@@ -351,12 +472,29 @@ pub async fn run_himalaya_arc_scan(
         };
 
         let url = granule.download_url.as_deref().unwrap_or_default();
-        info!(site = site.site_id, granule = %granule.granule_id, crid = %granule.crid, "streaming GOFF window over HTTPS Byte-Range");
+        info!(site = site.site_id, granule = %granule.granule_id, crid = %granule.crid, "streaming window over HTTPS Byte-Range");
 
-        match stream_goff_window(url, raw_tok, site.lat, site.lon).await {
-            Ok((valid_px, total_px, med, p95, p99, ge5)) => {
+        let stream_res = match site.mode {
+            ScanMode::Goff => stream_goff_window(url, raw_tok, site.lat, site.lon).await,
+            ScanMode::Gunw => stream_gunw_window(url, raw_tok, site.lat, site.lon).await,
+        };
+
+        match stream_res {
+            Ok((valid_px, total_px, med, p95, p99, ge5, win_r, win_c, grid)) => {
                 streamed_ok += 1;
                 let secs = t0.elapsed().as_secs_f64();
+                // Export raw f32 grid artifact beside out_path (or /scratch/live_grids) for cartographic rendering
+                let dump_dir = Path::new("/scratch/live_grids");
+                let _ = std::fs::create_dir_all(dump_dir);
+                let raw_bytes: Vec<u8> = grid.iter().flat_map(|v| v.to_le_bytes()).collect();
+                let _ = std::fs::write(dump_dir.join(format!("{}.f32", site.site_id)), &raw_bytes);
+                let _ = std::fs::write(
+                    dump_dir.join(format!("{}.meta.json", site.site_id)),
+                    format!(
+                        "{{\"site_id\":\"{}\",\"name\":\"{}\",\"mode\":\"{:?}\",\"rows\":{},\"cols\":{},\"granule\":\"{}\",\"crid\":\"{}\",\"valid_px\":{},\"median\":{:?},\"p99\":{:?}}}\n",
+                        site.site_id, site.name, site.mode, win_r, win_c, granule.granule_id, granule.crid, valid_px, med.unwrap_or(0.0), p99.unwrap_or(0.0)
+                    ),
+                );
                 info!(
                     site = site.site_id,
                     valid_px,
