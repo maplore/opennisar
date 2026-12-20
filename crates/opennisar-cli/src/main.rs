@@ -1,3 +1,4 @@
+mod stream_scan;
 use anyhow::{Context, Result};
 use chrono::{NaiveDate, Utc};
 use clap::{Parser, Subcommand};
@@ -49,6 +50,16 @@ enum Commands {
     Event {
         #[command(subcommand)]
         action: EventAction,
+    },
+
+    /// Stream 5 Himalayan hazard corridors live over HTTPS Byte-Range (zero multi-GB downloads)
+    StreamScan {
+        #[arg(long, default_value = "2026-07-01")]
+        start: String,
+        #[arg(long, default_value = "2026-12-20")]
+        end: String,
+        #[arg(long)]
+        out: Option<PathBuf>,
     },
 
     /// Rebuild any AOI, layer, and band end-to-end (config-driven)
@@ -242,6 +253,16 @@ async fn main() -> Result<()> {
                     ev.lat,
                     ev.lon
                 );
+            }
+        }
+        Commands::StreamScan { start, end, out } => {
+            let token = EarthdataToken::load(cli.env_file.as_deref())?;
+            let ds = parse_opt_date(Some(&start), false);
+            let de = parse_opt_date(Some(&end), true);
+            let report = stream_scan::run_himalaya_arc_scan(&token, ds, de, out.as_deref()).await?;
+            println!("=== HIMALAYAN ARC LIVE HTTPS-RANGE SCAN ({}/{} ok in {:.2}s) ===", report.streamed_ok, report.total_sites, report.total_elapsed_secs);
+            for s in &report.sites {
+                println!("  {:18} | {:8} | valid={:5} | med={:?} | p99={:?} | >=5m={:4} | {:.2}s | {}", s.site_id, s.crid.as_deref().unwrap_or("-"), s.valid_pixels, s.median_m, s.p99_m, s.px_ge_5m, s.stream_secs, s.status);
             }
         }
         Commands::Run {

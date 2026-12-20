@@ -1235,6 +1235,8 @@ dependencies = [
  "clap",
  "opennisar-core",
  "reqwest",
+ "serde",
+ "serde_json",
  "tokio",
  "tracing",
  "tracing-subscriber",

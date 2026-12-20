@@ -6,7 +6,7 @@
 
 #[cfg(kani)]
 mod proofs {
-    use crate::exclusion::is_restricted_coordinate;
+    use crate::exclusion::ExclusionMask;
     use crate::hdf5_pure::chunks::unshuffle_bytes;
     use crate::hdf5_pure::ohdr::parse_v1_messages;
     use crate::hdf5_pure::superblock::parse_superblock_bytes;
@@ -36,6 +36,7 @@ mod proofs {
     fn prove_exclusion_mask_never_panics_on_any_float() {
         let lat: f64 = kani::any();
         let lon: f64 = kani::any();
-        let _ = is_restricted_coordinate(lat, lon);
+        let mask = ExclusionMask::default_baseline();
+        let _ = mask.is_permitted(lat, lon);
     }
 }
