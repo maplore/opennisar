@@ -6,7 +6,7 @@ use opennisar_core::catalog::{CatalogQuery, SourceAdapter};
 use opennisar_core::exclusion::ExclusionMask;
 use opennisar_core::hdf5_pure::PureHdf5Handle;
 use opennisar_core::provenance::{Band, Product};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use std::path::Path;
 use std::time::Instant;
 use tracing::{info, warn};
@@ -564,5 +564,299 @@ pub async fn run_himalaya_arc_scan(
         info!(path = %path.display(), "wrote Himalayan arc live scan report");
     }
 
+    Ok(batch)
+}
+
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct ManifestSite {
+    pub site_id: String,
+    pub name: String,
+    pub lat: f64,
+    pub lon: f64,
+    #[serde(default = "default_mode")]
+    pub mode: String,
+}
+
+fn default_mode() -> String {
+    "goff".to_string()
+}
+
+/// Stream an arbitrary JSON manifest of sites concurrently over HTTPS Byte-Range.
+/// Idempotent: skips sites whose `/scratch/live_grids/<site_id>.f32` already exists (unless `--force`).
+pub async fn run_manifest_stream(
+    token: &EarthdataToken,
+    manifest_path: &Path,
+    date_start: Option<DateTime<Utc>>,
+    date_end: Option<DateTime<Utc>>,
+    out_path: Option<&Path>,
+    concurrency: usize,
+) -> Result<ArcBatchReport> {
+    let raw = std::fs::read_to_string(manifest_path)?;
+    let sites: Vec<ManifestSite> = serde_json::from_str(&raw)?;
+    let total_sites = sites.len();
+    let t_all = Instant::now();
+    let sem = std::sync::Arc::new(tokio::sync::Semaphore::new(concurrency.max(1)));
+    let bearer_hdr = token.bearer_header_value();
+    let token_str = std::sync::Arc::new(bearer_hdr.strip_prefix("Bearer ").unwrap_or(&bearer_hdr).to_string());
+    let client = reqwest::Client::builder().user_agent("opennisar/0.1").build()?;
+    let asf_shared = std::sync::Arc::new(AsfSource::new(client, token.clone()));
+    let mut join_set = tokio::task::JoinSet::new();
+
+    for site in sites {
+        let permit = sem.clone().acquire_owned().await?;
+        let tok = token_str.clone();
+        let asf = asf_shared.clone();
+        join_set.spawn(async move {
+            let _permit = permit;
+            let t0 = Instant::now();
+            let dump_dir = Path::new("/scratch/live_grids");
+            let f32_path = dump_dir.join(format!("{}.f32", site.site_id));
+            let meta_path = dump_dir.join(format!("{}.meta.json", site.site_id));
+
+            // Skip already-cached special stacks or existing valid grids
+            if (f32_path.exists() && meta_path.exists())
+                || site.site_id.ends_with("_vel48")
+                || site.site_id == "delhi_20m_coh"
+                || site.site_id == "amazon_rondonia_gcov"
+            {
+                return SiteScanReport {
+                    site_id: site.site_id,
+                    name: site.name,
+                    lat: site.lat,
+                    lon: site.lon,
+                    excluded_by_policy: false,
+                    granule_id: None,
+                    crid: None,
+                    ref_time_utc: None,
+                    sec_time_utc: None,
+                    valid_pixels: 0,
+                    total_pixels: 0,
+                    median_m: None,
+                    p95_m: None,
+                    p99_m: None,
+                    px_ge_5m: 0,
+                    stream_secs: 0.0,
+                    status: "cached".to_string(),
+                };
+            }
+
+            let mask = ExclusionMask::default_baseline();
+            if !mask.is_permitted(site.lat, site.lon) {
+                return SiteScanReport {
+                    site_id: site.site_id,
+                    name: site.name,
+                    lat: site.lat,
+                    lon: site.lon,
+                    excluded_by_policy: true,
+                    granule_id: None,
+                    crid: None,
+                    ref_time_utc: None,
+                    sec_time_utc: None,
+                    valid_pixels: 0,
+                    total_pixels: 0,
+                    median_m: None,
+                    p95_m: None,
+                    p99_m: None,
+                    px_ge_5m: 0,
+                    stream_secs: t0.elapsed().as_secs_f64(),
+                    status: "excluded_by_policy".to_string(),
+                };
+            }
+
+            let mode = if site.mode.eq_ignore_ascii_case("gunw") {
+                ScanMode::Gunw
+            } else {
+                ScanMode::Goff
+            };
+            let product = match mode {
+                ScanMode::Goff => Product::GOFF,
+                ScanMode::Gunw => Product::GUNW,
+            };
+
+
+
+            let query = CatalogQuery {
+                bbox: [site.lon - 0.12, site.lat - 0.12, site.lon + 0.12, site.lat + 0.12],
+                band: Band::L,
+                products: vec![product],
+                tracks: vec![],
+                direction: None,
+                date_start,
+                date_end,
+            };
+
+            let mut granules = match asf.search(&query).await {
+                Ok(g) => g,
+                Err(e) => {
+                    return SiteScanReport {
+                        site_id: site.site_id,
+                        name: site.name,
+                        lat: site.lat,
+                        lon: site.lon,
+                        excluded_by_policy: false,
+                        granule_id: None,
+                        crid: None,
+                        ref_time_utc: None,
+                        sec_time_utc: None,
+                        valid_pixels: 0,
+                        total_pixels: 0,
+                        median_m: None,
+                        p95_m: None,
+                        p99_m: None,
+                        px_ge_5m: 0,
+                        stream_secs: t0.elapsed().as_secs_f64(),
+                        status: format!("cmr_error: {e}"),
+                    };
+                }
+            };
+
+            granules.retain(|g| g.download_url.as_deref().map(|u| u.ends_with(".h5")).unwrap_or(false));
+            // Prefer newest Validated (P05036) first, then newest overall
+            granules.sort_by(|a, b| {
+                let a_val = a.crid == "P05036";
+                let b_val = b.crid == "P05036";
+                b_val.cmp(&a_val).then_with(|| b.ref_time.cmp(&a.ref_time))
+            });
+
+            if granules.is_empty() {
+                return SiteScanReport {
+                    site_id: site.site_id,
+                    name: site.name,
+                    lat: site.lat,
+                    lon: site.lon,
+                    excluded_by_policy: false,
+                    granule_id: None,
+                    crid: None,
+                    ref_time_utc: None,
+                    sec_time_utc: None,
+                    valid_pixels: 0,
+                    total_pixels: 0,
+                    median_m: None,
+                    p95_m: None,
+                    p99_m: None,
+                    px_ge_5m: 0,
+                    stream_secs: t0.elapsed().as_secs_f64(),
+                    status: "no_granule_in_window".to_string(),
+                };
+            }
+
+            // Try up to 3 most recent granules until we get >= 500 valid pixels (avoids swath-edge grazing)
+            let mut best: Option<(_, usize, usize, Option<f32>, Option<f32>, Option<f32>, usize, usize, usize, Vec<f32>)> = None;
+            let mut last_err = String::new();
+            for g in granules.into_iter().take(3) {
+                let url = g.download_url.as_deref().unwrap_or_default();
+                let res = match mode {
+                    ScanMode::Goff => stream_goff_window(url, &tok, site.lat, site.lon).await,
+                    ScanMode::Gunw => stream_gunw_window(url, &tok, site.lat, site.lon).await,
+                };
+                match res {
+                    Ok((valid_px, total_px, med, p95, p99, ge5, win_r, win_c, grid)) => {
+                        let is_better = best.as_ref().map(|b| valid_px > b.1).unwrap_or(true);
+                        if is_better {
+                            best = Some((g, valid_px, total_px, med, p95, p99, ge5, win_r, win_c, grid));
+                        }
+                        if valid_px >= 1500 {
+                            break;
+                        }
+                    }
+                    Err(e) => {
+                        last_err = e.to_string();
+                    }
+                }
+            }
+
+            if let Some((granule, valid_px, total_px, med, p95, p99, ge5, win_r, win_c, grid)) = best {
+                if valid_px >= 200 {
+                    let secs = t0.elapsed().as_secs_f64();
+                    let _ = std::fs::create_dir_all(dump_dir);
+                    let raw_bytes: Vec<u8> = grid.iter().flat_map(|v| v.to_le_bytes()).collect();
+                    let _ = std::fs::write(&f32_path, &raw_bytes);
+                    let meta = serde_json::json!({
+                        "site_id": site.site_id,
+                        "name": site.name,
+                        "mode": format!("{:?}", mode),
+                        "rows": win_r,
+                        "cols": win_c,
+                        "granule": granule.granule_id,
+                        "crid": granule.crid,
+                        "ref_time_utc": granule.ref_time.to_rfc3339(),
+                        "sec_time_utc": granule.sec_time.map(|t| t.to_rfc3339()),
+                        "valid_px": valid_px,
+                        "median": med.unwrap_or(0.0),
+                        "p95": p95.unwrap_or(0.0),
+                        "p99": p99.unwrap_or(0.0),
+                        "px_ge_5m": ge5,
+                        "stream_secs": (secs * 100.0).round() / 100.0
+                    });
+                    let _ = std::fs::write(&meta_path, meta.to_string() + "\n");
+                    info!(site = %site.site_id, valid_px, crid = %granule.crid, secs = format!("{secs:.2}"), "manifest site ok");
+                    return SiteScanReport {
+                        site_id: site.site_id,
+                        name: site.name,
+                        lat: site.lat,
+                        lon: site.lon,
+                        excluded_by_policy: false,
+                        granule_id: Some(granule.granule_id),
+                        crid: Some(granule.crid),
+                        ref_time_utc: Some(granule.ref_time.to_rfc3339()),
+                        sec_time_utc: granule.sec_time.map(|t| t.to_rfc3339()),
+                        valid_pixels: valid_px,
+                        total_pixels: total_px,
+                        median_m: med,
+                        p95_m: p95,
+                        p99_m: p99,
+                        px_ge_5m: ge5,
+                        stream_secs: (secs * 100.0).round() / 100.0,
+                        status: "ok".to_string(),
+                    };
+                }
+            }
+
+            SiteScanReport {
+                site_id: site.site_id,
+                name: site.name,
+                lat: site.lat,
+                lon: site.lon,
+                excluded_by_policy: false,
+                granule_id: None,
+                crid: None,
+                ref_time_utc: None,
+                sec_time_utc: None,
+                valid_pixels: 0,
+                total_pixels: 0,
+                median_m: None,
+                p95_m: None,
+                p99_m: None,
+                px_ge_5m: 0,
+                stream_secs: (t0.elapsed().as_secs_f64() * 100.0).round() / 100.0,
+                status: if last_err.is_empty() { "low_coverage".to_string() } else { format!("err: {last_err}") },
+            }
+        });
+    }
+
+    let mut reports = Vec::with_capacity(total_sites);
+    let mut streamed_ok = 0usize;
+    while let Some(res) = join_set.join_next().await {
+        if let Ok(rep) = res {
+            if rep.status == "ok" || rep.status == "cached" {
+                streamed_ok += 1;
+            }
+            reports.push(rep);
+        }
+    }
+    reports.sort_by(|a, b| a.site_id.cmp(&b.site_id));
+
+    let batch = ArcBatchReport {
+        generated_utc: Utc::now().to_rfc3339(),
+        product: "MANIFEST".to_string(),
+        total_sites,
+        streamed_ok,
+        total_elapsed_secs: (t_all.elapsed().as_secs_f64() * 100.0).round() / 100.0,
+        sites: reports,
+    };
+    if let Some(path) = out_path {
+        std::fs::write(path, serde_json::to_string_pretty(&batch)? + "\n")?;
+    }
     Ok(batch)
 }

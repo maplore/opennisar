@@ -61,6 +61,10 @@ enum Commands {
         end: String,
         #[arg(long)]
         out: Option<PathBuf>,
+        #[arg(long)]
+        manifest: Option<PathBuf>,
+        #[arg(long, default_value_t = 6)]
+        concurrency: usize,
     },
 
     /// Multi-pass GUNW velocity stack (mm/yr) over HTTPS Byte-Range
@@ -287,11 +291,15 @@ async fn main() -> Result<()> {
                 );
             }
         }
-        Commands::StreamScan { start, end, out } => {
+        Commands::StreamScan { start, end, out, manifest, concurrency } => {
             let token = EarthdataToken::load(cli.env_file.as_deref())?;
             let ds = parse_opt_date(Some(&start), false);
             let de = parse_opt_date(Some(&end), true);
-            let report = stream_scan::run_himalaya_arc_scan(&token, ds, de, out.as_deref()).await?;
+            let report = if let Some(mf) = manifest.as_deref() {
+                stream_scan::run_manifest_stream(&token, mf, ds, de, out.as_deref(), concurrency).await?
+            } else {
+                stream_scan::run_himalaya_arc_scan(&token, ds, de, out.as_deref()).await?
+            };
             println!("=== HIMALAYAN ARC LIVE HTTPS-RANGE SCAN ({}/{} ok in {:.2}s) ===", report.streamed_ok, report.total_sites, report.total_elapsed_secs);
             for s in &report.sites {
                 println!("  {:18} | {:8} | valid={:5} | med={:?} | p99={:?} | >=5m={:4} | {:.2}s | {}", s.site_id, s.crid.as_deref().unwrap_or("-"), s.valid_pixels, s.median_m, s.p99_m, s.px_ge_5m, s.stream_secs, s.status);
