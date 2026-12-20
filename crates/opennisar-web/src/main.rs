@@ -635,6 +635,48 @@ async fn run_mcp_tool(store: &PgStore, name: &str, args: &Value) -> Value {
                     "/assets/validation/validation_aravalli_quarry_persistence.png",
                     "Multi-pair 20 m wrapped coherence history tracks ridge stability and flags persistent surface disturbance across Haryana–Rajasthan."
                 ),
+                "campi_flegrei_it" => (
+                    "Campi Flegrei Caldera, Naples Italy — 48-Day Velocity Stack & 20m Coherence",
+                    "Annualized LOS Velocity (p95, 4-Pass T152 Stack)",
+                    "+128.5 mm/yr (16,075 valid px in 21.2 s)",
+                    "/assets/maps/engine_vel_campi_flegrei_it.png",
+                    "4-pass sequential Validated P05036 GUNW stack (Oct 22 -> Dec 9, 2026) isolates Pozzuoli / Solfatara volcanic bradyseism uplift plus 20m wrapped coherence (57,600/57,600 px)."
+                ),
+                "san_joaquin_ca" => (
+                    "San Joaquin Valley Aquifer, California — 48-Day Velocity Stack",
+                    "Annualized Subsidence Velocity (p05, 4-Pass T034 Stack)",
+                    "-159.0 mm/yr (24,599 valid px in 26.7 s)",
+                    "/assets/maps/engine_vel_san_joaquin_ca.png",
+                    "4-pass sequential Validated P05036 GUNW stack (Oct 26 -> Dec 13, 2026) resolves east-west groundwater aquifer drawdown across California agricultural parcels."
+                ),
+                "amazon_rondonia" => (
+                    "Rondonia Amazon Forest, Brazil — 48-Day Same-Frame GCOV Change",
+                    "HH Backscatter Log-Ratio (T068-F093, Oct 28 -> Dec 15)",
+                    "+1.31 dB median (4.54% darkening, 26.73% brightening)",
+                    "/assets/maps/engine_gcov_amazon_rondonia.png",
+                    "Same-frame P05036 GCOV backscatter change across 57,600/57,600 valid pixels in 14.3 s via #![no_std] fast_linear_to_db."
+                ),
+                "south_lhonak" => (
+                    "South Lhonak Moraine Dam, Sikkim — Live Dec 2026 GOFF Pass",
+                    "12-Day Total Pixel Offset (SNR >= 5, Dec 3 -> Dec 15)",
+                    "0.71 m median (22,291 valid px, 4,628 px >= 5 m)",
+                    "/assets/maps/engine_south_lhonak.png",
+                    "Validated P05036 GOFF pass streamed over HTTPS Byte-Range in 10.35 s tracking high-altitude glacial valley & moraine slopes."
+                ),
+                "kinnaur_nigulsari" => (
+                    "Kinnaur Nigulsari Corridor, Himachal — Live Dec 2026 GOFF Pass",
+                    "12-Day Total Pixel Offset (SNR >= 5, Dec 3 -> Dec 15)",
+                    "0.65 m median (22,156 valid px in 9.80 s)",
+                    "/assets/maps/engine_kinnaur_nigulsari.png",
+                    "Validated P05036 GOFF pass tracking Sutlej valley floor stability flanked by active steep NH-5 landslide corridors."
+                ),
+                "bhote_koshi_2026" => (
+                    "Bhote Koshi / Rasuwa, Nepal — Hindcast 01 & Dec 2026 Pass",
+                    "Pre-Collapse 24-Day Offset (Jul 26 -> Aug 19, 2026)",
+                    "1.09 m median · 24.30 m P99 · 477 px >= 5 m",
+                    "/assets/maps/map_bhote_koshi_hindcast.png",
+                    "Reconciles NRSC (>5 m localized failure zone) and Meena et al. (0.96 m wide-slope median) on the same NASA pass plus live Dec 2026 20m coherence."
+                ),
                 _ => (
                     "Joshimath–Badrinath — Steep Himalayan Slope Coverage",
                     "Valid Pixel Share (SNR >= 3)",

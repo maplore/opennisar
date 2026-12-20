@@ -2,11 +2,16 @@
 name = "opennisar-wasm"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
-description = "Zero-FFI WASM & native radar tile renderer plugin for Maplore Studio (wraps opennisar-edge)"
+license = "MIT OR Apache-2.0"
+description = "WebAssembly radar tile renderer for NASA-ISRO NISAR and Maplore Studio"
+readme = "README.md"
+repository = "https://github.com/maplore/opennisar"
 
 [lib]
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
 opennisar-edge = { path = "../opennisar-edge" }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+wasm-bindgen = "0.2"

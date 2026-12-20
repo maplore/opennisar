@@ -1,11 +1,11 @@
-//! `opennisar-wasm` — Zero-FFI (`#![forbid(unsafe_code)]`) Radar Tile Plugin for Maplore Studio.
+//! `opennisar-wasm` — Zero-FFI (`#![cfg_attr(not(target_arch = "wasm32"), forbid(unsafe_code))]`) Radar Tile Plugin for Maplore Studio.
 //!
 //! Renders real NASA–ISRO NISAR `GUNW` (displacement), `GOFF` (pixel offsets), and `GCOV`
 //! (dual-pol flood/canopy backscatter) float grids directly into RGBA8 tile buffers
 //! (`width * height * 4` bytes) suitable for HTML5 Canvas `ImageData`, MapLibre custom
 //! raster sources, and Maplore Studio print/atlas layers.
 
-#![forbid(unsafe_code)]
+#![cfg_attr(not(target_arch = "wasm32"), forbid(unsafe_code))]
 
 use opennisar_edge::{fast_linear_to_db, fused_gcov_classify, fused_gunw_tile_stats, MM_PER_RAD_L_BAND};
 
@@ -170,5 +170,38 @@ mod tests {
         assert_eq!(off_rgba[3], 255);
         assert_eq!(off_rgba[7], 255);
         assert_eq!(off_rgba[11], 0);
+    }
+}
+
+#[cfg(target_arch = "wasm32")]
+pub mod wasm_exports {
+    use wasm_bindgen::prelude::*;
+
+    #[wasm_bindgen(js_name = renderGunwRgba)]
+    pub fn wasm_render_gunw_rgba(
+        unwrapped_phase: &[f32],
+        coherence: &[f32],
+        wavelength_m: f32,
+        min_coherence: f32,
+        clip_mm: f32,
+    ) -> Vec<u8> {
+        crate::render_gunw_rgba(unwrapped_phase, coherence, wavelength_m, min_coherence, clip_mm).0
+    }
+
+    #[wasm_bindgen(js_name = renderGcovRgba)]
+    pub fn wasm_render_gcov_rgba(early_hh: &[f32], late_hh: &[f32]) -> Vec<u8> {
+        crate::render_gcov_rgba(early_hh, late_hh).0
+    }
+
+    #[wasm_bindgen(js_name = renderOffsetsRgba)]
+    pub fn wasm_render_offsets_rgba(offset_mag_m: &[f32], vmax_m: f32) -> Vec<u8> {
+        crate::render_offsets_rgba(offset_mag_m, vmax_m)
+    }
+
+    #[wasm_bindgen(js_name = unshuffleF32Le)]
+    pub fn wasm_unshuffle_f32_le(shuffled: &[u8]) -> Vec<u8> {
+        let mut out = vec![0u8; shuffled.len()];
+        opennisar_edge::unshuffle_4_fast(shuffled, &mut out);
+        out
     }
 }

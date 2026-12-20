@@ -1345,6 +1345,7 @@ name = "opennisar-wasm"
 version = "0.1.0"
 dependencies = [
  "opennisar-edge",
+ "wasm-bindgen",
 ]
 
 [[package]]
