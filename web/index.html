@@ -41,6 +41,20 @@
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48);
     }
 
+    /* CINEMA / ZERO-UI MODE */
+    body.cinema .hud-left, body.cinema .hud-right, body.cinema .dock {
+      opacity: 0 !important; pointer-events: none !important; transform: translateY(8px);
+    }
+    .hud-left, .hud-right, .dock { transition: opacity 0.35s ease, transform 0.35s ease; }
+    .cinema-exit {
+      position: fixed; bottom: 20px; right: 20px; z-index: 40;
+      display: none; padding: 7px 13px; border-radius: 2px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      background: rgba(8,10,15,0.72); border: 1px solid var(--border-hi);
+      color: var(--text); cursor: pointer; backdrop-filter: blur(10px);
+    }
+    body.cinema .cinema-exit { display: block; }
+
     /* TOP-LEFT HUD */
     .hud-left {
       position: fixed; top: 16px; left: 16px; z-index: 20;
@@ -300,7 +314,7 @@
       <div class="caveat" id="caveat"></div>
       <div class="action-row">
         <a class="mini-btn" id="btnCogDl" href="#" download>GeoTIFF ⬇</a>
-        <a class="mini-btn" href="/assets/bulletin/cycle-2026-c01.html" target="_blank">Bulletin #01 ↗</a>
+        <a class="mini-btn" href="/assets/bulletin/cycle-2026-c01.html">Visual Cases ↗</a>
         <button class="mini-btn primary" id="btnOpenVerify">Verify (558)</button>
       </div>
     </div>
@@ -374,11 +388,17 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8</div>
 
   <!-- TOP-RIGHT CONTROLS -->
   <aside class="hud-right glass">
-    <div class="ctrl-label"><span>Radar Overlay</span><span id="opVal">88%</span></div>
+    <div class="ctrl-label"><span>Radar Layer</span><span id="opVal">88%</span></div>
     <input id="opacitySlider" type="range" min="0" max="100" value="88" />
+    <div class="btn-grid" style="margin-bottom:6px;">
+      <button class="btn active" id="btnLayerMotion">Motion</button>
+      <button class="btn" id="btnLayerSilver">20m Silver</button>
+    </div>
     <div class="btn-grid">
       <button class="btn active" id="btn3d">3D Terrain</button>
       <button class="btn" id="btnOptical">Optical Only</button>
+      <button class="btn" id="btnOrbit">Auto-Orbit</button>
+      <button class="btn" id="btnCinema">Cinema (H)</button>
       <button class="btn" id="btnArc">Himalayan Arc</button>
       <button class="btn" id="btnWorld">World View</button>
     </div>
@@ -387,6 +407,7 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8</div>
       <span id="totalBadge">CC BY 4.0</span>
     </div>
   </aside>
+  <button class="cinema-exit" id="btnExitCinema">Exit Cinema (H)</button>
 
   <!-- BOTTOM FLIGHT DOCK -->
   <div class="dock glass" id="dock">
@@ -408,6 +429,9 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8</div>
     let searchQuery = '';
     let is3D = true;
     let opticalOnly = false;
+    let radarLayerKind = 'motion'; // 'motion' | 'silver'
+    let isOrbiting = false;
+    let orbitRaf = null;
     let radarOpacity = 0.88;
     let map = null;
     let hoverPopup = null;
@@ -538,13 +562,23 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8</div>
         el.classList.toggle('active', el.dataset.id === scene.id);
       });
 
+      const useSilver = radarLayerKind === 'silver' && scene.plate && scene.plate_coordinates;
+      const silverBtn = document.getElementById('btnLayerSilver');
+      if (silverBtn) {
+        silverBtn.disabled = !scene.plate;
+        silverBtn.style.opacity = scene.plate ? '1' : '0.35';
+        silverBtn.classList.toggle('active', Boolean(useSilver));
+      }
+      const motBtn = document.getElementById('btnLayerMotion');
+      if (motBtn) motBtn.classList.toggle('active', !useSilver);
+
       if (map.getLayer('radar-layer')) map.removeLayer('radar-layer');
       if (map.getSource('radar-source')) map.removeSource('radar-source');
 
       map.addSource('radar-source', {
         type: 'image',
-        url: scene.image,
-        coordinates: scene.coordinates
+        url: useSilver ? scene.plate : scene.image,
+        coordinates: useSilver ? scene.plate_coordinates : scene.coordinates
       });
       const beforeId = map.getLayer('constellation-halo') ? 'constellation-halo' : undefined;
       map.addLayer({
@@ -565,6 +599,7 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8</div>
           zoom: scene.zoom,
           pitch: is3D ? scene.pitch : 0,
           bearing: is3D ? scene.bearing : 0,
+          padding: { left: 260, bottom: 86, top: 20, right: 160 },
           speed: 1.5,
           curve: 1.25,
           essential: true
@@ -629,6 +664,7 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8</div>
       document.getElementById('corePanel').classList.toggle('hidden', mode !== 'Core');
       document.getElementById('pulsePanel').classList.toggle('hidden', mode !== 'Pulse');
       document.getElementById('verifyPanel').classList.toggle('hidden', mode !== 'Verify');
+      document.getElementById('dock').classList.toggle('hidden', mode === 'Verify');
 
       if (mode === 'Watch' || mode === 'Archive') {
         currentCategory = 'All';
@@ -798,6 +834,45 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8</div>
         opticalOnly = false;
         document.getElementById('btnOptical').classList.remove('active');
         if (map.getLayer('radar-layer')) map.setPaintProperty('radar-layer', 'raster-opacity', radarOpacity);
+      });
+
+      document.getElementById('btnLayerMotion').addEventListener('click', () => {
+        radarLayerKind = 'motion';
+        opticalOnly = false;
+        document.getElementById('btnOptical').classList.remove('active');
+        if (currentScene) loadScene(currentScene, false);
+      });
+      document.getElementById('btnLayerSilver').addEventListener('click', () => {
+        if (!currentScene || !currentScene.plate) return;
+        radarLayerKind = 'silver';
+        opticalOnly = false;
+        document.getElementById('btnOptical').classList.remove('active');
+        loadScene(currentScene, false);
+      });
+
+      function stopOrbit() {
+        isOrbiting = false;
+        document.getElementById('btnOrbit').classList.remove('active');
+        if (orbitRaf) { cancelAnimationFrame(orbitRaf); orbitRaf = null; }
+      }
+      function tickOrbit() {
+        if (!isOrbiting) return;
+        map.setBearing((map.getBearing() + 0.08) % 360);
+        orbitRaf = requestAnimationFrame(tickOrbit);
+      }
+      document.getElementById('btnOrbit').addEventListener('click', () => {
+        if (isOrbiting) { stopOrbit(); }
+        else { isOrbiting = true; document.getElementById('btnOrbit').classList.add('active'); tickOrbit(); }
+      });
+      map.on('mousedown', stopOrbit);
+      map.on('wheel', stopOrbit);
+      map.on('touchstart', stopOrbit);
+
+      function toggleCinema() { document.body.classList.toggle('cinema'); }
+      document.getElementById('btnCinema').addEventListener('click', toggleCinema);
+      document.getElementById('btnExitCinema').addEventListener('click', toggleCinema);
+      window.addEventListener('keydown', (e) => {
+        if (e.key.toLowerCase() === 'h' && document.activeElement.tagName !== 'INPUT') toggleCinema();
       });
 
       document.getElementById('btn3d').addEventListener('click', () => {
