@@ -384,7 +384,7 @@
     <div class="picker">
       <div class="picker-top">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b95a5" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input class="picker-in" id="pickerInput" type="text" placeholder="Search 73 monitored places across the Himalayas &amp; Earth..." />
+        <input class="picker-in" id="pickerInput" type="text" placeholder="Search 81 monitored places across the Himalayas &amp; Earth..." />
         <button class="mini-icon" onclick="closePicker()">✕</button>
       </div>
       <div class="picker-pills" id="pickerPills"></div>
@@ -395,9 +395,8 @@
   <!-- MINIMAL FLOATING BOTTOM-CENTER PILL -->
   <div class="pill-bar frosted">
     <div class="layer-seg">
-      <button class="seg-btn active" id="btnLayerMotion">Ground Shift</button>
-      <button class="seg-btn" id="btnLayerSilver">Radar Image</button>
-      <button class="seg-btn" id="btnLayerOptical">Satellite</button>
+      <button class="seg-btn active" id="btnLayerMotion" title="Toggle ground shift radar overlay">Ground Shift</button>
+      <button class="seg-btn" id="btnLayerSilver" title="Toggle 20 m radar image overlay">Radar Image</button>
     </div>
     <span class="divider"></span>
     <button class="tool-btn active" id="btn3d">3D</button>
@@ -463,7 +462,6 @@
       if (layerMode === 'silver' && !hasPlate) layerMode = 'motion';
       document.getElementById('btnLayerMotion').classList.toggle('active', layerMode === 'motion');
       document.getElementById('btnLayerSilver').classList.toggle('active', layerMode === 'silver');
-      document.getElementById('btnLayerOptical').classList.toggle('active', layerMode === 'optical');
     }
 
     function loadScene(scene, fly = true) {
@@ -661,9 +659,8 @@
       document.getElementById('btnVoteReal').addEventListener('click', () => submitVerifyVote(true));
       document.getElementById('btnVoteNoise').addEventListener('click', () => submitVerifyVote(false));
 
-      document.getElementById('btnLayerMotion').addEventListener('click', () => { layerMode = 'motion'; if (currentScene) loadScene(currentScene, false); });
-      document.getElementById('btnLayerSilver').addEventListener('click', () => { if (currentScene?.plate) { layerMode = 'silver'; loadScene(currentScene, false); } });
-      document.getElementById('btnLayerOptical').addEventListener('click', () => { layerMode = 'optical'; if (currentScene) loadScene(currentScene, false); });
+      document.getElementById('btnLayerMotion').addEventListener('click', () => { layerMode = (layerMode === 'motion') ? 'optical' : 'motion'; if (currentScene) loadScene(currentScene, false); });
+      document.getElementById('btnLayerSilver').addEventListener('click', () => { if (currentScene?.plate) { layerMode = (layerMode === 'silver') ? 'optical' : 'silver'; loadScene(currentScene, false); } });
       document.getElementById('btn3d').addEventListener('click', () => {
         is3D = !is3D; document.getElementById('btn3d').classList.toggle('active', is3D);
         map.setTerrain(is3D ? { source: 'terrain', exaggeration: 1.4 } : null);
