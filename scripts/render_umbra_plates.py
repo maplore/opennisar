@@ -1,0 +1,461 @@
+#!/usr/bin/env python3
+"""
+Render native 20 m NASA NISAR GCOV HHHH plates in Umbra's exact dark-key photographic
+aesthetic: deep velvety obsidian shadows (gamma 1.58), crisp graphite midtones,
+blazing metallic silver highlights, and a whisper-subtle specular glint on the top
+double-bounce reflections — zero neon green, zero flat grey, zero boxed SaaS cards.
+
+Rebuilds /scratch/bulletin/cycle-2026-c01.html as a seamless full-bleed photographic
+gallery matching the exact 52px unified OpenNISAR top bar.
+"""
+import json
+import math
+import pathlib
+import numpy as np
+from PIL import Image, ImageFilter
+
+PLATE_RAW_DIR = pathlib.Path("/scratch/gcov_plates")
+CASES_PATH = pathlib.Path("/scratch/cases_18.json")
+CATALOG_PATH = pathlib.Path("/scratch/webgl_layers/catalog.json")
+OUT_PLATES = pathlib.Path("/scratch/plates_jpg")
+OUT_BULLETIN = pathlib.Path("/scratch/bulletin")
+OUT_PLATES.mkdir(parents=True, exist_ok=True)
+OUT_BULLETIN.mkdir(parents=True, exist_ok=True)
+
+
+def plate_coords_20m(lat: float, lon: float, rows: int, cols: int):
+    half_h_km = (rows * 20.0) / 2000.0
+    half_w_km = (cols * 20.0) / 2000.0
+    dlat = half_h_km / 111.32
+    dlon = half_w_km / (111.32 * max(0.15, math.cos(math.radians(lat))))
+    w, s, e, n = lon - dlon, lat - dlat, lon + dlon, lat + dlat
+    return [
+        [round(w, 6), round(n, 6)],
+        [round(e, 6), round(n, 6)],
+        [round(e, 6), round(s, 6)],
+        [round(w, 6), round(s, 6)],
+    ]
+
+
+def render_umbra_obsidian_silver(db: np.ndarray) -> Image.Image:
+    """
+    Umbra dark-key photographic SAR tone curve:
+      - Deep velvety obsidian blacks (floor at 10th percentile / -19 dB so 55%+ is rich dark charcoal)
+      - Dark-key power curve (gamma = 1.62) so only real structure, ridges, roads & bridges glow silver
+      - Whisper-subtle warm champagne/cool steel glint ONLY on the brightest 3% specular reflections
+    """
+    valid = np.isfinite(db)
+    if not np.any(valid):
+        return Image.new("RGB", (db.shape[1], db.shape[0]), (5, 6, 8))
+
+    vals = db[valid]
+    # Dark-key black floor: push background noise & calm water into deep velvety obsidian
+    lo = max(float(np.percentile(vals, 8.0)), -20.0)
+    hi = max(float(np.percentile(vals, 99.4)), lo + 17.0)
+    filled = np.where(valid, db, lo)
+
+    raw = np.clip((filled - lo) / (hi - lo), 0.0, 1.0)
+
+    # Gentle edge-preserving speckle reduction (keeps roads, runways, bridges razor-sharp)
+    u8 = (raw * 255.0).astype(np.uint8)
+    med = np.asarray(Image.fromarray(u8, mode="L").filter(ImageFilter.MedianFilter(size=3)), dtype=np.float32) / 255.0
+    clean = np.clip(0.68 * raw + 0.32 * med, 0.0, 1.0)
+
+    # Umbra dark-key curve: velvety obsidian shadows + luminous silver highlights
+    lum = np.power(clean, 1.58)
+    # Subtle micro-lift on very top highlights so bridges/ports/ridges sparkle like platinum
+    sparkle = np.clip((clean - 0.78) / 0.22, 0.0, 1.0) ** 1.4
+    lum = np.clip(lum * 0.92 + sparkle * 0.24, 0.0, 1.0)
+    lum = np.where(valid, lum, 0.015)
+
+    # 95% pure obsidian-silver monochrome + whisper-thin warm champagne/cool steel glint on top reflections
+    r = np.clip(lum * 246.0 + sparkle * 10.0, 0, 255).astype(np.uint8)
+    g = np.clip(lum * 244.0 + sparkle * 4.0, 0, 255).astype(np.uint8)
+    b = np.clip(lum * 248.0 - sparkle * 2.0 + (1.0 - lum) * 3.0, 0, 255).astype(np.uint8)
+
+    img = Image.fromarray(np.stack([r, g, b], axis=-1), mode="RGB")
+    return img.filter(ImageFilter.UnsharpMask(radius=1.0, percent=105, threshold=2))
+
+
+def main():
+    cases = json.loads(CASES_PATH.read_text())
+    catalog = json.loads(CATALOG_PATH.read_text()) if CATALOG_PATH.exists() else {"scenes": []}
+    cat_by_id = {s["id"]: s for s in catalog.get("scenes", [])}
+
+    rendered = []
+    for c in cases:
+        sid = c["site_id"]
+        f32_p = PLATE_RAW_DIR / f"{sid}.f32"
+        meta_p = PLATE_RAW_DIR / f"{sid}.meta.json"
+        if not f32_p.exists() or not meta_p.exists():
+            continue
+        meta = json.loads(meta_p.read_text())
+        rows = int(meta["rows"])
+        cols = int(meta["cols"])
+        arr = np.fromfile(f32_p, dtype=np.float32)
+        if arr.size != rows * cols:
+            continue
+
+        img = render_umbra_obsidian_silver(arr.reshape((rows, cols)))
+        jpg_name = f"{sid}_20m.jpg"
+        out_p = OUT_PLATES / jpg_name
+        img.save(out_p, quality=94, optimize=True)
+        print(f"Rendered Umbra obsidian-silver 20m plate: {jpg_name} ({out_p.stat().st_size // 1024} KB)")
+
+        sc = cat_by_id.get(sid)
+        if sc is not None:
+            sc["plate"] = f"/assets/plates/{jpg_name}"
+            sc["plate_coordinates"] = plate_coords_20m(c["lat"], c["lon"], rows, cols)
+
+        c_out = dict(c)
+        c_out["plate_url"] = f"/assets/plates/{jpg_name}?v=u1"
+        c_out["overlay_url"] = (sc or {}).get("image", f"/assets/layers/{sid}.png")
+        c_out["acquired"] = str(meta.get("acquired_utc", "2026-12"))[:10]
+        c_out["hero_stat"] = (sc or {}).get("hero_stat", "20 m")
+        c_out["span_stat"] = (sc or {}).get("span_stat", "Dec 2026")
+        c_out["cog"] = (sc or {}).get("cog", f"/assets/cogs/{sid}.tif")
+        rendered.append(c_out)
+
+    CATALOG_PATH.write_text(json.dumps(catalog, indent=2) + "\n")
+
+    # Curate order: most jaw-dropping geometric/coastal/alpine plates first!
+    lead_order = [
+        "mumbai_coast", "tokyo_bay", "venice_lagoon", "south_lhonak",
+        "campi_flegrei_vel48", "bhote_koshi", "shanghai_pudong", "gangotri_gomukh",
+        "san_joaquin_vel48", "imja_tsho", "mexico_city_vel48", "amazon_rondonia_gcov",
+        "gepang_gath", "zemu_kanchenjunga", "delhi_20m_coh", "tsho_rolpa",
+        "joshimath_badrinath", "kinnaur_nigulsari",
+    ]
+    order_map = {sid: i for i, sid in enumerate(lead_order)}
+    rendered.sort(key=lambda x: order_map.get(x["site_id"], 99))
+
+    hero = rendered[0]
+    gallery_items = rendered[1:]
+
+    def fmt_coord(lat, lon):
+        ns = "N" if lat >= 0 else "S"
+        ew = "E" if lon >= 0 else "W"
+        return f"{abs(lat):.3f}° {ns}, {abs(lon):.3f}° {ew}"
+
+    tiles_html = []
+    for idx, c in enumerate(gallery_items):
+        # Alternate full-bleed 2-column & occasional full-width panoramic break for editorial rhythm
+        span_cls = "tile wide" if (idx % 5 == 2) else "tile"
+        coords = fmt_coord(c["lat"], c["lon"])
+        tiles_html.append(f"""
+    <article class="{span_cls}" data-product="{c['product']}" onclick="openLightbox('{c['site_id']}')">
+      <img class="t-img" src="{c['plate_url']}" alt="{c['name']} 20 m NISAR radar" loading="lazy" />
+      <img class="t-motion" src="{c['overlay_url']}" alt="" loading="lazy" />
+      <div class="t-center">
+        <div class="t-title">{c['name'].upper()} | 20M</div>
+        <div class="t-coords">{coords}</div>
+      </div>
+      <div class="t-hover" onclick="event.stopPropagation()">
+        <div class="th-left">{c['product']} · {c['hero_stat']} · {c['span_stat']}</div>
+        <div class="th-acts">
+          <button class="th-btn" onclick="toggleTileMotion(this)">+ Motion</button>
+          <a class="th-btn" href="{c['cog']}" download>GeoTIFF</a>
+          <a class="th-btn primary" href="/#{c['site_id']}">3D View ↗</a>
+        </div>
+      </div>
+    </article>""")
+
+    lb_json = json.dumps([
+        {
+            "id": c["site_id"], "name": c["name"], "region": c["region"],
+            "coords": fmt_coord(c["lat"], c["lon"]), "plate": c["plate_url"],
+            "stat": c["hero_stat"], "date": c["span_stat"], "story": c["story"], "cog": c["cog"],
+        } for c in rendered
+    ])
+
+    html = f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OpenNISAR — Cases</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {{
+      --bg: #040507;
+      --border: rgba(255,255,255,0.09);
+      --border-hi: rgba(255,255,255,0.22);
+      --text: #f5f7fb;
+      --muted: #8b95a5;
+      --accent: #f05232;
+    }}
+    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    body {{
+      background: var(--bg); color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }}
+
+    /* PIXEL-IDENTICAL 52PX TOP BAR */
+    .topbar {{
+      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+      height: 52px; padding: 0 24px;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      background: rgba(8,10,15,0.86); backdrop-filter: blur(22px) saturate(140%);
+      border-bottom: 1px solid var(--border);
+    }}
+    .brand {{
+      display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+      font-size: 13.5px; font-weight: 700; letter-spacing: 0.02em;
+      color: var(--text); text-decoration: none;
+    }}
+    .dot {{ width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }}
+    .top-nav {{ display: flex; align-items: center; gap: 26px; }}
+    .top-nav a {{
+      font-size: 13px; font-weight: 500; color: var(--muted);
+      text-decoration: none; padding: 15px 0; border-bottom: 2px solid transparent;
+      transition: color 0.14s, border-color 0.14s;
+    }}
+    .top-nav a:hover {{ color: var(--text); }}
+    .top-nav a.active {{ color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }}
+    .top-right {{ display: flex; justify-content: flex-end; }}
+    .top-pill {{
+      display: inline-flex; align-items: center; height: 30px; padding: 0 13px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: var(--text);
+      font-size: 12px; font-weight: 500; text-decoration: none;
+    }}
+    .top-pill:hover {{ background: rgba(255,255,255,0.13); }}
+
+    /* FULL-BLEED UMBRA-STYLE HERO PLATE */
+    .hero {{
+      position: relative; width: 100%; height: calc(100vh - 52px); min-height: 580px;
+      margin-top: 52px; overflow: hidden; background: #000; cursor: zoom-in;
+    }}
+    .hero img {{
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      filter: contrast(1.06);
+    }}
+    .hero::after {{
+      content: ''; position: absolute; inset: 0;
+      background: linear-gradient(180deg, rgba(4,5,7,0.12) 0%, rgba(4,5,7,0.08) 50%, rgba(4,5,7,0.82) 100%);
+    }}
+    .hero-copy {{
+      position: absolute; bottom: 52px; left: 48px; right: 48px; z-index: 10;
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap;
+    }}
+    .hero h1 {{
+      font-size: clamp(36px, 4.6vw, 58px); font-weight: 600; letter-spacing: -0.03em;
+      line-height: 1.06; max-width: 680px; margin-bottom: 10px;
+    }}
+    .hero p {{ font-size: 16px; color: #c5cdd9; max-width: 520px; }}
+    .hero-meta {{
+      text-align: right; font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+      letter-spacing: 0.14em; color: rgba(255,255,255,0.78);
+    }}
+    .hero-meta a {{
+      display: inline-block; margin-top: 12px; padding: 9px 18px; border-radius: 999px;
+      background: rgba(255,255,255,0.12); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.22); color: #fff; text-decoration: none;
+      font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 500; letter-spacing: 0;
+    }}
+    .hero-meta a:hover {{ background: rgba(255,255,255,0.22); }}
+
+    /* QUIET FILTER STRIP */
+    .filter-strip {{
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 32px; background: #040507; border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }}
+    .f-tabs {{ display: flex; gap: 8px; }}
+    .f-tab {{
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 12.5px; font-weight: 500;
+      padding: 6px 14px; border-radius: 999px; cursor: pointer; transition: all 0.14s;
+    }}
+    .f-tab:hover {{ color: var(--text); border-color: var(--border-hi); }}
+    .f-tab.active {{ background: var(--text); color: #050608; border-color: var(--text); font-weight: 600; }}
+    .f-note {{ font-size: 12.5px; color: var(--muted); }}
+
+    /* SEAMLESS EDGE-TO-EDGE FULL-BLEED PHOTOGRAPHIC GRID (ZERO SAAS CARDS!) */
+    .gallery {{
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 2px; background: #000;
+    }}
+    @media (max-width: 860px) {{ .gallery {{ grid-template-columns: 1fr; }} }}
+    .tile {{
+      position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #050608;
+      cursor: zoom-in;
+    }}
+    .tile.wide {{ grid-column: 1 / -1; aspect-ratio: 21 / 9; min-height: 440px; }}
+    .tile img.t-img {{
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+    }}
+    .tile:hover img.t-img {{ transform: scale(1.035); }}
+    .tile img.t-motion {{
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }}
+    .tile.show-motion img.t-motion {{ opacity: 0.85; }}
+
+    /* UMBRA-STYLE CENTERED WATERMARK TYPOGRAPHY */
+    .t-center {{
+      position: absolute; inset: 0; z-index: 4; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+      background: radial-gradient(circle, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.06) 62%, rgba(0,0,0,0.22) 100%);
+      transition: opacity 0.25s ease;
+    }}
+    .t-title {{
+      font-size: clamp(15px, 1.5vw, 20px); font-weight: 600;
+      letter-spacing: 0.16em; color: #ffffff;
+      text-shadow: 0 2px 18px rgba(0,0,0,0.9);
+      margin-bottom: 6px;
+    }}
+    .t-coords {{
+      font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+      letter-spacing: 0.22em; color: rgba(255,255,255,0.82);
+      text-shadow: 0 2px 12px rgba(0,0,0,0.9);
+    }}
+
+    /* WHISPER-QUIET BOTTOM HOVER BAR */
+    .t-hover {{
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 8;
+      padding: 16px 22px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: linear-gradient(180deg, transparent 0%, rgba(4,5,7,0.90) 100%);
+      opacity: 0; transform: translateY(6px);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }}
+    .tile:hover .t-hover {{ opacity: 1; transform: translateY(0); }}
+    .th-left {{ font-size: 12.5px; color: #cfd6e2; font-weight: 500; }}
+    .th-acts {{ display: flex; gap: 8px; }}
+    .th-btn {{
+      padding: 6px 12px; border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.22); background: rgba(10,12,18,0.72);
+      color: #fff; font-family: inherit; font-size: 11.5px; font-weight: 500;
+      text-decoration: none; cursor: pointer; backdrop-filter: blur(8px);
+    }}
+    .th-btn:hover {{ background: rgba(255,255,255,0.18); }}
+    .th-btn.primary {{ background: var(--text); color: #050608; border-color: var(--text); font-weight: 600; }}
+    .th-btn.on {{ background: var(--accent); border-color: var(--accent); color: #fff; }}
+
+    /* FULL-SCREEN LIGHTBOX */
+    .lightbox {{
+      position: fixed; inset: 0; z-index: 100; background: rgba(2,3,5,0.97);
+      backdrop-filter: blur(16px); display: none; flex-direction: column;
+      align-items: center; justify-content: center; padding: 28px;
+    }}
+    .lightbox.open {{ display: flex; }}
+    .lightbox img {{ max-width: 92vw; max-height: 76vh; border: 1px solid var(--border-hi); }}
+    .lb-foot {{
+      margin-top: 18px; width: min(920px, 92vw);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;
+    }}
+    .lb-title {{ font-size: 18px; font-weight: 600; margin-bottom: 4px; }}
+    .lb-story {{ font-size: 13.5px; color: var(--muted); max-width: 580px; line-height: 1.5; }}
+    .lb-acts {{ display: flex; gap: 8px; flex-shrink: 0; }}
+    .hidden {{ display: none !important; }}
+    footer {{
+      padding: 28px 32px; display: flex; justify-content: space-between;
+      font-size: 12px; color: #5d6675; border-top: 1px solid var(--border);
+    }}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="dot"></span>OpenNISAR</a>
+    <nav class="top-nav">
+      <a href="/#watch">Watch</a>
+      <a href="/#archive">Archive</a>
+      <a href="/assets/bulletin/cycle-2026-c01.html" class="active">Cases</a>
+      <a href="/assets/about/index.html">About</a>
+    </nav>
+    <div class="top-right">
+      <a class="top-pill" href="/#explore">All 73 Places</a>
+    </div>
+  </header>
+
+  <section class="hero" onclick="openLightbox('{hero['site_id']}')">
+    <img src="{hero['plate_url']}" alt="{hero['name']} 20 m NISAR radar" />
+    <div class="hero-copy" onclick="event.stopPropagation()">
+      <div>
+        <h1>All-weather clarity in every 12-day pass.</h1>
+        <p>Real NASA–ISRO NISAR 20 m L-band radar photography — obsidian water, luminous terrain and infrastructure, open under CC BY 4.0.</p>
+      </div>
+      <div class="hero-meta">
+        <div>{hero['name'].upper()} | 20M</div>
+        <div style="opacity:0.7;margin-top:4px;">{fmt_coord(hero['lat'], hero['lon'])}</div>
+        <a href="/#{hero['site_id']}">Inspect in 3D Terrain ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="filter-strip">
+    <div class="f-tabs">
+      <button class="f-tab active" onclick="filterTiles('all', this)">All ({len(rendered)})</button>
+      <button class="f-tab" onclick="filterTiles('Watch', this)">Himalayan Watch (9)</button>
+      <button class="f-tab" onclick="filterTiles('Archive', this)">Global Archive (9)</button>
+    </div>
+    <div class="f-note">Click any plate to inspect full resolution · Hover for 3D terrain &amp; GeoTIFF</div>
+  </div>
+
+  <main class="gallery" id="gallery">
+    {''.join(tiles_html)}
+  </main>
+
+  <footer>
+    <span>OpenNISAR · Real NASA–ISRO NISAR 20 m L-Band Data (ASF DAAC) · Built by Maplore</span>
+    <span>Auto-Updated Every 12 Days · CC BY 4.0</span>
+  </footer>
+
+  <div class="lightbox" id="lightbox" onclick="if(event.target===this) closeLb()">
+    <img id="lbImg" src="" alt="" />
+    <div class="lb-foot">
+      <div>
+        <div class="lb-title" id="lbTitle"></div>
+        <div class="lb-story" id="lbStory"></div>
+      </div>
+      <div class="lb-acts">
+        <button class="th-btn" onclick="stepLb(-1)">←</button>
+        <button class="th-btn" onclick="stepLb(1)">→</button>
+        <a class="th-btn" id="lbCog" href="#" download>GeoTIFF</a>
+        <a class="th-btn primary" id="lb3d" href="/">3D View ↗</a>
+        <button class="th-btn" onclick="closeLb()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PLATES = {lb_json};
+    let lbIdx = 0;
+    function filterTiles(mode, btn) {{
+      document.querySelectorAll('.f-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.tile').forEach(t => {{
+        t.classList.toggle('hidden', mode !== 'all' && t.dataset.product !== mode);
+      }});
+    }}
+    function toggleTileMotion(btn) {{
+      const tile = btn.closest('.tile');
+      const on = tile.classList.toggle('show-motion');
+      btn.classList.toggle('on', on);
+      btn.textContent = on ? 'Motion On' : '+ Motion';
+    }}
+    function renderLb() {{
+      const p = PLATES[lbIdx];
+      document.getElementById('lbImg').src = p.plate;
+      document.getElementById('lbTitle').textContent = `${{p.name}} · ${{p.region}} (${{p.coords}})`;
+      document.getElementById('lbStory').textContent = `${{p.story}} (${{p.stat}} · ${{p.date}})`;
+      document.getElementById('lb3d').href = `/#${{p.id}}`;
+      document.getElementById('lbCog').href = p.cog;
+    }}
+    function openLightbox(id) {{ lbIdx = Math.max(0, PLATES.findIndex(p => p.id === id)); renderLb(); document.getElementById('lightbox').classList.add('open'); }}
+    function stepLb(d) {{ lbIdx = (lbIdx + d + PLATES.length) % PLATES.length; renderLb(); }}
+    function closeLb() {{ document.getElementById('lightbox').classList.remove('open'); }}
+    window.addEventListener('keydown', (e) => {{ if (!document.getElementById('lightbox').classList.contains('open')) return; if (e.key==='Escape') closeLb(); if (e.key==='ArrowRight') stepLb(1); if (e.key==='ArrowLeft') stepLb(-1); }});
+  </script>
+</body>
+</html>
+"""
+    (OUT_BULLETIN / "cycle-2026-c01.html").write_text(html)
+    print(f"Built Umbra-style Full-Bleed Obsidian-Silver Cases Gallery ({len(rendered)} plates)")
+
+
+if __name__ == "__main__":
+    main()

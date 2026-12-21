@@ -396,7 +396,7 @@
   <div class="pill-bar frosted">
     <div class="layer-seg">
       <button class="seg-btn active" id="btnLayerMotion">Motion</button>
-      <button class="seg-btn" id="btnLayerSilver">Dual-Pol</button>
+      <button class="seg-btn" id="btnLayerSilver">20m SAR</button>
       <button class="seg-btn" id="btnLayerOptical">Optical</button>
     </div>
     <span class="divider"></span>
@@ -499,7 +499,7 @@
 
       map.addSource('radar-source', {
         type: 'image',
-        url: usePlate ? `${scene.plate}?v=dp1` : scene.image,
+        url: usePlate ? `${scene.plate}?v=u1` : scene.image,
         coordinates: usePlate ? scene.plate_coordinates : scene.coordinates
       });
       const beforeId = map.getLayer('constellation-halo') ? 'constellation-halo' : undefined;
@@ -556,7 +556,7 @@
       const grid = document.getElementById('pickerGrid');
       grid.innerHTML = filtered.map(s => {
         const active = currentScene && currentScene.id === s.id;
-        const thumb = s.plate ? `${s.plate}?v=dp1` : s.image;
+        const thumb = s.plate ? `${s.plate}?v=u1` : s.image;
         return `<button class="p-item ${active ? 'active' : ''}" data-id="${s.id}">
           <img class="p-thumb" src="${thumb}" alt="" loading="lazy" />
           <div class="p-info"><div class="p-title">${s.title}</div><div class="p-sub">${s.region} · ${s.span_stat || 'Dec 2026'}</div></div>
