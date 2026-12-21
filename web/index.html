@@ -436,6 +436,57 @@
       .space-hero { left: 20px; right: 20px; top: auto; bottom: 88px; transform: none; max-width: none; }
       .telem-bar { display: none; }
     }
+
+    /* ONBOARD LIVE CAMERA MODE (RIDING WITH NISAR AT 747 KM) */
+    .cam-hud {
+      position: fixed; inset: 52px 0 0 0; z-index: 22; pointer-events: none;
+      opacity: 0; transition: opacity 0.45s ease;
+    }
+    body.live-cam .cam-hud { opacity: 1; }
+    body.live-cam .space-hero { opacity: 0 !important; pointer-events: none !important; }
+    .cam-reticle {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: min(56vw, 680px); height: min(46vh, 380px);
+    }
+    .cam-corner {
+      position: absolute; width: 26px; height: 26px;
+      border-color: rgba(255, 255, 255, 0.55); border-style: solid; border-width: 0;
+    }
+    .cam-tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; }
+    .cam-tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; }
+    .cam-bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+    .cam-br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+    .cam-cross {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 14px; height: 14px;
+    }
+    .cam-cross::before, .cam-cross::after {
+      content: ""; position: absolute; background: rgba(240, 82, 50, 0.85);
+    }
+    .cam-cross::before { top: 6.5px; left: 0; width: 14px; height: 1px; }
+    .cam-cross::after { left: 6.5px; top: 0; width: 1px; height: 14px; }
+    .cam-top-tag {
+      position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(6, 9, 15, 0.72); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #e6ecf5;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .cam-swath-lbl {
+      position: absolute; bottom: -26px; left: 50%; transform: translateX(-50%);
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.65); text-transform: uppercase;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+    }
+    .tm-cam {
+      height: 28px; padding: 0 11px; border-radius: 7px;
+      border: 1px solid rgba(240, 82, 50, 0.38); background: rgba(240, 82, 50, 0.14);
+      color: #ffab96; font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.14s; white-space: nowrap;
+    }
+    .tm-cam:hover, .tm-cam.active { background: #f05232; border-color: #f05232; color: #ffffff; }
   </style>
 </head>
 <body>
@@ -453,6 +504,19 @@
     </div>
   </section>
 
+  <!-- ONBOARD LIVE CAMERA RETICLE HUD -->
+  <div class="cam-hud" id="camHud" aria-hidden="true">
+    <div class="cam-top-tag"><span class="sh-pulse"></span><span>NISAR ONBOARD NADIR VIEW · 747 KM</span><span id="camUtc" style="color:#8b95a5;">UTC</span></div>
+    <div class="cam-reticle">
+      <div class="cam-corner cam-tl"></div>
+      <div class="cam-corner cam-tr"></div>
+      <div class="cam-corner cam-bl"></div>
+      <div class="cam-corner cam-br"></div>
+      <div class="cam-cross"></div>
+      <div class="cam-swath-lbl">240 KM L+S RADAR SWATH · LIVE GROUND TRACK</div>
+    </div>
+  </div>
+
   <!-- LIVE SPACECRAFT TELEMETRY BAR (HOME VIEW) -->
   <div class="telem-bar" id="telemBar">
     <div class="tm-grp"><span class="tm-k">Sub-Satellite</span><span class="tm-v" id="tmCoord">28.4° N, 84.1° E</span></div>
@@ -465,6 +529,7 @@
     <span class="tm-sep"></span>
     <div class="tm-grp"><span class="tm-k">Pass</span><span class="tm-v" id="tmPass">ASC · 98.4°</span></div>
     <button class="tm-track" id="btnTrackNisar" title="Center globe on live NISAR spacecraft">Track NISAR</button>
+    <button class="tm-cam" id="btnLiveCam" title="Ride onboard NISAR at 747 km looking down at Earth">Live Camera</button>
   </div>
 
   <button class="reopen-pill frosted" id="btnReopen"><span class="brand-dot"></span><span id="reopenTitle">OpenNISAR</span></button>
@@ -591,6 +656,7 @@
     let is3D = true;
     let isHomeOrbit = false;
     let followNisar = false;
+    let liveCameraMode = false;
     let orbitSpinRaf = null;
     let userInteractedGlobe = false;
 
@@ -727,7 +793,15 @@
         if (cEl) cEl.textContent = `${Math.abs(cur.lat).toFixed(1)}° ${ns}, ${Math.abs(cur.lon).toFixed(1)}° ${ew}`;
         const pEl = document.getElementById('tmPass');
         if (pEl) pEl.textContent = `${cur.asc ? 'ASC' : 'DESC'} · 98.4°`;
-        if (isHomeOrbit && followNisar) {
+        const utcEl = document.getElementById('camUtc');
+        if (utcEl) utcEl.textContent = new Date(n).toISOString().slice(11, 19) + ' UTC';
+        if (isHomeOrbit && liveCameraMode) {
+          const nxt = computeNisarState(n + 5000);
+          const dLon = (nxt.lon - cur.lon) * Math.cos(cur.lat * Math.PI / 180);
+          const dLat = nxt.lat - cur.lat;
+          const hdg = (Math.atan2(dLon, dLat) * 180 / Math.PI + 360) % 360;
+          map.easeTo({ center: [cur.lon, cur.lat], zoom: 6.3, pitch: 42, bearing: hdg, padding: { left: 0, right: 0, top: 0, bottom: 0 }, duration: 1000, easing: t => t });
+        } else if (isHomeOrbit && followNisar) {
           map.easeTo({ center: [cur.lon, cur.lat], duration: 950, easing: t => t });
         }
       }, 1000);
@@ -736,7 +810,10 @@
     function enterHomeOrbit(fly = true) {
       isHomeOrbit = true;
       followNisar = false;
+      liveCameraMode = false;
       userInteractedGlobe = false;
+      document.body.classList.remove('live-cam');
+      document.getElementById('btnLiveCam')?.classList.remove('active');
       document.body.classList.add('home-orbit');
       document.getElementById('btnTrackNisar')?.classList.remove('active');
       document.querySelectorAll('button.tb-lnk').forEach(b => b.classList.remove('active'));
@@ -763,6 +840,9 @@
       if (!isHomeOrbit) return;
       isHomeOrbit = false;
       followNisar = false;
+      liveCameraMode = false;
+      document.body.classList.remove('live-cam');
+      document.getElementById('btnLiveCam')?.classList.remove('active');
       document.body.classList.remove('home-orbit');
       document.getElementById('btnTrackNisar')?.classList.remove('active');
       try { map.setProjection({ type: 'mercator' }); } catch (_) {}
@@ -1062,11 +1142,34 @@
       document.getElementById('btnHeroWatch').addEventListener('click', () => { const sc = SCENES.find(s => s.id === 'south_lhonak') || SCENES[0]; setMode('Watch', false); loadScene(sc, true); });
       document.getElementById('btnHeroPulse').addEventListener('click', () => { setMode('Archive', true); });
       document.getElementById('btnTrackNisar').addEventListener('click', () => {
+        if (liveCameraMode) {
+          liveCameraMode = false;
+          document.body.classList.remove('live-cam');
+          document.getElementById('btnLiveCam').classList.remove('active');
+        }
         followNisar = !followNisar;
         document.getElementById('btnTrackNisar').classList.toggle('active', followNisar);
         if (followNisar) {
           const cur = computeNisarState(Date.now());
           map.flyTo({ center: [cur.lon, cur.lat], zoom: 2.35, pitch: 22, padding: { left: 220, right: 0, top: 20, bottom: 0 }, speed: 1.3, essential: true });
+        }
+      });
+      document.getElementById('btnLiveCam').addEventListener('click', () => {
+        liveCameraMode = !liveCameraMode;
+        document.body.classList.toggle('live-cam', liveCameraMode);
+        document.getElementById('btnLiveCam').classList.toggle('active', liveCameraMode);
+        if (liveCameraMode) {
+          followNisar = false;
+          document.getElementById('btnTrackNisar').classList.remove('active');
+          const now = Date.now();
+          const cur = computeNisarState(now);
+          const nxt = computeNisarState(now + 5000);
+          const dLon = (nxt.lon - cur.lon) * Math.cos(cur.lat * Math.PI / 180);
+          const dLat = nxt.lat - cur.lat;
+          const hdg = (Math.atan2(dLon, dLat) * 180 / Math.PI + 360) % 360;
+          map.flyTo({ center: [cur.lon, cur.lat], zoom: 6.3, pitch: 42, bearing: hdg, padding: { left: 0, right: 0, top: 0, bottom: 0 }, speed: 1.4, essential: true });
+        } else {
+          enterHomeOrbit(true);
         }
       });
       document.getElementById('btnTopPicker').addEventListener('click', openPicker);
