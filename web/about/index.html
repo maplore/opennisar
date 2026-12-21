@@ -318,6 +318,31 @@
     }
     .v-val { font-family: 'JetBrains Mono', monospace; font-size: 16px; font-weight: 600; color: var(--text); margin-bottom: 2px; }
     .v-lbl { font-size: 11.5px; color: var(--muted); }
+
+    /* SITE-WIDE POWERED BY MAPLORE PILL (BOTTOM-LEFT) */
+    .maplore-pill {
+      position: fixed; bottom: 16px; left: 20px; z-index: 45;
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 28px; padding: 0 11px 0 9px; border-radius: 999px;
+      background: rgba(9, 12, 18, 0.78);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      color: #8b95a5; text-decoration: none;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 11px; font-weight: 450; letter-spacing: -0.005em;
+      transition: background 0.16s, border-color 0.16s, transform 0.16s, color 0.16s;
+    }
+    .maplore-pill svg { color: #f05232; flex-shrink: 0; transition: transform 0.16s; }
+    .maplore-pill strong { color: #f5f7fb; font-weight: 600; font-size: 11.5px; }
+    .maplore-pill .mp-arr { color: #6c7687; font-size: 10px; margin-left: -1px; transition: color 0.16s, transform 0.16s; }
+    .maplore-pill:hover {
+      background: rgba(16, 20, 30, 0.92); border-color: rgba(255, 255, 255, 0.22);
+      color: #c5cdd9; transform: translateY(-1px);
+    }
+    .maplore-pill:hover .mp-arr { color: #ffffff; transform: translate(1px, -1px); }
+    body.cinema .maplore-pill { opacity: 0; pointer-events: none; transform: translateY(10px); }
   </style>
 </head>
 <body>
@@ -834,5 +859,6 @@ cargo check -p opennisar-edge --no-default-features &amp;&amp; cargo test --work
       } catch (err) { out.textContent = `MCP error: ${err.message}`; }
     });
   </script>
+  <a class="maplore-pill" href="https://maplore.in" target="_blank" rel="noopener" aria-label="Powered by Maplore"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg><span>Powered by</span><strong>Maplore</strong><span class="mp-arr">↗</span></a>
 </body>
 </html>
