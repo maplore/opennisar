@@ -82,7 +82,7 @@ def main():
             continue
         jpg_name = f"{sid}_20m.jpg"
         jpg_path = OUT_PLATES / jpg_name
-        if not jpg_path.exists() or f32_p.stat().st_mtime > jpg_path.stat().st_mtime:
+        if not jpg_path.exists():
             img = render_silver_halide(arr.reshape((rows, cols)))
             img.save(jpg_path, quality=93, optimize=True)
 
@@ -93,6 +93,7 @@ def main():
 
         c_out = dict(c)
         c_out["plate_url"] = f"/assets/plates/{jpg_name}"
+        c_out["overlay_url"] = (sc or {}).get("image", f"/assets/layers/{sid}.png")
         c_out["acquired"] = str(meta.get("acquired_utc", "2026-12"))[:10]
         c_out["crid"] = meta.get("crid", "P05036")
         c_out["dims"] = f"{cols}×{rows} @ 20 m"
@@ -130,8 +131,13 @@ def main():
             out.append(f"""
       <article class="{card_cls}" data-product="{c['product']}">
         <div class="plate-wrap" onclick="openLightboxById('{c['site_id']}')">
-          <img src="{c['plate_url']}" alt="{c['name']} 20 m NISAR L-band radar plate" loading="lazy" />
-          <div class="plate-badge {prod_cls}">{c['product'].upper()} · 20 M L-BAND · {c['crid']}</div>
+          <img class="plate-base" src="{c['plate_url']}" alt="{c['name']} 20 m NISAR L-band radar plate" loading="lazy" />
+          <img class="plate-motion" src="{c['overlay_url']}" alt="{c['name']} motion overlay" loading="lazy" />
+          <div class="plate-badge {prod_cls}">{c['product'].upper()} · 20 M L-BAND</div>
+          <div class="plate-toggle" onclick="event.stopPropagation(); toggleMotion(this)">
+            <span class="pt-opt active" data-v="silver">20m Silver</span>
+            <span class="pt-opt" data-v="motion">+ Motion</span>
+          </div>
           <div class="plate-coords">{c['lat']:.3f}°N, {c['lon']:.3f}°E</div>
           <div class="plate-zoom">Inspect Full Plate ⤢</div>
         </div>
@@ -339,11 +345,27 @@ def main():
       position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden;
       background: #000; cursor: zoom-in;
     }}
-    .plate-wrap img {{
+    .plate-wrap img.plate-base {{
       width: 100%; height: 100%; object-fit: cover; display: block;
       transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
     }}
-    .plate-wrap:hover img {{ transform: scale(1.035); }}
+    .plate-wrap img.plate-motion {{
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      opacity: 0; pointer-events: none; transition: opacity 0.28s ease;
+    }}
+    .plate-wrap.show-motion img.plate-motion {{ opacity: 0.88; }}
+    .plate-wrap:hover img.plate-base {{ transform: scale(1.035); }}
+    .plate-toggle {{
+      position: absolute; top: 14px; right: 14px; z-index: 6;
+      display: flex; border-radius: 2px; overflow: hidden;
+      background: rgba(4,5,7,0.82); backdrop-filter: blur(8px);
+      border: 1px solid var(--border-hi); cursor: pointer;
+    }}
+    .pt-opt {{
+      font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 600;
+      padding: 4px 8px; color: var(--muted); transition: all 0.14s;
+    }}
+    .pt-opt.active {{ background: var(--accent); color: #fff; }}
     .plate-badge {{
       position: absolute; top: 14px; left: 14px;
       font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 600;
@@ -448,7 +470,7 @@ def main():
       <div class="hero-bottom">
         <div class="hero-actions">
           <a class="hbtn primary" id="hero3dBtn" href="/#{heroes[0]['site_id']}">Fly in 3D Terrain ↗</a>
-          <a class="hbtn ghost" href="/assets/layers/catalog.json" target="_blank">STAC 1.0.0 Catalog (73 Sites) ↗</a>
+          <a class="hbtn ghost" href="/assets/stac/catalog.json" target="_blank">STAC 1.0.0 Catalog (73 Sites) ↗</a>
         </div>
         <div class="hero-switcher" id="heroSwitcher"></div>
       </div>
@@ -534,6 +556,14 @@ def main():
 
     let heroTimer = setInterval(() => setHero(heroIdx + 1), 6500);
     sw.addEventListener('click', () => {{ clearInterval(heroTimer); heroTimer = setInterval(() => setHero(heroIdx + 1), 8500); }});
+
+    function toggleMotion(el) {{
+      const wrap = el.closest('.plate-wrap');
+      const showing = wrap.classList.toggle('show-motion');
+      el.querySelectorAll('.pt-opt').forEach(opt => {{
+        opt.classList.toggle('active', showing ? opt.dataset.v === 'motion' : opt.dataset.v === 'silver');
+      }});
+    }}
 
     function filterView(mode, btn) {{
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));

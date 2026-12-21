@@ -39,12 +39,14 @@ END_DATE="$(date -u +%Y-%m-%d)"
   docker exec studio-nisar python3 /scratch/export_cogs_and_bulletin.py
   docker exec studio-nisar python3 /scratch/enrich_human_copy.py
   docker exec studio-nisar python3 /scratch/render_silver_cases.py
+  docker exec studio-nisar python3 /scratch/export_stac_v1.py
 
   # 4. Atomic publish into live assets directory (zero opennisar-web restart needed)
-  mkdir -p /srv/studio-nisar/assets/{layers,cogs,plates,bulletin}
+  mkdir -p /srv/studio-nisar/assets/{layers,cogs,plates,bulletin,stac/collections,stac/items}
   cp -f /srv/studio-nisar/scratch/webgl_layers/*.png /srv/studio-nisar/assets/layers/
   cp -f /srv/studio-nisar/scratch/cogs/*.tif /srv/studio-nisar/assets/cogs/
   cp -f /srv/studio-nisar/scratch/plates_jpg/*.jpg /srv/studio-nisar/assets/plates/
+  cp -rf /srv/studio-nisar/scratch/stac/* /srv/studio-nisar/assets/stac/
 
   cp -f /srv/studio-nisar/scratch/webgl_layers/catalog.json /srv/studio-nisar/assets/layers/catalog.json.tmp
   mv -f /srv/studio-nisar/assets/layers/catalog.json.tmp /srv/studio-nisar/assets/layers/catalog.json

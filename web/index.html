@@ -149,6 +149,17 @@
       background: rgba(0,0,0,0.4); border: 1px solid var(--border);
       font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #98a2b3; line-height: 1.45;
     }
+    .cadence-strip {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 11px; margin-bottom: 12px; border-radius: 3px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
+    }
+    .cadence-dots { display: flex; align-items: center; gap: 5px; }
+    .c-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.22); }
+    .c-dot.live { background: var(--accent); box-shadow: 0 0 8px var(--accent); width: 7px; height: 7px; }
+    .c-dot.live.archive { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
+    .c-dot.next { background: transparent; border: 1px dashed rgba(255,255,255,0.45); }
     .action-row {
       display: flex; gap: 7px; padding-top: 9px; border-top: 1px solid var(--border);
     }
@@ -337,11 +348,16 @@
           <div class="stat-lbl" id="statLbl2">—</div>
         </div>
       </div>
+      <div class="cadence-strip" id="cadenceStrip">
+        <div class="cadence-dots" id="cadenceDots"></div>
+        <span id="cadenceNext">Next 12-day pass: —</span>
+      </div>
       <div class="legend" id="legend"></div>
       <div class="caveat" id="caveat"></div>
       <details class="tech-details">
         <summary>Satellite &amp; technical details ▾</summary>
         <p id="techNote"></p>
+        <div style="margin-top:6px;"><a id="stacItemLink" href="/assets/stac/catalog.json" target="_blank" style="color:#7ac8ff;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:10.5px;">Open STAC 1.0.0 GeoJSON Item ↗</a></div>
       </details>
       <div class="action-row">
         <a class="mini-btn" id="btnCogDl" href="#" download>GeoTIFF ⬇</a>
@@ -387,13 +403,15 @@
           <div class="spec-desc">Drop-in browser &amp; MapLibre Studio RGBA tile decoder directly from streamed radar chunks.</div>
         </div>
       </div>
-      <div class="code-box"># Rust (crates.io ready)
+      <div class="code-box" id="wasmOut"># Rust (crates.io ready)
 cargo add opennisar-core --no-default-features
 
 # Stream 75 live sites directly from NASA ASF
-opennisar stream-scan --manifest sites_75.json --concurrency 8</div>
+opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
       <div class="action-row">
-        <button class="mini-btn primary" id="btnCoreToWatch">Return to 3D Radar →</button>
+        <button class="mini-btn" id="btnTestWasm">Verify 48 KB WASM Live</button>
+        <a class="mini-btn" href="/assets/stac/catalog.json" target="_blank">STAC 1.0.0 ↗</a>
+        <button class="mini-btn primary" id="btnCoreToWatch">3D Radar →</button>
       </div>
     </div>
 
@@ -581,6 +599,23 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8</div>
 
       document.getElementById('caveat').textContent = scene.plain_summary || scene.caveat;
       document.getElementById('techNote').textContent = scene.tech_note || scene.metric;
+      const stacLnk = document.getElementById('stacItemLink');
+      if (stacLnk) stacLnk.href = `/assets/stac/items/${scene.id}.json`;
+
+      // Compute next 12-day orbital pass date from scene.span_stat
+      const dotsEl = document.getElementById('cadenceDots');
+      const nextEl = document.getElementById('cadenceNext');
+      if (dotsEl && nextEl) {
+        dotsEl.innerHTML = `<span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot live ${isArch?'archive':''}"></span><span class="c-dot next"></span>`;
+        const parsed = Date.parse(scene.span_stat || '');
+        if (!isNaN(parsed)) {
+          const nextD = new Date(parsed + 12 * 86400 * 1000);
+          const nextStr = nextD.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+          nextEl.textContent = `Auto-updates: ${nextStr}`;
+        } else {
+          nextEl.textContent = 'Auto-updates every 12 days';
+        }
+      }
       document.getElementById('coordsText').textContent = `${scene.lat.toFixed(3)}°N, ${scene.lon.toFixed(3)}°E`;
 
       document.getElementById('legend').innerHTML = (scene.legend || []).map(([col, lbl]) =>
@@ -850,6 +885,22 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8</div>
       });
       document.getElementById('brandHome').addEventListener('click', () => setMode('Watch'));
       document.getElementById('btnCoreToWatch').addEventListener('click', () => setMode('Watch'));
+      document.getElementById('btnTestWasm').addEventListener('click', async () => {
+        const out = document.getElementById('wasmOut');
+        out.textContent = 'Fetching /assets/wasm/opennisar_wasm.wasm ...';
+        try {
+          const t0 = performance.now();
+          const res = await fetch('/assets/wasm/opennisar_wasm.wasm');
+          const buf = await res.arrayBuffer();
+          const t1 = performance.now();
+          const mod = await WebAssembly.compile(buf);
+          const t2 = performance.now();
+          const exports = WebAssembly.Module.exports(mod).map(e => e.name).filter(n => !n.startsWith('__'));
+          out.textContent = `WASM VERIFIED IN BROWSER\nSize:    ${(buf.byteLength/1024).toFixed(1)} KB (${buf.byteLength.toLocaleString()} bytes)\nFetch:   ${(t1-t0).toFixed(1)} ms\nCompile: ${(t2-t1).toFixed(1)} ms\nExports: ${exports.slice(0, 8).join(', ')}`;
+        } catch (err) {
+          out.textContent = `WASM check error: ${err.message}`;
+        }
+      });
       document.getElementById('btnPulseToWatch').addEventListener('click', () => setMode('Watch'));
       document.getElementById('btnOpenVerify').addEventListener('click', () => { setMode('Verify'); loadNextVerifyTask(); });
       document.getElementById('btnVerifyBack').addEventListener('click', () => setMode('Watch'));
