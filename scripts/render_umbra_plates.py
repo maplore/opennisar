@@ -242,35 +242,51 @@ def main():
     /* PIXEL-LOCKED 52PX TOP BAR (ZERO JUMP ACROSS ALL PAGES) */
     .topbar {{
       position: fixed; top: 0; left: 0; width: 100vw; z-index: 50;
-      height: 52px; padding: 0 36px 0 24px;
+      height: 52px; padding: 0 24px;
       display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      background: rgba(8,10,15,0.86); backdrop-filter: blur(22px) saturate(140%);
-      border-bottom: 1px solid var(--border);
+      background: rgba(7, 9, 13, 0.82); backdrop-filter: blur(20px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }}
     .brand {{
-      display: inline-flex; align-items: center; gap: 8px; width: fit-content;
-      font-size: 13.5px; font-weight: 700; letter-spacing: 0.02em;
-      color: var(--text); text-decoration: none;
+      display: inline-flex; align-items: center; gap: 9px; width: fit-content;
+      font-size: 13.5px; font-weight: 600; letter-spacing: -0.015em;
+      color: #f4f6fa; text-decoration: none;
     }}
-    .dot {{ width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }}
-    .top-nav {{ display: flex; align-items: center; gap: 26px; }}
+    .brand svg {{ color: #d6dce6; }}
+    .top-nav {{ display: flex; align-items: center; gap: 4px; }}
     .top-nav a {{
-      font-size: 13px; font-weight: 500; color: var(--muted);
-      text-decoration: none; padding: 15px 0; border-bottom: 2px solid transparent;
-      transition: color 0.14s, border-color 0.14s;
+      font-size: 13px; font-weight: 500; letter-spacing: -0.005em; color: #8b95a5;
+      text-decoration: none; padding: 6px 12px; border-radius: 6px;
+      transition: color 0.14s, background 0.14s, box-shadow 0.14s;
     }}
-    .top-nav a:hover {{ color: var(--text); }}
-    .top-nav a.active {{ color: #ffffff; border-bottom-color: var(--accent); }}
-    .top-right {{ display: flex; justify-content: flex-end; }}
+    .top-nav a:hover {{ color: #eef2f8; background: rgba(255, 255, 255, 0.05); }}
+    .top-nav a.active {{
+      color: #ffffff; background: rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+    }}
+    .top-right {{ display: flex; justify-content: flex-end; align-items: center; gap: 8px; }}
+    .top-icon {{
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 7px;
+      color: #8b95a5; text-decoration: none; border: 1px solid transparent;
+      transition: color 0.14s, background 0.14s, border-color 0.14s;
+    }}
+    .top-icon:hover {{ color: #ffffff; background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.08); }}
     .top-pill {{
-      display: inline-flex; align-items: center; height: 30px; padding: 0 13px;
-      border-radius: 999px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.06); color: var(--text);
-      font-size: 12px; font-weight: 500; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 30px; padding: 0 10px 0 11px; border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.10); background: rgba(255, 255, 255, 0.04);
+      color: #c5cdd9; font-size: 12px; font-weight: 500; text-decoration: none;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
     }}
-    .top-pill:hover {{ background: rgba(255,255,255,0.13); }}
+    .top-pill:hover {{ background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.18); color: #ffffff; }}
+    .top-kbd {{
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #7e8899;
+      padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }}
 
-    /* FULL-BLEED UMBRA-STYLE HERO PLATE */
     .hero {{
       position: relative; width: 100%; height: calc(100vh - 52px); min-height: 580px;
       margin-top: 52px; overflow: hidden; background: #000; cursor: zoom-in;
