@@ -3,26 +3,25 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>OpenNISAR — 3D Orbital Radar Observatory</title>
+  <title>OpenNISAR — Orbital Radar Observatory</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <style>
     :root {
-      --bg: #080a0f;
-      --glass: rgba(11, 14, 21, 0.84);
-      --glass-strong: rgba(11, 14, 21, 0.93);
-      --border: rgba(255, 255, 255, 0.11);
-      --border-hi: rgba(255, 255, 255, 0.22);
-      --text: #f3f5f8;
-      --muted: #98a2b3;
-      --dim: #667085;
-      --accent: #f25430;
-      --accent-soft: rgba(242, 84, 48, 0.16);
-      --cyan: #2fa2f5;
-      --cyan-soft: rgba(47, 162, 245, 0.16);
+      --bg: #07090d;
+      --glass: rgba(14, 17, 24, 0.78);
+      --glass-hi: rgba(18, 22, 31, 0.90);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.18);
+      --text: #f5f7fb;
+      --secondary: #c5cdd9;
+      --muted: #8b95a5;
+      --accent: #f05232;
+      --cyan: #38a8f8;
+      --green: #10b981;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -33,442 +32,477 @@
     }
     #map { position: fixed; inset: 0; width: 100vw; height: 100vh; }
 
-    .glass {
+    .frosted {
       background: var(--glass);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      backdrop-filter: blur(24px) saturate(140%);
+      -webkit-backdrop-filter: blur(24px) saturate(140%);
       border: 1px solid var(--border);
-      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.48);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
-    /* CINEMA / ZERO-UI MODE */
-    body.cinema .hud-left, body.cinema .hud-right, body.cinema .dock {
-      opacity: 0 !important; pointer-events: none !important; transform: translateY(8px);
+    /* SINGLE UNIFIED LEFT RAIL */
+    .rail {
+      position: fixed; top: 18px; left: 18px; z-index: 20;
+      width: 368px; max-height: calc(100vh - 36px);
+      border-radius: 16px; display: flex; flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
     }
-    .hud-left, .hud-right, .dock { transition: opacity 0.35s ease, transform 0.35s ease; }
-    .cinema-exit {
-      position: fixed; bottom: 20px; right: 20px; z-index: 40;
-      display: none; padding: 7px 13px; border-radius: 2px;
-      font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
-      background: rgba(8,10,15,0.72); border: 1px solid var(--border-hi);
-      color: var(--text); cursor: pointer; backdrop-filter: blur(10px);
+    body.cinema .rail, body.rail-collapsed .rail {
+      transform: translateX(-396px); opacity: 0; pointer-events: none;
     }
-    body.cinema .cinema-exit { display: block; }
 
-    /* TOP-LEFT HUD */
-    .hud-left {
-      position: fixed; top: 16px; left: 16px; z-index: 20;
-      width: 416px; max-height: calc(100vh - 156px); overflow-y: auto;
-      border-radius: 5px; padding: 18px 20px 16px;
+    /* Re-open pill when rail is collapsed */
+    .reopen-pill {
+      position: fixed; top: 18px; left: 18px; z-index: 25;
+      display: none; align-items: center; gap: 8px;
+      padding: 9px 14px; border-radius: 999px; cursor: pointer;
+      color: var(--text); font-size: 13px; font-weight: 600;
     }
-    .hud-left::-webkit-scrollbar { width: 4px; }
-    .hud-left::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 2px; }
+    body.rail-collapsed:not(.cinema) .reopen-pill { display: flex; }
 
-    .brand-row {
+    .rail-head {
       display: flex; align-items: center; justify-content: space-between;
-      padding-bottom: 11px; margin-bottom: 12px;
-      border-bottom: 1px solid var(--border);
+      padding: 14px 16px 12px; border-bottom: 1px solid var(--border);
     }
     .brand {
       display: flex; align-items: center; gap: 8px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 12px; font-weight: 600; letter-spacing: 0.12em;
-      cursor: pointer;
+      font-size: 13px; font-weight: 700; letter-spacing: 0.04em;
+      cursor: pointer; user-select: none;
     }
     .brand-dot {
-      width: 7px; height: 7px; border-radius: 50%;
+      width: 8px; height: 8px; border-radius: 50%;
       background: var(--accent); box-shadow: 0 0 10px var(--accent);
     }
-    .nav-tabs {
-      display: flex; gap: 4px;
-      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+    .icon-btn {
+      width: 30px; height: 30px; border-radius: 8px; border: none;
+      background: transparent; color: var(--muted); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background 0.15s, color 0.15s;
     }
-    .nav-tab {
-      background: transparent; border: 1px solid transparent;
-      color: var(--muted); padding: 4px 7px; border-radius: 2px;
-      cursor: pointer; font-family: inherit; font-size: 10px;
-      letter-spacing: 0.04em; transition: all 0.15s;
-    }
-    .nav-tab:hover { color: var(--text); border-color: var(--border); }
-    .nav-tab.active {
-      color: var(--text); background: rgba(255,255,255,0.08);
-      border-color: var(--border-hi); font-weight: 600;
-    }
-    .nav-tab.active[data-mode="Watch"] { border-color: rgba(242, 84, 48, 0.55); color: #ff8e75; }
-    .nav-tab.active[data-mode="Archive"] { border-color: rgba(47, 162, 245, 0.55); color: #7ac8ff; }
+    .icon-btn:hover { background: rgba(255,255,255,0.08); color: var(--text); }
 
-    .eyebrow {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
-      text-transform: uppercase; color: var(--accent); margin-bottom: 5px;
+    /* Segmented mode switcher inside rail */
+    .mode-seg {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+      padding: 3px; margin: 12px 16px 0;
+      background: rgba(255,255,255,0.05); border-radius: 10px;
     }
-    .eyebrow.archive { color: var(--cyan); }
+    .mode-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 12px; font-weight: 500;
+      padding: 6px 4px; border-radius: 7px; cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .mode-btn:hover { color: var(--text); }
+    .mode-btn.active {
+      background: rgba(255,255,255,0.12); color: var(--text); font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+
+    .rail-body {
+      padding: 16px 18px 18px; overflow-y: auto; flex: 1;
+      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.14) transparent;
+    }
+    .rail-body::-webkit-scrollbar { width: 4px; }
+    .rail-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 4px; }
+
+    /* Corridor selector button (replaces ugly bottom dock!) */
+    .corridor-trigger {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px; margin-bottom: 16px; border-radius: 10px;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; text-align: left;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .corridor-trigger:hover { background: rgba(255,255,255,0.09); border-color: var(--border-hi); }
+    .ct-left { min-width: 0; }
+    .ct-kicker {
+      font-size: 11px; font-weight: 600; color: var(--accent); margin-bottom: 2px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .ct-kicker.archive { color: var(--cyan); }
+    .ct-title {
+      font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ct-count {
+      font-size: 11px; color: var(--muted); flex-shrink: 0;
+      display: flex; align-items: center; gap: 4px; padding-left: 8px;
+    }
+
+    /* Expandable vertical corridor browser (inside rail, zero horizontal scrollbar) */
+    .browser-wrap {
+      margin: -6px 0 14px; padding: 10px; border-radius: 12px;
+      background: rgba(0,0,0,0.34); border: 1px solid var(--border);
+    }
+    .search-box {
+      width: 100%; padding: 8px 11px; border-radius: 8px;
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+      color: var(--text); font-family: inherit; font-size: 13px; outline: none;
+      margin-bottom: 8px;
+    }
+    .search-box:focus { border-color: var(--border-hi); }
+    .cat-pills {
+      display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px;
+    }
+    .cat-pill {
+      border: 1px solid var(--border); background: transparent;
+      color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 500;
+      padding: 4px 9px; border-radius: 999px; cursor: pointer; transition: all 0.14s;
+    }
+    .cat-pill:hover { color: var(--text); border-color: var(--border-hi); }
+    .cat-pill.active { background: var(--text); color: #090b10; border-color: var(--text); font-weight: 600; }
+
+    .site-list {
+      max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px;
+      scrollbar-width: thin;
+    }
+    .site-row {
+      width: 100%; border: none; background: transparent; color: var(--secondary);
+      padding: 8px 9px; border-radius: 8px; cursor: pointer; text-align: left;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      transition: background 0.12s;
+    }
+    .site-row:hover { background: rgba(255,255,255,0.07); color: var(--text); }
+    .site-row.active { background: rgba(240, 82, 50, 0.16); color: var(--text); }
+    .site-row.active.is-archive { background: rgba(56, 168, 248, 0.16); }
+    .sr-name { font-size: 13px; font-weight: 500; }
+    .sr-reg { font-size: 11px; color: var(--muted); margin-top: 1px; }
+    .sr-stat { font-size: 12px; font-weight: 600; color: var(--text); flex-shrink: 0; }
+
+    /* Scene details — clean, big, human-first */
     .question {
-      font-size: 22px; font-weight: 700; line-height: 1.22;
-      letter-spacing: -0.025em; margin-bottom: 6px;
+      font-size: 21px; font-weight: 700; line-height: 1.24;
+      letter-spacing: -0.025em; margin-bottom: 14px;
     }
-    .subtitle {
-      font-size: 13.5px; color: #c7d0dd; line-height: 1.45; margin-bottom: 14px;
-    }
-    .stat-grid {
+    .stats-row {
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
     }
-    .stat-tile {
-      background: rgba(255,255,255,0.055); border: 1px solid var(--border);
-      border-left: 3px solid var(--accent); border-radius: 3px; padding: 11px 13px;
+    .stat-card {
+      padding: 12px 13px; border-radius: 12px;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
     }
-    .stat-tile.archive { border-left-color: var(--cyan); }
     .stat-val {
-      font-size: 23px; font-weight: 700; letter-spacing: -0.025em;
-      color: var(--text); line-height: 1.1; margin-bottom: 4px;
+      font-size: 21px; font-weight: 700; letter-spacing: -0.025em;
+      line-height: 1.12; margin-bottom: 4px;
     }
-    .stat-lbl {
-      font-size: 12px; color: var(--muted); font-weight: 500;
-    }
+    .stat-lbl { font-size: 12px; color: var(--muted); line-height: 1.3; }
+
     .legend {
       display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px;
     }
     .legend-item {
       display: flex; align-items: center; gap: 7px;
-      font-size: 13px; font-weight: 500; color: #e4e9f2;
+      font-size: 13px; font-weight: 500; color: var(--secondary);
     }
-    .swatch { width: 11px; height: 11px; border-radius: 2px; flex-shrink: 0; }
-    .caveat {
-      font-size: 13.5px; color: #b6c0cf; line-height: 1.5; margin-bottom: 10px;
-    }
-    .tech-details {
-      margin-bottom: 12px; font-size: 11px; color: var(--dim);
-    }
-    .tech-details summary {
-      cursor: pointer; font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
-      color: var(--muted); list-style: none; user-select: none;
-    }
-    .tech-details summary:hover { color: var(--text); }
-    .tech-details p {
-      margin-top: 6px; padding: 7px 9px; border-radius: 2px;
-      background: rgba(0,0,0,0.4); border: 1px solid var(--border);
-      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #98a2b3; line-height: 1.45;
-    }
-    .cadence-strip {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 11px; margin-bottom: 12px; border-radius: 3px;
-      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
-      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
-    }
-    .cadence-dots { display: flex; align-items: center; gap: 5px; }
-    .c-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.22); }
-    .c-dot.live { background: var(--accent); box-shadow: 0 0 8px var(--accent); width: 7px; height: 7px; }
-    .c-dot.live.archive { background: var(--cyan); box-shadow: 0 0 8px var(--cyan); }
-    .c-dot.next { background: transparent; border: 1px dashed rgba(255,255,255,0.45); }
-    .action-row {
-      display: flex; gap: 7px; padding-top: 9px; border-top: 1px solid var(--border);
-    }
-    .mini-btn {
-      flex: 1; background: rgba(255,255,255,0.05); border: 1px solid var(--border);
-      color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 10px;
-      padding: 6px 8px; border-radius: 2px; cursor: pointer; text-align: center;
-      text-decoration: none; transition: all 0.15s;
-    }
-    .mini-btn:hover { background: rgba(255,255,255,0.11); border-color: var(--border-hi); }
-    .mini-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-    .mini-btn.primary:hover { filter: brightness(1.08); }
+    .dot-swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
-    /* CORE & PULSE DRAWER STYLES */
-    .spec-list { display: flex; flex-direction: column; gap: 8px; margin: 10px 0 12px; }
-    .spec-row {
-      padding: 8px 10px; border-radius: 2px;
-      background: rgba(255,255,255,0.035); border: 1px solid var(--border);
+    .summary {
+      font-size: 13.5px; color: #b5bfce; line-height: 1.55; margin-bottom: 14px;
     }
-    .spec-head {
-      display: flex; justify-content: space-between; align-items: center;
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600;
-      margin-bottom: 3px;
+
+    .actions {
+      display: flex; gap: 8px; margin-bottom: 14px;
     }
-    .spec-badge {
-      font-size: 9px; padding: 2px 5px; border-radius: 2px;
-      background: rgba(255,255,255,0.08); color: #ffd7cc;
+    .act-btn {
+      flex: 1; padding: 9px 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.06);
+      color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 500;
+      text-align: center; text-decoration: none; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .spec-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
-    .code-box {
-      font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
-      background: rgba(0,0,0,0.55); border: 1px solid var(--border);
-      border-radius: 2px; padding: 9px 10px; color: #d0ecff;
-      white-space: pre-wrap; word-break: break-all; line-height: 1.5;
-      margin-bottom: 10px; max-height: 185px; overflow-y: auto;
+    .act-btn:hover { background: rgba(255,255,255,0.12); border-color: var(--border-hi); }
+    .act-btn.primary {
+      background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
     }
+    .act-btn.primary:hover { filter: brightness(1.08); }
+
+    .meta-footer {
+      padding-top: 12px; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--muted);
+    }
+    .meta-footer a { color: var(--cyan); text-decoration: none; font-weight: 500; }
+    .meta-footer a:hover { text-decoration: underline; }
+
+    details.tech { margin-top: 10px; }
+    details.tech summary {
+      font-size: 12px; color: var(--muted); cursor: pointer; list-style: none; user-select: none;
+    }
+    details.tech summary:hover { color: var(--text); }
+    details.tech .tech-box {
+      margin-top: 8px; padding: 10px 11px; border-radius: 9px;
+      background: rgba(0,0,0,0.35); border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted);
+      line-height: 1.5;
+    }
+    details.tech .tech-box a { display: inline-block; margin-top: 6px; color: var(--cyan); text-decoration: none; }
+
+    /* CORE / PULSE / VERIFY clean cards inside same rail */
+    .spec-stack { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 14px; }
+    .spec-item {
+      padding: 11px 12px; border-radius: 10px;
+      background: rgba(255,255,255,0.045); border: 1px solid var(--border);
+    }
+    .spec-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+    .spec-tag { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--cyan); }
+    .spec-p { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+    .code-pre {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.5;
+      background: rgba(0,0,0,0.42); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; color: #cfe8ff; white-space: pre-wrap; word-break: break-word;
+      max-height: 185px; overflow-y: auto; margin-bottom: 12px;
+    }
+
+    /* SINGLE FLOATING BOTTOM-CENTER PILL BAR (Felt / Apple Maps / Figma style!) */
+    .pill-bar {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 20;
+      display: flex; align-items: center; gap: 6px;
+      padding: 5px 7px; border-radius: 999px;
+      transition: transform 0.3s ease, opacity 0.28s ease;
+    }
+    body.cinema .pill-bar {
+      transform: translate(-50%, 64px); opacity: 0; pointer-events: none;
+    }
+    .layer-seg {
+      display: flex; align-items: center; gap: 2px;
+      background: rgba(255,255,255,0.05); padding: 3px; border-radius: 999px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 12.5px; font-weight: 500;
+      padding: 6px 13px; border-radius: 999px; cursor: pointer;
+      transition: all 0.16s ease; white-space: nowrap;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active { background: var(--text); color: #090b10; font-weight: 600; }
+    .seg-btn:disabled { opacity: 0.32; cursor: not-allowed; }
+
+    .divider { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
+
+    .tool-btn {
+      height: 32px; padding: 0 10px; border-radius: 999px; border: none;
+      background: transparent; color: var(--secondary); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 5px;
+      font-family: inherit; font-size: 12px; font-weight: 500;
+      transition: background 0.15s, color 0.15s; white-space: nowrap;
+    }
+    .tool-btn:hover { background: rgba(255,255,255,0.09); color: var(--text); }
+    .tool-btn.active { background: rgba(240, 82, 50, 0.22); color: #ff9c87; }
+
+    /* Opacity popover anchored above pill bar */
+    .op-pop {
+      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); z-index: 25;
+      display: none; align-items: center; gap: 10px;
+      padding: 9px 14px; border-radius: 999px; font-size: 12px; color: var(--secondary);
+    }
+    .op-pop.open { display: flex; }
+    .op-pop input[type="range"] { width: 130px; accent-color: var(--accent); cursor: pointer; }
+
+    .cinema-exit {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 30;
+      display: none; padding: 8px 16px; border-radius: 999px;
+      color: var(--text); font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }
+    body.cinema .cinema-exit { display: block; }
+
     .hidden { display: none !important; }
 
-    /* TOP-RIGHT CONTROLS */
-    .hud-right {
-      position: fixed; top: 16px; right: 16px; z-index: 20;
-      width: 232px; border-radius: 4px; padding: 13px 14px;
-    }
-    .ctrl-label {
-      display: flex; justify-content: space-between; align-items: center;
-      font-family: 'JetBrains Mono', monospace; font-size: 10px;
-      letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
-      margin-bottom: 7px;
-    }
-    input[type="range"] {
-      width: 100%; accent-color: var(--accent); cursor: pointer; margin-bottom: 11px;
-    }
-    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-    .btn {
-      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
-      color: var(--muted); font-family: 'JetBrains Mono', monospace;
-      font-size: 10px; letter-spacing: 0.05em; text-transform: uppercase;
-      padding: 7px 6px; border-radius: 2px; cursor: pointer; transition: all 0.15s;
-    }
-    .btn:hover { color: var(--text); border-color: var(--border-hi); }
-    .btn.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-    .coords-bar {
-      margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--border);
-      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--dim);
-      display: flex; justify-content: space-between;
-    }
-
-    /* BOTTOM FLIGHT DOCK */
-    .dock {
-      position: fixed; bottom: 14px; left: 16px; right: 16px; z-index: 20;
-      border-radius: 4px; overflow: hidden;
-    }
-    .dock-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 7px 12px; border-bottom: 1px solid var(--border);
-      background: rgba(6, 8, 13, 0.72);
-    }
-    .filter-row {
-      display: flex; align-items: center; gap: 5px; overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .filter-row::-webkit-scrollbar { display: none; }
-    .pill {
-      background: transparent; border: 1px solid var(--border);
-      color: var(--muted); font-family: 'JetBrains Mono', monospace;
-      font-size: 10px; padding: 3px 8px; border-radius: 2px;
-      cursor: pointer; white-space: nowrap; transition: all 0.14s;
-    }
-    .pill:hover { color: var(--text); border-color: var(--border-hi); }
-    .pill.active { background: rgba(255,255,255,0.12); color: var(--text); border-color: var(--border-hi); font-weight: 600; }
-    .dock-right {
-      display: flex; align-items: center; gap: 8px; flex-shrink: 0;
-    }
-    .search-in {
-      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
-      color: var(--text); font-family: 'JetBrains Mono', monospace;
-      font-size: 10.5px; padding: 4px 8px; border-radius: 2px; width: 168px;
-      outline: none;
-    }
-    .search-in:focus { border-color: var(--border-hi); }
-    .count-tag {
-      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--dim);
-      white-space: nowrap;
-    }
-
-    .strip {
-      display: flex; gap: 0; overflow-x: auto;
-      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.18) transparent;
-    }
-    .strip::-webkit-scrollbar { height: 4px; }
-    .strip::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.18); }
-    .scene-tab {
-      flex: 0 0 186px; text-align: left;
-      background: transparent; border: none; border-right: 1px solid var(--border);
-      border-top: 2px solid transparent;
-      padding: 9px 11px; color: var(--muted); cursor: pointer; transition: all 0.14s;
-    }
-    .scene-tab:hover { background: rgba(255,255,255,0.05); color: var(--text); }
-    .scene-tab.active {
-      background: rgba(242, 84, 48, 0.13);
-      border-top-color: var(--accent); color: var(--text);
-    }
-    .scene-tab.active.is-archive {
-      background: rgba(47, 162, 245, 0.13);
-      border-top-color: var(--cyan);
-    }
-    .tab-prod {
-      font-family: 'JetBrains Mono', monospace; font-size: 9px;
-      letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
-      margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .tab-prod.is-archive { color: var(--cyan); }
-    .tab-title {
-      font-size: 11.5px; font-weight: 600;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .tab-sub {
-      font-size: 10px; color: var(--dim); margin-top: 1px;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-
-    /* MapLibre popup styling */
+    /* Subtle MapLibre polish */
     .maplibregl-popup-content {
-      background: var(--glass-strong) !important;
-      color: var(--text) !important;
-      border: 1px solid var(--border-hi) !important;
-      border-radius: 3px !important;
-      padding: 7px 10px !important;
-      font-family: 'Inter', sans-serif !important;
-      font-size: 11px !important;
-      box-shadow: 0 10px 28px rgba(0,0,0,0.55) !important;
+      background: var(--glass-hi) !important; color: var(--text) !important;
+      border: 1px solid var(--border-hi) !important; border-radius: 10px !important;
+      padding: 8px 12px !important; font-family: 'Inter', sans-serif !important;
+      font-size: 12.5px !important; box-shadow: 0 12px 32px rgba(0,0,0,0.5) !important;
     }
     .maplibregl-popup-tip { display: none !important; }
-    .maplibregl-ctrl-bottom-right { bottom: 118px !important; right: 16px !important; }
+    .maplibregl-ctrl-attrib {
+      background: rgba(10,12,18,0.55) !important; color: rgba(255,255,255,0.6) !important;
+      border-radius: 8px 0 0 0 !important; font-size: 10px !important;
+    }
+    .maplibregl-ctrl-attrib a { color: rgba(255,255,255,0.72) !important; }
   </style>
 </head>
 <body>
   <div id="map"></div>
 
-  <!-- TOP-LEFT HUD -->
-  <aside class="hud-left glass">
-    <div class="brand-row">
-      <div class="brand" id="brandHome" title="OpenNISAR Observatory">
-        <span class="brand-dot"></span>OPENNISAR
-      </div>
-      <div class="nav-tabs" id="navTabs">
-        <button class="nav-tab" data-mode="Core">Core</button>
-        <button class="nav-tab" data-mode="Archive">Archive</button>
-        <button class="nav-tab active" data-mode="Watch">Watch</button>
-        <button class="nav-tab" data-mode="Pulse">Pulse</button>
+  <!-- REOPEN PILL WHEN RAIL IS COLLAPSED -->
+  <button class="reopen-pill frosted" id="btnReopen">
+    <span class="brand-dot"></span>
+    <span id="reopenTitle">OpenNISAR</span>
+  </button>
+
+  <!-- SINGLE UNIFIED LEFT RAIL -->
+  <aside class="rail frosted" id="rail">
+    <div class="rail-head">
+      <div class="brand" id="brandHome"><span class="brand-dot"></span>OpenNISAR</div>
+      <div style="display:flex;align-items:center;gap:2px;">
+        <a class="icon-btn" href="/assets/bulletin/cycle-2026-c01.html" title="Open Visual Case Gallery">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        </a>
+        <button class="icon-btn" id="btnCollapse" title="Hide panel">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
       </div>
     </div>
 
-    <!-- SCENE PANEL (Watch & Archive) -->
-    <div id="scenePanel">
-      <div class="eyebrow" id="eyebrow">LOADING...</div>
-      <h1 class="question" id="question">Loading live NASA NISAR layers...</h1>
-      <div class="subtitle" id="subtitle"></div>
-      <div class="stat-grid">
-        <div class="stat-tile" id="statTile1">
-          <div class="stat-val" id="statVal1">—</div>
-          <div class="stat-lbl" id="statLbl1">—</div>
-        </div>
-        <div class="stat-tile" id="statTile2">
-          <div class="stat-val" id="statVal2">—</div>
-          <div class="stat-lbl" id="statLbl2">—</div>
-        </div>
-      </div>
-      <div class="cadence-strip" id="cadenceStrip">
-        <div class="cadence-dots" id="cadenceDots"></div>
-        <span id="cadenceNext">Next 12-day pass: —</span>
-      </div>
-      <div class="legend" id="legend"></div>
-      <div class="caveat" id="caveat"></div>
-      <details class="tech-details">
-        <summary>Satellite &amp; technical details ▾</summary>
-        <p id="techNote"></p>
-        <div style="margin-top:6px;"><a id="stacItemLink" href="/assets/stac/catalog.json" target="_blank" style="color:#7ac8ff;text-decoration:none;font-family:'JetBrains Mono',monospace;font-size:10.5px;">Open STAC 1.0.0 GeoJSON Item ↗</a></div>
-      </details>
-      <div class="action-row">
-        <a class="mini-btn" id="btnCogDl" href="#" download>GeoTIFF ⬇</a>
-        <a class="mini-btn" href="/assets/bulletin/cycle-2026-c01.html">Visual Cases ↗</a>
-        <button class="mini-btn primary" id="btnOpenVerify">Verify (558)</button>
-      </div>
+    <div class="mode-seg" id="modeSeg">
+      <button class="mode-btn active" data-mode="Watch">Watch</button>
+      <button class="mode-btn" data-mode="Archive">Archive</button>
+      <button class="mode-btn" data-mode="Core">Core</button>
+      <button class="mode-btn" data-mode="Pulse">Pulse</button>
     </div>
 
-    <!-- CITIZEN 3D VERIFY PANEL (BLIND BIRDIE READER) -->
-    <div id="verifyPanel" class="hidden">
-      <div class="eyebrow" style="color:#34d399;">CITIZEN VERIFY · 558 BLIND BIRDIES CALIBRATED</div>
-      <h1 class="question" id="verifyTitle">Loading live verification pass...</h1>
-      <div class="subtitle" id="verifySummary">Fetching next unverified corridor from PostGIS...</div>
-      <div class="metric-box" id="verifyMeta" style="color:#d1fae5;background:rgba(16,185,129,0.14);border-left-color:#10b981;"></div>
-      <div class="caveat">Inspect the 3D terrain &amp; toggle <strong>Optical Only</strong> on the right. Real motion follows ridges, moraines, or river channels; artifacts look like straight streaks or random static.</div>
-      <div class="action-row" style="margin-bottom:8px;">
-        <button class="mini-btn" id="btnVoteReal" style="background:#059669;border-color:#059669;color:#fff;font-weight:600;">✓ Real Change</button>
-        <button class="mini-btn" id="btnVoteNoise" style="background:rgba(242,84,48,0.18);border-color:rgba(242,84,48,0.5);color:#ffb4a2;">✕ Noise / Artifact</button>
-      </div>
-      <div class="action-row" style="border-top:none;padding-top:0;">
-        <button class="mini-btn" id="btnVerifySkip">Skip → Next 3D Slope</button>
-        <button class="mini-btn" id="btnVerifyBack">Exit Verify</button>
-      </div>
-      <div class="caveat" id="verifyStatus" style="margin-top:8px;margin-bottom:0;color:#98a2b3;">Session reviewed: 0 · Votes persist live to PostGIS</div>
-    </div>
+    <div class="rail-body">
+      <!-- WATCH / ARCHIVE SCENE VIEW -->
+      <div id="sceneView">
+        <button class="corridor-trigger" id="btnToggleBrowser">
+          <div class="ct-left">
+            <div class="ct-kicker" id="ctKicker">Watch · Glacial Lakes</div>
+            <div class="ct-title" id="ctTitle">Loading...</div>
+          </div>
+          <div class="ct-count"><span id="ctCount">49</span> ▾</div>
+        </button>
 
-    <!-- CORE ENGINE PANEL -->
-    <div id="corePanel" class="hidden">
-      <div class="eyebrow archive">CORE · OPEN-SOURCE ENGINE (MIT / APACHE-2.0)</div>
-      <h1 class="question">Zero-FFI Pure-Rust NISAR Engine.</h1>
-      <div class="subtitle">Streams 5 GB NASA/ISRO HDF5 granules over HTTPS Byte-Range with zero C libraries, formal Kani proofs, and a 48 KB WebAssembly tile kernel.</div>
-      <div class="spec-list">
-        <div class="spec-row">
-          <div class="spec-head"><span>opennisar-edge</span><span class="spec-badge">#![no_std] · 25.35 GB/s</span></div>
-          <div class="spec-desc">Zero-alloc SIMD byte-unshuffle & branchless IEEE-754 dB math (&lt;2 KB stack, ESP32-S3 ready).</div>
+        <!-- EXPANDABLE VERTICAL CORRIDOR BROWSER -->
+        <div class="browser-wrap hidden" id="browserWrap">
+          <input class="search-box" id="searchInput" type="text" placeholder="Search 49 Himalayan corridors..." />
+          <div class="cat-pills" id="catPills"></div>
+          <div class="site-list" id="siteList"></div>
         </div>
-        <div class="spec-row">
-          <div class="spec-head"><span>opennisar-core</span><span class="spec-badge">0 C libs · 14.6 MB RSS</span></div>
-          <div class="spec-desc"><code>forbid(unsafe_code)</code> pure-Rust HDF5 hyperslab reader, L+S band provenance, Kani formally verified.</div>
-        </div>
-        <div class="spec-row">
-          <div class="spec-head"><span>opennisar-wasm</span><span class="spec-badge">48 KB WASM</span></div>
-          <div class="spec-desc">Drop-in browser &amp; MapLibre Studio RGBA tile decoder directly from streamed radar chunks.</div>
-        </div>
-      </div>
-      <div class="code-box" id="wasmOut"># Rust (crates.io ready)
-cargo add opennisar-core --no-default-features
 
-# Stream 75 live sites directly from NASA ASF
+        <h1 class="question" id="question">Loading live satellite pass...</h1>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-val" id="statVal1">—</div>
+            <div class="stat-lbl" id="statLbl1">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" id="statVal2">—</div>
+            <div class="stat-lbl" id="statLbl2">—</div>
+          </div>
+        </div>
+
+        <div class="legend" id="legend"></div>
+        <p class="summary" id="summary"></p>
+
+        <div class="actions">
+          <button class="act-btn primary" id="btnOpenVerify">Verify Pass</button>
+          <a class="act-btn" href="/assets/bulletin/cycle-2026-c01.html">Visual Cases</a>
+          <a class="act-btn" id="btnCogDl" href="#" download>GeoTIFF</a>
+        </div>
+
+        <div class="meta-footer">
+          <span id="nextPassText">Auto-updates every 12 days</span>
+          <span id="coordsText" style="font-family:'JetBrains Mono',monospace;font-size:11px;">—</span>
+        </div>
+
+        <details class="tech">
+          <summary>Technical &amp; satellite provenance ▾</summary>
+          <div class="tech-box">
+            <div id="techNote"></div>
+            <a id="stacItemLink" href="/assets/stac/catalog.json" target="_blank">STAC 1.0.0 GeoJSON Item ↗</a>
+          </div>
+        </details>
+      </div>
+
+      <!-- CITIZEN VERIFY VIEW -->
+      <div id="verifyView" class="hidden">
+        <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:6px;">Citizen Verification · 558 Blind Birdies</div>
+        <h1 class="question" id="verifyTitle">Loading verification pass...</h1>
+        <p class="summary" id="verifySummary"></p>
+        <div class="code-pre" id="verifyMeta" style="color:#a7f3d0;"></div>
+        <div class="actions">
+          <button class="act-btn" id="btnVoteReal" style="background:var(--green);border-color:var(--green);color:#04150e;font-weight:600;">✓ Real Change</button>
+          <button class="act-btn" id="btnVoteNoise">✕ Noise / Artifact</button>
+        </div>
+        <div class="actions">
+          <button class="act-btn" id="btnVerifySkip">Skip → Next</button>
+          <button class="act-btn" id="btnVerifyBack">Done</button>
+        </div>
+        <div style="font-size:12px;color:var(--muted);" id="verifyStatus">Votes persist live to PostGIS</div>
+      </div>
+
+      <!-- CORE ENGINE VIEW -->
+      <div id="coreView" class="hidden">
+        <div style="font-size:12px;font-weight:600;color:var(--cyan);margin-bottom:6px;">Open-Source Engine · MIT / Apache-2.0</div>
+        <h1 class="question">Zero-FFI Pure-Rust NISAR Engine.</h1>
+        <p class="summary">Streams 5 GB NASA/ISRO HDF5 granules over HTTPS Byte-Range with zero C libraries, Kani formal proofs, and a 47 KB WebAssembly tile renderer.</p>
+        <div class="spec-stack">
+          <div class="spec-item">
+            <div class="spec-top"><span>opennisar-edge</span><span class="spec-tag">#![no_std] · 25.35 GB/s</span></div>
+            <div class="spec-p">Zero-alloc SIMD byte-unshuffle &amp; branchless dB math (&lt;2 KB stack).</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-top"><span>opennisar-core</span><span class="spec-tag">0 C libs · 14.6 MB RSS</span></div>
+            <div class="spec-p">Safe Rust HDF5 hyperslab reader, L+S band provenance, Kani verified.</div>
+          </div>
+          <div class="spec-item">
+            <div class="spec-top"><span>opennisar-wasm</span><span class="spec-tag">47.1 KB WASM</span></div>
+            <div class="spec-p">Browser &amp; MapLibre Studio RGBA tile decoder directly from radar chunks.</div>
+          </div>
+        </div>
+        <div class="code-pre" id="wasmOut">cargo add opennisar-core --no-default-features
 opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
-      <div class="action-row">
-        <button class="mini-btn" id="btnTestWasm">Verify 48 KB WASM Live</button>
-        <a class="mini-btn" href="/assets/stac/catalog.json" target="_blank">STAC 1.0.0 ↗</a>
-        <button class="mini-btn primary" id="btnCoreToWatch">3D Radar →</button>
+        <div class="actions">
+          <button class="act-btn primary" id="btnTestWasm">Verify 47 KB WASM</button>
+          <a class="act-btn" href="/assets/stac/catalog.json" target="_blank">STAC 1.0.0 ↗</a>
+        </div>
       </div>
-    </div>
 
-    <!-- PULSE AI / MCP PANEL -->
-    <div id="pulsePanel" class="hidden">
-      <div class="eyebrow">PULSE · AI CONNECTOR (MCP) &amp; RAPID RESPONSE</div>
-      <h1 class="question">Live Radar Evidence Inside Claude, ChatGPT &amp; Agents.</h1>
-      <div class="subtitle">Query verified PostGIS findings, 558 blind Birdie trust weights, and 12-day radar corridors via Streamable HTTP MCP.</div>
-      <div class="action-row" style="border-top:none;padding-top:0;margin-bottom:10px;">
-        <button class="mini-btn primary" id="btnRunMcp">Run Live POST /mcp</button>
-        <button class="mini-btn" id="btnPulseToWatch">3D Radar</button>
-      </div>
-      <div class="code-box" id="mcpOutput">// Click "Run Live POST /mcp" to fetch a real PostGIS evidence card from this server...</div>
-      <div class="code-box">{
+      <!-- PULSE AI / MCP VIEW -->
+      <div id="pulseView" class="hidden">
+        <div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:6px;">AI Connector (MCP) &amp; Rapid Response</div>
+        <h1 class="question">Live Radar Evidence Inside Claude &amp; ChatGPT.</h1>
+        <p class="summary">Query verified PostGIS findings, blind Birdie trust weights, and 12-day radar corridors via Streamable HTTP MCP.</p>
+        <div class="actions">
+          <button class="act-btn primary" id="btnRunMcp">Run Live POST /mcp</button>
+          <button class="act-btn" id="btnPulseBack">Back to Radar</button>
+        </div>
+        <div class="code-pre" id="mcpOutput">Click "Run Live POST /mcp" to fetch a live PostGIS evidence card...</div>
+        <div class="code-pre">{
   "mcpServers": {
-    "opennisar": {
-      "url": "http://localhost:8960/mcp"
-    }
+    "opennisar": { "url": "http://localhost:8960/mcp" }
   }
 }</div>
-    </div>
-  </aside>
-
-  <!-- TOP-RIGHT CONTROLS -->
-  <aside class="hud-right glass">
-    <div class="ctrl-label"><span>Radar Layer</span><span id="opVal">88%</span></div>
-    <input id="opacitySlider" type="range" min="0" max="100" value="88" />
-    <div class="btn-grid" style="margin-bottom:6px;">
-      <button class="btn active" id="btnLayerMotion">Motion</button>
-      <button class="btn" id="btnLayerSilver">20m Silver</button>
-    </div>
-    <div class="btn-grid">
-      <button class="btn active" id="btn3d">3D Terrain</button>
-      <button class="btn" id="btnOptical">Optical Only</button>
-      <button class="btn" id="btnOrbit">Auto-Orbit</button>
-      <button class="btn" id="btnCinema">Cinema (H)</button>
-      <button class="btn" id="btnArc">Himalayan Arc</button>
-      <button class="btn" id="btnWorld">World View</button>
-    </div>
-    <div class="coords-bar">
-      <span id="coordsText">—</span>
-      <span id="totalBadge">CC BY 4.0</span>
-    </div>
-  </aside>
-  <button class="cinema-exit" id="btnExitCinema">Exit Cinema (H)</button>
-
-  <!-- BOTTOM FLIGHT DOCK -->
-  <div class="dock glass" id="dock">
-    <div class="dock-bar">
-      <div class="filter-row" id="filterRow"></div>
-      <div class="dock-right">
-        <input class="search-in" id="searchInput" type="text" placeholder="Filter corridors..." />
-        <span class="count-tag" id="countTag">—</span>
       </div>
     </div>
-    <nav class="strip" id="strip"></nav>
+  </aside>
+
+  <!-- OPACITY POPOVER (ONLY APPEARS WHEN CLICKED) -->
+  <div class="op-pop frosted" id="opPop">
+    <span>Opacity</span>
+    <input id="opacitySlider" type="range" min="0" max="100" value="88" />
+    <span id="opVal" style="font-family:'JetBrains Mono',monospace;min-width:34px;">88%</span>
   </div>
+
+  <!-- SINGLE FLOATING BOTTOM-CENTER PILL BAR -->
+  <div class="pill-bar frosted" id="pillBar">
+    <div class="layer-seg">
+      <button class="seg-btn active" id="btnLayerMotion">Motion</button>
+      <button class="seg-btn" id="btnLayerSilver">20m Silver</button>
+      <button class="seg-btn" id="btnLayerOptical">Optical</button>
+    </div>
+    <span class="divider"></span>
+    <button class="tool-btn" id="btnOpToggle" title="Adjust radar opacity">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>
+      <span>88%</span>
+    </button>
+    <button class="tool-btn active" id="btn3d" title="Toggle 3D terrain">3D</button>
+    <button class="tool-btn" id="btnOrbit" title="Auto-orbit camera">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>
+    </button>
+    <button class="tool-btn" id="btnOverview" title="Zoom out to constellation overview">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span id="overviewLbl">Arc</span>
+    </button>
+    <button class="tool-btn" id="btnCinema" title="Hide UI (H)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+    </button>
+  </div>
+
+  <button class="cinema-exit frosted" id="btnExitCinema">Show Controls (H)</button>
 
   <script>
     let SCENES = [];
@@ -476,12 +510,12 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
     let currentMode = 'Watch';
     let currentCategory = 'All';
     let searchQuery = '';
+    let browserOpen = false;
     let is3D = true;
-    let opticalOnly = false;
-    let radarLayerKind = 'motion'; // 'motion' | 'silver'
+    let layerMode = 'motion'; // 'motion' | 'silver' | 'optical'
+    let radarOpacity = 0.88;
     let isOrbiting = false;
     let orbitRaf = null;
-    let radarOpacity = 0.88;
     let map = null;
     let hoverPopup = null;
 
@@ -493,7 +527,7 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
           tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
           tileSize: 256,
           maxzoom: 18,
-          attribution: 'Esri, Maxar · NASA–ISRO NISAR L-Band (P05036) · OpenNISAR'
+          attribution: 'Esri, Maxar · NASA–ISRO NISAR · OpenNISAR'
         },
         terrain: {
           type: 'raster-dem',
@@ -504,7 +538,7 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
         }
       },
       layers: [
-        { id: 'esri-basemap', type: 'raster', source: 'esri', paint: { 'raster-saturation': -0.06, 'raster-contrast': 0.05 } }
+        { id: 'esri-basemap', type: 'raster', source: 'esri', paint: { 'raster-saturation': -0.05, 'raster-contrast': 0.04 } }
       ],
       terrain: { source: 'terrain', exaggeration: 1.4 }
     };
@@ -516,11 +550,8 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
           type: 'Feature',
           geometry: { type: 'Point', coordinates: [s.lon, s.lat] },
           properties: {
-            id: s.id,
-            title: s.title,
-            product: s.product,
-            category: s.category,
-            metric: s.metric,
+            id: s.id, title: s.title, product: s.product, category: s.category,
+            stat: s.hero_stat || '', date: s.span_stat || '',
             active: currentScene && currentScene.id === s.id ? 1 : 0
           }
         }))
@@ -528,8 +559,7 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
     }
 
     function refreshConstellation() {
-      if (!map || !map.getSource('constellation')) return;
-      map.getSource('constellation').setData(buildConstellationGeoJSON());
+      if (map && map.getSource('constellation')) map.getSource('constellation').setData(buildConstellationGeoJSON());
     }
 
     function addConstellationLayer() {
@@ -541,8 +571,8 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
         source: 'constellation',
         paint: {
           'circle-radius': ['case', ['==', ['get', 'active'], 1], 11, 7],
-          'circle-color': ['case', ['==', ['get', 'product'], 'Watch'], '#f25430', '#2fa2f5'],
-          'circle-opacity': ['case', ['==', ['get', 'active'], 1], 0.35, 0.22]
+          'circle-color': ['case', ['==', ['get', 'product'], 'Watch'], '#f05232', '#38a8f8'],
+          'circle-opacity': ['case', ['==', ['get', 'active'], 1], 0.34, 0.2]
         }
       });
       map.addLayer({
@@ -551,7 +581,7 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
         source: 'constellation',
         paint: {
           'circle-radius': ['case', ['==', ['get', 'active'], 1], 5.5, 3.8],
-          'circle-color': ['case', ['==', ['get', 'product'], 'Watch'], '#f25430', '#2fa2f5'],
+          'circle-color': ['case', ['==', ['get', 'product'], 'Watch'], '#f05232', '#38a8f8'],
           'circle-stroke-width': ['case', ['==', ['get', 'active'], 1], 2, 1],
           'circle-stroke-color': '#ffffff'
         }
@@ -560,87 +590,70 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
       hoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12 });
       map.on('mouseenter', 'constellation-dots', (e) => {
         map.getCanvas().style.cursor = 'pointer';
-        const f = e.features[0];
-        hoverPopup.setLngLat(f.geometry.coordinates)
-          .setHTML(`<div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:${f.properties.product==='Watch'?'#f25430':'#2fa2f5'};margin-bottom:2px;">${f.properties.product.toUpperCase()} · ${f.properties.category.toUpperCase()}</div><div style="font-weight:600;">${f.properties.title}</div><div style="color:#98a2b3;font-size:10px;margin-top:2px;">${f.properties.metric}</div>`)
+        const p = e.features[0].properties;
+        hoverPopup.setLngLat(e.features[0].geometry.coordinates)
+          .setHTML(`<div style="font-weight:600;margin-bottom:2px;">${p.title}</div><div style="color:#9aa3b2;font-size:11.5px;">${p.stat} · ${p.date}</div>`)
           .addTo(map);
       });
-      map.on('mouseleave', 'constellation-dots', () => {
-        map.getCanvas().style.cursor = '';
-        hoverPopup.remove();
-      });
+      map.on('mouseleave', 'constellation-dots', () => { map.getCanvas().style.cursor = ''; hoverPopup.remove(); });
       map.on('click', 'constellation-dots', (e) => {
-        const id = e.features[0].properties.id;
-        const found = SCENES.find(s => s.id === id);
+        const found = SCENES.find(s => s.id === e.features[0].properties.id);
         if (found) {
-          if (currentMode === 'Core' || currentMode === 'Pulse') setMode(found.product);
-          else if (found.product !== currentMode) setMode(found.product);
+          if (currentMode !== found.product) setMode(found.product, false);
           loadScene(found, true);
         }
       });
     }
 
+    function updateLayerButtons() {
+      const hasSilver = Boolean(currentScene && currentScene.plate && currentScene.plate_coordinates);
+      const bM = document.getElementById('btnLayerMotion');
+      const bS = document.getElementById('btnLayerSilver');
+      const bO = document.getElementById('btnLayerOptical');
+      bS.disabled = !hasSilver;
+      if (layerMode === 'silver' && !hasSilver) layerMode = 'motion';
+      bM.classList.toggle('active', layerMode === 'motion');
+      bS.classList.toggle('active', layerMode === 'silver');
+      bO.classList.toggle('active', layerMode === 'optical');
+    }
+
     function loadScene(scene, fly = true) {
       currentScene = scene;
       const isArch = scene.product === 'Archive';
-      const eb = document.getElementById('eyebrow');
-      eb.textContent = `${scene.product.toUpperCase()} · ${scene.category.toUpperCase()}`;
-      eb.className = 'eyebrow' + (isArch ? ' archive' : '');
+      const prodCount = SCENES.filter(s => s.product === scene.product).length;
+
+      const kicker = document.getElementById('ctKicker');
+      kicker.textContent = `${scene.product} · ${scene.category}`;
+      kicker.className = 'ct-kicker' + (isArch ? ' archive' : '');
+      document.getElementById('ctTitle').textContent = `${scene.title} · ${scene.region}`;
+      document.getElementById('ctCount').textContent = `${prodCount}`;
+      document.getElementById('reopenTitle').textContent = scene.title;
+      document.getElementById('overviewLbl').textContent = isArch ? 'World' : 'Arc';
 
       document.getElementById('question').textContent = scene.question;
-      document.getElementById('subtitle').textContent = `${scene.title} · ${scene.region}`;
-
       document.getElementById('statVal1').textContent = scene.hero_stat || '—';
       document.getElementById('statLbl1').textContent = scene.hero_label || 'Observed change';
-      document.getElementById('statVal2').textContent = scene.span_stat || '12 days';
-      document.getElementById('statLbl2').textContent = scene.span_label || 'Satellite window';
-      document.getElementById('statTile1').className = 'stat-tile' + (isArch ? ' archive' : '');
-      document.getElementById('statTile2').className = 'stat-tile' + (isArch ? ' archive' : '');
-
-      document.getElementById('caveat').textContent = scene.plain_summary || scene.caveat;
-      document.getElementById('techNote').textContent = scene.tech_note || scene.metric;
-      const stacLnk = document.getElementById('stacItemLink');
-      if (stacLnk) stacLnk.href = `/assets/stac/items/${scene.id}.json`;
-
-      // Compute next 12-day orbital pass date from scene.span_stat
-      const dotsEl = document.getElementById('cadenceDots');
-      const nextEl = document.getElementById('cadenceNext');
-      if (dotsEl && nextEl) {
-        dotsEl.innerHTML = `<span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot"></span><span class="c-dot live ${isArch?'archive':''}"></span><span class="c-dot next"></span>`;
-        const parsed = Date.parse(scene.span_stat || '');
-        if (!isNaN(parsed)) {
-          const nextD = new Date(parsed + 12 * 86400 * 1000);
-          const nextStr = nextD.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-          nextEl.textContent = `Auto-updates: ${nextStr}`;
-        } else {
-          nextEl.textContent = 'Auto-updates every 12 days';
-        }
-      }
-      document.getElementById('coordsText').textContent = `${scene.lat.toFixed(3)}°N, ${scene.lon.toFixed(3)}°E`;
+      document.getElementById('statVal2').textContent = scene.span_stat || 'Dec 2026';
+      document.getElementById('statLbl2').textContent = scene.span_label || 'Latest pass';
 
       document.getElementById('legend').innerHTML = (scene.legend || []).map(([col, lbl]) =>
-        `<div class="legend-item"><span class="swatch" style="background:${col}"></span><span>${lbl}</span></div>`
+        `<div class="legend-item"><span class="dot-swatch" style="background:${col}"></span><span>${lbl}</span></div>`
       ).join('');
+      document.getElementById('summary').textContent = scene.plain_summary || scene.caveat;
+      document.getElementById('techNote').textContent = scene.tech_note || scene.metric;
+      document.getElementById('stacItemLink').href = `/assets/stac/items/${scene.id}.json`;
+      document.getElementById('coordsText').textContent = `${scene.lat.toFixed(2)}°N, ${scene.lon.toFixed(2)}°E`;
 
       const cogBtn = document.getElementById('btnCogDl');
-      if (cogBtn) {
-        cogBtn.href = scene.cog || '/assets/layers/catalog.json';
-        cogBtn.textContent = scene.cog_kb ? `GeoTIFF (${scene.cog_kb} KB) ⬇` : 'GeoTIFF ⬇';
-      }
+      cogBtn.href = scene.cog || '/assets/stac/catalog.json';
 
-      document.querySelectorAll('.scene-tab').forEach(el => {
-        el.classList.toggle('active', el.dataset.id === scene.id);
-      });
+      const parsed = Date.parse(scene.span_stat || '');
+      document.getElementById('nextPassText').textContent = !isNaN(parsed)
+        ? `Next pass: ${new Date(parsed + 12 * 86400 * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
+        : 'Auto-updates every 12 days';
 
-      const useSilver = radarLayerKind === 'silver' && scene.plate && scene.plate_coordinates;
-      const silverBtn = document.getElementById('btnLayerSilver');
-      if (silverBtn) {
-        silverBtn.disabled = !scene.plate;
-        silverBtn.style.opacity = scene.plate ? '1' : '0.35';
-        silverBtn.classList.toggle('active', Boolean(useSilver));
-      }
-      const motBtn = document.getElementById('btnLayerMotion');
-      if (motBtn) motBtn.classList.toggle('active', !useSilver);
+      updateLayerButtons();
+      const useSilver = layerMode === 'silver' && scene.plate && scene.plate_coordinates;
 
       if (map.getLayer('radar-layer')) map.removeLayer('radar-layer');
       if (map.getSource('radar-source')) map.removeSource('radar-source');
@@ -656,12 +669,13 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
         type: 'raster',
         source: 'radar-source',
         paint: {
-          'raster-opacity': opticalOnly ? 0 : radarOpacity,
+          'raster-opacity': layerMode === 'optical' ? 0 : radarOpacity,
           'raster-fade-duration': 200
         }
       }, beforeId);
 
       refreshConstellation();
+      renderSiteList();
 
       if (fly) {
         map.flyTo({
@@ -669,7 +683,7 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
           zoom: scene.zoom,
           pitch: is3D ? scene.pitch : 0,
           bearing: is3D ? scene.bearing : 0,
-          padding: { left: 260, bottom: 86, top: 20, right: 160 },
+          padding: { left: 320, bottom: 70, top: 20, right: 30 },
           speed: 1.5,
           curve: 1.25,
           essential: true
@@ -677,10 +691,21 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
       }
     }
 
-    function getFilteredScenes() {
+    function renderSiteList() {
       const targetProd = (currentMode === 'Watch' || currentMode === 'Archive') ? currentMode : 'Watch';
-      return SCENES.filter(s => {
-        if (s.product !== targetProd) return false;
+      const prodScenes = SCENES.filter(s => s.product === targetProd);
+      const cats = ['All', ...Array.from(new Set(prodScenes.map(s => s.category)))];
+
+      document.getElementById('searchInput').placeholder = `Search ${prodScenes.length} ${targetProd === 'Watch' ? 'Himalayan corridors' : 'global sites'}...`;
+      const pills = document.getElementById('catPills');
+      pills.innerHTML = cats.map(c =>
+        `<button class="cat-pill ${c === currentCategory ? 'active' : ''}" data-cat="${c}">${c}</button>`
+      ).join('');
+      pills.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.addEventListener('click', () => { currentCategory = btn.dataset.cat; renderSiteList(); });
+      });
+
+      const filtered = prodScenes.filter(s => {
         if (currentCategory !== 'All' && s.category !== currentCategory) return false;
         if (searchQuery) {
           const q = searchQuery.toLowerCase();
@@ -688,60 +713,41 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
         }
         return true;
       });
-    }
 
-    function renderFiltersAndStrip() {
-      const targetProd = (currentMode === 'Watch' || currentMode === 'Archive') ? currentMode : 'Watch';
-      const prodScenes = SCENES.filter(s => s.product === targetProd);
-      const cats = ['All', ...Array.from(new Set(prodScenes.map(s => s.category)))];
-
-      const fRow = document.getElementById('filterRow');
-      fRow.innerHTML = cats.map(c =>
-        `<button class="pill ${c === currentCategory ? 'active' : ''}" data-cat="${c}">${c}</button>`
-      ).join('');
-      fRow.querySelectorAll('.pill').forEach(btn => {
-        btn.addEventListener('click', () => {
-          currentCategory = btn.dataset.cat;
-          renderFiltersAndStrip();
-        });
-      });
-
-      const list = getFilteredScenes();
-      document.getElementById('countTag').textContent = `${list.length} / ${prodScenes.length} ${targetProd.toUpperCase()}`;
-
-      const strip = document.getElementById('strip');
-      strip.innerHTML = list.map(s => {
-        const isArch = s.product === 'Archive';
+      const list = document.getElementById('siteList');
+      list.innerHTML = filtered.map(s => {
         const active = currentScene && currentScene.id === s.id;
-        return `<button class="scene-tab ${active ? 'active' : ''} ${isArch ? 'is-archive' : ''}" data-id="${s.id}">
-          <div class="tab-prod ${isArch ? 'is-archive' : ''}">${s.category}</div>
-          <div class="tab-title">${s.title}</div>
-          <div class="tab-sub">${s.region}</div>
+        return `<button class="site-row ${active ? 'active' : ''} ${s.product === 'Archive' ? 'is-archive' : ''}" data-id="${s.id}">
+          <div><div class="sr-name">${s.title}</div><div class="sr-reg">${s.region}</div></div>
+          <div class="sr-stat">${s.hero_stat || ''}</div>
         </button>`;
       }).join('');
-      strip.querySelectorAll('.scene-tab').forEach(btn => {
+      list.querySelectorAll('.site-row').forEach(btn => {
         btn.addEventListener('click', () => {
           const s = SCENES.find(x => x.id === btn.dataset.id);
-          if (s) loadScene(s, true);
+          if (s) {
+            browserOpen = false;
+            document.getElementById('browserWrap').classList.add('hidden');
+            loadScene(s, true);
+          }
         });
       });
     }
 
-    function setMode(mode) {
+    function setMode(mode, autoSelect = true) {
       currentMode = mode;
-      document.querySelectorAll('.nav-tab').forEach(el => el.classList.toggle('active', el.dataset.mode === mode));
-      document.getElementById('scenePanel').classList.toggle('hidden', mode === 'Core' || mode === 'Pulse' || mode === 'Verify');
-      document.getElementById('corePanel').classList.toggle('hidden', mode !== 'Core');
-      document.getElementById('pulsePanel').classList.toggle('hidden', mode !== 'Pulse');
-      document.getElementById('verifyPanel').classList.toggle('hidden', mode !== 'Verify');
-      document.getElementById('dock').classList.toggle('hidden', mode === 'Verify');
+      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      document.getElementById('sceneView').classList.toggle('hidden', mode !== 'Watch' && mode !== 'Archive');
+      document.getElementById('verifyView').classList.toggle('hidden', mode !== 'Verify');
+      document.getElementById('coreView').classList.toggle('hidden', mode !== 'Core');
+      document.getElementById('pulseView').classList.toggle('hidden', mode !== 'Pulse');
 
       if (mode === 'Watch' || mode === 'Archive') {
         currentCategory = 'All';
         searchQuery = '';
         document.getElementById('searchInput').value = '';
-        renderFiltersAndStrip();
-        if (!currentScene || currentScene.product !== mode) {
+        renderSiteList();
+        if (autoSelect && (!currentScene || currentScene.product !== mode)) {
           const first = SCENES.find(s => s.product === mode);
           if (first) loadScene(first, true);
         }
@@ -750,115 +756,63 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
 
     let currentVerifyCard = null;
     let verifyCount = 0;
-    let verifyFallbackIdx = 0;
+    let verifyIdx = 0;
 
     async function loadNextVerifyTask() {
       const titleEl = document.getElementById('verifyTitle');
       const sumEl = document.getElementById('verifySummary');
       const metaEl = document.getElementById('verifyMeta');
-      titleEl.textContent = 'Loading next 3D verification pass...';
+      titleEl.textContent = 'Loading verification pass...';
       try {
         const res = await fetch('/api/v1/verify/next?t=' + Date.now());
         const data = await res.json();
         const card = data?.card;
         if (card) {
           currentVerifyCard = card;
-          const aoiMap = {
-            assam_flood_2026: 'assam_brahmaputra',
-            campi_flegrei_it: 'campi_flegrei_vel48',
-            san_joaquin_ca: 'san_joaquin_vel48',
-            amazon_rondonia: 'amazon_rondonia_gcov',
-            south_lhonak: 'south_lhonak',
-            bhote_koshi: 'bhote_koshi',
-            kinnaur_nigulsari: 'kinnaur_nigulsari'
-          };
-          const mappedId = aoiMap[card.aoi_id] || card.aoi_id;
-          const scene = SCENES.find(s => s.id === mappedId) || SCENES[verifyFallbackIdx % SCENES.length];
+          const aoiMap = { assam_flood_2026: 'assam_brahmaputra', campi_flegrei_it: 'campi_flegrei_vel48', san_joaquin_ca: 'san_joaquin_vel48', amazon_rondonia: 'amazon_rondonia_gcov' };
+          const scene = SCENES.find(s => s.id === (aoiMap[card.aoi_id] || card.aoi_id)) || SCENES[verifyIdx % SCENES.length];
           if (scene) loadScene(scene, true);
           titleEl.textContent = `Does ${scene ? scene.title : card.aoi_id} show real ground or water change?`;
-          sumEl.textContent = card.committed_json?.summary || `Layer: ${card.layer} · Band ${card.band}-SAR`;
-          metaEl.textContent = `Work Unit: ${card.work_unit_id} · H3: ${card.h3_index} · Status: ${card.status}`;
+          sumEl.textContent = card.committed_json?.summary || 'Toggle Optical in the bottom bar to compare radar against terrain.';
+          metaEl.textContent = `Work Unit: ${card.work_unit_id}\nH3 Cell:   ${card.h3_index}\nStatus:    ${card.status}`;
           return;
         }
-      } catch (e) {
-        // Fallback to cycling live Watch corridors if queue is empty
-      }
+      } catch (e) {}
       const watchList = SCENES.filter(s => s.product === 'Watch');
-      const scene = watchList[verifyFallbackIdx % Math.max(1, watchList.length)] || SCENES[0];
-      verifyFallbackIdx++;
-      currentVerifyCard = { work_unit_id: `wu-live-${scene.id}`, aoi_id: scene.id, is_live_corridor: true };
+      const scene = watchList[verifyIdx % Math.max(1, watchList.length)] || SCENES[0];
+      verifyIdx++;
+      currentVerifyCard = { work_unit_id: `wu-live-${scene.id}`, aoi_id: scene.id, is_live: true };
       loadScene(scene, true);
-      titleEl.textContent = `Does ${scene.title} show real slope motion?`;
-      sumEl.textContent = `${scene.subtitle} · ${scene.metric}`;
-      metaEl.textContent = `Live Watch Corridor · ${scene.crid || 'P05036'} · Blind-Birdie Calibrated`;
+      titleEl.textContent = `Does ${scene.title} show real slope movement?`;
+      sumEl.textContent = scene.plain_summary || '';
+      metaEl.textContent = `Corridor: ${scene.title}\nPass:     ${scene.span_stat || 'Dec 2026'}`;
     }
 
     async function submitVerifyVote(confirmed) {
-      const statusEl = document.getElementById('verifyStatus');
+      const st = document.getElementById('verifyStatus');
       if (!currentVerifyCard) return;
       verifyCount++;
-      if (!currentVerifyCard.is_live_corridor) {
+      if (!currentVerifyCard.is_live) {
         try {
           const res = await fetch('/api/v1/verify/vote', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              work_unit_id: currentVerifyCard.work_unit_id,
-              confirmed,
-              note: confirmed ? 'Confirmed in 3D WebGL observatory' : 'Flagged as artifact in 3D WebGL observatory'
-            })
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ work_unit_id: currentVerifyCard.work_unit_id, confirmed, note: confirmed ? 'Confirmed in 3D observatory' : 'Flagged as artifact' })
           });
           const out = await res.json();
-          statusEl.textContent = `Session reviewed: ${verifyCount} · Saved to PostGIS (${out.work_unit_id} → ${out.status})`;
-        } catch (err) {
-          statusEl.textContent = `Session reviewed: ${verifyCount} · Vote error: ${err.message}`;
-        }
+          st.textContent = `Reviewed: ${verifyCount} · Saved (${out.work_unit_id} → ${out.status})`;
+        } catch (err) { st.textContent = `Vote error: ${err.message}`; }
       } else {
-        statusEl.textContent = `Session reviewed: ${verifyCount} · Recorded ${confirmed ? 'Real Change' : 'Artifact'} on ${currentVerifyCard.aoi_id}`;
+        st.textContent = `Reviewed: ${verifyCount} · Recorded ${confirmed ? 'Real Change' : 'Artifact'}`;
       }
-      verifyFallbackIdx++;
-      setTimeout(loadNextVerifyTask, 450);
-    }
-
-    async function runLiveMcp() {
-      const out = document.getElementById('mcpOutput');
-      const targetId = currentScene ? currentScene.id.replace('_vel48', '_it').replace('campi_flegrei_it', 'campi_flegrei_it') : 'south_lhonak';
-      const mapIds = {
-        campi_flegrei_vel48: 'campi_flegrei_it',
-        san_joaquin_vel48: 'san_joaquin_ca',
-        amazon_rondonia_gcov: 'amazon_rondonia',
-        south_lhonak: 'south_lhonak',
-        bhote_koshi: 'bhote_koshi',
-        kinnaur_nigulsari: 'kinnaur_nigulsari'
-      };
-      const aoiId = mapIds[currentScene?.id] || 'south_lhonak';
-      out.textContent = `POST /mcp -> get_evidence_card(aoi_id="${aoiId}") ...`;
-      try {
-        const res = await fetch('/mcp', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            jsonrpc: '2.0', id: 1, method: 'tools/call',
-            params: { name: 'get_evidence_card', arguments: { aoi_id: aoiId } }
-          })
-        });
-        const data = await res.json();
-        const txt = data?.result?.content?.[0]?.text || JSON.stringify(data, null, 2);
-        out.textContent = txt.slice(0, 1200);
-      } catch (err) {
-        out.textContent = `MCP error: ${err.message}`;
-      }
+      verifyIdx++;
+      setTimeout(loadNextVerifyTask, 400);
     }
 
     async function init() {
       const res = await fetch('/assets/layers/catalog.json?v=' + Date.now());
       const cat = await res.json();
       SCENES = cat.scenes || [];
-      const wCount = cat.counts?.watch ?? SCENES.filter(s => s.product === 'Watch').length;
-      const aCount = cat.counts?.archive ?? SCENES.filter(s => s.product === 'Archive').length;
-      document.getElementById('totalBadge').textContent = `${wCount} WATCH · ${aCount} ARCHIVE`;
 
-      // Support deep-link hash /#<site_id> from the Visual Case Gallery
       const hashId = (window.location.hash || '').replace('#', '').trim();
       const initial = SCENES.find(s => s.id === hashId) || SCENES.find(s => s.id === 'south_lhonak') || SCENES[0];
       currentMode = initial ? initial.product : 'Watch';
@@ -877,63 +831,77 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
       map.on('load', () => {
         addConstellationLayer();
         loadScene(initial, false);
-        setMode(currentMode);
+        setMode(currentMode, false);
       });
 
-      document.querySelectorAll('.nav-tab').forEach(btn => {
-        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      // Rail & navigation events
+      document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode, true)));
+      document.getElementById('brandHome').addEventListener('click', () => setMode('Watch', true));
+      document.getElementById('btnCollapse').addEventListener('click', () => document.body.classList.add('rail-collapsed'));
+      document.getElementById('btnReopen').addEventListener('click', () => document.body.classList.remove('rail-collapsed'));
+      document.getElementById('btnToggleBrowser').addEventListener('click', () => {
+        browserOpen = !browserOpen;
+        document.getElementById('browserWrap').classList.toggle('hidden', !browserOpen);
+        if (browserOpen) document.getElementById('searchInput').focus();
       });
-      document.getElementById('brandHome').addEventListener('click', () => setMode('Watch'));
-      document.getElementById('btnCoreToWatch').addEventListener('click', () => setMode('Watch'));
+      document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value.trim(); renderSiteList(); });
+
+      // Verify / Core / Pulse actions
+      document.getElementById('btnOpenVerify').addEventListener('click', () => { setMode('Verify', false); loadNextVerifyTask(); });
+      document.getElementById('btnVerifyBack').addEventListener('click', () => setMode('Watch', false));
+      document.getElementById('btnVerifySkip').addEventListener('click', () => { verifyIdx++; loadNextVerifyTask(); });
+      document.getElementById('btnVoteReal').addEventListener('click', () => submitVerifyVote(true));
+      document.getElementById('btnVoteNoise').addEventListener('click', () => submitVerifyVote(false));
+      document.getElementById('btnPulseBack').addEventListener('click', () => setMode('Watch', false));
+
       document.getElementById('btnTestWasm').addEventListener('click', async () => {
         const out = document.getElementById('wasmOut');
         out.textContent = 'Fetching /assets/wasm/opennisar_wasm.wasm ...';
         try {
           const t0 = performance.now();
-          const res = await fetch('/assets/wasm/opennisar_wasm.wasm');
-          const buf = await res.arrayBuffer();
+          const buf = await (await fetch('/assets/wasm/opennisar_wasm.wasm')).arrayBuffer();
           const t1 = performance.now();
           const mod = await WebAssembly.compile(buf);
           const t2 = performance.now();
-          const exports = WebAssembly.Module.exports(mod).map(e => e.name).filter(n => !n.startsWith('__'));
-          out.textContent = `WASM VERIFIED IN BROWSER\nSize:    ${(buf.byteLength/1024).toFixed(1)} KB (${buf.byteLength.toLocaleString()} bytes)\nFetch:   ${(t1-t0).toFixed(1)} ms\nCompile: ${(t2-t1).toFixed(1)} ms\nExports: ${exports.slice(0, 8).join(', ')}`;
-        } catch (err) {
-          out.textContent = `WASM check error: ${err.message}`;
-        }
-      });
-      document.getElementById('btnPulseToWatch').addEventListener('click', () => setMode('Watch'));
-      document.getElementById('btnOpenVerify').addEventListener('click', () => { setMode('Verify'); loadNextVerifyTask(); });
-      document.getElementById('btnVerifyBack').addEventListener('click', () => setMode('Watch'));
-      document.getElementById('btnVerifySkip').addEventListener('click', () => { verifyFallbackIdx++; loadNextVerifyTask(); });
-      document.getElementById('btnVoteReal').addEventListener('click', () => submitVerifyVote(true));
-      document.getElementById('btnVoteNoise').addEventListener('click', () => submitVerifyVote(false));
-      document.getElementById('btnRunMcp').addEventListener('click', runLiveMcp);
-
-      document.getElementById('searchInput').addEventListener('input', (e) => {
-        searchQuery = e.target.value.trim();
-        renderFiltersAndStrip();
+          const ex = WebAssembly.Module.exports(mod).map(e => e.name).filter(n => !n.startsWith('__'));
+          out.textContent = `WASM VERIFIED IN BROWSER\nSize:    ${(buf.byteLength/1024).toFixed(1)} KB (${buf.byteLength.toLocaleString()} bytes)\nCompile: ${(t2-t1).toFixed(1)} ms\nExports: ${ex.slice(0, 6).join(', ')}`;
+        } catch (err) { out.textContent = `WASM error: ${err.message}`; }
       });
 
+      document.getElementById('btnRunMcp').addEventListener('click', async () => {
+        const out = document.getElementById('mcpOutput');
+        const mapIds = { campi_flegrei_vel48: 'campi_flegrei_it', san_joaquin_vel48: 'san_joaquin_ca', amazon_rondonia_gcov: 'amazon_rondonia', south_lhonak: 'south_lhonak', bhote_koshi: 'bhote_koshi' };
+        const aoiId = mapIds[currentScene?.id] || 'south_lhonak';
+        out.textContent = `POST /mcp -> get_evidence_card("${aoiId}")...`;
+        try {
+          const res = await fetch('/mcp', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_evidence_card', arguments: { aoi_id: aoiId } } })
+          });
+          const data = await res.json();
+          out.textContent = (data?.result?.content?.[0]?.text || JSON.stringify(data, null, 2)).slice(0, 1200);
+        } catch (err) { out.textContent = `MCP error: ${err.message}`; }
+      });
+
+      // Bottom-center floating pill bar controls
+      document.getElementById('btnLayerMotion').addEventListener('click', () => { layerMode = 'motion'; if (currentScene) loadScene(currentScene, false); });
+      document.getElementById('btnLayerSilver').addEventListener('click', () => { if (currentScene?.plate) { layerMode = 'silver'; loadScene(currentScene, false); } });
+      document.getElementById('btnLayerOptical').addEventListener('click', () => { layerMode = 'optical'; if (currentScene) loadScene(currentScene, false); });
+
+      document.getElementById('btnOpToggle').addEventListener('click', () => document.getElementById('opPop').classList.toggle('open'));
       document.getElementById('opacitySlider').addEventListener('input', (e) => {
         radarOpacity = Number(e.target.value) / 100;
         document.getElementById('opVal').textContent = `${e.target.value}%`;
-        opticalOnly = false;
-        document.getElementById('btnOptical').classList.remove('active');
+        document.querySelector('#btnOpToggle span').textContent = `${e.target.value}%`;
+        if (layerMode === 'optical') { layerMode = 'motion'; updateLayerButtons(); }
         if (map.getLayer('radar-layer')) map.setPaintProperty('radar-layer', 'raster-opacity', radarOpacity);
       });
 
-      document.getElementById('btnLayerMotion').addEventListener('click', () => {
-        radarLayerKind = 'motion';
-        opticalOnly = false;
-        document.getElementById('btnOptical').classList.remove('active');
-        if (currentScene) loadScene(currentScene, false);
-      });
-      document.getElementById('btnLayerSilver').addEventListener('click', () => {
-        if (!currentScene || !currentScene.plate) return;
-        radarLayerKind = 'silver';
-        opticalOnly = false;
-        document.getElementById('btnOptical').classList.remove('active');
-        loadScene(currentScene, false);
+      document.getElementById('btn3d').addEventListener('click', () => {
+        is3D = !is3D;
+        document.getElementById('btn3d').classList.toggle('active', is3D);
+        map.setTerrain(is3D ? { source: 'terrain', exaggeration: 1.4 } : null);
+        if (currentScene) map.easeTo({ pitch: is3D ? currentScene.pitch : 0, duration: 550 });
       });
 
       function stopOrbit() {
@@ -947,39 +915,29 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
         orbitRaf = requestAnimationFrame(tickOrbit);
       }
       document.getElementById('btnOrbit').addEventListener('click', () => {
-        if (isOrbiting) { stopOrbit(); }
+        if (isOrbiting) stopOrbit();
         else { isOrbiting = true; document.getElementById('btnOrbit').classList.add('active'); tickOrbit(); }
       });
       map.on('mousedown', stopOrbit);
       map.on('wheel', stopOrbit);
       map.on('touchstart', stopOrbit);
 
-      function toggleCinema() { document.body.classList.toggle('cinema'); }
+      document.getElementById('btnOverview').addEventListener('click', () => {
+        if (currentScene && currentScene.product === 'Archive') {
+          map.flyTo({ center: [35.0, 22.0], zoom: 1.9, pitch: 0, bearing: 0, speed: 1.4, essential: true });
+        } else {
+          map.flyTo({ center: [84.2, 29.4], zoom: 5.2, pitch: 28, bearing: -6, speed: 1.4, essential: true });
+        }
+      });
+
+      function toggleCinema() {
+        document.body.classList.toggle('cinema');
+        document.getElementById('opPop').classList.remove('open');
+      }
       document.getElementById('btnCinema').addEventListener('click', toggleCinema);
       document.getElementById('btnExitCinema').addEventListener('click', toggleCinema);
       window.addEventListener('keydown', (e) => {
         if (e.key.toLowerCase() === 'h' && document.activeElement.tagName !== 'INPUT') toggleCinema();
-      });
-
-      document.getElementById('btn3d').addEventListener('click', () => {
-        is3D = !is3D;
-        document.getElementById('btn3d').classList.toggle('active', is3D);
-        map.setTerrain(is3D ? { source: 'terrain', exaggeration: 1.4 } : null);
-        if (currentScene) map.easeTo({ pitch: is3D ? currentScene.pitch : 0, duration: 600 });
-      });
-
-      document.getElementById('btnOptical').addEventListener('click', () => {
-        opticalOnly = !opticalOnly;
-        document.getElementById('btnOptical').classList.toggle('active', opticalOnly);
-        if (map.getLayer('radar-layer')) map.setPaintProperty('radar-layer', 'raster-opacity', opticalOnly ? 0 : radarOpacity);
-      });
-
-      document.getElementById('btnArc').addEventListener('click', () => {
-        map.flyTo({ center: [84.2, 29.4], zoom: 5.2, pitch: 28, bearing: -6, speed: 1.4, essential: true });
-      });
-
-      document.getElementById('btnWorld').addEventListener('click', () => {
-        map.flyTo({ center: [35.0, 22.0], zoom: 1.9, pitch: 0, bearing: 0, speed: 1.4, essential: true });
       });
     }
 
