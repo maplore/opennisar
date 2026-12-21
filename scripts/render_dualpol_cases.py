@@ -231,14 +231,20 @@ def main():
     :root {{ --bg: #040507; --surface: #0a0c11; --border: rgba(255,255,255,0.09); --border-hi: rgba(255,255,255,0.22); --text: #f5f7fa; --muted: #9aa3b2; --dim: #656e7d; --accent: #f05232; --cyan: #38a8f8; }}
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
     body {{ background: var(--bg); color: var(--text); font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; -webkit-font-smoothing: antialiased; }}
-    .topbar {{ position: fixed; top: 0; left: 0; right: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center; padding: 13px 32px; background: rgba(4,5,7,0.78); backdrop-filter: blur(18px); border-bottom: 1px solid var(--border); }}
-    .brand {{ display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; color: var(--text); text-decoration: none; }}
-    .dot {{ width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }}
-    .tabs {{ display: flex; gap: 6px; }}
-    .tab {{ background: transparent; border: 1px solid var(--border); color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 999px; cursor: pointer; transition: all 0.16s; }}
+    .topbar {{ position: fixed; top: 0; left: 0; right: 0; z-index: 50; height: 52px; padding: 0 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; background: rgba(8,10,15,0.86); backdrop-filter: blur(22px) saturate(140%); border-bottom: 1px solid var(--border); }}
+    .brand {{ display: inline-flex; align-items: center; gap: 8px; width: fit-content; font-size: 13.5px; font-weight: 700; letter-spacing: 0.02em; color: var(--text); text-decoration: none; }}
+    .dot {{ width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }}
+    .top-nav {{ display: flex; align-items: center; gap: 26px; }}
+    .top-nav a {{ font-size: 13px; font-weight: 500; color: var(--muted); text-decoration: none; padding: 15px 0; border-bottom: 2px solid transparent; transition: color 0.14s, border-color 0.14s; }}
+    .top-nav a:hover {{ color: var(--text); }}
+    .top-nav a.active {{ color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }}
+    .top-right {{ display: flex; justify-content: flex-end; }}
+    .top-pill {{ display: inline-flex; align-items: center; height: 30px; padding: 0 13px; border-radius: 999px; border: 1px solid var(--border); background: rgba(255,255,255,0.06); color: var(--text); font-size: 12px; font-weight: 500; text-decoration: none; }}
+    .top-pill:hover {{ background: rgba(255,255,255,0.13); }}
+    .filter-bar {{ max-width: 1380px; margin: 0 auto; padding: 36px 36px 0; display: flex; gap: 8px; }}
+    .tab {{ background: transparent; border: 1px solid var(--border); color: var(--muted); font-family: inherit; font-size: 12.5px; font-weight: 500; padding: 7px 15px; border-radius: 999px; cursor: pointer; transition: all 0.16s; }}
     .tab:hover {{ color: var(--text); border-color: var(--border-hi); }}
     .tab.active {{ background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }}
-    .top-cta {{ font-size: 12px; font-weight: 600; padding: 7px 15px; border-radius: 999px; background: var(--accent); color: #fff; text-decoration: none; }}
 
     .hero {{ position: relative; width: 100%; height: 88vh; min-height: 580px; max-height: 860px; overflow: hidden; margin-top: 52px; border-bottom: 1px solid var(--border); background: #000; }}
     .hero-img {{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: opacity 0.65s ease, transform 7s ease-out; transform: scale(1.03); }}
@@ -317,14 +323,14 @@ def main():
 <body>
   <header class="topbar">
     <a class="brand" href="/"><span class="dot"></span>OpenNISAR</a>
-    <div class="tabs">
-      <button class="tab active" onclick="filterView('all', this)">All Cases ({len(rendered_cases)})</button>
-      <button class="tab" onclick="filterView('Watch', this)">Himalayan Watch ({len(watch_cases)})</button>
-      <button class="tab" onclick="filterView('Archive', this)">Global Archive ({len(archive_cases)})</button>
-    </div>
-    <div style="display:flex;align-items:center;gap:14px;">
-      <a href="/assets/about/index.html" style="font-size:12.5px;font-weight:500;color:var(--muted);text-decoration:none;">About</a>
-      <a class="top-cta" href="/">3D Observatory ↗</a>
+    <nav class="top-nav">
+      <a href="/#watch">Watch</a>
+      <a href="/#archive">Archive</a>
+      <a href="/assets/bulletin/cycle-2026-c01.html" class="active">Cases</a>
+      <a href="/assets/about/index.html">About</a>
+    </nav>
+    <div class="top-right">
+      <a class="top-pill" href="/#explore">All 73 Places</a>
     </div>
   </header>
 
@@ -344,7 +350,13 @@ def main():
     </div>
   </section>
 
-  <main class="container">
+  <div class="filter-bar">
+    <button class="tab active" onclick="filterView('all', this)">All Cases ({len(rendered_cases)})</button>
+    <button class="tab" onclick="filterView('Watch', this)">Himalayan Watch ({len(watch_cases)})</button>
+    <button class="tab" onclick="filterView('Archive', this)">Global Archive ({len(archive_cases)})</button>
+  </div>
+
+  <main class="container" style="padding-top:36px;">
     <div id="secWatch">
       <div class="sec-head">
         <div>

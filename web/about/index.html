@@ -29,30 +29,36 @@
       -webkit-font-smoothing: antialiased; line-height: 1.62;
     }
 
-    /* TOP BAR */
+    /* UNIFIED ROCK-STEADY 52PX TOP BAR (IDENTICAL ACROSS ALL PAGES) */
     .topbar {
       position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-      height: 56px; padding: 0 32px;
-      display: flex; align-items: center; justify-content: space-between;
-      background: rgba(5, 7, 11, 0.82); backdrop-filter: blur(18px);
+      height: 52px; padding: 0 24px;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      background: rgba(8, 10, 15, 0.86); backdrop-filter: blur(22px) saturate(140%);
       border-bottom: 1px solid var(--border);
     }
     .brand {
-      display: flex; align-items: center; gap: 9px;
-      font-size: 13.5px; font-weight: 700; letter-spacing: 0.04em;
+      display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+      font-size: 13.5px; font-weight: 700; letter-spacing: 0.02em;
       color: var(--text); text-decoration: none;
     }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
-    .top-nav { display: flex; align-items: center; gap: 22px; }
+    .top-nav { display: flex; align-items: center; gap: 26px; }
     .top-nav a {
       font-size: 13px; font-weight: 500; color: var(--muted);
-      text-decoration: none; transition: color 0.14s;
+      text-decoration: none; padding: 15px 0; border-bottom: 2px solid transparent;
+      transition: color 0.14s, border-color 0.14s;
     }
-    .top-nav a:hover, .top-nav a.active { color: var(--text); font-weight: 600; }
-    .top-cta {
-      font-size: 12.5px; font-weight: 600; padding: 7px 15px; border-radius: 999px;
-      background: var(--accent); color: #fff; text-decoration: none;
+    .top-nav a:hover { color: var(--text); }
+    .top-nav a.active { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+    .top-right { display: flex; justify-content: flex-end; }
+    .top-pill {
+      display: inline-flex; align-items: center; height: 30px; padding: 0 13px;
+      border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: var(--text);
+      font-size: 12px; font-weight: 500; text-decoration: none;
     }
+    .top-pill:hover { background: rgba(255,255,255,0.13); }
 
     /* LAYOUT: STICKY LEFT INDEX + CLEAN EDITORIAL COLUMN */
     .shell {
@@ -73,18 +79,21 @@
       font-size: 11px; font-weight: 600; letter-spacing: 0.1em;
       text-transform: uppercase; color: var(--dim); margin-bottom: 14px;
     }
-    .toc-list { display: flex; flex-direction: column; gap: 4px; }
+    .toc-list {
+      display: flex; flex-direction: column; gap: 2px;
+      border-left: 1px solid var(--border);
+    }
     .toc-link {
       display: flex; align-items: center; gap: 10px;
-      padding: 8px 12px; border-radius: 8px;
+      padding: 8px 0 8px 16px; margin-left: -1px;
       font-size: 13.5px; font-weight: 500; color: var(--muted);
       text-decoration: none; border-left: 2px solid transparent;
-      transition: all 0.15s;
+      transition: color 0.15s, border-color 0.15s;
     }
-    .toc-link:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+    .toc-link:hover { color: var(--text); }
     .toc-link.active {
       color: var(--text); font-weight: 600;
-      background: rgba(255,255,255,0.06); border-left-color: var(--accent);
+      border-left-color: var(--accent);
     }
     .toc-num { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--dim); }
     .toc-link.active .toc-num { color: var(--accent); }
@@ -193,11 +202,14 @@
   <header class="topbar">
     <a class="brand" href="/"><span class="dot"></span>OpenNISAR</a>
     <nav class="top-nav">
-      <a href="/">3D Observatory</a>
-      <a href="/assets/bulletin/cycle-2026-c01.html">Visual Cases</a>
+      <a href="/#watch">Watch</a>
+      <a href="/#archive">Archive</a>
+      <a href="/assets/bulletin/cycle-2026-c01.html">Cases</a>
       <a href="/assets/about/index.html" class="active">About</a>
     </nav>
-    <a class="top-cta" href="/">Open 3D Map ↗</a>
+    <div class="top-right">
+      <a class="top-pill" href="/#explore">All 73 Places</a>
+    </div>
   </header>
 
   <div class="shell">

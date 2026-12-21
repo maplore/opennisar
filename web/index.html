@@ -40,10 +40,45 @@
       box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
-    /* CLEAN MINIMAL LEFT CARD (PURE CONTENT, ZERO CRAMPED DROPDOWN!) */
+    /* UNIFIED ROCK-STEADY 52PX TOP BAR (IDENTICAL ACROSS ALL PAGES) */
+    .topbar {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+      height: 52px; padding: 0 24px;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      background: rgba(8, 10, 15, 0.80);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
+      border-bottom: 1px solid var(--border);
+      transition: transform 0.28s ease, opacity 0.24s ease;
+    }
+    body.cinema .topbar { transform: translateY(-56px); opacity: 0; pointer-events: none; }
+    .tb-brand {
+      display: inline-flex; align-items: center; gap: 8px; width: fit-content;
+      font-size: 13.5px; font-weight: 700; letter-spacing: 0.02em;
+      color: var(--text); text-decoration: none; cursor: pointer;
+    }
+    .tb-nav { display: flex; align-items: center; gap: 26px; }
+    .tb-lnk {
+      border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 13px; font-weight: 500;
+      text-decoration: none; cursor: pointer; padding: 15px 0;
+      border-bottom: 2px solid transparent; transition: color 0.14s, border-color 0.14s;
+    }
+    .tb-lnk:hover { color: var(--text); }
+    .tb-lnk.active { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+    .tb-right { display: flex; justify-content: flex-end; }
+    .tb-pill {
+      height: 30px; padding: 0 13px; border-radius: 999px;
+      border: 1px solid var(--border); background: rgba(255,255,255,0.06);
+      color: var(--text); font-family: inherit; font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: background 0.14s;
+    }
+    .tb-pill:hover { background: rgba(255,255,255,0.13); }
+
+    /* CLEAN MINIMAL LEFT CARD (SITS 16PX BELOW UNIFIED TOP BAR) */
     .card {
-      position: fixed; top: 20px; left: 20px; z-index: 20;
-      width: 348px; max-height: calc(100vh - 40px);
+      position: fixed; top: 68px; left: 20px; z-index: 20;
+      width: 348px; max-height: calc(100vh - 88px);
       border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
     }
@@ -260,18 +295,22 @@
 
   <button class="reopen-pill frosted" id="btnReopen"><span class="brand-dot"></span><span id="reopenTitle">OpenNISAR</span></button>
 
-  <!-- CLEAN MINIMAL LEFT CARD -->
-  <aside class="card frosted" id="rail">
-    <div class="card-nav">
-      <div class="brand" id="brandHome"><span class="brand-dot"></span>OpenNISAR</div>
-      <div class="nav-links">
-        <button class="nav-lnk active" data-mode="Watch">Watch</button>
-        <button class="nav-lnk" data-mode="Archive">Archive</button>
-        <a class="nav-lnk" href="/assets/bulletin/cycle-2026-c01.html">Cases</a>
-        <a class="nav-lnk" href="/assets/about/index.html">About</a>
-      </div>
+  <!-- UNIFIED ROCK-STEADY 52PX TOP BAR -->
+  <header class="topbar">
+    <a class="tb-brand" id="brandHome" href="/"><span class="brand-dot"></span>OpenNISAR</a>
+    <nav class="tb-nav">
+      <button class="tb-lnk active" data-mode="Watch">Watch</button>
+      <button class="tb-lnk" data-mode="Archive">Archive</button>
+      <a class="tb-lnk" href="/assets/bulletin/cycle-2026-c01.html">Cases</a>
+      <a class="tb-lnk" href="/assets/about/index.html">About</a>
+    </nav>
+    <div class="tb-right">
+      <button class="tb-pill" id="btnTopPicker">All 73 Places</button>
     </div>
+  </header>
 
+  <!-- CLEAN MINIMAL LEFT CARD (CONTENT ONLY) -->
+  <aside class="card frosted" id="rail">
     <div class="card-body">
       <!-- SCENE VIEW -->
       <div id="sceneView">
@@ -534,7 +573,7 @@
 
     function setMode(mode, autoSelect = true) {
       currentMode = mode;
-      document.querySelectorAll('button.nav-lnk').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      document.querySelectorAll('button.tb-lnk').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
       document.getElementById('sceneView').classList.toggle('hidden', mode !== 'Watch' && mode !== 'Archive');
       document.getElementById('verifyView').classList.toggle('hidden', mode !== 'Verify');
 
@@ -586,14 +625,23 @@
       const cat = await (await fetch('/assets/layers/catalog.json?v=' + Date.now())).json();
       SCENES = cat.scenes || [];
       const hashId = (window.location.hash || '').replace('#', '').trim();
-      const initial = SCENES.find(s => s.id === hashId) || SCENES.find(s => s.id === 'south_lhonak') || SCENES[0];
+      let initial;
+      if (hashId === 'archive') initial = SCENES.find(s => s.product === 'Archive') || SCENES[0];
+      else if (hashId === 'watch') initial = SCENES.find(s => s.id === 'south_lhonak') || SCENES[0];
+      else initial = SCENES.find(s => s.id === hashId) || SCENES.find(s => s.id === 'south_lhonak') || SCENES[0];
       currentMode = initial ? initial.product : 'Watch';
 
       map = new maplibregl.Map({ container: 'map', style: mapStyle, center: [initial.lon, initial.lat], zoom: initial.zoom, pitch: initial.pitch, bearing: initial.bearing, maxPitch: 75, antialias: true });
-      map.on('load', () => { addConstellationLayer(); loadScene(initial, false); setMode(currentMode, false); });
+      map.on('load', () => {
+        addConstellationLayer();
+        loadScene(initial, false);
+        setMode(currentMode, false);
+        if (hashId === 'explore') openPicker();
+      });
 
-      document.querySelectorAll('button.nav-lnk').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode, true)));
-      document.getElementById('brandHome').addEventListener('click', () => setMode('Watch', true));
+      document.querySelectorAll('button.tb-lnk').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode, true)));
+      document.getElementById('brandHome').addEventListener('click', (e) => { e.preventDefault(); setMode('Watch', true); });
+      document.getElementById('btnTopPicker').addEventListener('click', openPicker);
       document.getElementById('btnPrev').addEventListener('click', () => stepScene(-1));
       document.getElementById('btnNext').addEventListener('click', () => stepScene(1));
       document.getElementById('btnOpenPicker').addEventListener('click', openPicker);
