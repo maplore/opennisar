@@ -97,6 +97,10 @@ def main():
         c_out["crid"] = meta.get("crid", "P05036")
         c_out["dims"] = f"{cols}×{rows} @ 20 m"
         c_out["metric"] = (sc or {}).get("metric", f"{meta.get('valid_px', 0):,} valid px @ 20 m")
+        c_out["hero_stat"] = (sc or {}).get("hero_stat", "20 m")
+        c_out["hero_label"] = (sc or {}).get("hero_label", "Radar detail")
+        c_out["span_stat"] = (sc or {}).get("span_stat", "12 days")
+        c_out["span_label"] = (sc or {}).get("span_label", "Satellite pass")
         c_out["cog"] = (sc or {}).get("cog", f"/assets/cogs/{sid}.tif")
         c_out["cog_kb"] = (sc or {}).get("cog_kb", 85.0)
         rendered_cases.append(c_out)
@@ -136,7 +140,10 @@ def main():
           <h3>{c['name']}</h3>
           <div class="case-headline">{c['headline']}</div>
           <p class="case-story">{c['story']}</p>
-          <div class="case-metric">{c['metric']}</div>
+          <div class="case-stats">
+            <div class="cs-box {prod_cls}"><div class="cs-val">{c['hero_stat']}</div><div class="cs-lbl">{c['hero_label']}</div></div>
+            <div class="cs-box {prod_cls}"><div class="cs-val">{c['span_stat']}</div><div class="cs-lbl">{c['span_label']}</div></div>
+          </div>
           <div class="case-actions">
             <a class="act primary" href="/#{c['site_id']}">Fly in 3D Terrain ↗</a>
             <a class="act" href="{c['cog']}" download>GeoTIFF ({c['cog_kb']} KB) ⬇</a>
@@ -367,12 +374,17 @@ def main():
     }}
     .case-body h3 {{ font-size: 22px; font-weight: 700; letter-spacing: -0.022em; margin-bottom: 5px; }}
     .case-headline {{ font-size: 14.5px; font-weight: 500; color: #e2e7f0; margin-bottom: 10px; }}
-    .case-story {{ font-size: 13.5px; color: var(--muted); line-height: 1.58; margin-bottom: 16px; flex: 1; }}
-    .case-metric {{
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #d5dce7;
-      padding: 9px 11px; background: rgba(255,255,255,0.035);
-      border-left: 2px solid var(--border-hi); margin-bottom: 16px;
+    .case-story {{ font-size: 14.5px; color: #b8c2d1; line-height: 1.58; margin-bottom: 18px; flex: 1; }}
+    .case-stats {{
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px;
     }}
+    .cs-box {{
+      padding: 11px 13px; background: rgba(255,255,255,0.045);
+      border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 3px;
+    }}
+    .cs-box.archive {{ border-left-color: var(--cyan); }}
+    .cs-val {{ font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--text); line-height: 1.1; margin-bottom: 3px; }}
+    .cs-lbl {{ font-size: 12px; color: var(--muted); }}
     .case-actions {{ display: flex; gap: 9px; }}
     .act {{
       flex: 1; text-align: center; text-decoration: none;
