@@ -72,40 +72,33 @@
       width: 7px; height: 7px; border-radius: 50%;
       background: var(--accent); box-shadow: 0 0 10px var(--accent);
     }
-    .nav-links { display: flex; align-items: center; gap: 12px; }
+    .nav-links { display: flex; align-items: center; gap: 13px; }
     .nav-lnk {
       border: none; background: transparent; color: var(--muted);
       font-family: inherit; font-size: 12.5px; font-weight: 500;
-      cursor: pointer; padding: 2px 0; transition: color 0.14s;
+      cursor: pointer; padding: 2px 0; text-decoration: none; transition: color 0.14s;
     }
     .nav-lnk:hover { color: var(--text); }
     .nav-lnk.active { color: var(--text); font-weight: 600; }
 
     .card-body { padding: 18px 18px 16px; overflow-y: auto; }
 
-    /* Clean Place Header + Prev/Next + Explore button (replaces ugly dropdown!) */
-    .place-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      margin-bottom: 14px;
-    }
-    .place-meta { min-width: 0; }
-    .place-cat { font-size: 11.5px; font-weight: 600; color: var(--accent); margin-bottom: 2px; }
+    /* Uncramped Place Header: full-width title + clean quiet stepper bar below */
+    .place-head { margin-bottom: 14px; }
+    .place-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+    .place-cat { font-size: 11.5px; font-weight: 600; color: var(--accent); }
     .place-cat.archive { color: var(--cyan); }
-    .place-name { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .place-ctrls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-    .mini-icon {
-      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.04); color: var(--secondary); cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 13px; transition: all 0.14s;
+    .place-name { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.25; margin-bottom: 10px; }
+    .place-stepper {
+      display: flex; align-items: center; gap: 6px;
     }
-    .mini-icon:hover { background: rgba(255,255,255,0.11); color: var(--text); }
-    .explore-btn {
-      height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: rgba(255,255,255,0.06); color: var(--text); cursor: pointer;
-      font-family: inherit; font-size: 11.5px; font-weight: 500; transition: all 0.14s;
+    .step-btn {
+      height: 30px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.045); color: var(--secondary); cursor: pointer;
+      font-family: inherit; font-size: 12px; font-weight: 500; transition: all 0.14s;
     }
-    .explore-btn:hover { background: rgba(255,255,255,0.14); }
+    .step-btn:hover { background: rgba(255,255,255,0.11); color: var(--text); }
+    .step-btn.browse { flex: 1; color: var(--text); background: rgba(255,255,255,0.07); }
 
     .question {
       font-size: 20px; font-weight: 700; line-height: 1.24;
@@ -274,23 +267,23 @@
       <div class="nav-links">
         <button class="nav-lnk active" data-mode="Watch">Watch</button>
         <button class="nav-lnk" data-mode="Archive">Archive</button>
-        <button class="nav-lnk" data-mode="Core">Core</button>
-        <button class="nav-lnk" data-mode="Pulse">Pulse</button>
+        <a class="nav-lnk" href="/assets/bulletin/cycle-2026-c01.html">Cases</a>
+        <a class="nav-lnk" href="/assets/about/index.html">About</a>
       </div>
     </div>
 
     <div class="card-body">
       <!-- SCENE VIEW -->
       <div id="sceneView">
-        <div class="place-bar">
-          <div class="place-meta">
+        <div class="place-head">
+          <div class="place-top">
             <div class="place-cat" id="placeCat">Watch · Glacial Lakes</div>
-            <div class="place-name" id="placeName">Loading...</div>
           </div>
-          <div class="place-ctrls">
-            <button class="mini-icon" id="btnPrev" title="Previous place">‹</button>
-            <button class="mini-icon" id="btnNext" title="Next place">›</button>
-            <button class="explore-btn" id="btnOpenPicker" title="Explore all 73 places (⌘K)">All 73</button>
+          <div class="place-name" id="placeName">Loading...</div>
+          <div class="place-stepper">
+            <button class="step-btn" id="btnPrev" title="Previous place">← Prev</button>
+            <button class="step-btn browse" id="btnOpenPicker" title="Explore all 73 places (⌘K)">Browse all 73</button>
+            <button class="step-btn" id="btnNext" title="Next place">Next →</button>
           </div>
         </div>
 
@@ -311,20 +304,19 @@
         <p class="summary" id="summary"></p>
 
         <div class="actions">
-          <button class="act-btn primary" id="btnOpenVerify">Verify Pass</button>
-          <a class="act-btn" href="/assets/bulletin/cycle-2026-c01.html">Visual Cases ↗</a>
+          <button class="act-btn primary" id="btnOpenVerify">Verify This Pass</button>
+          <a class="act-btn" id="btnCogDl" href="#" download>GeoTIFF ⬇</a>
         </div>
 
         <div class="card-foot">
           <span id="nextPassText">Auto-updates every 12 days</span>
-          <a id="btnCogDl" href="#" download>GeoTIFF ⬇</a>
+          <a id="stacItemLink" href="/assets/stac/catalog.json" target="_blank">STAC 1.0.0 ↗</a>
         </div>
 
         <details class="tech">
           <summary>Technical details ▾</summary>
           <div class="tech-box">
             <div id="techNote"></div>
-            <a id="stacItemLink" href="/assets/stac/catalog.json" target="_blank">STAC 1.0.0 Item ↗</a>
           </div>
         </details>
       </div>
@@ -344,35 +336,6 @@
           <button class="act-btn" id="btnVerifyBack">Done</button>
         </div>
         <div style="font-size:12px;color:var(--muted);" id="verifyStatus">Votes persist live to PostGIS</div>
-      </div>
-
-      <!-- CORE VIEW -->
-      <div id="coreView" class="hidden">
-        <div style="font-size:12px;font-weight:600;color:var(--cyan);margin-bottom:6px;">Open-Source Engine · MIT / Apache-2.0</div>
-        <h1 class="question">Zero-FFI Pure-Rust NISAR Engine.</h1>
-        <p class="summary">Streams 5 GB NASA/ISRO HDF5 granules over HTTPS Byte-Range with zero C libraries, Kani proofs, and a 47 KB WebAssembly tile renderer.</p>
-        <div class="spec-stack">
-          <div class="spec-item"><div class="spec-top"><span>opennisar-edge</span><span class="spec-tag">#![no_std] · 25.35 GB/s</span></div><div class="spec-p">Zero-alloc SIMD unshuffle &amp; branchless dB math.</div></div>
-          <div class="spec-item"><div class="spec-top"><span>opennisar-core</span><span class="spec-tag">0 C libs · 14.6 MB RSS</span></div><div class="spec-p">Safe Rust HDF5 reader, L+S band provenance, Kani verified.</div></div>
-          <div class="spec-item"><div class="spec-top"><span>opennisar-wasm</span><span class="spec-tag">47.1 KB WASM</span></div><div class="spec-p">Drop-in browser &amp; MapLibre RGBA tile decoder.</div></div>
-        </div>
-        <div class="code-pre" id="wasmOut">cargo add opennisar-core --no-default-features</div>
-        <div class="actions">
-          <button class="act-btn primary" id="btnTestWasm">Verify 47 KB WASM</button>
-          <a class="act-btn" href="/assets/stac/catalog.json" target="_blank">STAC 1.0.0 ↗</a>
-        </div>
-      </div>
-
-      <!-- PULSE VIEW -->
-      <div id="pulseView" class="hidden">
-        <div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:6px;">AI Connector (MCP) &amp; Rapid Response</div>
-        <h1 class="question">Live Radar Evidence Inside Claude &amp; ChatGPT.</h1>
-        <p class="summary">Query verified PostGIS findings and 12-day radar corridors via Streamable HTTP MCP.</p>
-        <div class="actions">
-          <button class="act-btn primary" id="btnRunMcp">Run Live POST /mcp</button>
-          <button class="act-btn" id="btnPulseBack">Back</button>
-        </div>
-        <div class="code-pre" id="mcpOutput">Click "Run Live POST /mcp" to fetch a real PostGIS evidence card...</div>
       </div>
     </div>
   </aside>
@@ -571,11 +534,9 @@
 
     function setMode(mode, autoSelect = true) {
       currentMode = mode;
-      document.querySelectorAll('.nav-lnk').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      document.querySelectorAll('button.nav-lnk').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
       document.getElementById('sceneView').classList.toggle('hidden', mode !== 'Watch' && mode !== 'Archive');
       document.getElementById('verifyView').classList.toggle('hidden', mode !== 'Verify');
-      document.getElementById('coreView').classList.toggle('hidden', mode !== 'Core');
-      document.getElementById('pulseView').classList.toggle('hidden', mode !== 'Pulse');
 
       if ((mode === 'Watch' || mode === 'Archive') && autoSelect && (!currentScene || currentScene.product !== mode)) {
         const first = SCENES.find(s => s.product === mode);
@@ -631,7 +592,7 @@
       map = new maplibregl.Map({ container: 'map', style: mapStyle, center: [initial.lon, initial.lat], zoom: initial.zoom, pitch: initial.pitch, bearing: initial.bearing, maxPitch: 75, antialias: true });
       map.on('load', () => { addConstellationLayer(); loadScene(initial, false); setMode(currentMode, false); });
 
-      document.querySelectorAll('.nav-lnk').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode, true)));
+      document.querySelectorAll('button.nav-lnk').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode, true)));
       document.getElementById('brandHome').addEventListener('click', () => setMode('Watch', true));
       document.getElementById('btnPrev').addEventListener('click', () => stepScene(-1));
       document.getElementById('btnNext').addEventListener('click', () => stepScene(1));
@@ -644,29 +605,6 @@
       document.getElementById('btnVerifySkip').addEventListener('click', () => { verifyIdx++; loadNextVerifyTask(); });
       document.getElementById('btnVoteReal').addEventListener('click', () => submitVerifyVote(true));
       document.getElementById('btnVoteNoise').addEventListener('click', () => submitVerifyVote(false));
-      document.getElementById('btnPulseBack').addEventListener('click', () => setMode('Watch', false));
-
-      document.getElementById('btnTestWasm').addEventListener('click', async () => {
-        const out = document.getElementById('wasmOut');
-        try {
-          const buf = await (await fetch('/assets/wasm/opennisar_wasm.wasm')).arrayBuffer();
-          const t0 = performance.now();
-          const mod = await WebAssembly.compile(buf);
-          const t1 = performance.now();
-          const ex = WebAssembly.Module.exports(mod).map(e => e.name).filter(n => !n.startsWith('__'));
-          out.textContent = `WASM VERIFIED\nSize:    ${(buf.byteLength/1024).toFixed(1)} KB\nCompile: ${(t1-t0).toFixed(1)} ms\nExports: ${ex.slice(0, 5).join(', ')}`;
-        } catch (err) { out.textContent = `WASM error: ${err.message}`; }
-      });
-
-      document.getElementById('btnRunMcp').addEventListener('click', async () => {
-        const out = document.getElementById('mcpOutput');
-        const mapIds = { campi_flegrei_vel48: 'campi_flegrei_it', san_joaquin_vel48: 'san_joaquin_ca', amazon_rondonia_gcov: 'amazon_rondonia', south_lhonak: 'south_lhonak', bhote_koshi: 'bhote_koshi' };
-        const aoiId = mapIds[currentScene?.id] || 'south_lhonak';
-        try {
-          const data = await (await fetch('/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_evidence_card', arguments: { aoi_id: aoiId } } }) })).json();
-          out.textContent = (data?.result?.content?.[0]?.text || JSON.stringify(data, null, 2)).slice(0, 1100);
-        } catch (err) { out.textContent = `MCP error: ${err.message}`; }
-      });
 
       document.getElementById('btnLayerMotion').addEventListener('click', () => { layerMode = 'motion'; if (currentScene) loadScene(currentScene, false); });
       document.getElementById('btnLayerSilver').addEventListener('click', () => { if (currentScene?.plate) { layerMode = 'silver'; loadScene(currentScene, false); } });
