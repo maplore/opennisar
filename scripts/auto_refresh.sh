@@ -43,6 +43,10 @@ END_DATE="$(date -u +%Y-%m-%d)"
   cp -f /srv/studio-nisar/scratch/plates_jpg/*.jpg /srv/studio-nisar/assets/plates/
   cp -f /srv/studio-nisar/scratch/webgl_layers/catalog.json /srv/studio-nisar/assets/layers/catalog.json
   cp -f /srv/studio-nisar/scratch/bulletin/cycle-2026-c01.html /srv/studio-nisar/assets/bulletin/cycle-2026-c01.html
+  docker exec studio-nisar python3 /scratch/archive_pass_history.py
+  mkdir -p /srv/studio-nisar/assets/history
+  cp -rf /srv/studio-nisar/scratch/history/* /srv/studio-nisar/assets/history/
+  cp -f /srv/studio-nisar/scratch/webgl_layers/catalog.json /srv/studio-nisar/assets/layers/catalog.json
   docker exec studio-nisar python3 /scratch/export_stac_v1.py
 
   # 4. Atomic publish into live assets directory (zero opennisar-web restart needed)
@@ -55,7 +59,11 @@ END_DATE="$(date -u +%Y-%m-%d)"
   cp -f /srv/studio-nisar/scratch/webgl_layers/catalog.json /srv/studio-nisar/assets/layers/catalog.json.tmp
   mv -f /srv/studio-nisar/assets/layers/catalog.json.tmp /srv/studio-nisar/assets/layers/catalog.json
 
-  cp -f /srv/studio-nisar/scratch/bulletin/cycle-2026-c01.html /srv/studio-nisar/assets/bulletin/cycle-2026-c01.html.tmp
+  cp -f /srv/studio-nisar/scratch/bulletin/cycle-2026-c01.html /srv/studio-nisar/assets/bulletin/cycle-2026-c01.html
+  docker exec studio-nisar python3 /scratch/archive_pass_history.py
+  mkdir -p /srv/studio-nisar/assets/history
+  cp -rf /srv/studio-nisar/scratch/history/* /srv/studio-nisar/assets/history/
+  cp -f /srv/studio-nisar/scratch/webgl_layers/catalog.json /srv/studio-nisar/assets/layers/catalog.json.tmp
   mv -f /srv/studio-nisar/assets/bulletin/cycle-2026-c01.html.tmp /srv/studio-nisar/assets/bulletin/cycle-2026-c01.html
 
   echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] OpenNISAR auto-refresh COMPLETE"

@@ -330,6 +330,23 @@
     }
     .maplore-pill:hover .mp-arr { color: #ffffff; transform: translate(1px, -1px); }
     body.cinema .maplore-pill { opacity: 0; pointer-events: none; transform: translateY(10px); }
+
+    /* GAZETTE-STYLE 12-DAY PASS HISTORY STRIP */
+    .pass-strip {
+      display: none; align-items: center; justify-content: space-between; gap: 8px;
+      margin: -2px 0 12px; padding: 7px 9px; border-radius: 9px;
+      background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.08);
+    }
+    .pass-strip.show { display: flex; }
+    .pass-lbl { font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #7e8899; white-space: nowrap; }
+    .pass-pills { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .pass-btn {
+      border: 1px solid rgba(255,255,255,0.10); background: transparent; color: #9aa3b2;
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 500;
+      padding: 3px 7px; border-radius: 5px; cursor: pointer; transition: all 0.14s;
+    }
+    .pass-btn:hover { color: #ffffff; background: rgba(255,255,255,0.08); }
+    .pass-btn.active { color: #ffffff; background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.24); }
   </style>
 </head>
 <body>
@@ -382,6 +399,7 @@
           </div>
         </div>
 
+        <div class="pass-strip" id="passStrip"><span class="pass-lbl">12-day passes</span><div class="pass-pills" id="passPills"></div></div>
         <div class="legend" id="legend"></div>
         <p class="summary" id="summary"></p>
 
@@ -457,6 +475,7 @@
     let pickerQuery = '';
     let is3D = true;
     let layerMode = 'motion';
+    let activePassIdx = 0;
     let map = null;
     let hoverPopup = null;
 
@@ -507,7 +526,22 @@
       document.getElementById('btnLayerSilver').classList.toggle('active', layerMode === 'silver');
     }
 
-    function loadScene(scene, fly = true) {
+    function renderPassStrip(scene) {
+      const strip = document.getElementById('passStrip');
+      const pills = document.getElementById('passPills');
+      const passes = scene.passes || [];
+      if (passes.length < 2) { strip.classList.remove('show'); pills.innerHTML = ''; return; }
+      strip.classList.add('show');
+      pills.innerHTML = passes.map((p, idx) => `<button class="pass-btn ${idx === activePassIdx ? 'active' : ''}" data-pidx="${idx}" title="${p.date} · CRID ${p.crid || 'P05036'}">${p.label}</button>`).join('');
+      pills.querySelectorAll('.pass-btn').forEach(btn => btn.addEventListener('click', () => {
+        activePassIdx = Number(btn.dataset.pidx);
+        if (activePassIdx > 0) layerMode = 'silver';
+        loadScene(currentScene, false, true);
+      }));
+    }
+
+    function loadScene(scene, fly = true, keepPass = false) {
+      if (!keepPass || currentScene?.id !== scene.id) activePassIdx = 0;
       currentScene = scene;
       const isArch = scene.product === 'Archive';
       const catEl = document.getElementById('placeCat');
@@ -520,8 +554,15 @@
       document.getElementById('question').textContent = scene.question;
       document.getElementById('statVal1').textContent = scene.hero_stat || '—';
       document.getElementById('statLbl1').textContent = scene.hero_label || 'Observed change';
-      document.getElementById('statVal2').textContent = scene.span_stat || 'Dec 2026';
-      document.getElementById('statLbl2').textContent = scene.span_label || 'Latest pass';
+      const selPass = (scene.passes && scene.passes[activePassIdx]) || null;
+      if (activePassIdx > 0 && selPass) {
+        document.getElementById('statVal2').textContent = `${selPass.label}, ${selPass.date.slice(0,4)}`;
+        document.getElementById('statLbl2').textContent = `Archived pass · ${selPass.crid || 'P05036'}`;
+      } else {
+        document.getElementById('statVal2').textContent = scene.span_stat || 'Dec 2026';
+        document.getElementById('statLbl2').textContent = scene.span_label || 'Latest pass';
+      }
+      renderPassStrip(scene);
       document.getElementById('legend').innerHTML = (scene.legend || []).map(([col, lbl]) => `<div class="legend-item"><span class="dot-swatch" style="background:${col}"></span><span>${lbl}</span></div>`).join('');
       document.getElementById('summary').textContent = scene.plain_summary || scene.caveat;
       document.getElementById('techNote').textContent = scene.tech_note || scene.metric;
