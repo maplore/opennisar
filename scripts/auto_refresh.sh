@@ -38,7 +38,7 @@ END_DATE="$(date -u +%Y-%m-%d)"
   docker exec studio-nisar python3 /scratch/export_webgl_layers.py
   docker exec studio-nisar python3 /scratch/export_cogs_and_bulletin.py
   docker exec studio-nisar python3 /scratch/enrich_human_copy.py
-  docker exec studio-nisar python3 /scratch/render_silver_cases.py
+  docker exec studio-nisar python3 /scratch/render_umbra_plates.py
   docker exec studio-nisar python3 /scratch/export_stac_v1.py
 
   # 4. Atomic publish into live assets directory (zero opennisar-web restart needed)

@@ -316,7 +316,7 @@
       <div id="sceneView">
         <div class="place-head">
           <div class="place-top">
-            <div class="place-cat" id="placeCat">Watch · Glacial Lakes</div>
+            <div class="place-cat" id="placeCat">&nbsp;</div>
           </div>
           <div class="place-name" id="placeName">Loading...</div>
           <div class="place-stepper">
@@ -395,14 +395,14 @@
   <!-- MINIMAL FLOATING BOTTOM-CENTER PILL -->
   <div class="pill-bar frosted">
     <div class="layer-seg">
-      <button class="seg-btn active" id="btnLayerMotion">Motion</button>
-      <button class="seg-btn" id="btnLayerSilver">Dual-Pol</button>
-      <button class="seg-btn" id="btnLayerOptical">Optical</button>
+      <button class="seg-btn active" id="btnLayerMotion">Ground Shift</button>
+      <button class="seg-btn" id="btnLayerSilver">Radar Image</button>
+      <button class="seg-btn" id="btnLayerOptical">Satellite</button>
     </div>
     <span class="divider"></span>
     <button class="tool-btn active" id="btn3d">3D</button>
-    <button class="tool-btn" id="btnOverview"><span id="overviewLbl">Arc</span></button>
-    <button class="tool-btn" id="btnCinema" title="Hide UI (H)">Hide</button>
+    <button class="tool-btn" id="btnOverview"><span id="overviewLbl">Overview</span></button>
+    <button class="tool-btn" id="btnCinema" title="Hide UI (H)">Hide UI</button>
   </div>
 
   <button class="cinema-exit frosted" id="btnExitCinema">Show Controls (H)</button>
@@ -474,7 +474,7 @@
       catEl.className = 'place-cat' + (isArch ? ' archive' : '');
       document.getElementById('placeName').textContent = `${scene.title}`;
       document.getElementById('reopenTitle').textContent = scene.title;
-      document.getElementById('overviewLbl').textContent = isArch ? 'World' : 'Arc';
+      document.getElementById('overviewLbl').textContent = 'Overview';
 
       document.getElementById('question').textContent = scene.question;
       document.getElementById('statVal1').textContent = scene.hero_stat || '—';

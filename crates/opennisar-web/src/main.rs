@@ -473,6 +473,7 @@ async fn mcp_endpoint(
                 "jsonrpc": "2.0",
                 "id": id,
                 "result": {
+                    "isError": payload.get("error").is_some(),
                     "content": [{ "type": "text", "text": serde_json::to_string_pretty(&payload).unwrap_or_default() }]
                 }
             }))

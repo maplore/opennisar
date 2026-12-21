@@ -321,7 +321,7 @@
         <div class="eyebrow">02 · OpenNISAR Watch</div>
         <h2>Himalayan Watch — 49 Live Mountain Hazard Corridors</h2>
         <p class="lead"><strong>Himalayan Watch</strong> is our flagship operational corridor observatory spanning 2,400 km from Ladakh and Jammu &amp; Kashmir through Himachal Pradesh, Uttarakhand, Nepal, Sikkim, Bhutan, and Arunachal Pradesh.</p>
-        <p><strong>Historical Evidence &amp; Active Corridors:</strong> Himalayan Watch brings together past disaster baselines — including the <strong>October 2023 South Lhonak glacial outburst flood</strong>, the <strong>February 2021 Chamoli / Raunthi Peak rock-ice avalanche</strong>, the <strong>2023 Joshimath slope subsidence</strong>, the <strong>2013 Chorabari / Kedarnath breach</strong>, and the <strong>August 2026 Bhote Koshi / Rasuwa collapse</strong> — alongside continuous 12-day radar observations, downloadable GeoTIFFs, and open STAC evidence packs built to serve as a single verifiable ground-truth record for communities, researchers, and earth agencies.</p>
+        <p><strong>Historical Baselines &amp; Active Corridors:</strong> Himalayan Watch tracks slopes and glacial basins across past event sites — including the <strong>October 2023 South Lhonak glacial outburst flood</strong>, the <strong>February 2021 Chamoli / Raunthi Peak rock-ice avalanche</strong>, the <strong>2023 Joshimath slope subsidence</strong>, the <strong>2013 Chorabari / Kedarnath breach</strong>, and the <strong>August 2026 Bhote Koshi / Rasuwa collapse</strong> — publishing continuous 12-day radar observations, downloadable GeoTIFFs, and open STAC datasets for communities, researchers, and earth agencies.</p>
 
         <div class="grid-2">
           <div class="info-card">
@@ -539,9 +539,9 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8 --update-if-newer
           <div class="mcp-body" id="mcpBody"></div>
 
           <div class="mcp-foot">
-            <div>Using another MCP client? Point it at: <span class="mcp-url">http://localhost:8960/mcp</span></div>
+            <div>Using another MCP client? Point it at: <span class="mcp-url">https://api.opennisar.org/mcp</span></div>
             <div style="display:flex;gap:8px;">
-              <button class="copy-btn" onclick="copyText('http://localhost:8960/mcp', this)">Copy URL</button>
+              <button class="copy-btn" onclick="copyText('https://api.opennisar.org/mcp', this)">Copy URL</button>
               <button class="copy-btn" id="btnRunMcp" style="background:var(--accent);border-color:var(--accent);color:#fff;">Test Live POST /mcp</button>
             </div>
           </div>
@@ -611,31 +611,31 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8 --update-if-newer
       claude: {
         note: 'Connect OpenNISAR directly inside Claude Code or load the submission-ready Claude plugin bundle (plugins/claude-plugin/).',
         cta: null,
-        cmd: 'claude mcp add --transport http opennisar http://localhost:8960/mcp',
+        cmd: 'claude mcp add --transport http opennisar https://api.opennisar.org/mcp',
         extra: 'Then run /mcp inside Claude Code to verify the live connection.'
       },
       cursor: {
         note: 'Install the OpenNISAR MCP server in Cursor with one click, or paste into ~/.cursor/mcp.json.',
-        cta: { label: 'Add to Cursor →', href: 'cursor://anysphere.cursor-deeplink/mcp/install?name=opennisar&config=eyJ1cmwiOiJodHRwOi8vbG9jYWxob3N0Ojg5NjAvbWNwIn0=' },
-        cmd: '{"mcpServers":{"opennisar":{"url":"http://localhost:8960/mcp"}}}',
+        cta: { label: 'Add to Cursor →', href: 'cursor://anysphere.cursor-deeplink/mcp/install?name=opennisar&config=eyJ1cmwiOiJodHRwczovL2FwaS5vcGVubmlzYXIub3JnL21jcCJ9' },
+        cmd: '{"mcpServers":{"opennisar":{"url":"https://api.opennisar.org/mcp"}}}',
         extra: ''
       },
       codex: {
-        note: 'Add OpenNISAR to Codex CLI or import plugins/chatgpt-action/openapi.json in ChatGPT Apps.',
+        note: 'Add OpenNISAR to Codex CLI or import the OpenNISAR connector in ChatGPT Apps.',
         cta: null,
-        cmd: 'codex mcp add opennisar --url http://localhost:8960/mcp',
+        cmd: 'codex mcp add opennisar --url https://api.opennisar.org/mcp',
         extra: ''
       },
       vscode: {
         note: 'Install OpenNISAR in VS Code & GitHub Copilot with one click, or add to .vscode/mcp.json.',
-        cta: { label: 'Add to VS Code →', href: 'vscode:mcp/install?%7B%22name%22%3A%22opennisar%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22http%3A%2F%2Flocalhost%3A8960%2Fmcp%22%7D' },
-        cmd: '{"servers":{"opennisar":{"type":"http","url":"http://localhost:8960/mcp"}}}',
+        cta: { label: 'Add to VS Code →', href: 'vscode:mcp/install?%7B%22name%22%3A%22opennisar%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fapi.opennisar.org%2Fmcp%22%7D' },
+        cmd: '{"servers":{"opennisar":{"type":"http","url":"https://api.opennisar.org/mcp"}}}',
         extra: ''
       },
       agent: {
         note: 'Point any autonomous coding or research agent (Antigravity, OpenCode, Droid, Hermes) at our self-onboarding SKILL.md.',
         cta: { label: 'View SKILL.md ↗', href: '/assets/agent/SKILL.md' },
-        cmd: 'curl -sS http://localhost:8960/assets/agent/SKILL.md',
+        cmd: 'curl -sS https://opennisar.org/assets/agent/SKILL.md',
         extra: ''
       }
     };
