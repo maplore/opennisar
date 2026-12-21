@@ -40,12 +40,12 @@
       box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
-    /* UNIFIED ROCK-STEADY 52PX TOP BAR (IDENTICAL ACROSS ALL PAGES) */
+    /* PIXEL-LOCKED 52PX TOP BAR (ZERO JUMP ACROSS ALL PAGES) */
     .topbar {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 40;
-      height: 52px; padding: 0 24px;
+      position: fixed; top: 0; left: 0; width: 100vw; z-index: 40;
+      height: 52px; padding: 0 36px 0 24px;
       display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      background: rgba(8, 10, 15, 0.80);
+      background: rgba(8, 10, 15, 0.86);
       backdrop-filter: blur(22px) saturate(140%);
       -webkit-backdrop-filter: blur(22px) saturate(140%);
       border-bottom: 1px solid var(--border);
@@ -65,7 +65,7 @@
       border-bottom: 2px solid transparent; transition: color 0.14s, border-color 0.14s;
     }
     .tb-lnk:hover { color: var(--text); }
-    .tb-lnk.active { color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }
+    .tb-lnk.active { color: #ffffff; border-bottom-color: var(--accent); }
     .tb-right { display: flex; justify-content: flex-end; }
     .tb-pill {
       height: 30px; padding: 0 13px; border-radius: 999px;
@@ -300,7 +300,7 @@
     <a class="tb-brand" id="brandHome" href="/"><span class="brand-dot"></span>OpenNISAR</a>
     <nav class="tb-nav">
       <button class="tb-lnk active" data-mode="Watch">Watch</button>
-      <button class="tb-lnk" data-mode="Archive">Archive</button>
+      <button class="tb-lnk" data-mode="Archive">Pulse</button>
       <a class="tb-lnk" href="/assets/bulletin/cycle-2026-c01.html">Cases</a>
       <a class="tb-lnk" href="/assets/about/index.html">About</a>
     </nav>
@@ -362,7 +362,7 @@
 
       <!-- VERIFY VIEW -->
       <div id="verifyView" class="hidden">
-        <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:6px;">Citizen Verification · 558 Blind Birdies</div>
+        <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:6px;">Citizen Verification · 558 Reference Benchmarks</div>
         <h1 class="question" id="verifyTitle">Loading verification pass...</h1>
         <p class="summary" id="verifySummary"></p>
         <div class="code-pre" id="verifyMeta" style="color:#a7f3d0;"></div>
@@ -396,7 +396,7 @@
   <div class="pill-bar frosted">
     <div class="layer-seg">
       <button class="seg-btn active" id="btnLayerMotion">Motion</button>
-      <button class="seg-btn" id="btnLayerSilver">20m SAR</button>
+      <button class="seg-btn" id="btnLayerSilver">Dual-Pol</button>
       <button class="seg-btn" id="btnLayerOptical">Optical</button>
     </div>
     <span class="divider"></span>
@@ -470,7 +470,7 @@
       currentScene = scene;
       const isArch = scene.product === 'Archive';
       const catEl = document.getElementById('placeCat');
-      catEl.textContent = `${scene.product} · ${scene.category}`;
+      catEl.textContent = `${isArch ? 'Pulse' : 'Himalayan Watch'} · ${scene.category}`;
       catEl.className = 'place-cat' + (isArch ? ' archive' : '');
       document.getElementById('placeName').textContent = `${scene.title}`;
       document.getElementById('reopenTitle').textContent = scene.title;
@@ -499,7 +499,7 @@
 
       map.addSource('radar-source', {
         type: 'image',
-        url: usePlate ? `${scene.plate}?v=u1` : scene.image,
+        url: usePlate ? `${scene.plate}?v=dp1` : scene.image,
         coordinates: usePlate ? scene.plate_coordinates : scene.coordinates
       });
       const beforeId = map.getLayer('constellation-halo') ? 'constellation-halo' : undefined;
@@ -556,7 +556,7 @@
       const grid = document.getElementById('pickerGrid');
       grid.innerHTML = filtered.map(s => {
         const active = currentScene && currentScene.id === s.id;
-        const thumb = s.plate ? `${s.plate}?v=u1` : s.image;
+        const thumb = s.plate ? `${s.plate}?v=dp1` : s.image;
         return `<button class="p-item ${active ? 'active' : ''}" data-id="${s.id}">
           <img class="p-thumb" src="${thumb}" alt="" loading="lazy" />
           <div class="p-info"><div class="p-title">${s.title}</div><div class="p-sub">${s.region} · ${s.span_stat || 'Dec 2026'}</div></div>
@@ -626,7 +626,7 @@
       SCENES = cat.scenes || [];
       const hashId = (window.location.hash || '').replace('#', '').trim();
       let initial;
-      if (hashId === 'archive') initial = SCENES.find(s => s.product === 'Archive') || SCENES[0];
+      if (hashId === 'archive' || hashId === 'pulse') initial = SCENES.find(s => s.product === 'Archive') || SCENES[0];
       else if (hashId === 'watch') initial = SCENES.find(s => s.id === 'south_lhonak') || SCENES[0];
       else initial = SCENES.find(s => s.id === hashId) || SCENES.find(s => s.id === 'south_lhonak') || SCENES[0];
       currentMode = initial ? initial.product : 'Watch';

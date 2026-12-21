@@ -16,6 +16,7 @@ from PIL import Image, ImageFilter
 
 PLATE_RAW_DIR = pathlib.Path("/scratch/gcov_plates")
 CASES_PATH = pathlib.Path("/scratch/cases_18.json")
+ICONS_PATH = pathlib.Path("/scratch/cases_icons_8.json")
 CATALOG_PATH = pathlib.Path("/scratch/webgl_layers/catalog.json")
 OUT_PLATES = pathlib.Path("/scratch/plates_jpg")
 OUT_BULLETIN = pathlib.Path("/scratch/bulletin")
@@ -79,6 +80,8 @@ def render_umbra_obsidian_silver(db: np.ndarray) -> Image.Image:
 
 def main():
     cases = json.loads(CASES_PATH.read_text())
+    if ICONS_PATH.exists():
+        cases = json.loads(ICONS_PATH.read_text()) + cases
     catalog = json.loads(CATALOG_PATH.read_text()) if CATALOG_PATH.exists() else {"scenes": []}
     cat_by_id = {s["id"]: s for s in catalog.get("scenes", [])}
 
@@ -108,29 +111,34 @@ def main():
             sc["plate_coordinates"] = plate_coords_20m(c["lat"], c["lon"], rows, cols)
 
         c_out = dict(c)
-        c_out["plate_url"] = f"/assets/plates/{jpg_name}?v=u1"
+        c_out["plate_url"] = f"/assets/plates/{jpg_name}?v=u2"
         c_out["overlay_url"] = (sc or {}).get("image", f"/assets/layers/{sid}.png")
+        c_out["has_overlay"] = sc is not None
         c_out["acquired"] = str(meta.get("acquired_utc", "2026-12"))[:10]
-        c_out["hero_stat"] = (sc or {}).get("hero_stat", "20 m")
-        c_out["span_stat"] = (sc or {}).get("span_stat", "Dec 2026")
-        c_out["cog"] = (sc or {}).get("cog", f"/assets/cogs/{sid}.tif")
+        c_out["hero_stat"] = (sc or {}).get("hero_stat", "20 m SAR")
+        c_out["span_stat"] = (sc or {}).get("span_stat", c_out["acquired"])
+        c_out["cog"] = (sc or {}).get("cog", "")
+        c_out["display_group"] = "Watch" if c["product"] == "Watch" else "Pulse"
         rendered.append(c_out)
 
     CATALOG_PATH.write_text(json.dumps(catalog, indent=2) + "\n")
 
-    # Curate order: most jaw-dropping geometric/coastal/alpine plates first!
+    # Curate order: unmistakable iconic geometric & Himalayan compositions first!
     lead_order = [
-        "mumbai_coast", "tokyo_bay", "venice_lagoon", "south_lhonak",
+        "palm_jumeirah_dubai", "wadi_sirhan_circles", "bingham_canyon_mine", "pangong_tso_ladakh",
+        "venice_lagoon", "suez_canal_egypt", "tokyo_bay", "south_lhonak",
+        "golden_gate_sf", "manhattan_ny", "mumbai_coast", "chuquicamata_chile",
         "campi_flegrei_vel48", "bhote_koshi", "shanghai_pudong", "gangotri_gomukh",
-        "san_joaquin_vel48", "imja_tsho", "mexico_city_vel48", "amazon_rondonia_gcov",
-        "gepang_gath", "zemu_kanchenjunga", "delhi_20m_coh", "tsho_rolpa",
-        "joshimath_badrinath", "kinnaur_nigulsari",
+        "imja_tsho", "san_joaquin_vel48", "amazon_rondonia_gcov", "tsho_rolpa",
     ]
     order_map = {sid: i for i, sid in enumerate(lead_order)}
+    rendered = [r for r in rendered if r["site_id"] in order_map]
     rendered.sort(key=lambda x: order_map.get(x["site_id"], 99))
 
     hero = rendered[0]
     gallery_items = rendered[1:]
+    watch_cnt = sum(1 for r in rendered if r["display_group"] == "Watch")
+    pulse_cnt = sum(1 for r in rendered if r["display_group"] == "Pulse")
 
     def fmt_coord(lat, lon):
         ns = "N" if lat >= 0 else "S"
@@ -139,23 +147,26 @@ def main():
 
     tiles_html = []
     for idx, c in enumerate(gallery_items):
-        # Alternate full-bleed 2-column & occasional full-width panoramic break for editorial rhythm
         span_cls = "tile wide" if (idx % 5 == 2) else "tile"
         coords = fmt_coord(c["lat"], c["lon"])
+        mot_img = f'<img class="t-motion" src="{c["overlay_url"]}" alt="" loading="lazy" />' if c["has_overlay"] else ""
+        mot_btn = '<button class="th-btn" onclick="toggleTileMotion(this)">+ Motion</button>' if c["has_overlay"] else ""
+        cog_btn = f'<a class="th-btn" href="{c["cog"]}" download>GeoTIFF</a>' if c["cog"] else ""
+        view_href = f"/#{c['site_id']}" if c["has_overlay"] else ("/#watch" if c["display_group"] == "Watch" else "/#pulse")
         tiles_html.append(f"""
-    <article class="{span_cls}" data-product="{c['product']}" onclick="openLightbox('{c['site_id']}')">
+    <article class="{span_cls}" data-product="{c['display_group']}" onclick="openLightbox('{c['site_id']}')">
       <img class="t-img" src="{c['plate_url']}" alt="{c['name']} 20 m NISAR radar" loading="lazy" />
-      <img class="t-motion" src="{c['overlay_url']}" alt="" loading="lazy" />
+      {mot_img}
       <div class="t-center">
         <div class="t-title">{c['name'].upper()} | 20M</div>
         <div class="t-coords">{coords}</div>
       </div>
       <div class="t-hover" onclick="event.stopPropagation()">
-        <div class="th-left">{c['product']} · {c['hero_stat']} · {c['span_stat']}</div>
+        <div class="th-left">{c['display_group']} · {c['region']} · {c['span_stat']}</div>
         <div class="th-acts">
-          <button class="th-btn" onclick="toggleTileMotion(this)">+ Motion</button>
-          <a class="th-btn" href="{c['cog']}" download>GeoTIFF</a>
-          <a class="th-btn primary" href="/#{c['site_id']}">3D View ↗</a>
+          {mot_btn}
+          {cog_btn}
+          <a class="th-btn primary" href="{view_href}">3D View ↗</a>
         </div>
       </div>
     </article>""")
@@ -185,16 +196,18 @@ def main():
       --accent: #f05232;
     }}
     * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    html {{ scrollbar-width: none; }}
+    html::-webkit-scrollbar {{ display: none; }}
     body {{
       background: var(--bg); color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
     }}
 
-    /* PIXEL-IDENTICAL 52PX TOP BAR */
+    /* PIXEL-LOCKED 52PX TOP BAR (ZERO JUMP ACROSS ALL PAGES) */
     .topbar {{
-      position: fixed; top: 0; left: 0; right: 0; z-index: 50;
-      height: 52px; padding: 0 24px;
+      position: fixed; top: 0; left: 0; width: 100vw; z-index: 50;
+      height: 52px; padding: 0 36px 0 24px;
       display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
       background: rgba(8,10,15,0.86); backdrop-filter: blur(22px) saturate(140%);
       border-bottom: 1px solid var(--border);
@@ -212,7 +225,7 @@ def main():
       transition: color 0.14s, border-color 0.14s;
     }}
     .top-nav a:hover {{ color: var(--text); }}
-    .top-nav a.active {{ color: var(--text); font-weight: 600; border-bottom-color: var(--accent); }}
+    .top-nav a.active {{ color: #ffffff; border-bottom-color: var(--accent); }}
     .top-right {{ display: flex; justify-content: flex-end; }}
     .top-pill {{
       display: inline-flex; align-items: center; height: 30px; padding: 0 13px;
@@ -362,7 +375,7 @@ def main():
     <a class="brand" href="/"><span class="dot"></span>OpenNISAR</a>
     <nav class="top-nav">
       <a href="/#watch">Watch</a>
-      <a href="/#archive">Archive</a>
+      <a href="/#pulse">Pulse</a>
       <a href="/assets/bulletin/cycle-2026-c01.html" class="active">Cases</a>
       <a href="/assets/about/index.html">About</a>
     </nav>
@@ -389,10 +402,10 @@ def main():
   <div class="filter-strip">
     <div class="f-tabs">
       <button class="f-tab active" onclick="filterTiles('all', this)">All ({len(rendered)})</button>
-      <button class="f-tab" onclick="filterTiles('Watch', this)">Himalayan Watch (9)</button>
-      <button class="f-tab" onclick="filterTiles('Archive', this)">Global Archive (9)</button>
+      <button class="f-tab" onclick="filterTiles('Watch', this)">Himalayan Watch ({watch_cnt})</button>
+      <button class="f-tab" onclick="filterTiles('Pulse', this)">Earth Pulse ({pulse_cnt})</button>
     </div>
-    <div class="f-note">Click any plate to inspect full resolution · Hover for 3D terrain &amp; GeoTIFF</div>
+    <div class="f-note">Click any plate for full resolution · Hover for 3D terrain &amp; GeoTIFF</div>
   </div>
 
   <main class="gallery" id="gallery">
