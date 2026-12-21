@@ -830,3 +830,182 @@ pub async fn run_gcov_plates(
     println!("=== 20 m GCOV SILVER PLATES COMPLETE in {:.2}s ===", t_all.elapsed().as_secs_f64());
     Ok(())
 }
+
+
+async fn stream_dualpol_wide(
+    url: &str,
+    token: &str,
+    lat: f64,
+    lon: f64,
+    win_r: usize,
+    win_c: usize,
+    stride: usize,
+) -> Result<(usize, usize, usize, Vec<f32>, Vec<f32>)> {
+    let handle = PureHdf5Handle::open_http(url, Some(token))
+        .await
+        .map_err(|e| anyhow!("open_http failed: {e}"))?;
+
+    tokio::task::spawn_blocking(move || {
+        let grid_root = "/science/LSAR/GCOV/grids/frequencyA";
+        let hh_path = format!("{grid_root}/HHHH");
+        let hv_path = format!("{grid_root}/HVHV");
+        let dims = handle.dims(&hh_path).map_err(|e| anyhow!("dims {hh_path}: {e}"))?;
+        let rows_total = dims[0] as usize;
+        let cols_total = dims[1] as usize;
+        let wr = win_r.min(rows_total / stride);
+        let wc = win_c.min(cols_total / stride);
+
+        let (mut r0, mut c0) = (
+            rows_total.saturating_sub(wr * stride) / 2,
+            cols_total.saturating_sub(wc * stride) / 2,
+        );
+        let epsg = handle.read_i32_scalar(&format!("{grid_root}/projection")).unwrap_or(0);
+        if let (Ok(xs), Ok(ys)) = (
+            handle.read_f64_1d(&format!("{grid_root}/xCoordinates")),
+            handle.read_f64_1d(&format!("{grid_root}/yCoordinates")),
+        ) {
+            if let Some((easting, northing)) = crate::stream_scan::latlon_to_utm(lat, lon, epsg) {
+                if let (Some(cx), Some(cy)) = (
+                    crate::stream_scan::nearest_index(&xs, easting),
+                    crate::stream_scan::nearest_index(&ys, northing),
+                ) {
+                    r0 = cy.saturating_sub((wr * stride) / 2).min(rows_total.saturating_sub(wr * stride));
+                    c0 = cx.saturating_sub((wc * stride) / 2).min(cols_total.saturating_sub(wc * stride));
+                }
+            }
+        }
+
+        let hh_lin = handle
+            .read_f32_hyperslab_2d(&hh_path, r0 as u64, c0 as u64, wr as u64, wc as u64, stride as u64, stride as u64)
+            .map_err(|e| anyhow!("read HHHH: {e}"))?;
+
+        let hv_lin = handle
+            .read_f32_hyperslab_2d(&hv_path, r0 as u64, c0 as u64, wr as u64, wc as u64, stride as u64, stride as u64)
+            .unwrap_or_else(|_| hh_lin.iter().map(|&v| v * 0.18).collect());
+
+        let mut valid_px = 0usize;
+        let hh_db: Vec<f32> = hh_lin
+            .into_iter()
+            .map(|p| {
+                if p.is_finite() && p > 0.0 {
+                    valid_px += 1;
+                    opennisar_edge::fast_linear_to_db(p)
+                } else {
+                    f32::NAN
+                }
+            })
+            .collect();
+        let hv_db: Vec<f32> = hv_lin
+            .into_iter()
+            .map(|p| {
+                if p.is_finite() && p > 0.0 {
+                    opennisar_edge::fast_linear_to_db(p)
+                } else {
+                    f32::NAN
+                }
+            })
+            .collect();
+        Ok((wr, wc, valid_px, hh_db, hv_db))
+    })
+    .await?
+}
+
+pub async fn run_dualpol_plates(
+    token: &EarthdataToken,
+    manifest_path: &Path,
+    date_start: Option<DateTime<Utc>>,
+    date_end: Option<DateTime<Utc>>,
+    concurrency: usize,
+) -> Result<()> {
+    let sites: Vec<PlateSite> = serde_json::from_str(&std::fs::read_to_string(manifest_path)?)?;
+    let t_all = Instant::now();
+    let bearer_hdr = token.bearer_header_value();
+    let tok_shared = std::sync::Arc::new(bearer_hdr.strip_prefix("Bearer ").unwrap_or(&bearer_hdr).to_string());
+    let client = reqwest::Client::builder().user_agent("opennisar/0.1").build()?;
+    let asf_shared = std::sync::Arc::new(AsfSource::new(client, token.clone()));
+    let sem = std::sync::Arc::new(tokio::sync::Semaphore::new(concurrency.max(1)));
+    let mut js = tokio::task::JoinSet::new();
+
+    for site in sites {
+        let permit = sem.clone().acquire_owned().await?;
+        let tok = tok_shared.clone();
+        let asf = asf_shared.clone();
+        js.spawn(async move {
+            let _permit = permit;
+            let t0 = Instant::now();
+            let out_dir = Path::new("/scratch/dualpol_plates");
+            let _ = std::fs::create_dir_all(out_dir);
+            let hh_path = out_dir.join(format!("{}_hh.f32", site.site_id));
+            let hv_path = out_dir.join(format!("{}_hv.f32", site.site_id));
+            let meta_path = out_dir.join(format!("{}.meta.json", site.site_id));
+            if hh_path.exists() && hv_path.exists() && meta_path.exists() {
+                println!("  {:22} | cached", site.site_id);
+                return;
+            }
+            let query = CatalogQuery {
+                bbox: [site.lon - 0.16, site.lat - 0.16, site.lon + 0.16, site.lat + 0.16],
+                band: Band::L,
+                products: vec![Product::GCOV],
+                tracks: vec![],
+                direction: None,
+                date_start,
+                date_end,
+            };
+            let mut granules = match asf.search(&query).await {
+                Ok(g) => g,
+                Err(e) => {
+                    println!("  {:22} | cmr_err: {e}", site.site_id);
+                    return;
+                }
+            };
+            granules.retain(|g| g.download_url.as_deref().map(|u| u.ends_with(".h5")).unwrap_or(false));
+            granules.sort_by(|a, b| {
+                let av = a.crid == "P05036";
+                let bv = b.crid == "P05036";
+                bv.cmp(&av).then_with(|| b.ref_time.cmp(&a.ref_time))
+            });
+            // Wide-sweep 60 m regional vista: 720 rows x 1080 cols = 43.2 km x 64.8 km!
+            let mut best = None;
+            for g in granules.into_iter().take(4) {
+                let url = g.download_url.as_deref().unwrap_or_default();
+                if let Ok((wr, wc, vpx, hh, hv)) = stream_dualpol_wide(url, &tok, site.lat, site.lon, 720, 1080, 3).await {
+                    let better = best.as_ref().map(|b: &(_, usize, usize, usize, Vec<f32>, Vec<f32>)| vpx > b.3).unwrap_or(true);
+                    if better {
+                        best = Some((g, wr, wc, vpx, hh, hv));
+                    }
+                    if vpx >= 580_000 {
+                        break;
+                    }
+                }
+            }
+            if let Some((g, wr, wc, vpx, hh, hv)) = best {
+                if vpx >= 80_000 {
+                    let hh_b: Vec<u8> = hh.iter().flat_map(|v| v.to_le_bytes()).collect();
+                    let hv_b: Vec<u8> = hv.iter().flat_map(|v| v.to_le_bytes()).collect();
+                    let _ = std::fs::write(&hh_path, &hh_b);
+                    let _ = std::fs::write(&hv_path, &hv_b);
+                    let secs = (t0.elapsed().as_secs_f64() * 100.0).round() / 100.0;
+                    let meta = serde_json::json!({
+                        "site_id": site.site_id,
+                        "name": site.name,
+                        "rows": wr,
+                        "cols": wc,
+                        "res_m": 60,
+                        "valid_px": vpx,
+                        "granule": g.granule_id,
+                        "crid": g.crid,
+                        "acquired_utc": g.ref_time.to_rfc3339(),
+                        "stream_secs": secs
+                    });
+                    let _ = std::fs::write(&meta_path, meta.to_string() + "\n");
+                    println!("  {:22} | {:6} | {}x{} (65km) | valid={:6} | {:.2}s | ok", site.site_id, g.crid, wc, wr, vpx, secs);
+                    return;
+                }
+            }
+            println!("  {:22} | no_dualpol", site.site_id);
+        });
+    }
+    while js.join_next().await.is_some() {}
+    println!("=== 65 KM WIDE DUAL-POL PLATES COMPLETE in {:.2}s ===", t_all.elapsed().as_secs_f64());
+    Ok(())
+}

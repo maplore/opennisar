@@ -53,6 +53,18 @@ enum Commands {
         action: EventAction,
     },
 
+    /// Stream wide-sweep 65 km x 43 km Dual-Pol (HHHH+HVHV) GCOV plates (1080x720)
+    DualpolPlates {
+        #[arg(long)]
+        manifest: PathBuf,
+        #[arg(long, default_value = "2026-10-20")]
+        start: String,
+        #[arg(long, default_value = "2026-12-21")]
+        end: String,
+        #[arg(long, default_value_t = 6)]
+        concurrency: usize,
+    },
+
     /// Stream native 20 m GCOV HHHH widescreen silver-halide radar plates (960x640)
     GcovPlates {
         #[arg(long)]
@@ -306,6 +318,12 @@ async fn main() -> Result<()> {
                     ev.lon
                 );
             }
+        }
+        Commands::DualpolPlates { manifest, start, end, concurrency } => {
+            let token = EarthdataToken::load(cli.env_file.as_deref())?;
+            let ds = parse_opt_date(Some(&start), false);
+            let de = parse_opt_date(Some(&end), true);
+            velocity_stack::run_dualpol_plates(&token, &manifest, ds, de, concurrency).await?;
         }
         Commands::GcovPlates { manifest, start, end, concurrency, update_if_newer } => {
             let token = EarthdataToken::load(cli.env_file.as_deref())?;

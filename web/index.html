@@ -12,8 +12,8 @@
   <style>
     :root {
       --bg: #07090d;
-      --glass: rgba(14, 17, 24, 0.78);
-      --glass-hi: rgba(18, 22, 31, 0.90);
+      --glass: rgba(13, 16, 23, 0.76);
+      --glass-hi: rgba(16, 20, 29, 0.92);
       --border: rgba(255, 255, 255, 0.09);
       --border-hi: rgba(255, 255, 255, 0.18);
       --text: #f5f7fb;
@@ -34,270 +34,208 @@
 
     .frosted {
       background: var(--glass);
-      backdrop-filter: blur(24px) saturate(140%);
-      -webkit-backdrop-filter: blur(24px) saturate(140%);
+      backdrop-filter: blur(26px) saturate(145%);
+      -webkit-backdrop-filter: blur(26px) saturate(145%);
       border: 1px solid var(--border);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
-    /* SINGLE UNIFIED LEFT RAIL */
-    .rail {
-      position: fixed; top: 18px; left: 18px; z-index: 20;
-      width: 368px; max-height: calc(100vh - 36px);
-      border-radius: 16px; display: flex; flex-direction: column;
-      overflow: hidden;
-      transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease;
+    /* CLEAN MINIMAL LEFT CARD (PURE CONTENT, ZERO CRAMPED DROPDOWN!) */
+    .card {
+      position: fixed; top: 20px; left: 20px; z-index: 20;
+      width: 348px; max-height: calc(100vh - 40px);
+      border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease;
     }
-    body.cinema .rail, body.rail-collapsed .rail {
-      transform: translateX(-396px); opacity: 0; pointer-events: none;
+    body.cinema .card, body.rail-collapsed .card {
+      transform: translateX(-380px); opacity: 0; pointer-events: none;
     }
 
-    /* Re-open pill when rail is collapsed */
     .reopen-pill {
-      position: fixed; top: 18px; left: 18px; z-index: 25;
+      position: fixed; top: 20px; left: 20px; z-index: 25;
       display: none; align-items: center; gap: 8px;
-      padding: 9px 14px; border-radius: 999px; cursor: pointer;
+      padding: 9px 15px; border-radius: 999px; cursor: pointer;
       color: var(--text); font-size: 13px; font-weight: 600;
     }
     body.rail-collapsed:not(.cinema) .reopen-pill { display: flex; }
 
-    .rail-head {
+    /* Whisper-clean top nav inside card */
+    .card-nav {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 16px 12px; border-bottom: 1px solid var(--border);
+      padding: 13px 16px; border-bottom: 1px solid var(--border);
     }
     .brand {
-      display: flex; align-items: center; gap: 8px;
-      font-size: 13px; font-weight: 700; letter-spacing: 0.04em;
-      cursor: pointer; user-select: none;
+      display: flex; align-items: center; gap: 7px;
+      font-size: 13px; font-weight: 700; letter-spacing: 0.02em; cursor: pointer;
     }
     .brand-dot {
-      width: 8px; height: 8px; border-radius: 50%;
+      width: 7px; height: 7px; border-radius: 50%;
       background: var(--accent); box-shadow: 0 0 10px var(--accent);
     }
-    .icon-btn {
-      width: 30px; height: 30px; border-radius: 8px; border: none;
-      background: transparent; color: var(--muted); cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center;
-      transition: background 0.15s, color 0.15s;
-    }
-    .icon-btn:hover { background: rgba(255,255,255,0.08); color: var(--text); }
-
-    /* Segmented mode switcher inside rail */
-    .mode-seg {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
-      padding: 3px; margin: 12px 16px 0;
-      background: rgba(255,255,255,0.05); border-radius: 10px;
-    }
-    .mode-btn {
+    .nav-links { display: flex; align-items: center; gap: 12px; }
+    .nav-lnk {
       border: none; background: transparent; color: var(--muted);
-      font-family: inherit; font-size: 12px; font-weight: 500;
-      padding: 6px 4px; border-radius: 7px; cursor: pointer;
-      transition: all 0.16s ease;
+      font-family: inherit; font-size: 12.5px; font-weight: 500;
+      cursor: pointer; padding: 2px 0; transition: color 0.14s;
     }
-    .mode-btn:hover { color: var(--text); }
-    .mode-btn.active {
-      background: rgba(255,255,255,0.12); color: var(--text); font-weight: 600;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
-    }
+    .nav-lnk:hover { color: var(--text); }
+    .nav-lnk.active { color: var(--text); font-weight: 600; }
 
-    .rail-body {
-      padding: 16px 18px 18px; overflow-y: auto; flex: 1;
-      scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.14) transparent;
-    }
-    .rail-body::-webkit-scrollbar { width: 4px; }
-    .rail-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 4px; }
+    .card-body { padding: 18px 18px 16px; overflow-y: auto; }
 
-    /* Corridor selector button (replaces ugly bottom dock!) */
-    .corridor-trigger {
-      width: 100%; display: flex; align-items: center; justify-content: space-between;
-      padding: 10px 12px; margin-bottom: 16px; border-radius: 10px;
-      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
-      color: var(--text); cursor: pointer; text-align: left;
-      transition: background 0.15s, border-color 0.15s;
+    /* Clean Place Header + Prev/Next + Explore button (replaces ugly dropdown!) */
+    .place-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 14px;
     }
-    .corridor-trigger:hover { background: rgba(255,255,255,0.09); border-color: var(--border-hi); }
-    .ct-left { min-width: 0; }
-    .ct-kicker {
-      font-size: 11px; font-weight: 600; color: var(--accent); margin-bottom: 2px;
-      display: flex; align-items: center; gap: 6px;
+    .place-meta { min-width: 0; }
+    .place-cat { font-size: 11.5px; font-weight: 600; color: var(--accent); margin-bottom: 2px; }
+    .place-cat.archive { color: var(--cyan); }
+    .place-name { font-size: 14.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .place-ctrls { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .mini-icon {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04); color: var(--secondary); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 13px; transition: all 0.14s;
     }
-    .ct-kicker.archive { color: var(--cyan); }
-    .ct-title {
-      font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    .mini-icon:hover { background: rgba(255,255,255,0.11); color: var(--text); }
+    .explore-btn {
+      height: 28px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.06); color: var(--text); cursor: pointer;
+      font-family: inherit; font-size: 11.5px; font-weight: 500; transition: all 0.14s;
     }
-    .ct-count {
-      font-size: 11px; color: var(--muted); flex-shrink: 0;
-      display: flex; align-items: center; gap: 4px; padding-left: 8px;
-    }
+    .explore-btn:hover { background: rgba(255,255,255,0.14); }
 
-    /* Expandable vertical corridor browser (inside rail, zero horizontal scrollbar) */
-    .browser-wrap {
-      margin: -6px 0 14px; padding: 10px; border-radius: 12px;
-      background: rgba(0,0,0,0.34); border: 1px solid var(--border);
-    }
-    .search-box {
-      width: 100%; padding: 8px 11px; border-radius: 8px;
-      background: rgba(255,255,255,0.06); border: 1px solid var(--border);
-      color: var(--text); font-family: inherit; font-size: 13px; outline: none;
-      margin-bottom: 8px;
-    }
-    .search-box:focus { border-color: var(--border-hi); }
-    .cat-pills {
-      display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px;
-    }
-    .cat-pill {
-      border: 1px solid var(--border); background: transparent;
-      color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 500;
-      padding: 4px 9px; border-radius: 999px; cursor: pointer; transition: all 0.14s;
-    }
-    .cat-pill:hover { color: var(--text); border-color: var(--border-hi); }
-    .cat-pill.active { background: var(--text); color: #090b10; border-color: var(--text); font-weight: 600; }
-
-    .site-list {
-      max-height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 2px;
-      scrollbar-width: thin;
-    }
-    .site-row {
-      width: 100%; border: none; background: transparent; color: var(--secondary);
-      padding: 8px 9px; border-radius: 8px; cursor: pointer; text-align: left;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      transition: background 0.12s;
-    }
-    .site-row:hover { background: rgba(255,255,255,0.07); color: var(--text); }
-    .site-row.active { background: rgba(240, 82, 50, 0.16); color: var(--text); }
-    .site-row.active.is-archive { background: rgba(56, 168, 248, 0.16); }
-    .sr-name { font-size: 13px; font-weight: 500; }
-    .sr-reg { font-size: 11px; color: var(--muted); margin-top: 1px; }
-    .sr-stat { font-size: 12px; font-weight: 600; color: var(--text); flex-shrink: 0; }
-
-    /* Scene details — clean, big, human-first */
     .question {
-      font-size: 21px; font-weight: 700; line-height: 1.24;
+      font-size: 20px; font-weight: 700; line-height: 1.24;
       letter-spacing: -0.025em; margin-bottom: 14px;
     }
     .stats-row {
       display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;
     }
     .stat-card {
-      padding: 12px 13px; border-radius: 12px;
-      background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+      padding: 11px 12px; border-radius: 12px;
+      background: rgba(255,255,255,0.045); border: 1px solid var(--border);
     }
-    .stat-val {
-      font-size: 21px; font-weight: 700; letter-spacing: -0.025em;
-      line-height: 1.12; margin-bottom: 4px;
-    }
-    .stat-lbl { font-size: 12px; color: var(--muted); line-height: 1.3; }
+    .stat-val { font-size: 20px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; margin-bottom: 3px; }
+    .stat-lbl { font-size: 11.5px; color: var(--muted); line-height: 1.3; }
 
-    .legend {
-      display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px;
-    }
-    .legend-item {
-      display: flex; align-items: center; gap: 7px;
-      font-size: 13px; font-weight: 500; color: var(--secondary);
-    }
-    .dot-swatch { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+    .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; color: var(--secondary); }
+    .dot-swatch { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
 
-    .summary {
-      font-size: 13.5px; color: #b5bfce; line-height: 1.55; margin-bottom: 14px;
-    }
+    .summary { font-size: 13px; color: #b5bfce; line-height: 1.54; margin-bottom: 16px; }
 
-    .actions {
-      display: flex; gap: 8px; margin-bottom: 14px;
-    }
+    .actions { display: flex; gap: 8px; margin-bottom: 14px; }
     .act-btn {
       flex: 1; padding: 9px 10px; border-radius: 10px;
       border: 1px solid var(--border); background: rgba(255,255,255,0.06);
       color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 500;
-      text-align: center; text-decoration: none; cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
+      text-align: center; text-decoration: none; cursor: pointer; transition: all 0.15s;
     }
-    .act-btn:hover { background: rgba(255,255,255,0.12); border-color: var(--border-hi); }
-    .act-btn.primary {
-      background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600;
-    }
-    .act-btn.primary:hover { filter: brightness(1.08); }
+    .act-btn:hover { background: rgba(255,255,255,0.12); }
+    .act-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 
-    .meta-footer {
-      padding-top: 12px; border-top: 1px solid var(--border);
+    .card-foot {
+      padding-top: 11px; border-top: 1px solid var(--border);
       display: flex; align-items: center; justify-content: space-between;
-      font-size: 12px; color: var(--muted);
+      font-size: 11.5px; color: var(--muted);
     }
-    .meta-footer a { color: var(--cyan); text-decoration: none; font-weight: 500; }
-    .meta-footer a:hover { text-decoration: underline; }
+    .card-foot a { color: var(--secondary); text-decoration: none; }
+    .card-foot a:hover { color: var(--text); }
 
-    details.tech { margin-top: 10px; }
-    details.tech summary {
-      font-size: 12px; color: var(--muted); cursor: pointer; list-style: none; user-select: none;
-    }
-    details.tech summary:hover { color: var(--text); }
+    details.tech { margin-top: 8px; }
+    details.tech summary { font-size: 11.5px; color: var(--muted); cursor: pointer; list-style: none; }
     details.tech .tech-box {
-      margin-top: 8px; padding: 10px 11px; border-radius: 9px;
-      background: rgba(0,0,0,0.35); border: 1px solid var(--border);
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--muted);
-      line-height: 1.5;
+      margin-top: 8px; padding: 9px 11px; border-radius: 9px;
+      background: rgba(0,0,0,0.36); border: 1px solid var(--border);
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--muted); line-height: 1.5;
     }
-    details.tech .tech-box a { display: inline-block; margin-top: 6px; color: var(--cyan); text-decoration: none; }
+    details.tech .tech-box a { display: inline-block; margin-top: 6px; margin-right: 12px; color: var(--cyan); text-decoration: none; }
 
-    /* CORE / PULSE / VERIFY clean cards inside same rail */
-    .spec-stack { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 14px; }
-    .spec-item {
-      padding: 11px 12px; border-radius: 10px;
-      background: rgba(255,255,255,0.045); border: 1px solid var(--border);
+    /* SPACIOUS CENTERED VISUAL PLACE PICKER MODAL (Apple Spotlight / Linear style!) */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(4, 6, 10, 0.65); backdrop-filter: blur(10px);
+      display: none; align-items: center; justify-content: center; padding: 24px;
     }
-    .spec-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; margin-bottom: 3px; }
-    .spec-tag { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--cyan); }
-    .spec-p { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
-    .code-pre {
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.5;
-      background: rgba(0,0,0,0.42); border: 1px solid var(--border); border-radius: 10px;
-      padding: 10px 12px; color: #cfe8ff; white-space: pre-wrap; word-break: break-word;
-      max-height: 185px; overflow-y: auto; margin-bottom: 12px;
+    .modal-bg.open { display: flex; }
+    .picker {
+      width: min(760px, 94vw); max-height: 80vh;
+      border-radius: 18px; display: flex; flex-direction: column; overflow: hidden;
+      background: rgba(15, 18, 26, 0.94); border: 1px solid var(--border-hi);
+      box-shadow: 0 30px 90px rgba(0,0,0,0.65);
     }
+    .picker-top {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+    }
+    .picker-in {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: var(--text); font-family: inherit; font-size: 16px; font-weight: 500;
+    }
+    .picker-in::placeholder { color: var(--muted); }
+    .picker-pills {
+      padding: 12px 20px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .cat-pill {
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 12px; font-weight: 500;
+      padding: 5px 12px; border-radius: 999px; cursor: pointer; transition: all 0.14s;
+    }
+    .cat-pill:hover { color: var(--text); border-color: var(--border-hi); }
+    .cat-pill.active { background: var(--text); color: #090b10; border-color: var(--text); font-weight: 600; }
 
-    /* SINGLE FLOATING BOTTOM-CENTER PILL BAR (Felt / Apple Maps / Figma style!) */
+    .picker-grid {
+      padding: 16px 20px 20px; overflow-y: auto;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    @media (max-width: 680px) { .picker-grid { grid-template-columns: 1fr; } }
+    .p-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 12px; border-radius: 12px; cursor: pointer; text-align: left;
+      background: rgba(255,255,255,0.035); border: 1px solid var(--border);
+      color: var(--text); transition: all 0.14s;
+    }
+    .p-item:hover { background: rgba(255,255,255,0.08); border-color: var(--border-hi); }
+    .p-item.active { border-color: var(--accent); background: rgba(240,82,50,0.12); }
+    .p-thumb {
+      width: 56px; height: 42px; border-radius: 7px; object-fit: cover; flex-shrink: 0;
+      background: #0b0e14; border: 1px solid var(--border);
+    }
+    .p-info { min-width: 0; flex: 1; }
+    .p-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .p-stat { font-size: 12px; font-weight: 600; color: var(--secondary); flex-shrink: 0; }
+
+    /* ULTRA-CLEAN FLOATING BOTTOM-CENTER PILL BAR */
     .pill-bar {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 20;
-      display: flex; align-items: center; gap: 6px;
+      display: flex; align-items: center; gap: 5px;
       padding: 5px 7px; border-radius: 999px;
-      transition: transform 0.3s ease, opacity 0.28s ease;
+      transition: transform 0.3s ease, opacity 0.25s ease;
     }
-    body.cinema .pill-bar {
-      transform: translate(-50%, 64px); opacity: 0; pointer-events: none;
-    }
-    .layer-seg {
-      display: flex; align-items: center; gap: 2px;
-      background: rgba(255,255,255,0.05); padding: 3px; border-radius: 999px;
-    }
+    body.cinema .pill-bar { transform: translate(-50%, 64px); opacity: 0; pointer-events: none; }
+    .layer-seg { display: flex; align-items: center; gap: 2px; background: rgba(255,255,255,0.05); padding: 3px; border-radius: 999px; }
     .seg-btn {
       border: none; background: transparent; color: var(--muted);
       font-family: inherit; font-size: 12.5px; font-weight: 500;
-      padding: 6px 13px; border-radius: 999px; cursor: pointer;
-      transition: all 0.16s ease; white-space: nowrap;
+      padding: 6px 13px; border-radius: 999px; cursor: pointer; transition: all 0.15s;
     }
     .seg-btn:hover { color: var(--text); }
     .seg-btn.active { background: var(--text); color: #090b10; font-weight: 600; }
-    .seg-btn:disabled { opacity: 0.32; cursor: not-allowed; }
-
-    .divider { width: 1px; height: 20px; background: var(--border); margin: 0 2px; }
-
+    .seg-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+    .divider { width: 1px; height: 18px; background: var(--border); margin: 0 2px; }
     .tool-btn {
-      height: 32px; padding: 0 10px; border-radius: 999px; border: none;
+      height: 30px; padding: 0 10px; border-radius: 999px; border: none;
       background: transparent; color: var(--secondary); cursor: pointer;
       display: inline-flex; align-items: center; gap: 5px;
-      font-family: inherit; font-size: 12px; font-weight: 500;
-      transition: background 0.15s, color 0.15s; white-space: nowrap;
+      font-family: inherit; font-size: 12px; font-weight: 500; transition: all 0.14s;
     }
     .tool-btn:hover { background: rgba(255,255,255,0.09); color: var(--text); }
-    .tool-btn.active { background: rgba(240, 82, 50, 0.22); color: #ff9c87; }
-
-    /* Opacity popover anchored above pill bar */
-    .op-pop {
-      position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); z-index: 25;
-      display: none; align-items: center; gap: 10px;
-      padding: 9px 14px; border-radius: 999px; font-size: 12px; color: var(--secondary);
-    }
-    .op-pop.open { display: flex; }
-    .op-pop input[type="range"] { width: 130px; accent-color: var(--accent); cursor: pointer; }
+    .tool-btn.active { background: rgba(240,82,50,0.22); color: #ff9c87; }
 
     .cinema-exit {
       position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); z-index: 30;
@@ -306,69 +244,54 @@
     }
     body.cinema .cinema-exit { display: block; }
 
+    .spec-stack { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 14px; }
+    .spec-item { padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.045); border: 1px solid var(--border); }
+    .spec-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+    .spec-tag { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--cyan); }
+    .spec-p { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .code-pre {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1.5;
+      background: rgba(0,0,0,0.42); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; color: #cfe8ff; white-space: pre-wrap; word-break: break-word;
+      max-height: 175px; overflow-y: auto; margin-bottom: 12px;
+    }
     .hidden { display: none !important; }
-
-    /* Subtle MapLibre polish */
-    .maplibregl-popup-content {
-      background: var(--glass-hi) !important; color: var(--text) !important;
-      border: 1px solid var(--border-hi) !important; border-radius: 10px !important;
-      padding: 8px 12px !important; font-family: 'Inter', sans-serif !important;
-      font-size: 12.5px !important; box-shadow: 0 12px 32px rgba(0,0,0,0.5) !important;
-    }
+    .maplibregl-popup-content { background: var(--glass-hi) !important; color: var(--text) !important; border: 1px solid var(--border-hi) !important; border-radius: 10px !important; padding: 8px 12px !important; font-family: 'Inter', sans-serif !important; font-size: 12.5px !important; }
     .maplibregl-popup-tip { display: none !important; }
-    .maplibregl-ctrl-attrib {
-      background: rgba(10,12,18,0.55) !important; color: rgba(255,255,255,0.6) !important;
-      border-radius: 8px 0 0 0 !important; font-size: 10px !important;
-    }
-    .maplibregl-ctrl-attrib a { color: rgba(255,255,255,0.72) !important; }
+    .maplibregl-ctrl-attrib { background: rgba(10,12,18,0.5) !important; color: rgba(255,255,255,0.55) !important; font-size: 10px !important; }
+    .maplibregl-ctrl-attrib a { color: rgba(255,255,255,0.7) !important; }
   </style>
 </head>
 <body>
   <div id="map"></div>
 
-  <!-- REOPEN PILL WHEN RAIL IS COLLAPSED -->
-  <button class="reopen-pill frosted" id="btnReopen">
-    <span class="brand-dot"></span>
-    <span id="reopenTitle">OpenNISAR</span>
-  </button>
+  <button class="reopen-pill frosted" id="btnReopen"><span class="brand-dot"></span><span id="reopenTitle">OpenNISAR</span></button>
 
-  <!-- SINGLE UNIFIED LEFT RAIL -->
-  <aside class="rail frosted" id="rail">
-    <div class="rail-head">
+  <!-- CLEAN MINIMAL LEFT CARD -->
+  <aside class="card frosted" id="rail">
+    <div class="card-nav">
       <div class="brand" id="brandHome"><span class="brand-dot"></span>OpenNISAR</div>
-      <div style="display:flex;align-items:center;gap:2px;">
-        <a class="icon-btn" href="/assets/bulletin/cycle-2026-c01.html" title="Open Visual Case Gallery">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-        </a>
-        <button class="icon-btn" id="btnCollapse" title="Hide panel">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
-        </button>
+      <div class="nav-links">
+        <button class="nav-lnk active" data-mode="Watch">Watch</button>
+        <button class="nav-lnk" data-mode="Archive">Archive</button>
+        <button class="nav-lnk" data-mode="Core">Core</button>
+        <button class="nav-lnk" data-mode="Pulse">Pulse</button>
       </div>
     </div>
 
-    <div class="mode-seg" id="modeSeg">
-      <button class="mode-btn active" data-mode="Watch">Watch</button>
-      <button class="mode-btn" data-mode="Archive">Archive</button>
-      <button class="mode-btn" data-mode="Core">Core</button>
-      <button class="mode-btn" data-mode="Pulse">Pulse</button>
-    </div>
-
-    <div class="rail-body">
-      <!-- WATCH / ARCHIVE SCENE VIEW -->
+    <div class="card-body">
+      <!-- SCENE VIEW -->
       <div id="sceneView">
-        <button class="corridor-trigger" id="btnToggleBrowser">
-          <div class="ct-left">
-            <div class="ct-kicker" id="ctKicker">Watch · Glacial Lakes</div>
-            <div class="ct-title" id="ctTitle">Loading...</div>
+        <div class="place-bar">
+          <div class="place-meta">
+            <div class="place-cat" id="placeCat">Watch · Glacial Lakes</div>
+            <div class="place-name" id="placeName">Loading...</div>
           </div>
-          <div class="ct-count"><span id="ctCount">49</span> ▾</div>
-        </button>
-
-        <!-- EXPANDABLE VERTICAL CORRIDOR BROWSER -->
-        <div class="browser-wrap hidden" id="browserWrap">
-          <input class="search-box" id="searchInput" type="text" placeholder="Search 49 Himalayan corridors..." />
-          <div class="cat-pills" id="catPills"></div>
-          <div class="site-list" id="siteList"></div>
+          <div class="place-ctrls">
+            <button class="mini-icon" id="btnPrev" title="Previous place">‹</button>
+            <button class="mini-icon" id="btnNext" title="Next place">›</button>
+            <button class="explore-btn" id="btnOpenPicker" title="Explore all 73 places (⌘K)">All 73</button>
+          </div>
         </div>
 
         <h1 class="question" id="question">Loading live satellite pass...</h1>
@@ -389,25 +312,24 @@
 
         <div class="actions">
           <button class="act-btn primary" id="btnOpenVerify">Verify Pass</button>
-          <a class="act-btn" href="/assets/bulletin/cycle-2026-c01.html">Visual Cases</a>
-          <a class="act-btn" id="btnCogDl" href="#" download>GeoTIFF</a>
+          <a class="act-btn" href="/assets/bulletin/cycle-2026-c01.html">Visual Cases ↗</a>
         </div>
 
-        <div class="meta-footer">
+        <div class="card-foot">
           <span id="nextPassText">Auto-updates every 12 days</span>
-          <span id="coordsText" style="font-family:'JetBrains Mono',monospace;font-size:11px;">—</span>
+          <a id="btnCogDl" href="#" download>GeoTIFF ⬇</a>
         </div>
 
         <details class="tech">
-          <summary>Technical &amp; satellite provenance ▾</summary>
+          <summary>Technical details ▾</summary>
           <div class="tech-box">
             <div id="techNote"></div>
-            <a id="stacItemLink" href="/assets/stac/catalog.json" target="_blank">STAC 1.0.0 GeoJSON Item ↗</a>
+            <a id="stacItemLink" href="/assets/stac/catalog.json" target="_blank">STAC 1.0.0 Item ↗</a>
           </div>
         </details>
       </div>
 
-      <!-- CITIZEN VERIFY VIEW -->
+      <!-- VERIFY VIEW -->
       <div id="verifyView" class="hidden">
         <div style="font-size:12px;font-weight:600;color:var(--green);margin-bottom:6px;">Citizen Verification · 558 Blind Birdies</div>
         <h1 class="question" id="verifyTitle">Loading verification pass...</h1>
@@ -415,7 +337,7 @@
         <div class="code-pre" id="verifyMeta" style="color:#a7f3d0;"></div>
         <div class="actions">
           <button class="act-btn" id="btnVoteReal" style="background:var(--green);border-color:var(--green);color:#04150e;font-weight:600;">✓ Real Change</button>
-          <button class="act-btn" id="btnVoteNoise">✕ Noise / Artifact</button>
+          <button class="act-btn" id="btnVoteNoise">✕ Artifact</button>
         </div>
         <div class="actions">
           <button class="act-btn" id="btnVerifySkip">Skip → Next</button>
@@ -424,82 +346,61 @@
         <div style="font-size:12px;color:var(--muted);" id="verifyStatus">Votes persist live to PostGIS</div>
       </div>
 
-      <!-- CORE ENGINE VIEW -->
+      <!-- CORE VIEW -->
       <div id="coreView" class="hidden">
         <div style="font-size:12px;font-weight:600;color:var(--cyan);margin-bottom:6px;">Open-Source Engine · MIT / Apache-2.0</div>
         <h1 class="question">Zero-FFI Pure-Rust NISAR Engine.</h1>
-        <p class="summary">Streams 5 GB NASA/ISRO HDF5 granules over HTTPS Byte-Range with zero C libraries, Kani formal proofs, and a 47 KB WebAssembly tile renderer.</p>
+        <p class="summary">Streams 5 GB NASA/ISRO HDF5 granules over HTTPS Byte-Range with zero C libraries, Kani proofs, and a 47 KB WebAssembly tile renderer.</p>
         <div class="spec-stack">
-          <div class="spec-item">
-            <div class="spec-top"><span>opennisar-edge</span><span class="spec-tag">#![no_std] · 25.35 GB/s</span></div>
-            <div class="spec-p">Zero-alloc SIMD byte-unshuffle &amp; branchless dB math (&lt;2 KB stack).</div>
-          </div>
-          <div class="spec-item">
-            <div class="spec-top"><span>opennisar-core</span><span class="spec-tag">0 C libs · 14.6 MB RSS</span></div>
-            <div class="spec-p">Safe Rust HDF5 hyperslab reader, L+S band provenance, Kani verified.</div>
-          </div>
-          <div class="spec-item">
-            <div class="spec-top"><span>opennisar-wasm</span><span class="spec-tag">47.1 KB WASM</span></div>
-            <div class="spec-p">Browser &amp; MapLibre Studio RGBA tile decoder directly from radar chunks.</div>
-          </div>
+          <div class="spec-item"><div class="spec-top"><span>opennisar-edge</span><span class="spec-tag">#![no_std] · 25.35 GB/s</span></div><div class="spec-p">Zero-alloc SIMD unshuffle &amp; branchless dB math.</div></div>
+          <div class="spec-item"><div class="spec-top"><span>opennisar-core</span><span class="spec-tag">0 C libs · 14.6 MB RSS</span></div><div class="spec-p">Safe Rust HDF5 reader, L+S band provenance, Kani verified.</div></div>
+          <div class="spec-item"><div class="spec-top"><span>opennisar-wasm</span><span class="spec-tag">47.1 KB WASM</span></div><div class="spec-p">Drop-in browser &amp; MapLibre RGBA tile decoder.</div></div>
         </div>
-        <div class="code-pre" id="wasmOut">cargo add opennisar-core --no-default-features
-opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
+        <div class="code-pre" id="wasmOut">cargo add opennisar-core --no-default-features</div>
         <div class="actions">
           <button class="act-btn primary" id="btnTestWasm">Verify 47 KB WASM</button>
           <a class="act-btn" href="/assets/stac/catalog.json" target="_blank">STAC 1.0.0 ↗</a>
         </div>
       </div>
 
-      <!-- PULSE AI / MCP VIEW -->
+      <!-- PULSE VIEW -->
       <div id="pulseView" class="hidden">
         <div style="font-size:12px;font-weight:600;color:var(--accent);margin-bottom:6px;">AI Connector (MCP) &amp; Rapid Response</div>
         <h1 class="question">Live Radar Evidence Inside Claude &amp; ChatGPT.</h1>
-        <p class="summary">Query verified PostGIS findings, blind Birdie trust weights, and 12-day radar corridors via Streamable HTTP MCP.</p>
+        <p class="summary">Query verified PostGIS findings and 12-day radar corridors via Streamable HTTP MCP.</p>
         <div class="actions">
           <button class="act-btn primary" id="btnRunMcp">Run Live POST /mcp</button>
-          <button class="act-btn" id="btnPulseBack">Back to Radar</button>
+          <button class="act-btn" id="btnPulseBack">Back</button>
         </div>
-        <div class="code-pre" id="mcpOutput">Click "Run Live POST /mcp" to fetch a live PostGIS evidence card...</div>
-        <div class="code-pre">{
-  "mcpServers": {
-    "opennisar": { "url": "http://localhost:8960/mcp" }
-  }
-}</div>
+        <div class="code-pre" id="mcpOutput">Click "Run Live POST /mcp" to fetch a real PostGIS evidence card...</div>
       </div>
     </div>
   </aside>
 
-  <!-- OPACITY POPOVER (ONLY APPEARS WHEN CLICKED) -->
-  <div class="op-pop frosted" id="opPop">
-    <span>Opacity</span>
-    <input id="opacitySlider" type="range" min="0" max="100" value="88" />
-    <span id="opVal" style="font-family:'JetBrains Mono',monospace;min-width:34px;">88%</span>
+  <!-- SPACIOUS VISUAL PLACE PICKER MODAL (NO CRAMPED DROPDOWN!) -->
+  <div class="modal-bg" id="pickerModal" onclick="if(event.target===this) closePicker()">
+    <div class="picker">
+      <div class="picker-top">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8b95a5" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="picker-in" id="pickerInput" type="text" placeholder="Search 73 monitored places across the Himalayas &amp; Earth..." />
+        <button class="mini-icon" onclick="closePicker()">✕</button>
+      </div>
+      <div class="picker-pills" id="pickerPills"></div>
+      <div class="picker-grid" id="pickerGrid"></div>
+    </div>
   </div>
 
-  <!-- SINGLE FLOATING BOTTOM-CENTER PILL BAR -->
-  <div class="pill-bar frosted" id="pillBar">
+  <!-- MINIMAL FLOATING BOTTOM-CENTER PILL -->
+  <div class="pill-bar frosted">
     <div class="layer-seg">
       <button class="seg-btn active" id="btnLayerMotion">Motion</button>
-      <button class="seg-btn" id="btnLayerSilver">20m Silver</button>
+      <button class="seg-btn" id="btnLayerSilver">Dual-Pol</button>
       <button class="seg-btn" id="btnLayerOptical">Optical</button>
     </div>
     <span class="divider"></span>
-    <button class="tool-btn" id="btnOpToggle" title="Adjust radar opacity">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3v18"/></svg>
-      <span>88%</span>
-    </button>
-    <button class="tool-btn active" id="btn3d" title="Toggle 3D terrain">3D</button>
-    <button class="tool-btn" id="btnOrbit" title="Auto-orbit camera">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><polyline points="21 3 21 9 15 9"/></svg>
-    </button>
-    <button class="tool-btn" id="btnOverview" title="Zoom out to constellation overview">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
-      <span id="overviewLbl">Arc</span>
-    </button>
-    <button class="tool-btn" id="btnCinema" title="Hide UI (H)">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-    </button>
+    <button class="tool-btn active" id="btn3d">3D</button>
+    <button class="tool-btn" id="btnOverview"><span id="overviewLbl">Arc</span></button>
+    <button class="tool-btn" id="btnCinema" title="Hide UI (H)">Hide</button>
   </div>
 
   <button class="cinema-exit frosted" id="btnExitCinema">Show Controls (H)</button>
@@ -508,38 +409,20 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
     let SCENES = [];
     let currentScene = null;
     let currentMode = 'Watch';
-    let currentCategory = 'All';
-    let searchQuery = '';
-    let browserOpen = false;
+    let pickerCat = 'All';
+    let pickerQuery = '';
     let is3D = true;
-    let layerMode = 'motion'; // 'motion' | 'silver' | 'optical'
-    let radarOpacity = 0.88;
-    let isOrbiting = false;
-    let orbitRaf = null;
+    let layerMode = 'motion';
     let map = null;
     let hoverPopup = null;
 
     const mapStyle = {
       version: 8,
       sources: {
-        esri: {
-          type: 'raster',
-          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-          tileSize: 256,
-          maxzoom: 18,
-          attribution: 'Esri, Maxar · NASA–ISRO NISAR · OpenNISAR'
-        },
-        terrain: {
-          type: 'raster-dem',
-          tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-          encoding: 'terrarium',
-          tileSize: 256,
-          maxzoom: 14
-        }
+        esri: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 18, attribution: 'Esri, Maxar · NASA–ISRO NISAR · OpenNISAR' },
+        terrain: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14 }
       },
-      layers: [
-        { id: 'esri-basemap', type: 'raster', source: 'esri', paint: { 'raster-saturation': -0.05, 'raster-contrast': 0.04 } }
-      ],
+      layers: [{ id: 'esri-basemap', type: 'raster', source: 'esri', paint: { 'raster-saturation': -0.05, 'raster-contrast': 0.04 } }],
       terrain: { source: 'terrain', exaggeration: 1.4 }
     };
 
@@ -549,84 +432,45 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
         features: SCENES.map(s => ({
           type: 'Feature',
           geometry: { type: 'Point', coordinates: [s.lon, s.lat] },
-          properties: {
-            id: s.id, title: s.title, product: s.product, category: s.category,
-            stat: s.hero_stat || '', date: s.span_stat || '',
-            active: currentScene && currentScene.id === s.id ? 1 : 0
-          }
+          properties: { id: s.id, title: s.title, product: s.product, stat: s.hero_stat || '', date: s.span_stat || '', active: currentScene && currentScene.id === s.id ? 1 : 0 }
         }))
       };
-    }
-
-    function refreshConstellation() {
-      if (map && map.getSource('constellation')) map.getSource('constellation').setData(buildConstellationGeoJSON());
     }
 
     function addConstellationLayer() {
       if (map.getSource('constellation')) return;
       map.addSource('constellation', { type: 'geojson', data: buildConstellationGeoJSON() });
-      map.addLayer({
-        id: 'constellation-halo',
-        type: 'circle',
-        source: 'constellation',
-        paint: {
-          'circle-radius': ['case', ['==', ['get', 'active'], 1], 11, 7],
-          'circle-color': ['case', ['==', ['get', 'product'], 'Watch'], '#f05232', '#38a8f8'],
-          'circle-opacity': ['case', ['==', ['get', 'active'], 1], 0.34, 0.2]
-        }
-      });
-      map.addLayer({
-        id: 'constellation-dots',
-        type: 'circle',
-        source: 'constellation',
-        paint: {
-          'circle-radius': ['case', ['==', ['get', 'active'], 1], 5.5, 3.8],
-          'circle-color': ['case', ['==', ['get', 'product'], 'Watch'], '#f05232', '#38a8f8'],
-          'circle-stroke-width': ['case', ['==', ['get', 'active'], 1], 2, 1],
-          'circle-stroke-color': '#ffffff'
-        }
-      });
-
+      map.addLayer({ id: 'constellation-halo', type: 'circle', source: 'constellation', paint: { 'circle-radius': ['case', ['==', ['get', 'active'], 1], 11, 7], 'circle-color': ['case', ['==', ['get', 'product'], 'Watch'], '#f05232', '#38a8f8'], 'circle-opacity': ['case', ['==', ['get', 'active'], 1], 0.34, 0.2] } });
+      map.addLayer({ id: 'constellation-dots', type: 'circle', source: 'constellation', paint: { 'circle-radius': ['case', ['==', ['get', 'active'], 1], 5.5, 3.8], 'circle-color': ['case', ['==', ['get', 'product'], 'Watch'], '#f05232', '#38a8f8'], 'circle-stroke-width': ['case', ['==', ['get', 'active'], 1], 2, 1], 'circle-stroke-color': '#ffffff' } });
       hoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12 });
       map.on('mouseenter', 'constellation-dots', (e) => {
         map.getCanvas().style.cursor = 'pointer';
         const p = e.features[0].properties;
-        hoverPopup.setLngLat(e.features[0].geometry.coordinates)
-          .setHTML(`<div style="font-weight:600;margin-bottom:2px;">${p.title}</div><div style="color:#9aa3b2;font-size:11.5px;">${p.stat} · ${p.date}</div>`)
-          .addTo(map);
+        hoverPopup.setLngLat(e.features[0].geometry.coordinates).setHTML(`<div style="font-weight:600;margin-bottom:2px;">${p.title}</div><div style="color:#9aa3b2;font-size:11.5px;">${p.stat} · ${p.date}</div>`).addTo(map);
       });
       map.on('mouseleave', 'constellation-dots', () => { map.getCanvas().style.cursor = ''; hoverPopup.remove(); });
       map.on('click', 'constellation-dots', (e) => {
         const found = SCENES.find(s => s.id === e.features[0].properties.id);
-        if (found) {
-          if (currentMode !== found.product) setMode(found.product, false);
-          loadScene(found, true);
-        }
+        if (found) { if (currentMode !== found.product) setMode(found.product, false); loadScene(found, true); }
       });
     }
 
     function updateLayerButtons() {
-      const hasSilver = Boolean(currentScene && currentScene.plate && currentScene.plate_coordinates);
-      const bM = document.getElementById('btnLayerMotion');
-      const bS = document.getElementById('btnLayerSilver');
-      const bO = document.getElementById('btnLayerOptical');
-      bS.disabled = !hasSilver;
-      if (layerMode === 'silver' && !hasSilver) layerMode = 'motion';
-      bM.classList.toggle('active', layerMode === 'motion');
-      bS.classList.toggle('active', layerMode === 'silver');
-      bO.classList.toggle('active', layerMode === 'optical');
+      const hasPlate = Boolean(currentScene && currentScene.plate && currentScene.plate_coordinates);
+      document.getElementById('btnLayerSilver').disabled = !hasPlate;
+      if (layerMode === 'silver' && !hasPlate) layerMode = 'motion';
+      document.getElementById('btnLayerMotion').classList.toggle('active', layerMode === 'motion');
+      document.getElementById('btnLayerSilver').classList.toggle('active', layerMode === 'silver');
+      document.getElementById('btnLayerOptical').classList.toggle('active', layerMode === 'optical');
     }
 
     function loadScene(scene, fly = true) {
       currentScene = scene;
       const isArch = scene.product === 'Archive';
-      const prodCount = SCENES.filter(s => s.product === scene.product).length;
-
-      const kicker = document.getElementById('ctKicker');
-      kicker.textContent = `${scene.product} · ${scene.category}`;
-      kicker.className = 'ct-kicker' + (isArch ? ' archive' : '');
-      document.getElementById('ctTitle').textContent = `${scene.title} · ${scene.region}`;
-      document.getElementById('ctCount').textContent = `${prodCount}`;
+      const catEl = document.getElementById('placeCat');
+      catEl.textContent = `${scene.product} · ${scene.category}`;
+      catEl.className = 'place-cat' + (isArch ? ' archive' : '');
+      document.getElementById('placeName').textContent = `${scene.title}`;
       document.getElementById('reopenTitle').textContent = scene.title;
       document.getElementById('overviewLbl').textContent = isArch ? 'World' : 'Arc';
 
@@ -635,17 +479,11 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
       document.getElementById('statLbl1').textContent = scene.hero_label || 'Observed change';
       document.getElementById('statVal2').textContent = scene.span_stat || 'Dec 2026';
       document.getElementById('statLbl2').textContent = scene.span_label || 'Latest pass';
-
-      document.getElementById('legend').innerHTML = (scene.legend || []).map(([col, lbl]) =>
-        `<div class="legend-item"><span class="dot-swatch" style="background:${col}"></span><span>${lbl}</span></div>`
-      ).join('');
+      document.getElementById('legend').innerHTML = (scene.legend || []).map(([col, lbl]) => `<div class="legend-item"><span class="dot-swatch" style="background:${col}"></span><span>${lbl}</span></div>`).join('');
       document.getElementById('summary').textContent = scene.plain_summary || scene.caveat;
       document.getElementById('techNote').textContent = scene.tech_note || scene.metric;
       document.getElementById('stacItemLink').href = `/assets/stac/items/${scene.id}.json`;
-      document.getElementById('coordsText').textContent = `${scene.lat.toFixed(2)}°N, ${scene.lon.toFixed(2)}°E`;
-
-      const cogBtn = document.getElementById('btnCogDl');
-      cogBtn.href = scene.cog || '/assets/stac/catalog.json';
+      document.getElementById('btnCogDl').href = scene.cog || '/assets/stac/catalog.json';
 
       const parsed = Date.parse(scene.span_stat || '');
       document.getElementById('nextPassText').textContent = !isNaN(parsed)
@@ -653,137 +491,119 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
         : 'Auto-updates every 12 days';
 
       updateLayerButtons();
-      const useSilver = layerMode === 'silver' && scene.plate && scene.plate_coordinates;
-
+      const usePlate = layerMode === 'silver' && scene.plate && scene.plate_coordinates;
       if (map.getLayer('radar-layer')) map.removeLayer('radar-layer');
       if (map.getSource('radar-source')) map.removeSource('radar-source');
 
       map.addSource('radar-source', {
         type: 'image',
-        url: useSilver ? scene.plate : scene.image,
-        coordinates: useSilver ? scene.plate_coordinates : scene.coordinates
+        url: usePlate ? `${scene.plate}?v=dp1` : scene.image,
+        coordinates: usePlate ? scene.plate_coordinates : scene.coordinates
       });
       const beforeId = map.getLayer('constellation-halo') ? 'constellation-halo' : undefined;
-      map.addLayer({
-        id: 'radar-layer',
-        type: 'raster',
-        source: 'radar-source',
-        paint: {
-          'raster-opacity': layerMode === 'optical' ? 0 : radarOpacity,
-          'raster-fade-duration': 200
-        }
-      }, beforeId);
+      map.addLayer({ id: 'radar-layer', type: 'raster', source: 'radar-source', paint: { 'raster-opacity': layerMode === 'optical' ? 0 : 0.88, 'raster-fade-duration': 200 } }, beforeId);
 
-      refreshConstellation();
-      renderSiteList();
+      if (map.getSource('constellation')) map.getSource('constellation').setData(buildConstellationGeoJSON());
 
       if (fly) {
         map.flyTo({
           center: [scene.lon, scene.lat],
-          zoom: scene.zoom,
+          zoom: usePlate ? Math.max(9.8, scene.zoom - 1.3) : scene.zoom,
           pitch: is3D ? scene.pitch : 0,
           bearing: is3D ? scene.bearing : 0,
-          padding: { left: 320, bottom: 70, top: 20, right: 30 },
-          speed: 1.5,
-          curve: 1.25,
-          essential: true
+          padding: { left: 300, bottom: 60, top: 20, right: 30 },
+          speed: 1.5, curve: 1.25, essential: true
         });
       }
     }
 
-    function renderSiteList() {
+    function stepScene(delta) {
+      const prod = (currentMode === 'Watch' || currentMode === 'Archive') ? currentMode : 'Watch';
+      const list = SCENES.filter(s => s.product === prod);
+      if (!list.length) return;
+      const idx = Math.max(0, list.findIndex(s => currentScene && s.id === currentScene.id));
+      loadScene(list[(idx + delta + list.length) % list.length], true);
+    }
+
+    function openPicker() {
+      pickerCat = 'All'; pickerQuery = '';
+      document.getElementById('pickerInput').value = '';
+      renderPicker();
+      document.getElementById('pickerModal').classList.add('open');
+      setTimeout(() => document.getElementById('pickerInput').focus(), 40);
+    }
+    function closePicker() { document.getElementById('pickerModal').classList.remove('open'); }
+
+    function renderPicker() {
       const targetProd = (currentMode === 'Watch' || currentMode === 'Archive') ? currentMode : 'Watch';
       const prodScenes = SCENES.filter(s => s.product === targetProd);
       const cats = ['All', ...Array.from(new Set(prodScenes.map(s => s.category)))];
-
-      document.getElementById('searchInput').placeholder = `Search ${prodScenes.length} ${targetProd === 'Watch' ? 'Himalayan corridors' : 'global sites'}...`;
-      const pills = document.getElementById('catPills');
-      pills.innerHTML = cats.map(c =>
-        `<button class="cat-pill ${c === currentCategory ? 'active' : ''}" data-cat="${c}">${c}</button>`
-      ).join('');
-      pills.querySelectorAll('.cat-pill').forEach(btn => {
-        btn.addEventListener('click', () => { currentCategory = btn.dataset.cat; renderSiteList(); });
-      });
+      const pills = document.getElementById('pickerPills');
+      pills.innerHTML = cats.map(c => `<button class="cat-pill ${c === pickerCat ? 'active' : ''}" data-cat="${c}">${c}</button>`).join('');
+      pills.querySelectorAll('.cat-pill').forEach(b => b.addEventListener('click', () => { pickerCat = b.dataset.cat; renderPicker(); }));
 
       const filtered = prodScenes.filter(s => {
-        if (currentCategory !== 'All' && s.category !== currentCategory) return false;
-        if (searchQuery) {
-          const q = searchQuery.toLowerCase();
+        if (pickerCat !== 'All' && s.category !== pickerCat) return false;
+        if (pickerQuery) {
+          const q = pickerQuery.toLowerCase();
           return s.title.toLowerCase().includes(q) || s.region.toLowerCase().includes(q) || s.category.toLowerCase().includes(q);
         }
         return true;
       });
 
-      const list = document.getElementById('siteList');
-      list.innerHTML = filtered.map(s => {
+      const grid = document.getElementById('pickerGrid');
+      grid.innerHTML = filtered.map(s => {
         const active = currentScene && currentScene.id === s.id;
-        return `<button class="site-row ${active ? 'active' : ''} ${s.product === 'Archive' ? 'is-archive' : ''}" data-id="${s.id}">
-          <div><div class="sr-name">${s.title}</div><div class="sr-reg">${s.region}</div></div>
-          <div class="sr-stat">${s.hero_stat || ''}</div>
+        const thumb = s.plate ? `${s.plate}?v=dp1` : s.image;
+        return `<button class="p-item ${active ? 'active' : ''}" data-id="${s.id}">
+          <img class="p-thumb" src="${thumb}" alt="" loading="lazy" />
+          <div class="p-info"><div class="p-title">${s.title}</div><div class="p-sub">${s.region} · ${s.span_stat || 'Dec 2026'}</div></div>
+          <div class="p-stat">${s.hero_stat || ''}</div>
         </button>`;
       }).join('');
-      list.querySelectorAll('.site-row').forEach(btn => {
+      grid.querySelectorAll('.p-item').forEach(btn => {
         btn.addEventListener('click', () => {
           const s = SCENES.find(x => x.id === btn.dataset.id);
-          if (s) {
-            browserOpen = false;
-            document.getElementById('browserWrap').classList.add('hidden');
-            loadScene(s, true);
-          }
+          if (s) { closePicker(); loadScene(s, true); }
         });
       });
     }
 
     function setMode(mode, autoSelect = true) {
       currentMode = mode;
-      document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+      document.querySelectorAll('.nav-lnk').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
       document.getElementById('sceneView').classList.toggle('hidden', mode !== 'Watch' && mode !== 'Archive');
       document.getElementById('verifyView').classList.toggle('hidden', mode !== 'Verify');
       document.getElementById('coreView').classList.toggle('hidden', mode !== 'Core');
       document.getElementById('pulseView').classList.toggle('hidden', mode !== 'Pulse');
 
-      if (mode === 'Watch' || mode === 'Archive') {
-        currentCategory = 'All';
-        searchQuery = '';
-        document.getElementById('searchInput').value = '';
-        renderSiteList();
-        if (autoSelect && (!currentScene || currentScene.product !== mode)) {
-          const first = SCENES.find(s => s.product === mode);
-          if (first) loadScene(first, true);
-        }
+      if ((mode === 'Watch' || mode === 'Archive') && autoSelect && (!currentScene || currentScene.product !== mode)) {
+        const first = SCENES.find(s => s.product === mode);
+        if (first) loadScene(first, true);
       }
     }
 
-    let currentVerifyCard = null;
-    let verifyCount = 0;
-    let verifyIdx = 0;
-
+    let currentVerifyCard = null, verifyCount = 0, verifyIdx = 0;
     async function loadNextVerifyTask() {
-      const titleEl = document.getElementById('verifyTitle');
-      const sumEl = document.getElementById('verifySummary');
-      const metaEl = document.getElementById('verifyMeta');
-      titleEl.textContent = 'Loading verification pass...';
+      const titleEl = document.getElementById('verifyTitle'), sumEl = document.getElementById('verifySummary'), metaEl = document.getElementById('verifyMeta');
       try {
-        const res = await fetch('/api/v1/verify/next?t=' + Date.now());
-        const data = await res.json();
-        const card = data?.card;
+        const card = (await (await fetch('/api/v1/verify/next?t=' + Date.now())).json())?.card;
         if (card) {
           currentVerifyCard = card;
           const aoiMap = { assam_flood_2026: 'assam_brahmaputra', campi_flegrei_it: 'campi_flegrei_vel48', san_joaquin_ca: 'san_joaquin_vel48', amazon_rondonia: 'amazon_rondonia_gcov' };
           const scene = SCENES.find(s => s.id === (aoiMap[card.aoi_id] || card.aoi_id)) || SCENES[verifyIdx % SCENES.length];
           if (scene) loadScene(scene, true);
-          titleEl.textContent = `Does ${scene ? scene.title : card.aoi_id} show real ground or water change?`;
-          sumEl.textContent = card.committed_json?.summary || 'Toggle Optical in the bottom bar to compare radar against terrain.';
-          metaEl.textContent = `Work Unit: ${card.work_unit_id}\nH3 Cell:   ${card.h3_index}\nStatus:    ${card.status}`;
+          titleEl.textContent = `Does ${scene ? scene.title : card.aoi_id} show real change?`;
+          sumEl.textContent = card.committed_json?.summary || 'Toggle Optical below to compare radar against terrain.';
+          metaEl.textContent = `Work Unit: ${card.work_unit_id}\nH3 Cell:   ${card.h3_index}`;
           return;
         }
       } catch (e) {}
       const watchList = SCENES.filter(s => s.product === 'Watch');
       const scene = watchList[verifyIdx % Math.max(1, watchList.length)] || SCENES[0];
-      verifyIdx++;
-      currentVerifyCard = { work_unit_id: `wu-live-${scene.id}`, aoi_id: scene.id, is_live: true };
+      verifyIdx++; currentVerifyCard = { work_unit_id: `wu-live-${scene.id}`, aoi_id: scene.id, is_live: true };
       loadScene(scene, true);
-      titleEl.textContent = `Does ${scene.title} show real slope movement?`;
+      titleEl.textContent = `Does ${scene.title} show real slope shift?`;
       sumEl.textContent = scene.plain_summary || '';
       metaEl.textContent = `Corridor: ${scene.title}\nPass:     ${scene.span_stat || 'Dec 2026'}`;
     }
@@ -794,59 +614,31 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
       verifyCount++;
       if (!currentVerifyCard.is_live) {
         try {
-          const res = await fetch('/api/v1/verify/vote', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ work_unit_id: currentVerifyCard.work_unit_id, confirmed, note: confirmed ? 'Confirmed in 3D observatory' : 'Flagged as artifact' })
-          });
-          const out = await res.json();
+          const out = await (await fetch('/api/v1/verify/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ work_unit_id: currentVerifyCard.work_unit_id, confirmed, note: confirmed ? 'Confirmed' : 'Artifact' }) })).json();
           st.textContent = `Reviewed: ${verifyCount} · Saved (${out.work_unit_id} → ${out.status})`;
         } catch (err) { st.textContent = `Vote error: ${err.message}`; }
-      } else {
-        st.textContent = `Reviewed: ${verifyCount} · Recorded ${confirmed ? 'Real Change' : 'Artifact'}`;
-      }
-      verifyIdx++;
-      setTimeout(loadNextVerifyTask, 400);
+      } else { st.textContent = `Reviewed: ${verifyCount} · Recorded`; }
+      verifyIdx++; setTimeout(loadNextVerifyTask, 400);
     }
 
     async function init() {
-      const res = await fetch('/assets/layers/catalog.json?v=' + Date.now());
-      const cat = await res.json();
+      const cat = await (await fetch('/assets/layers/catalog.json?v=' + Date.now())).json();
       SCENES = cat.scenes || [];
-
       const hashId = (window.location.hash || '').replace('#', '').trim();
       const initial = SCENES.find(s => s.id === hashId) || SCENES.find(s => s.id === 'south_lhonak') || SCENES[0];
       currentMode = initial ? initial.product : 'Watch';
 
-      map = new maplibregl.Map({
-        container: 'map',
-        style: mapStyle,
-        center: [initial.lon, initial.lat],
-        zoom: initial.zoom,
-        pitch: initial.pitch,
-        bearing: initial.bearing,
-        maxPitch: 75,
-        antialias: true
-      });
+      map = new maplibregl.Map({ container: 'map', style: mapStyle, center: [initial.lon, initial.lat], zoom: initial.zoom, pitch: initial.pitch, bearing: initial.bearing, maxPitch: 75, antialias: true });
+      map.on('load', () => { addConstellationLayer(); loadScene(initial, false); setMode(currentMode, false); });
 
-      map.on('load', () => {
-        addConstellationLayer();
-        loadScene(initial, false);
-        setMode(currentMode, false);
-      });
-
-      // Rail & navigation events
-      document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode, true)));
+      document.querySelectorAll('.nav-lnk').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode, true)));
       document.getElementById('brandHome').addEventListener('click', () => setMode('Watch', true));
-      document.getElementById('btnCollapse').addEventListener('click', () => document.body.classList.add('rail-collapsed'));
+      document.getElementById('btnPrev').addEventListener('click', () => stepScene(-1));
+      document.getElementById('btnNext').addEventListener('click', () => stepScene(1));
+      document.getElementById('btnOpenPicker').addEventListener('click', openPicker);
+      document.getElementById('pickerInput').addEventListener('input', (e) => { pickerQuery = e.target.value.trim(); renderPicker(); });
       document.getElementById('btnReopen').addEventListener('click', () => document.body.classList.remove('rail-collapsed'));
-      document.getElementById('btnToggleBrowser').addEventListener('click', () => {
-        browserOpen = !browserOpen;
-        document.getElementById('browserWrap').classList.toggle('hidden', !browserOpen);
-        if (browserOpen) document.getElementById('searchInput').focus();
-      });
-      document.getElementById('searchInput').addEventListener('input', (e) => { searchQuery = e.target.value.trim(); renderSiteList(); });
 
-      // Verify / Core / Pulse actions
       document.getElementById('btnOpenVerify').addEventListener('click', () => { setMode('Verify', false); loadNextVerifyTask(); });
       document.getElementById('btnVerifyBack').addEventListener('click', () => setMode('Watch', false));
       document.getElementById('btnVerifySkip').addEventListener('click', () => { verifyIdx++; loadNextVerifyTask(); });
@@ -856,15 +648,13 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
 
       document.getElementById('btnTestWasm').addEventListener('click', async () => {
         const out = document.getElementById('wasmOut');
-        out.textContent = 'Fetching /assets/wasm/opennisar_wasm.wasm ...';
         try {
-          const t0 = performance.now();
           const buf = await (await fetch('/assets/wasm/opennisar_wasm.wasm')).arrayBuffer();
-          const t1 = performance.now();
+          const t0 = performance.now();
           const mod = await WebAssembly.compile(buf);
-          const t2 = performance.now();
+          const t1 = performance.now();
           const ex = WebAssembly.Module.exports(mod).map(e => e.name).filter(n => !n.startsWith('__'));
-          out.textContent = `WASM VERIFIED IN BROWSER\nSize:    ${(buf.byteLength/1024).toFixed(1)} KB (${buf.byteLength.toLocaleString()} bytes)\nCompile: ${(t2-t1).toFixed(1)} ms\nExports: ${ex.slice(0, 6).join(', ')}`;
+          out.textContent = `WASM VERIFIED\nSize:    ${(buf.byteLength/1024).toFixed(1)} KB\nCompile: ${(t1-t0).toFixed(1)} ms\nExports: ${ex.slice(0, 5).join(', ')}`;
         } catch (err) { out.textContent = `WASM error: ${err.message}`; }
       });
 
@@ -872,75 +662,33 @@ opennisar stream-scan --manifest sites_75.json --update-if-newer</div>
         const out = document.getElementById('mcpOutput');
         const mapIds = { campi_flegrei_vel48: 'campi_flegrei_it', san_joaquin_vel48: 'san_joaquin_ca', amazon_rondonia_gcov: 'amazon_rondonia', south_lhonak: 'south_lhonak', bhote_koshi: 'bhote_koshi' };
         const aoiId = mapIds[currentScene?.id] || 'south_lhonak';
-        out.textContent = `POST /mcp -> get_evidence_card("${aoiId}")...`;
         try {
-          const res = await fetch('/mcp', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_evidence_card', arguments: { aoi_id: aoiId } } })
-          });
-          const data = await res.json();
-          out.textContent = (data?.result?.content?.[0]?.text || JSON.stringify(data, null, 2)).slice(0, 1200);
+          const data = await (await fetch('/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_evidence_card', arguments: { aoi_id: aoiId } } }) })).json();
+          out.textContent = (data?.result?.content?.[0]?.text || JSON.stringify(data, null, 2)).slice(0, 1100);
         } catch (err) { out.textContent = `MCP error: ${err.message}`; }
       });
 
-      // Bottom-center floating pill bar controls
       document.getElementById('btnLayerMotion').addEventListener('click', () => { layerMode = 'motion'; if (currentScene) loadScene(currentScene, false); });
       document.getElementById('btnLayerSilver').addEventListener('click', () => { if (currentScene?.plate) { layerMode = 'silver'; loadScene(currentScene, false); } });
       document.getElementById('btnLayerOptical').addEventListener('click', () => { layerMode = 'optical'; if (currentScene) loadScene(currentScene, false); });
-
-      document.getElementById('btnOpToggle').addEventListener('click', () => document.getElementById('opPop').classList.toggle('open'));
-      document.getElementById('opacitySlider').addEventListener('input', (e) => {
-        radarOpacity = Number(e.target.value) / 100;
-        document.getElementById('opVal').textContent = `${e.target.value}%`;
-        document.querySelector('#btnOpToggle span').textContent = `${e.target.value}%`;
-        if (layerMode === 'optical') { layerMode = 'motion'; updateLayerButtons(); }
-        if (map.getLayer('radar-layer')) map.setPaintProperty('radar-layer', 'raster-opacity', radarOpacity);
-      });
-
       document.getElementById('btn3d').addEventListener('click', () => {
-        is3D = !is3D;
-        document.getElementById('btn3d').classList.toggle('active', is3D);
+        is3D = !is3D; document.getElementById('btn3d').classList.toggle('active', is3D);
         map.setTerrain(is3D ? { source: 'terrain', exaggeration: 1.4 } : null);
         if (currentScene) map.easeTo({ pitch: is3D ? currentScene.pitch : 0, duration: 550 });
       });
-
-      function stopOrbit() {
-        isOrbiting = false;
-        document.getElementById('btnOrbit').classList.remove('active');
-        if (orbitRaf) { cancelAnimationFrame(orbitRaf); orbitRaf = null; }
-      }
-      function tickOrbit() {
-        if (!isOrbiting) return;
-        map.setBearing((map.getBearing() + 0.08) % 360);
-        orbitRaf = requestAnimationFrame(tickOrbit);
-      }
-      document.getElementById('btnOrbit').addEventListener('click', () => {
-        if (isOrbiting) stopOrbit();
-        else { isOrbiting = true; document.getElementById('btnOrbit').classList.add('active'); tickOrbit(); }
-      });
-      map.on('mousedown', stopOrbit);
-      map.on('wheel', stopOrbit);
-      map.on('touchstart', stopOrbit);
-
       document.getElementById('btnOverview').addEventListener('click', () => {
-        if (currentScene && currentScene.product === 'Archive') {
-          map.flyTo({ center: [35.0, 22.0], zoom: 1.9, pitch: 0, bearing: 0, speed: 1.4, essential: true });
-        } else {
-          map.flyTo({ center: [84.2, 29.4], zoom: 5.2, pitch: 28, bearing: -6, speed: 1.4, essential: true });
-        }
+        if (currentScene && currentScene.product === 'Archive') map.flyTo({ center: [35.0, 22.0], zoom: 1.9, pitch: 0, bearing: 0, speed: 1.4, essential: true });
+        else map.flyTo({ center: [84.2, 29.4], zoom: 5.2, pitch: 28, bearing: -6, speed: 1.4, essential: true });
       });
-
-      function toggleCinema() {
-        document.body.classList.toggle('cinema');
-        document.getElementById('opPop').classList.remove('open');
-      }
+      function toggleCinema() { document.body.classList.toggle('cinema'); }
       document.getElementById('btnCinema').addEventListener('click', toggleCinema);
       document.getElementById('btnExitCinema').addEventListener('click', toggleCinema);
       window.addEventListener('keydown', (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPicker(); }
+        if (e.key === 'Escape') closePicker();
         if (e.key.toLowerCase() === 'h' && document.activeElement.tagName !== 'INPUT') toggleCinema();
       });
     }
-
     init();
   </script>
 </body>
