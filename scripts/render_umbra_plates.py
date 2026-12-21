@@ -156,6 +156,27 @@ def main():
         c_out["display_group"] = "Watch" if c["product"] == "Watch" else "Pulse"
         rendered.append(c_out)
 
+    # Render obsidian-silver 20m plates for ALL remaining Watch & Pulse scenes in catalog.json
+    extra_cnt = 0
+    for sc in catalog["scenes"]:
+        sid = sc["id"]
+        meta_path = PLATE_RAW_DIR / f"{sid}.meta.json"
+        bin_path = PLATE_RAW_DIR / f"{sid}.f32"
+        if not meta_path.exists() or not bin_path.exists():
+            continue
+        jpg_name = f"{sid}_20m.jpg"
+        meta = json.loads(meta_path.read_text())
+        rows, cols = meta["rows"], meta["cols"]
+        if not (OUT_PLATES / jpg_name).exists():
+            db = np.fromfile(bin_path, dtype=np.float32).reshape(rows, cols)
+            img = render_umbra_obsidian_silver(db)
+            img.save(OUT_PLATES / jpg_name, "JPEG", quality=92, optimize=True, progressive=True)
+        if not sc.get("plate"):
+            sc["plate"] = f"/assets/plates/{jpg_name}"
+            sc["plate_coordinates"] = plate_coords_20m(sc["lat"], sc["lon"], rows, cols)
+            extra_cnt += 1
+    print(f"Attached obsidian-silver 20m Radar Image plates to {extra_cnt} additional Watch/Pulse scenes")
+
     CATALOG_PATH.write_text(json.dumps(catalog, indent=2) + "\n")
 
     # Curate order: unmistakable iconic geometric & Himalayan compositions first!
