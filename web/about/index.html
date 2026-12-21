@@ -194,6 +194,64 @@
     .step-t { font-size: 13.5px; font-weight: 600; margin-bottom: 4px; }
     .step-d { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 0; }
 
+    /* FIRECRAWL-STYLE INTERACTIVE MCP SETUP WIDGET */
+    .mcp-widget {
+      background: var(--surface); border: 1px solid var(--border-hi);
+      border-radius: 14px; overflow: hidden; margin: 22px 0 24px;
+    }
+    .mcp-head {
+      padding: 18px 22px 14px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .mcp-head h3 { font-size: 16.5px; font-weight: 600; margin-bottom: 2px; }
+    .mcp-head span { font-size: 12.5px; color: var(--muted); }
+    .mcp-badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(16,185,129,0.14); color: #34d399; border: 1px solid rgba(16,185,129,0.3);
+    }
+    .mcp-tabs {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.02);
+    }
+    @media (max-width: 720px) { .mcp-tabs { grid-template-columns: repeat(2, 1fr); } }
+    .mcp-tab {
+      border: none; border-right: 1px solid var(--border); border-top: 2px solid transparent;
+      background: transparent; color: var(--muted); padding: 13px 10px;
+      cursor: pointer; text-align: center; transition: all 0.14s;
+    }
+    .mcp-tab:last-child { border-right: none; }
+    .mcp-tab:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+    .mcp-tab.active {
+      background: rgba(240,82,50,0.09); border-top-color: var(--accent); color: var(--text);
+    }
+    .mt-name { font-size: 12.5px; font-weight: 600; margin-bottom: 2px; }
+    .mt-sub { font-size: 10.5px; color: var(--dim); }
+    .mcp-tab.active .mt-sub { color: #ff9c87; }
+    .mcp-body { padding: 20px 22px; }
+    .mcp-note { font-size: 13.5px; color: var(--secondary); margin-bottom: 14px; }
+    .cmd-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #070a10; border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 14px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #d5ecff;
+      overflow-x: auto;
+    }
+    .copy-btn {
+      flex-shrink: 0; padding: 5px 11px; border-radius: 7px;
+      border: 1px solid var(--border-hi); background: rgba(255,255,255,0.07);
+      color: var(--text); font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 500;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.16); }
+    .mcp-foot {
+      padding: 13px 22px; border-top: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      font-size: 12px; color: var(--muted);
+    }
+    .mcp-url { font-family: 'JetBrains Mono', monospace; color: var(--text); font-size: 11.5px; }
+
     footer {
       max-width: 1180px; margin: 0 auto; padding: 28px 32px 48px;
       border-top: 1px solid var(--border);
@@ -205,13 +263,13 @@
   <header class="topbar">
     <a class="brand" href="/"><span class="dot"></span>OpenNISAR</a>
     <nav class="top-nav">
-      <a href="/#watch">Watch</a>
+      <a href="/#watch">Himalayan Watch</a>
       <a href="/#pulse">Pulse</a>
       <a href="/assets/bulletin/cycle-2026-c01.html">Cases</a>
       <a href="/assets/about/index.html" class="active">About</a>
     </nav>
     <div class="top-right">
-      <a class="top-pill" href="/#explore">All 73 Places</a>
+      <a class="top-pill" href="/#explore">All 81 Places</a>
     </div>
   </header>
 
@@ -262,7 +320,7 @@
       <section id="watch">
         <div class="eyebrow">02 · OpenNISAR Watch</div>
         <h2>Himalayan Watch — 49 Live Mountain Hazard Corridors</h2>
-        <p class="lead">Yes — <strong>Watch</strong> launches as <strong>Himalayan Watch</strong>, our founding operational corridor program spanning 2,400 km from Ladakh and Jammu &amp; Kashmir through Himachal Pradesh, Uttarakhand, Nepal, Sikkim, Bhutan, and Arunachal Pradesh.</p>
+        <p class="lead"><strong>Himalayan Watch</strong> is our flagship operational corridor observatory spanning 2,400 km from Ladakh and Jammu &amp; Kashmir through Himachal Pradesh, Uttarakhand, Nepal, Sikkim, Bhutan, and Arunachal Pradesh.</p>
         <p><strong>Historical Evidence &amp; Active Corridors:</strong> Himalayan Watch brings together past disaster baselines — including the <strong>October 2023 South Lhonak glacial outburst flood</strong>, the <strong>February 2021 Chamoli / Raunthi Peak rock-ice avalanche</strong>, the <strong>2023 Joshimath slope subsidence</strong>, the <strong>2013 Chorabari / Kedarnath breach</strong>, and the <strong>August 2026 Bhote Koshi / Rasuwa collapse</strong> — alongside continuous 12-day radar observations, downloadable GeoTIFFs, and open STAC evidence packs built to serve as a single verifiable ground-truth record for communities, researchers, and earth agencies.</p>
 
         <div class="grid-2">
@@ -458,20 +516,38 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8 --update-if-newer
       <!-- 07. API & AI CONNECTOR (MCP) -->
       <section id="pulse">
         <div class="eyebrow">07 · Developer API &amp; AI Connector</div>
-        <h2>API &amp; MCP — Live Radar Evidence Inside AI Agents</h2>
-        <p class="lead">Our Streamable HTTP Model Context Protocol (MCP) server exposes verified PostGIS radar findings and benchmark trust scores as structured Evidence Cards directly inside Claude, ChatGPT, Cursor, and autonomous research agents.</p>
+        <h2>Connect OpenNISAR to Your AI Agent</h2>
+        <p class="lead">Streamable HTTP MCP server &amp; distributable plugin bundles for Claude, Cursor, ChatGPT/Codex, VS Code, and autonomous agents — keyless, zero API key required.</p>
 
-        <div class="btn-row">
-          <button class="btn primary" id="btnRunMcp">Run Live POST /mcp Query</button>
+        <div class="mcp-widget">
+          <div class="mcp-head">
+            <div>
+              <h3>Set up OpenNISAR MCP</h3>
+              <span>Connect live NASA–ISRO radar evidence cards directly to your client.</span>
+            </div>
+            <span class="mcp-badge">Keyless · HTTP MCP</span>
+          </div>
+
+          <div class="mcp-tabs" id="mcpTabs">
+            <button class="mcp-tab active" data-client="claude"><div class="mt-name">Claude Code</div><div class="mt-sub">Run in terminal</div></button>
+            <button class="mcp-tab" data-client="cursor"><div class="mt-name">Cursor</div><div class="mt-sub">One click</div></button>
+            <button class="mcp-tab" data-client="codex"><div class="mt-name">ChatGPT &amp; Codex</div><div class="mt-sub">Run in terminal</div></button>
+            <button class="mcp-tab" data-client="vscode"><div class="mt-name">VS Code</div><div class="mt-sub">One click</div></button>
+            <button class="mcp-tab" data-client="agent"><div class="mt-name">Agent Skill</div><div class="mt-sub">SKILL.md</div></button>
+          </div>
+
+          <div class="mcp-body" id="mcpBody"></div>
+
+          <div class="mcp-foot">
+            <div>Using another MCP client? Point it at: <span class="mcp-url">http://localhost:8960/mcp</span></div>
+            <div style="display:flex;gap:8px;">
+              <button class="copy-btn" onclick="copyText('http://localhost:8960/mcp', this)">Copy URL</button>
+              <button class="copy-btn" id="btnRunMcp" style="background:var(--accent);border-color:var(--accent);color:#fff;">Test Live POST /mcp</button>
+            </div>
+          </div>
         </div>
-        <div class="code-box" id="mcpOutput">// Click "Run Live POST /mcp Query" to fetch a real PostGIS Evidence Card from this server...</div>
-        <div class="code-box">{
-  "mcpServers": {
-    "opennisar": {
-      "url": "http://localhost:8960/mcp"
-    }
-  }
-}</div>
+
+        <div class="code-box" id="mcpOutput" style="display:none;"></div>
       </section>
 
       <!-- 08. VERIFICATION & ETHICS -->
@@ -524,8 +600,64 @@ opennisar stream-scan --manifest sites_75.json --concurrency 8 --update-if-newer
       } catch (err) { out.textContent = `WASM check error: ${err.message}`; }
     });
 
+    function copyText(txt, btn) {
+      navigator.clipboard?.writeText(txt).catch(() => {});
+      const prev = btn.textContent;
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => btn.textContent = prev, 1400);
+    }
+
+    const MCP_CLIENTS = {
+      claude: {
+        note: 'Connect OpenNISAR directly inside Claude Code or load the submission-ready Claude plugin bundle (plugins/claude-plugin/).',
+        cta: null,
+        cmd: 'claude mcp add --transport http opennisar http://localhost:8960/mcp',
+        extra: 'Then run /mcp inside Claude Code to verify the live connection.'
+      },
+      cursor: {
+        note: 'Install the OpenNISAR MCP server in Cursor with one click, or paste into ~/.cursor/mcp.json.',
+        cta: { label: 'Add to Cursor →', href: 'cursor://anysphere.cursor-deeplink/mcp/install?name=opennisar&config=eyJ1cmwiOiJodHRwOi8vbG9jYWxob3N0Ojg5NjAvbWNwIn0=' },
+        cmd: '{"mcpServers":{"opennisar":{"url":"http://localhost:8960/mcp"}}}',
+        extra: ''
+      },
+      codex: {
+        note: 'Add OpenNISAR to Codex CLI or import plugins/chatgpt-action/openapi.json in ChatGPT Apps.',
+        cta: null,
+        cmd: 'codex mcp add opennisar --url http://localhost:8960/mcp',
+        extra: ''
+      },
+      vscode: {
+        note: 'Install OpenNISAR in VS Code & GitHub Copilot with one click, or add to .vscode/mcp.json.',
+        cta: { label: 'Add to VS Code →', href: 'vscode:mcp/install?%7B%22name%22%3A%22opennisar%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22http%3A%2F%2Flocalhost%3A8960%2Fmcp%22%7D' },
+        cmd: '{"servers":{"opennisar":{"type":"http","url":"http://localhost:8960/mcp"}}}',
+        extra: ''
+      },
+      agent: {
+        note: 'Point any autonomous coding or research agent (Antigravity, OpenCode, Droid, Hermes) at our self-onboarding SKILL.md.',
+        cta: { label: 'View SKILL.md ↗', href: '/assets/agent/SKILL.md' },
+        cmd: 'curl -sS http://localhost:8960/assets/agent/SKILL.md',
+        extra: ''
+      }
+    };
+
+    function renderMcpClient(key) {
+      const c = MCP_CLIENTS[key] || MCP_CLIENTS.claude;
+      document.querySelectorAll('.mcp-tab').forEach(t => t.classList.toggle('active', t.dataset.client === key));
+      const ctaHtml = c.cta ? `<div style="margin-bottom:14px;"><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></div>` : '';
+      const esc = c.cmd.replace(/'/g, "\\'");
+      document.getElementById('mcpBody').innerHTML = `
+        <div class="mcp-note">${c.note}</div>
+        ${ctaHtml}
+        <div class="cmd-row"><code>${c.cmd}</code><button class="copy-btn" onclick="copyText('${esc}', this)">Copy</button></div>
+        ${c.extra ? `<div style="font-size:12px;color:var(--muted);">${c.extra}</div>` : ''}
+      `;
+    }
+    document.querySelectorAll('.mcp-tab').forEach(t => t.addEventListener('click', () => renderMcpClient(t.dataset.client)));
+    renderMcpClient('claude');
+
     document.getElementById('btnRunMcp').addEventListener('click', async () => {
       const out = document.getElementById('mcpOutput');
+      out.style.display = 'block';
       out.textContent = 'POST /mcp -> get_evidence_card(aoi_id="campi_flegrei_it") ...';
       try {
         const res = await fetch('/mcp', {

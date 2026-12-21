@@ -109,11 +109,46 @@ def main():
         if sc is not None:
             sc["plate"] = f"/assets/plates/{jpg_name}"
             sc["plate_coordinates"] = plate_coords_20m(c["lat"], c["lon"], rows, cols)
+        else:
+            # Register iconic 20m composition directly in catalog.json so 3D View flies straight here!
+            pcoords = plate_coords_20m(c["lat"], c["lon"], rows, cols)
+            new_sc = {
+                "id": sid,
+                "product": "Watch" if c["product"] == "Watch" else "Archive",
+                "category": c["category"],
+                "title": c["name"],
+                "region": c["region"],
+                "subtitle": f"{c['region']} · 20 m L-Band SAR ({str(meta.get('acquired_utc', '2026-12'))[:10]})",
+                "question": c["headline"],
+                "metric": f"20 m native L-band · {meta.get('valid_px', 0):,} px",
+                "caveat": c["story"],
+                "plain_summary": c["story"],
+                "hero_stat": "20 m",
+                "hero_label": "Native radar detail",
+                "span_stat": "Dec 2026",
+                "span_label": f"{str(meta.get('acquired_utc', '2026-12'))[:10]} · L-band pass",
+                "tech_note": f"NASA NISAR 20 m GCOV · CRID {meta.get('crid', 'P05036')} · {meta.get('valid_px', 0):,} px",
+                "crid": meta.get("crid", "P05036"),
+                "lat": c["lat"],
+                "lon": c["lon"],
+                "zoom": 11.4 if c["product"] == "Watch" else 11.8,
+                "pitch": 46 if c["product"] == "Watch" else 52,
+                "bearing": -14,
+                "legend": [("#e8ecf2", "Structures, ridges & vessels"), ("#090b10", "Calm water & desert floor")],
+                "image": f"/assets/plates/{jpg_name}",
+                "plate": f"/assets/plates/{jpg_name}",
+                "coordinates": pcoords,
+                "plate_coordinates": pcoords,
+                "default_layer": "silver",
+            }
+            catalog.setdefault("scenes", []).append(new_sc)
+            cat_by_id[sid] = new_sc
+            sc = new_sc
 
         c_out = dict(c)
         c_out["plate_url"] = f"/assets/plates/{jpg_name}?v=u2"
-        c_out["overlay_url"] = (sc or {}).get("image", f"/assets/layers/{sid}.png")
-        c_out["has_overlay"] = sc is not None
+        c_out["overlay_url"] = (sc or {}).get("image", f"/assets/plates/{jpg_name}")
+        c_out["has_overlay"] = (sc or {}).get("default_layer") != "silver"
         c_out["acquired"] = str(meta.get("acquired_utc", "2026-12"))[:10]
         c_out["hero_stat"] = (sc or {}).get("hero_stat", "20 m SAR")
         c_out["span_stat"] = (sc or {}).get("span_stat", c_out["acquired"])
@@ -152,7 +187,7 @@ def main():
         mot_img = f'<img class="t-motion" src="{c["overlay_url"]}" alt="" loading="lazy" />' if c["has_overlay"] else ""
         mot_btn = '<button class="th-btn" onclick="toggleTileMotion(this)">+ Motion</button>' if c["has_overlay"] else ""
         cog_btn = f'<a class="th-btn" href="{c["cog"]}" download>GeoTIFF</a>' if c["cog"] else ""
-        view_href = f"/#{c['site_id']}" if c["has_overlay"] else ("/#watch" if c["display_group"] == "Watch" else "/#pulse")
+        view_href = f"/#{c['site_id']}"
         tiles_html.append(f"""
     <article class="{span_cls}" data-product="{c['display_group']}" onclick="openLightbox('{c['site_id']}')">
       <img class="t-img" src="{c['plate_url']}" alt="{c['name']} 20 m NISAR radar" loading="lazy" />
@@ -374,13 +409,13 @@ def main():
   <header class="topbar">
     <a class="brand" href="/"><span class="dot"></span>OpenNISAR</a>
     <nav class="top-nav">
-      <a href="/#watch">Watch</a>
+      <a href="/#watch">Himalayan Watch</a>
       <a href="/#pulse">Pulse</a>
       <a href="/assets/bulletin/cycle-2026-c01.html" class="active">Cases</a>
       <a href="/assets/about/index.html">About</a>
     </nav>
     <div class="top-right">
-      <a class="top-pill" href="/#explore">All 73 Places</a>
+      <a class="top-pill" href="/#explore">All 81 Places</a>
     </div>
   </header>
 

@@ -299,13 +299,13 @@
   <header class="topbar">
     <a class="tb-brand" id="brandHome" href="/"><span class="brand-dot"></span>OpenNISAR</a>
     <nav class="tb-nav">
-      <button class="tb-lnk active" data-mode="Watch">Watch</button>
+      <button class="tb-lnk" data-mode="Watch">Himalayan Watch</button>
       <button class="tb-lnk" data-mode="Archive">Pulse</button>
       <a class="tb-lnk" href="/assets/bulletin/cycle-2026-c01.html">Cases</a>
       <a class="tb-lnk" href="/assets/about/index.html">About</a>
     </nav>
     <div class="tb-right">
-      <button class="tb-pill" id="btnTopPicker">All 73 Places</button>
+      <button class="tb-pill" id="btnTopPicker">All 81 Places</button>
     </div>
   </header>
 
@@ -321,7 +321,7 @@
           <div class="place-name" id="placeName">Loading...</div>
           <div class="place-stepper">
             <button class="step-btn" id="btnPrev" title="Previous place">← Prev</button>
-            <button class="step-btn browse" id="btnOpenPicker" title="Explore all 73 places (⌘K)">Browse all 73</button>
+            <button class="step-btn browse" id="btnOpenPicker" title="Explore all 81 places (⌘K)">Browse all 81</button>
             <button class="step-btn" id="btnNext" title="Next place">Next →</button>
           </div>
         </div>
@@ -492,6 +492,7 @@
         ? `Next pass: ${new Date(parsed + 12 * 86400 * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
         : 'Auto-updates every 12 days';
 
+      if (scene.default_layer === 'silver') layerMode = 'silver';
       updateLayerButtons();
       const usePlate = layerMode === 'silver' && scene.plate && scene.plate_coordinates;
       if (map.getLayer('radar-layer')) map.removeLayer('radar-layer');
@@ -622,14 +623,20 @@
     }
 
     async function init() {
+      // Immediately underline the right nav tab from hash BEFORE fetch (zero Watch->Pulse flash!)
+      const hashId = (window.location.hash || '').replace('#', '').trim();
+      const preMode = (hashId === 'archive' || hashId === 'pulse') ? 'Archive' : 'Watch';
+      document.querySelectorAll('button.tb-lnk').forEach(b => b.classList.toggle('active', b.dataset.mode === preMode));
+
       const cat = await (await fetch('/assets/layers/catalog.json?v=' + Date.now())).json();
       SCENES = cat.scenes || [];
-      const hashId = (window.location.hash || '').replace('#', '').trim();
       let initial;
       if (hashId === 'archive' || hashId === 'pulse') initial = SCENES.find(s => s.product === 'Archive') || SCENES[0];
       else if (hashId === 'watch') initial = SCENES.find(s => s.id === 'south_lhonak') || SCENES[0];
       else initial = SCENES.find(s => s.id === hashId) || SCENES.find(s => s.id === 'south_lhonak') || SCENES[0];
       currentMode = initial ? initial.product : 'Watch';
+      if (initial && initial.default_layer === 'silver') layerMode = 'silver';
+      document.querySelectorAll('button.tb-lnk').forEach(b => b.classList.toggle('active', b.dataset.mode === currentMode));
 
       map = new maplibregl.Map({ container: 'map', style: mapStyle, center: [initial.lon, initial.lat], zoom: initial.zoom, pitch: initial.pitch, bearing: initial.bearing, maxPitch: 75, antialias: true });
       map.on('load', () => {

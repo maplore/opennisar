@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "opennisar": { "type": "http", "url": "http://localhost:8960/mcp" }
+  }
+}

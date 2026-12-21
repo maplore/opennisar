@@ -1,0 +1,7 @@
+{
+  "name": "opennisar",
+  "version": "0.1.0",
+  "description": "Live NASA-ISRO NISAR 12-day radar ground motion, Himalayan Watch corridors, STAC 1.0.0 items & GeoTIFFs via MCP.",
+  "author": { "name": "OpenNISAR / Maplore" },
+  "license": "MIT"
+}
