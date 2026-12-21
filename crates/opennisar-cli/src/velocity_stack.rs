@@ -726,6 +726,7 @@ pub async fn run_gcov_plates(
     date_start: Option<DateTime<Utc>>,
     date_end: Option<DateTime<Utc>>,
     concurrency: usize,
+    update_if_newer: bool,
 ) -> Result<()> {
     let sites: Vec<PlateSite> = serde_json::from_str(&std::fs::read_to_string(manifest_path)?)?;
     let t_all = Instant::now();
@@ -747,7 +748,13 @@ pub async fn run_gcov_plates(
             let _ = std::fs::create_dir_all(out_dir);
             let f32_path = out_dir.join(format!("{}.f32", site.site_id));
             let meta_path = out_dir.join(format!("{}.meta.json", site.site_id));
-            if f32_path.exists() && meta_path.exists() {
+            let cached_granule: Option<String> = meta_path
+                .exists()
+                .then(|| std::fs::read_to_string(&meta_path).ok())
+                .flatten()
+                .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
+                .and_then(|v| v.get("granule").and_then(|g| g.as_str()).map(|g| g.to_string()));
+            if !update_if_newer && f32_path.exists() && meta_path.exists() {
                 println!("  {:22} | cached", site.site_id);
                 return;
             }
@@ -773,6 +780,14 @@ pub async fn run_gcov_plates(
                 let bv = b.crid == "P05036";
                 bv.cmp(&av).then_with(|| b.ref_time.cmp(&a.ref_time))
             });
+            if update_if_newer && f32_path.exists() {
+                if let (Some(ref cg), Some(newest)) = (&cached_granule, granules.first()) {
+                    if cg == &newest.granule_id {
+                        println!("  {:22} | up_to_date ({})", site.site_id, newest.crid);
+                        return;
+                    }
+                }
+            }
             // Native 20 m widescreen 640 rows x 960 cols = 12.8 km x 19.2 km!
             let mut best = None;
             for g in granules.into_iter().take(4) {

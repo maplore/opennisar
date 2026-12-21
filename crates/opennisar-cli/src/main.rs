@@ -63,6 +63,8 @@ enum Commands {
         end: String,
         #[arg(long, default_value_t = 8)]
         concurrency: usize,
+        #[arg(long, default_value_t = false)]
+        update_if_newer: bool,
     },
 
     /// Stream 5 Himalayan hazard corridors live over HTTPS Byte-Range (zero multi-GB downloads)
@@ -77,6 +79,8 @@ enum Commands {
         manifest: Option<PathBuf>,
         #[arg(long, default_value_t = 6)]
         concurrency: usize,
+        #[arg(long, default_value_t = false)]
+        update_if_newer: bool,
     },
 
     /// Multi-pass GUNW velocity stack (mm/yr) over HTTPS Byte-Range
@@ -303,18 +307,18 @@ async fn main() -> Result<()> {
                 );
             }
         }
-        Commands::GcovPlates { manifest, start, end, concurrency } => {
+        Commands::GcovPlates { manifest, start, end, concurrency, update_if_newer } => {
             let token = EarthdataToken::load(cli.env_file.as_deref())?;
             let ds = parse_opt_date(Some(&start), false);
             let de = parse_opt_date(Some(&end), true);
-            velocity_stack::run_gcov_plates(&token, &manifest, ds, de, concurrency).await?;
+            velocity_stack::run_gcov_plates(&token, &manifest, ds, de, concurrency, update_if_newer).await?;
         }
-        Commands::StreamScan { start, end, out, manifest, concurrency } => {
+        Commands::StreamScan { start, end, out, manifest, concurrency, update_if_newer } => {
             let token = EarthdataToken::load(cli.env_file.as_deref())?;
             let ds = parse_opt_date(Some(&start), false);
             let de = parse_opt_date(Some(&end), true);
             let report = if let Some(mf) = manifest.as_deref() {
-                stream_scan::run_manifest_stream(&token, mf, ds, de, out.as_deref(), concurrency).await?
+                stream_scan::run_manifest_stream(&token, mf, ds, de, out.as_deref(), concurrency, update_if_newer).await?
             } else {
                 stream_scan::run_himalaya_arc_scan(&token, ds, de, out.as_deref()).await?
             };

@@ -591,6 +591,7 @@ pub async fn run_manifest_stream(
     date_end: Option<DateTime<Utc>>,
     out_path: Option<&Path>,
     concurrency: usize,
+    update_if_newer: bool,
 ) -> Result<ArcBatchReport> {
     let raw = std::fs::read_to_string(manifest_path)?;
     let sites: Vec<ManifestSite> = serde_json::from_str(&raw)?;
@@ -614,11 +615,19 @@ pub async fn run_manifest_stream(
             let f32_path = dump_dir.join(format!("{}.f32", site.site_id));
             let meta_path = dump_dir.join(format!("{}.meta.json", site.site_id));
 
-            // Skip already-cached special stacks or existing valid grids
-            if (f32_path.exists() && meta_path.exists())
-                || site.site_id.ends_with("_vel48")
+            // Read cached granule_id if present
+            let cached_granule: Option<String> = meta_path
+                .exists()
+                .then(|| std::fs::read_to_string(&meta_path).ok())
+                .flatten()
+                .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
+                .and_then(|v| v.get("granule").and_then(|g| g.as_str()).map(|g| g.to_string()));
+
+            // Skip already-cached special stacks or existing grids when not checking for updates
+            if site.site_id.ends_with("_vel48")
                 || site.site_id == "delhi_20m_coh"
                 || site.site_id == "amazon_rondonia_gcov"
+                || (!update_if_newer && f32_path.exists() && meta_path.exists())
             {
                 return SiteScanReport {
                     site_id: site.site_id,
@@ -718,6 +727,33 @@ pub async fn run_manifest_stream(
                 let b_val = b.crid == "P05036";
                 b_val.cmp(&a_val).then_with(|| b.ref_time.cmp(&a.ref_time))
             });
+
+            // If --update-if-newer is enabled and our cached granule already matches the newest NASA pass, skip streaming!
+            if update_if_newer && f32_path.exists() {
+                if let (Some(ref cg), Some(newest)) = (&cached_granule, granules.first()) {
+                    if cg == &newest.granule_id {
+                        return SiteScanReport {
+                            site_id: site.site_id,
+                            name: site.name,
+                            lat: site.lat,
+                            lon: site.lon,
+                            excluded_by_policy: false,
+                            granule_id: Some(newest.granule_id.clone()),
+                            crid: Some(newest.crid.clone()),
+                            ref_time_utc: Some(newest.ref_time.to_rfc3339()),
+                            sec_time_utc: newest.sec_time.map(|t| t.to_rfc3339()),
+                            valid_pixels: 0,
+                            total_pixels: 0,
+                            median_m: None,
+                            p95_m: None,
+                            p99_m: None,
+                            px_ge_5m: 0,
+                            stream_secs: (t0.elapsed().as_secs_f64() * 100.0).round() / 100.0,
+                            status: "up_to_date".to_string(),
+                        };
+                    }
+                }
+            }
 
             if granules.is_empty() {
                 return SiteScanReport {
@@ -839,7 +875,7 @@ pub async fn run_manifest_stream(
     let mut streamed_ok = 0usize;
     while let Some(res) = join_set.join_next().await {
         if let Ok(rep) = res {
-            if rep.status == "ok" || rep.status == "cached" {
+            if rep.status == "ok" || rep.status == "cached" || rep.status == "up_to_date" {
                 streamed_ok += 1;
             }
             reports.push(rep);

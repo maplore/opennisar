@@ -82,7 +82,7 @@ def main():
             continue
         jpg_name = f"{sid}_20m.jpg"
         jpg_path = OUT_PLATES / jpg_name
-        if not jpg_path.exists():
+        if not jpg_path.exists() or f32_p.stat().st_mtime > jpg_path.stat().st_mtime:
             img = render_silver_halide(arr.reshape((rows, cols)))
             img.save(jpg_path, quality=93, optimize=True)
 
