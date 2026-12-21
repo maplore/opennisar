@@ -2,7 +2,7 @@
 name = "opennisar-wasm"
 version.workspace = true
 edition.workspace = true
-license = "MIT OR Apache-2.0"
+license = "Apache-2.0"
 description = "WebAssembly radar tile renderer for NASA-ISRO NISAR and Maplore Studio"
 readme = "README.md"
 repository = "https://github.com/maplore/opennisar"

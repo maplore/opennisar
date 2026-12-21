@@ -47,7 +47,7 @@ opennisar-edge   (#![no_std], #![forbid(unsafe_code)], 0 dependencies, 0 B heap)
          └── opennisar-web           (3D Observatory + STAC 1.0.0 + Remote Streamable HTTP MCP)
 ```
 
-- **Decoupled OSS Core (`MIT OR Apache-2.0`):** `opennisar-edge`, `opennisar-core`, and `opennisar-wasm` compile cleanly with `--no-default-features` (zero SQL, zero server dependencies). See [`docs/OPEN_SOURCE_PACKAGE.md`](docs/OPEN_SOURCE_PACKAGE.md).
+- **Decoupled OSS Core (`Apache-2.0`):** `opennisar-edge`, `opennisar-core`, and `opennisar-wasm` compile cleanly with `--no-default-features` (zero SQL, zero server dependencies). See [`docs/OPEN_SOURCE_PACKAGE.md`](docs/OPEN_SOURCE_PACKAGE.md).
 
 ---
 

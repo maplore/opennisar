@@ -16,7 +16,7 @@ opennisar-edge   (#![no_std], #![forbid(unsafe_code)], 0 dependencies, 0 B heap)
 ## 2. Crate-by-Crate Release Specification
 
 ### `opennisar-edge` (Zero-Dependency Embedded & SIMD Kernels)
-- **License:** Dual `MIT OR Apache-2.0`
+- **License:** `Apache-2.0`
 - **Guarantees:** `#![no_std]`, `#![forbid(unsafe_code)]`, `0 B` heap allocation, `< 2 KB` stack (ESP32-S3, ARM Cortex-M, WASM32, x86_64, Apple Silicon).
 - **Measured Performance:**
   - `fast_unshuffle_4_in_place`: **25.35 GB/s** (`9.86×` vs scalar)
@@ -30,7 +30,7 @@ let db = fast_linear_to_db(0.125); // -9.0309 dB in < 1 ns
 ```
 
 ### `opennisar-core` (Zero-FFI Pure-Rust HDF5 & NISAR Physics)
-- **License:** Dual `MIT OR Apache-2.0`
+- **License:** `Apache-2.0`
 - **Guarantees:** `#![forbid(unsafe_code)]`, zero `libhdf5` / C FFI linkage, bit-exact parity against NASA/C `libhdf5` across 13.2 GB of real Dec 2026 NISAR granules, machine-checked `cargo-kani` formal verification harnesses.
 - **Capabilities:**
   - Full read-only HDF5 hyperslab parser (`hdf5_pure`) + `zlib-rs` deflate + byte-unshuffle + bounded 2 MiB LRU chunk cache.
