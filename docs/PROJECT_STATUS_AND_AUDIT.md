@@ -90,3 +90,26 @@
 - **Venezuela Coseismic Phase vs. Blended Offsets (`docs/validation_venezuela_phase_vs_offsets.png`):** Measured `P99 |LOS phase| = 25.4 cm` on `2026-06-20 -> 2026-07-02`; noted honestly that `PROVISIONAL P05023` `GUNW` blended `pixelOffsets` were NaN (requires `GOFF` or `VALIDATED P05036` reprocessing).
 - **Aravalli 3-Pair 20 m Coherence Persistence (`docs/validation_aravalli_quarry_persistence.png`):** Streamed `872,234` valid 20 m pixels across 3 sequential `T106-F74-D` pairs.
 - **S-Band Drop Folder Ready (`/srv/studio-nisar/data/sband_drop/`):** Confirmed via live NASA CMR (50 NISAR collections) that NASA distributes L-band only and ISRO Bhoonidhi is the sole distributor of `NISAR_S2_*.h5` / `NISAR_SSAR`. `ManualDropSource` is ready to auto-ingest any manual Bhoonidhi S-band `.h5` file placed in `/srv/studio-nisar/data/sband_drop/`.
+
+---
+
+## 6. Maplore.in Live Production Baseline & OpenNISAR Sync (21 Dec 2026)
+
+### A. `maplore.in` Production Baseline (Commit `bbaf477`, Verified Live)
+Cross-synced from `PROJECT_ARCHITECTURE.md` Section 11 (903 Astro pages built cleanly in `/srv/maplore`, Cloudflare edge purged):
+
+- **Homepage (`src/pages/index.astro`):** Added editorial utility strip in the hero linking directly to `/ground-check/` (`Ground Check (5 megacities) →`), `/places/` (`785 Districts →`), and `/kit/` (`Embed an India map →`). Verified live: `has_ground_check = True`, `has_kit = True`.
+- **Sitemap (`src/pages/sitemap.xml.js`):** Added `https://maplore.in/ground-check/` (`weekly`, priority `0.9`) — live in `sitemap.xml`.
+- **AI Discovery (`public/llms.txt` & `/llms-full.txt`):** Added structured sections for **India Ground Check** (`/ground-check/`, 551,586 InSAR points) and **Maplore Kit** (`/kit/`, 785 LGD districts embed builder).
+- **Canonical Redirect (`/etc/caddy/Caddyfile`, backup `Caddyfile.bak-20261221-risk301`):** Added `301 /risk` & `/risk/` → `/places/risk/`. Verified live: `HTTP/2 301` → `/places/risk/`.
+
+#### Remaining Open `maplore.in` Items (Next Sprint)
+1. **Fix 4 failing Atlas checks & 3 warnings:**
+   - **Failures (4):** `Machhar` nightly refresh + reported cases ingest, `Goenche` weekly mine outlines, `Site` 4-of-603 layout tests.
+   - **Warnings (3):** `Goenche` `amche.in` layers & dam levels, `Dhaan` CPCB AQI stuck on 13 Nov.
+2. **Conversion & Lead Capture:** Add inline above-the-fold place search + 1-click alert opt-in (Place Follows / Email Alerts) on `/` and `/ground-check/` to move captured leads from `0 → 500+`.
+
+### B. OpenNISAR Platform Baseline (Commit `8b486e7`, Private `maplore/opennisar`)
+- **Zero-FFI Pure-Rust Engine & WASM:** `cargo test --workspace` **32 / 32 passing**; `opennisar_wasm.wasm` (`48,214 bytes`) live at `/assets/wasm/opennisar_wasm.wasm`.
+- **Live Data & Auto-Refresh:** `81` live scenes in `catalog.json` (`49` Himalayan Watch + `24` Pulse + `8` iconic 20 m geometric compositions), `73` validated `EPSG:4326` float32 tiled GeoTIFF COGs, STAC `1.0.0` catalog, and daily `03:00 UTC` `systemd` refresh (`opennisar-refresh.timer`) wired to `render_umbra_plates.py`.
+- **E2E Suite (`scripts/test_e2e_platform.py`):** **37 / 37 PASS (`0` failures)** across MCP JSON-RPC 2.0 (including `isError: true`), discovery endpoints, REST/PostGIS APIs, STAC/COG validation, and zero-`localhost` distributable plugin manifests (`https://api.opennisar.org/mcp`).
