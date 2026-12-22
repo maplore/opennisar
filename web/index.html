@@ -22,7 +22,7 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "OpenNISAR", "url": "https://opennisar.org/", "publisher": {"@type": "Organization", "name": "Maplore", "url": "https://maplore.in"}}, {"@type": "Dataset", "name": "OpenNISAR 12-Day Planetary Radar & Himalayan Watch Catalog", "description": "101 live monitored places (50 Himalayan Watch hazard corridors + 51 India and global Earth Pulse sites) with 73 EPSG:4326 GeoTIFF COGs and STAC 1.0.0 metadata.", "url": "https://opennisar.org/assets/stac/catalog.json", "license": "https://creativecommons.org/licenses/by/4.0/"}, {"@type": "SoftwareApplication", "name": "OpenNISAR Core", "applicationCategory": "DeveloperApplication", "operatingSystem": "Linux, macOS, Windows, WebAssembly", "license": "https://www.apache.org/licenses/LICENSE-2.0", "codeRepository": "https://github.com/maplore/opennisar"}]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.js"></script>
   <style>
@@ -544,8 +544,8 @@
     }
     .dos-share:hover { background: #f05232; color: #ffffff; border-color: #f05232; }
     .dos-serif {
-      font-family: 'Instrument Serif', Georgia, serif; font-size: 27px; font-weight: 400;
-      line-height: 1.12; color: #f6f8fc; letter-spacing: -0.01em; margin-bottom: 10px;
+      font-family: 'Inter', sans-serif; font-size: 16.5px; font-weight: 600;
+      line-height: 1.3; color: #f4f6fa; letter-spacing: -0.02em; margin-bottom: 10px;
     }
     .dos-serif em { font-style: italic; color: #ffffff; }
     .dos-plate-box {
@@ -602,9 +602,9 @@
       cursor: pointer; transition: all 0.14s;
     }
     .pr-node:hover { border-color: rgba(255,255,255,0.3); color: #ffffff; }
-    .pr-node.active { border-color: #f05232; color: #ffffff; background: rgba(240, 82, 50, 0.16); }
+    .pr-node.active { border-color: rgba(255,255,255,0.28); color: #090c12; background: #ffffff; font-weight: 600; }
     .pr-node.next { border-style: dashed; color: #7e8899; cursor: default; }
-    .pr-dia { width: 6px; height: 6px; transform: rotate(45deg); background: #f05232; display: inline-block; }
+    .pr-dia { width: 5px; height: 5px; border-radius: 50%; background: #8b95a5; display: inline-block; } .pr-node.active .pr-dia { background: #090c12; }
     .pr-node.next .pr-dia { background: transparent; border: 1px solid #7e8899; }
     .pill-bar { top: 66px !important; bottom: auto !important; left: 20px !important; transform: none !important; }
     .pass-ruler { left: 216px !important; right: 20px !important; bottom: 16px !important; height: 40px !important; padding: 0 16px !important; }
@@ -691,14 +691,14 @@
           </div>
         </div>
 
-        <div class="dos-kicker"><span id="dosSubTag">01 / SUMMARY · 12-DAY PASS</span><button class="dos-share" id="btnSharePlace">SHARE ↗</button></div>
-        <h1 class="dos-serif" id="dosSerif">In the last 12 days, NISAR scanned <em>this site</em>.</h1>
+        <div class="dos-kicker"><span id="dosSubTag">NISAR 12-DAY OBSERVATION</span><button class="dos-share" id="btnSharePlace">Share link</button></div>
+        <h1 class="dos-serif" id="dosSerif">Latest 12-day radar pass</h1>
         <div class="dos-plate-box" id="dosPlateBox" title="Click to toggle 20 m NASA JPL Dual-Pol overlay on 3D map">
           <img id="dosPlateImg" src="" alt="20 m NASA JPL Dual-Pol NISAR scan" />
           <span class="dos-plate-tag" id="dosPlateTag">20M NASA JPL DUAL-POL</span>
         </div>
         <div class="dos-compare" id="dosCompare"></div>
-        <div class="question" id="question" style="font-size:13.5px;color:#b8c2d2;font-weight:500;margin-bottom:10px;">Loading live satellite pass...</div>
+        <div class="question hidden" id="question"></div>
 
         <div class="stats-row">
           <div class="stat-card">
@@ -767,7 +767,7 @@
 
   <!-- BOTTOM 12-DAY ORBITAL PASS TIMELINE RULER (OBSERVATORY MODE) -->
   <div class="pass-ruler" id="passRuler">
-    <div class="pr-meta" id="prMeta">04 / TIMELINE · 12-DAY CYCLE</div>
+    <div class="pr-meta" id="prMeta">Pass History</div>
     <div class="pr-track" id="prTrack"></div>
   </div>
 
@@ -1242,7 +1242,7 @@
 
     function updateDossierVisuals(scene, selPass) {
       const serif = document.getElementById('dosSerif');
-      if (serif) serif.innerHTML = `In the last 12 days, NISAR scanned <em>${scene.title}</em>.`;
+      if (serif) serif.textContent = scene.question || `${scene.title} — 12-day radar observation`;
       const pImg = document.getElementById('dosPlateImg');
       const pTag = document.getElementById('dosPlateTag');
       const activePlate = (activePassIdx > 0 && selPass && selPass.plate) ? selPass.plate : (scene.plate || scene.image);
@@ -1282,7 +1282,7 @@
         const list = passes.length ? [...passes].reverse() : [{ label: (scene.span_stat || 'Dec 2026').slice(0, 6), date: '', crid: 'P05036' }];
         const parsed = Date.parse(scene.span_stat || '');
         const nextLbl = !isNaN(parsed) ? new Date(parsed + 12 * 86400 * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '+12d';
-        if (meta) meta.textContent = `04 / TIMELINE · ${list.length} ARCHIVED PASS${list.length > 1 ? 'ES' : ''} · ${scene.title.toUpperCase()}`;
+        if (meta) meta.textContent = `Pass History · ${list.length} pass${list.length > 1 ? 'es' : ''}`;
         track.innerHTML = list.map((p, revIdx) => {
           const origIdx = (passes.length ? passes.length - 1 - revIdx : 0);
           return `<button class="pr-node ${origIdx === activePassIdx ? 'active' : ''}" data-pidx="${origIdx}"><span class="pr-dia"></span>${p.label}</button>`;
@@ -1599,7 +1599,7 @@
         const shareUrl = `https://opennisar.org/?q=${currentScene.lat.toFixed(3)},${currentScene.lon.toFixed(3)}&n=${encodeURIComponent(currentScene.title)}`;
         navigator.clipboard?.writeText(shareUrl);
         const btn = document.getElementById('btnSharePlace');
-        if (btn) { btn.textContent = 'COPIED ✓'; setTimeout(() => btn.textContent = 'SHARE ↗', 1800); }
+        if (btn) { btn.textContent = 'COPIED ✓'; setTimeout(() => btn.textContent = 'Share link', 1800); }
       });
       document.getElementById('btnHeroWatch').addEventListener('click', () => { const sc = SCENES.find(s => s.id === 'south_lhonak') || SCENES[0]; setMode('Watch', false); loadScene(sc, true); });
       document.getElementById('btnHeroPulse').addEventListener('click', () => { setMode('Archive', true); });
