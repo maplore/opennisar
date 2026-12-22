@@ -17,6 +17,7 @@ from PIL import Image, ImageFilter
 PLATE_RAW_DIR = pathlib.Path("/scratch/gcov_plates")
 CASES_PATH = pathlib.Path("/scratch/cases_18.json")
 ICONS_PATH = pathlib.Path("/scratch/cases_icons_8.json")
+INDIA_ICONS_PATH = pathlib.Path("/scratch/india_icons_20.json")
 CATALOG_PATH = pathlib.Path("/scratch/webgl_layers/catalog.json")
 OUT_PLATES = pathlib.Path("/scratch/plates_jpg")
 OUT_BULLETIN = pathlib.Path("/scratch/bulletin")
@@ -82,6 +83,8 @@ def main():
     cases = json.loads(CASES_PATH.read_text())
     if ICONS_PATH.exists():
         cases = json.loads(ICONS_PATH.read_text()) + cases
+    if INDIA_ICONS_PATH.exists():
+        cases = json.loads(INDIA_ICONS_PATH.read_text()) + cases
     catalog = json.loads(CATALOG_PATH.read_text()) if CATALOG_PATH.exists() else {"scenes": []}
     cat_by_id = {s["id"]: s for s in catalog.get("scenes", [])}
 
@@ -119,7 +122,7 @@ def main():
                 "title": c["name"],
                 "region": c["region"],
                 "subtitle": f"{c['region']} · 20 m L-Band SAR ({str(meta.get('acquired_utc', '2026-12'))[:10]})",
-                "question": c["headline"],
+                "question": c.get("headline", c.get("question", "")),
                 "metric": f"20 m native L-band · {meta.get('valid_px', 0):,} px",
                 "caveat": c["story"],
                 "plain_summary": c["story"],
@@ -153,7 +156,9 @@ def main():
         c_out["hero_stat"] = (sc or {}).get("hero_stat", "20 m SAR")
         c_out["span_stat"] = (sc or {}).get("span_stat", c_out["acquired"])
         c_out["cog"] = (sc or {}).get("cog", "")
-        c_out["display_group"] = "Watch" if c["product"] == "Watch" else "Pulse"
+        is_india = ("India" in str(c.get("region", "")) or c.get("category") == "India Icons" or c["site_id"] in {"mumbai_coast", "delhi_20m_coh", "pangong_tso_ladakh", "south_lhonak", "gangotri_gomukh", "joshimath_badrinath"})
+        c_out["is_india"] = is_india
+        c_out["display_group"] = "Watch" if c["product"] == "Watch" else ("India" if is_india else "Global")
         rendered.append(c_out)
 
     # Render obsidian-silver 20m plates for ALL remaining Watch & Pulse scenes in catalog.json
@@ -181,11 +186,16 @@ def main():
 
     # Curate order: unmistakable iconic geometric & Himalayan compositions first!
     lead_order = [
-        "palm_jumeirah_dubai", "wadi_sirhan_circles", "bingham_canyon_mine", "pangong_tso_ladakh",
-        "venice_lagoon", "suez_canal_egypt", "tokyo_bay", "south_lhonak",
-        "golden_gate_sf", "manhattan_ny", "mumbai_coast", "chuquicamata_chile",
-        "campi_flegrei_vel48", "bhote_koshi", "shanghai_pudong", "gangotri_gomukh",
-        "imja_tsho", "san_joaquin_vel48", "amazon_rondonia_gcov", "tsho_rolpa",
+        "palm_jumeirah_dubai", "sriharikota_shar", "dhanushkodi_pamban_tn", "lonar_crater_mh",
+        "rann_of_kutch_gj", "bingham_canyon_mine", "vembanad_kochi_kl", "suez_canal_egypt",
+        "chandigarh_grid_in", "pangong_tso_ladakh", "chilika_lagoon_od", "south_lhonak",
+        "mundra_port_gj", "sardar_sarovar_gj", "tehri_dam_uk", "venice_lagoon",
+        "loktak_lake_mn", "visakhapatnam_port_ap", "sambhar_salt_rj", "mumbai_coast",
+        "hirakud_dam_od", "majuli_island_as", "kolkata_hooghly_wb", "chennai_ennore_tn",
+        "bengaluru_airport_ka", "hyderabad_orr_ts", "thar_canal_rj", "delhi_20m_coh",
+        "wadi_sirhan_circles", "tokyo_bay", "golden_gate_sf", "manhattan_ny",
+        "chuquicamata_chile", "campi_flegrei_vel48", "bhote_koshi", "shanghai_pudong",
+        "gangotri_gomukh", "imja_tsho", "san_joaquin_vel48", "tsho_rolpa",
     ]
     order_map = {sid: i for i, sid in enumerate(lead_order)}
     rendered = [r for r in rendered if r["site_id"] in order_map]
@@ -193,8 +203,9 @@ def main():
 
     hero = rendered[0]
     gallery_items = rendered[1:]
+    india_cnt = sum(1 for r in rendered if r.get("is_india"))
     watch_cnt = sum(1 for r in rendered if r["display_group"] == "Watch")
-    pulse_cnt = sum(1 for r in rendered if r["display_group"] == "Pulse")
+    global_cnt = sum(1 for r in rendered if r["display_group"] == "Global")
 
     def fmt_coord(lat, lon):
         ns = "N" if lat >= 0 else "S"
@@ -210,7 +221,7 @@ def main():
         cog_btn = f'<a class="th-btn" href="{c["cog"]}" download>GeoTIFF</a>' if c["cog"] else ""
         view_href = f"/#{c['site_id']}"
         tiles_html.append(f"""
-    <article class="{span_cls}" data-product="{c['display_group']}" onclick="openLightbox('{c['site_id']}')">
+    <article class="{span_cls}" data-product="{c['display_group']}" data-india="{str(c.get('is_india', False)).lower()}" onclick="openLightbox('{c['site_id']}')">
       <img class="t-img" src="{c['plate_url']}" alt="{c['name']} 20 m NISAR radar" loading="lazy" />
       {mot_img}
       <div class="t-center">
@@ -500,8 +511,9 @@ def main():
   <div class="filter-strip">
     <div class="f-tabs">
       <button class="f-tab active" onclick="filterTiles('all', this)">All ({len(rendered)})</button>
+      <button class="f-tab" onclick="filterTiles('India', this)">India ({india_cnt})</button>
       <button class="f-tab" onclick="filterTiles('Watch', this)">Himalayan Watch ({watch_cnt})</button>
-      <button class="f-tab" onclick="filterTiles('Pulse', this)">Earth Pulse ({pulse_cnt})</button>
+      <button class="f-tab" onclick="filterTiles('Global', this)">Global ({global_cnt})</button>
     </div>
     <div class="f-note">Click any plate for full resolution · Hover for 3D terrain &amp; GeoTIFF</div>
   </div>
@@ -539,7 +551,8 @@ def main():
       document.querySelectorAll('.f-tab').forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
       document.querySelectorAll('.tile').forEach(t => {{
-        t.classList.toggle('hidden', mode !== 'all' && t.dataset.product !== mode);
+        const show = mode === 'all' || (mode === 'India' ? t.dataset.india === 'true' : t.dataset.product === mode);
+        t.classList.toggle('hidden', !show);
       }});
     }}
     function toggleTileMotion(btn) {{

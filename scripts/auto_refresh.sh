@@ -39,6 +39,7 @@ END_DATE="$(date -u +%Y-%m-%d)"
   docker exec studio-nisar python3 /scratch/export_cogs_and_bulletin.py
   docker exec studio-nisar python3 /scratch/enrich_human_copy.py
   docker exec studio-nisar /target/release/opennisar gcov-plates --manifest /scratch/sites_75.json --concurrency 8 --update-if-newer
+  docker exec studio-nisar /target/release/opennisar gcov-plates --manifest /scratch/india_icons_20.json --concurrency 8 --update-if-newer
   docker exec studio-nisar python3 /scratch/render_umbra_plates.py
   cp -f /srv/studio-nisar/scratch/plates_jpg/*.jpg /srv/studio-nisar/assets/plates/
   cp -f /srv/studio-nisar/scratch/webgl_layers/catalog.json /srv/studio-nisar/assets/layers/catalog.json
