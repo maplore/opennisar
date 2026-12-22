@@ -211,14 +211,16 @@
     .card::-webkit-scrollbar { display: none; }
     body.home-orbit .card, body.cinema .card { opacity: 0; pointer-events: none; transform: translateX(-16px); }
 
-    .place-cat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
-    .place-cat { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
+    .place-cat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .place-cat { font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .place-cat.archive { color: var(--cyan); }
-    .place-acts { display: inline-flex; align-items: center; gap: 5px; }
+    .place-acts { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
     .share-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      height: 24px; padding: 0 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
       border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04);
       color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 500;
-      padding: 3px 9px; border-radius: 6px; cursor: pointer; transition: all 0.14s;
+      cursor: pointer; transition: all 0.14s;
     }
     .share-btn:hover { color: #ffffff; border-color: var(--border-hi); background: rgba(255, 255, 255, 0.10); }
 
@@ -462,7 +464,7 @@
       <div class="place-cat-row">
         <span class="place-cat" id="placeCat">Himalayan Watch</span>
         <div class="place-acts">
-          <button class="share-btn" id="btnSnapshot" title="Export annotated 1600×900 editorial PNG">Snapshot ↓</button>
+          <button class="share-btn" id="btnSnapshot" title="Export annotated 1600×900 editorial PNG">PNG ↓</button>
           <button class="share-btn" id="btnSharePlace">Share</button>
         </div>
       </div>
