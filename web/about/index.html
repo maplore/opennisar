@@ -3,23 +3,22 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>OpenNISAR — Research Notes, ORS Risk Methodology &amp; Pure-Rust Engine</title>
-  <meta name="description" content="How OpenNISAR streams 101 NASA–ISRO NISAR corridors in pure Rust, computes deterministic 4-factor pre-pass deformation risk scores (ORS), and locks verifiable SHA-256 forecast receipts." />
+  <title>OpenNISAR — Methodology, Pure-Rust Engine &amp; Pre-Pass Forecast Receipts</title>
+  <meta name="description" content="Open radar measurements, IPCC AR6 & World Bank parametric risk scoring in Pure Rust (#![no_std]), 10-event India back-test, and locked SHA-256 forecast receipts." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://opennisar.org/assets/about/index.html" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="OpenNISAR" />
-  <meta property="og:title" content="OpenNISAR — Research Notes, ORS Risk Methodology &amp; Pure-Rust Engine" />
-  <meta property="og:description" content="Deterministic 4-factor deformation risk scoring, locked SHA-256 pre-pass forecast receipts, and a zero-FFI Pure-Rust NISAR engine." />
+  <meta property="og:title" content="OpenNISAR — Methodology, Pure-Rust Engine &amp; Forecast Receipts" />
+  <meta property="og:description" content="Open radar measurements, Pure-Rust IPCC AR6 parametric risk scoring, 10-event India back-test, and locked SHA-256 forecast receipts." />
   <meta property="og:url" content="https://opennisar.org/assets/about/index.html" />
   <meta property="og:image" content="https://opennisar.org/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="OpenNISAR — Research Notes &amp; Methodology" />
-  <meta name="twitter:description" content="Deterministic 4-factor deformation risk scoring, locked SHA-256 pre-pass forecast receipts, and a zero-FFI Pure-Rust NISAR engine." />
+  <meta name="twitter:title" content="OpenNISAR — Methodology &amp; Pure-Rust Engine" />
+  <meta name="twitter:description" content="Open radar measurements, Pure-Rust parametric risk scoring, 10-event India back-test, and SHA-256 forecast receipts." />
   <meta name="twitter:image" content="https://opennisar.org/assets/og-image.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"OpenNISAR — Research Notes, ORS Risk Methodology & Pure-Rust Engine","url":"https://opennisar.org/assets/about/index.html","author":{"@type":"Organization","name":"Maplore","url":"https://maplore.in"}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -43,7 +42,7 @@
       background: var(--bg); color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
-      padding-bottom: 80px;
+      padding-bottom: 84px;
     }
 
     /* PIXEL-LOCKED 52PX STUDIO TOP BAR */
@@ -63,9 +62,8 @@
     .brand svg { color: #d6dce6; }
     .top-nav { display: flex; align-items: center; gap: 4px; }
     .top-nav a {
-      font-size: 13px; font-weight: 500; letter-spacing: -0.005em; color: #8b95a5;
-      text-decoration: none; padding: 6px 12px; border-radius: 6px;
-      transition: color 0.14s, background 0.14s, box-shadow 0.14s;
+      font-size: 13px; font-weight: 500; color: #8b95a5; text-decoration: none;
+      padding: 6px 12px; border-radius: 6px; transition: all 0.14s;
     }
     .top-nav a:hover { color: #eef2f8; background: rgba(255, 255, 255, 0.05); }
     .top-nav a.active {
@@ -75,8 +73,7 @@
     .top-right { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
     .top-icon {
       display: inline-flex; align-items: center; justify-content: center;
-      width: 30px; height: 30px; border-radius: 7px;
-      color: #8b95a5; text-decoration: none; border: 1px solid transparent;
+      width: 30px; height: 30px; border-radius: 7px; color: #8b95a5; text-decoration: none;
     }
     .top-icon:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
     .top-pill {
@@ -91,202 +88,173 @@
       padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.06);
     }
 
-    /* RESEARCH NOTES CONTAINER */
-    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
-    .header-band { padding: 108px 0 36px; }
-    .hb-kicker {
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.11em;
-      text-transform: uppercase; color: var(--muted); margin-bottom: 16px;
-    }
-    .header-band h1 {
-      font-size: clamp(34px, 4.4vw, 52px); font-weight: 600; letter-spacing: -0.035em;
-      line-height: 1.07; color: #ffffff; max-width: 820px; margin-bottom: 16px;
-    }
-    .hb-byline { font-size: 14px; color: var(--muted); }
-    .hb-byline strong { color: var(--secondary); font-weight: 500; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 0 28px; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+    .dim { color: var(--muted); }
 
-    /* OPENING INTERACTIVE PHYSICS PLATE */
-    .physics-plate {
-      margin-bottom: 56px; padding-bottom: 42px; border-bottom: 1px solid var(--border);
+    /* HERO */
+    .hero { padding: 104px 0 40px; }
+    .kicker {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.11em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
     }
-    .pp-bar {
-      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
-      margin-bottom: 12px;
+    .hero h1 {
+      font-size: clamp(36px, 4.6vw, 54px); font-weight: 600; letter-spacing: -0.035em;
+      line-height: 1.05; color: #ffffff; max-width: 760px; margin-bottom: 14px;
     }
-    .pp-meta {
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--muted);
+    .hero p {
+      font-size: 17px; line-height: 1.55; color: var(--secondary); max-width: 640px; margin-bottom: 28px;
     }
-    .pp-toggle {
-      display: inline-flex; align-items: center; gap: 8px;
+
+    /* 4-KPI SCANNABLE STRIP */
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px;
+      padding: 22px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+    }
+    @media (max-width: 760px) { .kpi-strip { grid-template-columns: repeat(2, 1fr); } }
+    .kpi-v { font-size: 28px; font-weight: 600; letter-spacing: -0.03em; color: #ffffff; line-height: 1.15; }
+    .kpi-l { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+    /* OPENING PHYSICS VISUAL */
+    .visual-stage { margin-bottom: 64px; }
+    .vs-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .vs-btn {
       background: transparent; border: 1px solid var(--border-hi); color: #ffffff;
       padding: 6px 13px; border-radius: 6px; font-family: inherit; font-size: 12.5px; font-weight: 500;
       cursor: pointer; transition: background 0.14s;
     }
-    .pp-toggle:hover { background: rgba(255, 255, 255, 0.08); }
-    .pp-frame {
-      aspect-ratio: 16 / 9; max-height: 520px; width: 100%; border-radius: 8px; overflow: hidden;
+    .vs-btn:hover { background: rgba(255, 255, 255, 0.08); }
+    .vs-frame {
+      aspect-ratio: 16 / 9; max-height: 480px; width: 100%; border-radius: 8px; overflow: hidden;
       border: 1px solid var(--border); background: #05070c;
     }
-    .pp-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .pp-cap { margin-top: 12px; font-size: 13px; line-height: 1.55; color: var(--muted); max-width: 760px; }
+    .vs-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .vs-cap { margin-top: 10px; font-size: 13px; color: var(--muted); }
 
-    /* 2-COLUMN EDITORIAL LAYOUT (215PX STICKY TOC + 740PX PROSE) */
-    .essay-grid {
-      display: grid; grid-template-columns: 215px minmax(0, 740px); gap: 64px; align-items: start;
-    }
-    @media (max-width: 920px) {
-      .essay-grid { grid-template-columns: 1fr; gap: 28px; }
-      .toc { position: static !important; border-bottom: 1px solid var(--border); padding-bottom: 20px; }
-    }
-    .toc { position: sticky; top: 84px; }
-    .toc-hd {
-      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.11em;
-      text-transform: uppercase; color: var(--dim); margin-bottom: 14px;
-    }
-    .toc nav { display: flex; flex-direction: column; gap: 8px; }
-    .toc a {
-      display: inline-flex; align-items: center; gap: 10px;
-      font-size: 13px; color: var(--muted); text-decoration: none; padding: 3px 0;
-      transition: color 0.14s;
-    }
-    .toc a::before {
-      content: ''; width: 10px; height: 1px; background: rgba(255,255,255,0.22);
-      transition: width 0.15s, background 0.15s;
-    }
-    .toc a:hover { color: #e2e8f2; }
-    .toc a.active { color: #ffffff; font-weight: 500; }
-    .toc a.active::before { width: 18px; background: var(--accent); }
+    /* SECTION RHYTHM */
+    section.band { padding: 52px 0; border-top: 1px solid var(--border); scroll-margin-top: 72px; }
+    .band-hd { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
+    .band-hd h2 { font-size: 26px; font-weight: 600; letter-spacing: -0.025em; color: #ffffff; }
+    .band-hd p { font-size: 14.5px; color: var(--muted); max-width: 560px; margin-top: 6px; line-height: 1.5; }
 
-    /* PROSE TYPOGRAPHY */
-    .prose section { padding-bottom: 56px; margin-bottom: 56px; border-bottom: 1px solid var(--border); scroll-margin-top: 76px; }
-    .prose section:last-child { border-bottom: none; margin-bottom: 0; }
-    .prose h2 {
-      font-size: 26px; font-weight: 600; letter-spacing: -0.025em; color: #ffffff;
-      margin-bottom: 16px; line-height: 1.2;
+    /* 3-COLUMN STAKEHOLDER STRIP (NO HEAVY BOXES) */
+    .cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+    @media (max-width: 820px) { .cols-3 { grid-template-columns: 1fr; gap: 24px; } }
+    .col-item h3 {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 15.5px; font-weight: 600; color: #ffffff; margin-bottom: 8px;
     }
-    .prose h3 {
-      font-size: 16px; font-weight: 600; color: #ffffff; margin: 28px 0 10px;
-    }
-    .prose p {
-      font-size: 15.5px; line-height: 1.7; color: var(--secondary); margin-bottom: 16px;
-    }
-    .prose p.lead { font-size: 17.5px; line-height: 1.62; color: #eef2f8; }
-    .prose strong { color: #ffffff; font-weight: 600; }
-    .prose code {
-      font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #e2e8f2;
-      background: rgba(255, 255, 255, 0.06); padding: 1px 5px; border-radius: 4px;
-    }
-    .hl-coral { color: var(--accent); font-weight: 600; }
-    .hl-cyan { color: var(--cyan); font-weight: 600; }
-    .mono { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; }
-    .td-sub { font-size: 12px; color: var(--muted); font-weight: 400; }
-    .td-dim { color: var(--muted); }
+    .col-item h3 svg { color: var(--cyan); flex-shrink: 0; }
+    .col-item p { font-size: 14px; line-height: 1.6; color: var(--muted); }
 
-    /* 3-SEGMENT STACKED COVERAGE BAR */
-    .stack-bar {
-      display: flex; height: 10px; border-radius: 999px; overflow: hidden;
-      margin: 22px 0 14px; background: rgba(255, 255, 255, 0.06); gap: 2px;
+    /* VISUAL 3-STEP PIPELINE FLOW */
+    .flow-3 {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 22px;
     }
-    .sb-seg.watch { background: var(--accent); }
-    .sb-seg.india { background: var(--cyan); }
-    .sb-seg.global { background: #64748b; }
-    .kv-list { list-style: none; margin: 8px 0 22px; }
-    .kv-list li {
-      display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
-      padding: 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 14px; color: var(--secondary);
+    @media (max-width: 820px) { .flow-3 { grid-template-columns: 1fr; } }
+    .flow-step {
+      padding: 20px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
     }
-    .kv-list .kv-k { display: inline-flex; align-items: center; gap: 8px; }
-    .kv-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
-    .kv-v { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #ffffff; }
+    .fs-num {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--accent);
+      letter-spacing: 0.08em; margin-bottom: 8px;
+    }
+    .flow-step h3 { font-size: 16px; font-weight: 600; color: #ffffff; margin-bottom: 6px; }
+    .flow-step p { font-size: 13.5px; line-height: 1.55; color: var(--muted); }
 
-    /* HAIRLINE DATA TABLES */
-    table.tbl {
-      width: 100%; border-collapse: collapse; margin: 18px 0 24px; font-size: 13.5px;
+    .std-bar {
+      display: flex; gap: 20px; flex-wrap: wrap; padding: 14px 0;
+      font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--secondary);
     }
+    .std-bar span { display: inline-flex; align-items: center; gap: 6px; }
+    .std-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); }
+
+    details.tech-drawer { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 14px; }
+    details.tech-drawer summary {
+      cursor: pointer; font-size: 13.5px; font-weight: 500; color: var(--secondary); list-style: none;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    details.tech-drawer summary:hover { color: #ffffff; }
+
+    /* COMPACT HAIRLINE TABLES */
+    table.tbl { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13.5px; }
     table.tbl th {
-      text-align: left; padding: 10px 10px 10px 0; border-bottom: 1px solid var(--border-hi);
+      text-align: left; padding: 9px 10px 9px 0; border-bottom: 1px solid var(--border-hi);
       font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 500;
       letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim);
     }
     table.tbl td {
-      padding: 11px 10px 11px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-      color: var(--secondary); vertical-align: top; line-height: 1.45;
+      padding: 10px 10px 10px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      color: var(--secondary); vertical-align: top;
     }
-    .ors-num.crit { color: var(--accent); font-weight: 600; }
-    .ors-num.elev { color: #f59e0b; font-weight: 600; }
 
-    /* SHA-256 FORECAST RECEIPT CARDS */
-    .receipt-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 22px 0; }
+    /* VISUAL BACK-TEST SCORECARD */
+    .bt-kpis {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
+      padding: 18px 0 24px; border-bottom: 1px solid var(--border); margin-bottom: 10px;
+    }
+    @media (max-width: 720px) { .bt-kpis { grid-template-columns: 1fr; } }
+    .bt-list { display: flex; flex-direction: column; }
+    .bt-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+      padding: 11px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .bt-main { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+    .bt-dt { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--dim); width: 62px; }
+    .bt-src { font-size: 12px; color: var(--muted); }
+    .bt-right { display: flex; align-items: center; gap: 14px; }
+    .bt-ors { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--muted); }
+    .bt-badge {
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 600;
+      letter-spacing: 0.05em; min-width: 116px; text-align: right;
+    }
+    .bt-badge.hit { color: var(--green); }
+    .bt-badge.tn { color: var(--muted); }
+    .bt-badge.miss { color: var(--accent); }
+    .honest-note {
+      margin-top: 18px; padding-left: 14px; border-left: 2px solid var(--accent);
+      font-size: 13.5px; line-height: 1.55; color: var(--muted); max-width: 780px;
+    }
+
+    /* SHA-256 RECEIPT ROWS */
+    .rc-list { display: flex; flex-direction: column; gap: 10px; }
     .rc-card {
-      padding: 18px 20px; border-radius: 8px; background: var(--surface);
-      border: 1px solid var(--border);
+      padding: 15px 18px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
     }
-    .rc-top {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      margin-bottom: 10px; flex-wrap: wrap;
-    }
-    .rc-lbl {
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em;
-      text-transform: uppercase; color: var(--muted);
-    }
-    .rc-acts { display: inline-flex; gap: 8px; }
-    .rc-btn {
-      background: transparent; border: 1px solid var(--border-hi); color: var(--secondary);
-      padding: 4px 10px; border-radius: 5px; font-family: inherit; font-size: 11.5px;
-      cursor: pointer; text-decoration: none; transition: all 0.14s;
-    }
-    .rc-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
-    .rc-hash {
-      font-family: 'JetBrains Mono', monospace; font-size: 12.5px; color: var(--cyan);
-      word-break: break-all; line-height: 1.5;
-    }
-    .caveat-note {
-      padding-left: 14px; border-left: 2px solid var(--accent);
-      font-size: 14px; line-height: 1.6; color: var(--muted); margin: 20px 0;
-    }
-
-    /* CODE & MCP TABS */
-    .code-box {
-      background: #080c14; border: 1px solid var(--border); border-radius: 8px;
-      padding: 14px 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
-      line-height: 1.6; color: #dbe3ee; overflow-x: auto; white-space: pre-wrap; margin: 14px 0;
-    }
-    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin: 16px 0 22px; }
+    .rc-lbl { font-size: 13px; font-weight: 500; color: #ffffff; margin-bottom: 4px; }
+    .rc-hash { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--cyan); word-break: break-all; }
+    .rc-acts { display: inline-flex; gap: 8px; flex-shrink: 0; }
     .btn {
-      display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px;
-      border-radius: 7px; border: 1px solid var(--border-hi); background: transparent;
-      color: var(--text); font-family: inherit; font-size: 12.5px; font-weight: 500;
+      display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 13px;
+      border-radius: 6px; border: 1px solid var(--border-hi); background: transparent;
+      color: var(--text); font-family: inherit; font-size: 12px; font-weight: 500;
       text-decoration: none; cursor: pointer; transition: background 0.14s;
     }
     .btn:hover { background: rgba(255, 255, 255, 0.08); }
     .btn.primary { background: #ffffff; color: #05070c; border-color: #ffffff; font-weight: 600; }
-    .btn.primary:hover { background: #e5ebf4; }
 
-    .mcp-tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--border); margin-top: 16px; flex-wrap: wrap; }
+    /* MCP & CODE */
+    .mcp-tabs { display: flex; gap: 18px; border-bottom: 1px solid var(--border); margin-top: 14px; flex-wrap: wrap; }
     .mcp-tab {
       background: transparent; border: none; border-bottom: 2px solid transparent;
-      padding: 9px 2px; margin-bottom: -1px; color: var(--muted); font-family: inherit;
+      padding: 8px 2px; margin-bottom: -1px; color: var(--muted); font-family: inherit;
       font-size: 13px; font-weight: 500; cursor: pointer;
     }
     .mcp-tab.active { color: #ffffff; border-bottom-color: #ffffff; font-weight: 600; }
-
-    /* CLOSING COMPLEMENTARY BAND */
-    .closing-band {
-      margin-top: 64px; padding-top: 48px; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; flex-wrap: wrap;
+    .code-box {
+      background: #080c14; border: 1px solid var(--border); border-radius: 8px;
+      padding: 13px 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
+      line-height: 1.55; color: #dbe3ee; overflow-x: auto; white-space: pre-wrap; margin: 12px 0;
     }
-    .cb-kicker {
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em;
-      text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
-    }
-    .closing-band h2 { font-size: clamp(26px, 3.2vw, 36px); font-weight: 600; letter-spacing: -0.03em; margin-bottom: 6px; }
-    .closing-band p { font-size: 14.5px; color: var(--muted); max-width: 520px; }
 
     footer {
-      margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px;
+      padding-top: 32px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
       font-size: 12px; color: var(--dim);
     }
     footer a { color: var(--muted); text-decoration: none; }
@@ -323,309 +291,220 @@
   </header>
 
   <main class="wrap">
-    <section class="header-band">
-      <div class="hb-kicker">Research Notes &amp; Methodology · Cycle 2026-C01 · 22 Dec 2026</div>
-      <h1>Measuring Earth every twelve days — and locking our risk forecasts before the next pass.</h1>
-      <p class="hb-byline">By <strong>OpenNISAR / Maplore</strong> · NASA–ISRO NISAR Validated L2 (CRID P05036) · 101 Monitored Places</p>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="kicker">OpenNISAR · NASA–ISRO L-Band Radar Observatory</div>
+      <h1>Earth, measured every 12 days.</h1>
+      <p>Open ground-shift measurements, pre-pass infrastructure risk forecasts, and a zero-dependency Pure-Rust engine—built for citizens, disaster agencies, insurers, and developers.</p>
+
+      <div class="kpi-strip">
+        <div><div class="kpi-v">101</div><div class="kpi-l">Monitored places</div></div>
+        <div><div class="kpi-v">12 days</div><div class="kpi-l">All-weather radar repeat</div></div>
+        <div><div class="kpi-v" style="color:var(--green)">87.5%</div><div class="kpi-l">Historical India hit rate</div></div>
+        <div><div class="kpi-v">47.1 KB</div><div class="kpi-l">Pure-Rust WASM engine</div></div>
+      </div>
+
+      <div class="visual-stage">
+        <div class="vs-top">
+          <span class="mono dim" id="vsMeta">SOUTH LHONAK · 5,200 M · OBLIQUE 3D RELIEF + 12-DAY NISAR SHIFT</span>
+          <button class="vs-btn" id="btnPhysicsToggle">Show Optical Terrain</button>
+        </div>
+        <div class="vs-frame">
+          <img id="vsImg" src="/assets/bulletin/briefs/south_lhonak_oblique3d.jpg" alt="South Lhonak 3D relief slab with 12-day NISAR ground shift" />
+        </div>
+        <div class="vs-cap">Optical satellites are blinded by monsoon clouds. NISAR&apos;s 24 cm L-band radar sees through cloud cover and canopy to measure millimetre-to-metre ground motion.</div>
+      </div>
     </section>
 
-    <!-- OPENING 3-SECOND PHYSICS TOGGLE -->
-    <figure class="physics-plate">
-      <div class="pp-bar">
-        <span class="pp-meta" id="ppMeta">SOUTH LHONAK · 5,200 M · OBLIQUE 3D RELIEF + 12-DAY NISAR SHIFT</span>
-        <button class="pp-toggle" id="btnPhysicsToggle">Show Optical Terrain</button>
+    <!-- WHO USES OPENNISAR -->
+    <section class="band" id="stakeholders">
+      <div class="band-hd">
+        <div>
+          <h2>Built for four audiences</h2>
+          <p>One open measurement pipeline—readable at a glance, verifiable down to the raw satellite byte.</p>
+        </div>
       </div>
-      <div class="pp-frame">
-        <img id="ppImg" src="/assets/bulletin/briefs/south_lhonak_oblique3d.jpg" alt="South Lhonak Moraine Dam — 3D relief slab with 12-day NISAR displacement" />
+      <div class="cols-3">
+        <div class="col-item">
+          <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/></svg>Citizens &amp; Newsrooms</h3>
+          <p>Compare optical vs. radar shift, inspect 3D terrain, and export 1-click annotated PNG snapshots under CC BY 4.0.</p>
+        </div>
+        <div class="col-item">
+          <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>Disaster &amp; Infra Agencies</h3>
+          <p>Track 50 Himalayan glacial-lake &amp; highway corridors plus India&apos;s dams and ports with pre-pass ORS risk alerts.</p>
+        </div>
+        <div class="col-item">
+          <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Insurers &amp; Developers</h3>
+          <p>Audit deterministic Pure-Rust parametric triggers (`Apache-2.0`), stream GeoTIFF/STAC 1.0.0, or query keyless MCP.</p>
+        </div>
       </div>
-      <figcaption class="pp-cap">
-        Optical satellites lose visibility during the Himalayan monsoon. NISAR&apos;s 24 cm L-band radar penetrates clouds and forest canopy every 12 days to measure surface movement directly across glacial moraines, highway scarps, and volcanic calderas.
-      </figcaption>
-    </figure>
+    </section>
 
-    <div class="essay-grid">
-      <aside class="toc">
-        <div class="toc-hd">In this writeup</div>
-        <nav id="tocNav">
-          <a href="#mission" class="active">Reading the radar</a>
-          <a href="#scoring">ORS-AR6 &amp; standards</a>
-          <a href="#backtest">India back-test ledger</a>
-          <a href="#limits">What we can verify</a>
-          <a href="#receipt">SHA-256 receipts</a>
-          <a href="#core">Pure-Rust engine</a>
-          <a href="#pulse">API &amp; AI MCP</a>
-          <a href="#sources">Sources &amp; licenses</a>
-        </nav>
-      </aside>
-
-      <div class="prose">
-        <!-- 01 READING THE RADAR -->
-        <section id="mission">
-          <h2>Reading the radar</h2>
-          <p class="lead">
-            Launched on July 30, 2025 from Sriharikota, the joint <strong>NASA–ISRO NISAR</strong> spacecraft maps almost all land and ice on Earth every <span class="hl-coral">12 days</span> at 747 km altitude using dual L-band (24 cm) and S-band (10 cm) synthetic aperture radar.
-          </p>
-          <p>
-            Traditional satellite workflows force researchers to download multi-gigabyte HDF5 granules before reading a single pixel. OpenNISAR streams only the exact spatial chunks over HTTPS byte-range in <span class="hl-cyan">~6.8 seconds per site</span>, turning validated NISAR L2 products (<code>CRID P05036</code>) into quantitative displacement measurements, Cloud-Optimized GeoTIFFs, and STAC 1.0.0 records across <strong>101 monitored places</strong>.
-          </p>
-
-          <div class="stack-bar" aria-label="101 monitored places breakdown">
-            <div class="sb-seg watch" style="width:49.5%"></div>
-            <div class="sb-seg india" style="width:24.8%"></div>
-            <div class="sb-seg global" style="width:25.7%"></div>
-          </div>
-          <ul class="kv-list">
-            <li><span class="kv-k"><span class="kv-dot" style="background:var(--accent)"></span>Himalayan Watch (glacial lakes, landslide corridors, hydro gorges)</span><span class="kv-v">50 sites</span></li>
-            <li><span class="kv-k"><span class="kv-dot" style="background:var(--cyan)"></span>India Icons &amp; Basins (ports, craters, deltas, urban subsidence)</span><span class="kv-v">25 sites</span></li>
-            <li><span class="kv-k"><span class="kv-dot" style="background:#64748b"></span>Global Landmarks &amp; Basins (calderas, faults, megacities, ice streams)</span><span class="kv-v">26 sites</span></li>
-          </ul>
-        </section>
-
-        <!-- 02 ORS-AR6 PARAMETRIC RISK ENGINE & STANDARDS -->
-        <section id="scoring">
-          <h2>ORS-AR6 Parametric Engine &amp; Standards</h2>
-          <p class="lead">
-            Raw radar readings tell you what already moved. Parametric risk transfer requires turning each 12-day pass into a deterministic, auditable <strong>pre-pass risk score and stepped trigger</strong> aligned with international disaster-finance practice.
-          </p>
-          <p>
-            OpenNISAR&apos;s open calculation engine (<code>scripts/opennisar_parametric_model.py</code>) combines three recognized frameworks—zero black-box weights:
-          </p>
-
-          <table class="tbl">
-            <thead>
-              <tr><th>Standard / Framework</th><th>Role in OpenNISAR</th><th>Implementation</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><strong>IPCC AR6</strong><br><span class="td-sub">Risk = f(H, E, V)</span></td>
-                <td>Core risk decomposition</td>
-                <td>Separates physical <strong>Hazard (H)</strong> (12-day NISAR displacement, anomaly density, multi-pass persistence), <strong>Exposure (E)</strong> (5 km critical-infra asset buffer), and <strong>Vulnerability (V)</strong> (geomorphic class &amp; prior failure history) into <code>ORS-AR6 ∈ [0, 100]</code>.</td>
-              </tr>
-              <tr>
-                <td><strong>ISO/TS 19159-3</strong><br><span class="td-sub">SAR / InSAR Cal/Val</span></td>
-                <td>Sensor &amp; quality traceability</td>
-                <td>Every site carries NASA–ISRO L2 <code>CRID P05036</code> provenance, valid-pixel coverage check, and explicit high-relief layover/shadow caution flags.</td>
-              </tr>
-              <tr>
-                <td><strong>World Bank / GFDRR</strong><br><span class="td-sub">Named-Peril Parametric</span></td>
-                <td>Trigger &amp; stochastic appraisal</td>
-                <td>Defines objective stepped payout tiers (<code>Tier 1: 30%</code>, <code>Tier 2: 65%</code>, <code>Tier 3: 100%</code>) plus a 10,000-trial Monte Carlo exceedance &amp; expected-loss simulation.</td>
-              </tr>
-            </tbody>
-          </table>
-
-          <h3>Named-Peril Stepped Parametric Triggers (5 km Asset Buffers)</h3>
-          <table class="tbl">
-            <thead>
-              <tr><th>Critical-Infra Asset Class</th><th>Tier 1 (30%)</th><th>Tier 2 (65%)</th><th>Tier 3 (100%)</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>Hydro &amp; Glacial Moraine</strong></td><td class="mono">≥ 0.5 m shift</td><td class="mono">≥ 0.9 m shift</td><td class="mono">≥ 1.4 m shift</td></tr>
-              <tr><td><strong>Mountain Highway &amp; Gorge</strong></td><td class="mono">≥ 0.5 m shift</td><td class="mono">≥ 0.9 m shift</td><td class="mono">≥ 1.4 m shift</td></tr>
-              <tr><td><strong>Port &amp; Coastal Industrial</strong></td><td class="mono">±1.1 cm / pass</td><td class="mono">±1.6 cm / pass</td><td class="mono">±2.2 cm / pass</td></tr>
-              <tr><td><strong>Urban / Volcanic Basin</strong></td><td class="mono">≥ 4.0 cm/yr</td><td class="mono">≥ 8.0 cm/yr</td><td class="mono">≥ 12.0 cm/yr</td></tr>
-            </tbody>
-          </table>
-
-          <ul class="kv-list">
-            <li><span class="kv-k"><span class="kv-dot" style="background:var(--accent)"></span><strong>CRITICAL WATCH</strong> (80–100) · Active deformation on high-exposure/historically failed asset</span><span class="kv-v">8 sites</span></li>
-            <li><span class="kv-k"><span class="kv-dot" style="background:#f59e0b"></span><strong>ELEVATED</strong> (62–79) · Persistent measurable signal above regional noise floor</span><span class="kv-v">24 sites</span></li>
-            <li><span class="kv-k"><span class="kv-dot" style="background:var(--cyan)"></span><strong>ADVISORY</strong> (42–61) · Moderate seasonal or steep-relief sensitivity</span><span class="kv-v">30 sites</span></li>
-            <li><span class="kv-k"><span class="kv-dot" style="background:#64748b"></span><strong>BASELINE</strong> (0–41) · Stable reference corridor or 20 m structural landmark</span><span class="kv-v">39 sites</span></li>
-          </ul>
-
-          <h3>Cycle 2026-C01 Top Pre-Pass Forecasts</h3>
-          <table class="tbl">
-            <thead>
-              <tr><th>Asset Corridor</th><th>ORS</th><th>IPCC H / E / V</th><th>Trigger Tier</th><th>Target Pass</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>Chungthang &amp; Teesta-III</strong><br><span class="td-sub">Hydro &amp; Glacial Moraine · 5 km buffer</span></td><td class="mono"><span class="ors-num crit">90</span></td><td class="mono td-dim">0.93 / 0.95 / 0.92</td><td class="mono">Tier 3 (100%)</td><td class="mono">2026-12-31</td></tr><tr><td><strong>South Lhonak Moraine Dam</strong><br><span class="td-sub">Hydro &amp; Glacial Moraine · 5 km buffer</span></td><td class="mono"><span class="ors-num crit">88</span></td><td class="mono td-dim">0.89 / 0.96 / 0.95</td><td class="mono">Tier 3 (100%)</td><td class="mono">2026-12-31</td></tr><tr><td><strong>Venice &amp; Lagoon Barriers</strong><br><span class="td-sub">Port &amp; Coastal Industrial · 5 km buffer</span></td><td class="mono"><span class="ors-num crit">87</span></td><td class="mono td-dim">1.00 / 0.88 / 0.80</td><td class="mono">Tier 3 (100%)</td><td class="mono">2026-12-28</td></tr><tr><td><strong>Imja Tsho Moraine</strong><br><span class="td-sub">Hydro &amp; Glacial Moraine · 5 km buffer</span></td><td class="mono"><span class="ors-num crit">86</span></td><td class="mono td-dim">0.96 / 0.84 / 0.90</td><td class="mono">Tier 3 (100%)</td><td class="mono">2026-12-26</td></tr><tr><td><strong>Joshimath–Badrinath NH-7</strong><br><span class="td-sub">Mountain Highway &amp; Urban · 5 km buffer</span></td><td class="mono"><span class="ors-num crit">85</span></td><td class="mono td-dim">0.86 / 0.94 / 0.92</td><td class="mono">Tier 3 (100%)</td><td class="mono">2026-12-27</td></tr><tr><td><strong>Chamlang South Tsho</strong><br><span class="td-sub">Hydro &amp; Glacial Moraine · 5 km buffer</span></td><td class="mono"><span class="ors-num crit">82</span></td><td class="mono td-dim">0.98 / 0.74 / 0.84</td><td class="mono">Tier 3 (100%)</td><td class="mono">2026-12-26</td></tr><tr><td><strong>Chorabari &amp; Kedarnath</strong><br><span class="td-sub">Glacial Moraine &amp; Corridor · 5 km buffer</span></td><td class="mono"><span class="ors-num crit">82</span></td><td class="mono td-dim">0.84 / 0.92 / 0.90</td><td class="mono">Tier 3 (100%)</td><td class="mono">2026-12-27</td></tr><tr><td><strong>Zemu Glacier Valley</strong><br><span class="td-sub">Mountain Highway &amp; Hydro · 5 km buffer</span></td><td class="mono"><span class="ors-num crit">80</span></td><td class="mono td-dim">0.97 / 0.76 / 0.80</td><td class="mono">Tier 3 (100%)</td><td class="mono">2026-12-31</td></tr>
-            </tbody>
-          </table>
-        </section>
-
-        <!-- 03 HISTORICAL INDIAN EVENT BACK-TEST LEDGER -->
-        <section id="backtest">
-          <h2>Historical Indian event back-test ledger</h2>
-          <p class="lead">
-            To validate the exact scoring and trigger code retrospectively, we ran <code>opennisar_parametric_model.py</code> across <strong>10 documented Indian infrastructure events and control non-events (2013–2025)</strong> cross-checked against IMD, CWC, ISRO NRSC, GSI, and NDMA records.
-          </p>
-
-          <ul class="kv-list">
-            <li><span><strong>Hit Rate (Recall)</strong> — real infrastructure disasters triggering ≥ Tier 1</span><span class="kv-v">87.5% (7/8)</span></li>
-            <li><span><strong>False-Alarm Rate</strong> — control non-event passes triggering falsely</span><span class="kv-v">0.0% (0/2)</span></li>
-            <li><span><strong>Brier Score</strong> — probabilistic 12-day exceedance calibration (lower is better)</span><span class="kv-v">0.237</span></li>
-            <li><span><strong>Adverse Basis Risk Disclosed</strong> — missed brittle rock-ice detachment (Rishiganga 2021)</span><span class="kv-v">1 / 8 events</span></li>
-          </ul>
-
-          <table class="tbl">
-            <thead>
-              <tr><th>Event &amp; Official Record</th><th>ORS</th><th>Trigger</th><th>Verdict</th><th>Basis-Risk Audit</th></tr>
-            </thead>
-            <tbody>
-              <tr><td><strong>South Lhonak / Teesta-III GLOF</strong><br><span class="td-sub">2023-10-04 · NDMA / CWC / ISRO NRSC</span></td><td class="mono">88</td><td class="mono">Tier 3 (100%)</td><td class="mono" style="color:#10b981;font-weight:600;">HIT</td><td class="td-sub" style="line-height:1.45;">Low basis risk: multi-pass lateral moraine creep (&gt;1.4 m) exceeded Tier-3 trigger prior to collapse.</td></tr><tr><td><strong>Joshimath Town Subsidence Crisis</strong><br><span class="td-sub">2023-01-08 · ISRO NRSC / GSI</span></td><td class="mono">86</td><td class="mono">Tier 3 (100%)</td><td class="mono" style="color:#10b981;font-weight:600;">HIT</td><td class="td-sub" style="line-height:1.45;">Low basis risk: 12-day InSAR subsidence exceeded Tier-3 (±2.2 cm/pass) threshold cleanly.</td></tr><tr><td><strong>Kinnaur–Nigulsari NH-5 Rockslide</strong><br><span class="td-sub">2021-08-11 · GSI / NDMA</span></td><td class="mono">59</td><td class="mono">Tier 2 (65%)</td><td class="mono" style="color:#10b981;font-weight:600;">HIT</td><td class="td-sub" style="line-height:1.45;">Moderate basis risk: steep canyon layover reduced valid pixels; crown creep still cleared Tier-2 (0.9 m).</td></tr><tr><td><strong>Tapovan–Vishnugad / Rishiganga Avalanche</strong><br><span class="td-sub">2021-02-07 · GSI / Wadia Institute / NDMA</span></td><td class="mono">35</td><td class="mono">Tier 0 (0%)</td><td class="mono" style="color:#f05232;font-weight:600;">MISS (BASIS RISK)</td><td class="td-sub" style="line-height:1.45;">ADVERSE BASIS RISK (MISS): Rapid brittle detachment occurred inside a single 12-day window with &lt;0.5 m prior creep. Demonstrates why 12-day SAR requires complementary seismic/optical triggers for sudden icefalls.</td></tr><tr><td><strong>Chorabari / Kedarnath Valley Disaster</strong><br><span class="td-sub">2013-06-16 · IMD / NRSC / NDMA</span></td><td class="mono">73</td><td class="mono">Tier 2 (65%)</td><td class="mono" style="color:#10b981;font-weight:600;">HIT</td><td class="td-sub" style="line-height:1.45;">Low-moderate basis risk: moraine saturation &amp; shift cleared Tier-2; compound IMD rainfall trigger strengthens timing.</td></tr><tr><td><strong>Cyclone Michaung — Chennai &amp; Ennore</strong><br><span class="td-sub">2023-12-04 · IMD / ISRO NRSC</span></td><td class="mono">67</td><td class="mono">Tier 2 (65%)</td><td class="mono" style="color:#10b981;font-weight:600;">HIT</td><td class="td-sub" style="line-height:1.45;">Low basis risk: L-band backscatter &amp; flood-extent coherence change cleanly crossed Tier-2 trigger through cyclone clouds.</td></tr><tr><td><strong>Assam Brahmaputra Monsoon Floods</strong><br><span class="td-sub">2024-07-05 · CWC / ASDMA / NRSC</span></td><td class="mono">68</td><td class="mono">Tier 2 (65%)</td><td class="mono" style="color:#10b981;font-weight:600;">HIT</td><td class="td-sub" style="line-height:1.45;">Low basis risk: L-band vegetation penetration mapped flooded corridors beneath monsoon clouds (Tier-2).</td></tr><tr><td><strong>Delhi NCR / Dwarka–IGI Aquifer Bowl</strong><br><span class="td-sub">2024-05-15 · Peer-reviewed InSAR / CGWB</span></td><td class="mono">67</td><td class="mono">Tier 2 (65%)</td><td class="mono" style="color:#10b981;font-weight:600;">HIT</td><td class="td-sub" style="line-height:1.45;">Low basis risk: chronic multi-pass velocity (-11.2 cm/yr) triggered Tier-2 structural watch cleanly.</td></tr><tr><td><strong>Control Pass — Sriharikota Spaceport</strong><br><span class="td-sub">2024-11-12 · ISRO / IMD (No event)</span></td><td class="mono">25</td><td class="mono">Tier 0 (0%)</td><td class="mono" style="color:#10b981;font-weight:600;">TRUE NEGATIVE</td><td class="td-sub" style="line-height:1.45;">True Negative: sub-centimeter noise stayed well below Tier-1 (±1.1 cm) attachment threshold.</td></tr><tr><td><strong>Control Pass — Chandigarh Urban Grid</strong><br><span class="td-sub">2025-03-18 · IMD (No event — minor tropospheric screen)</span></td><td class="mono">23</td><td class="mono">Tier 0 (0%)</td><td class="mono" style="color:#10b981;font-weight:600;">TRUE NEGATIVE</td><td class="td-sub" style="line-height:1.45;">True Negative: atmospheric phase noise filtered below Tier-1 attachment threshold (zero false alarm).</td></tr>
-            </tbody>
-          </table>
-
-          <p class="caveat-note">
-            <strong>Why disclosing the 2021 Tapovan–Vishnugad miss matters:</strong> Sudden brittle rock-ice detachment at 5,600 m occurred inside a single 12-day revisit window with &lt;0.5 m precursor creep. Honest basis-risk disclosure shows reinsurers and disaster agencies exactly where 12-day L-band SAR excels (moraine creep, town subsidence, monsoon flood extent, chronic slopes) and where complementary seismic/rainfall triggers are required.
-          </p>
-        </section>
-
-        <!-- 03 WHAT WE CAN VERIFY -->
-        <section id="limits">
-          <h2>What 12-day radar can — and cannot — verify</h2>
-          <p class="lead">
-            Radar interferometry is a powerful screening instrument, not an oracle. Publishing where the physics breaks down is essential for institutional trust.
-          </p>
-          <p>
-            <strong>Ionospheric &amp; tropospheric delay:</strong> At 24 cm wavelength, L-band radar penetrates clouds cleanly but remains sensitive to ionospheric electron-density gradients and steep mountain water-vapor stratification. Isolated single-pass anomalies can reflect atmospheric phase screens rather than ground failure.
-          </p>
-          <p>
-            <strong>Himalayan layover &amp; shadow:</strong> In near-vertical gorges (e.g., Kinnaur NH-5, Bhote Koshi, Joshimath), side-looking radar geometry compresses steep slopes facing the spacecraft (layover) and blinds slopes facing away (shadow). A <code>High relief</code> flag explicitly warns readers when terrain geometry dominates backscatter.
-          </p>
-          <p>
-            <strong>Ground truth remains indispensable:</strong> An elevated <code>ORS</code> score prioritizes a corridor for inspection on the next 12-day pass and by local agencies (GSI, NDMA, state disaster authorities, or field researchers via our Citizen Verification queue). Satellite telemetry alone never establishes an imminent collapse without ground instrumentation.
-          </p>
-        </section>
-
-        <!-- 04 SHA-256 FORECAST RECEIPT -->
-        <section id="receipt">
-          <h2>SHA-256 forecast receipt</h2>
-          <p class="lead">
-            To prevent hindsight bias, every 12-day cycle&apos;s complete 101-site risk forecast is frozen and hashed <strong>before</strong> the target passes arrive. Anyone can download the exact pre-pass file and verify its SHA-256 digest independently.
-          </p>
-
-          <div class="receipt-grid">
-            <div class="rc-card">
-              <div class="rc-top">
-                <span class="rc-lbl">Cycle 2026-C01 Forecast · JSON (99,491 bytes · Issued 2026-12-22T09:30:00Z)</span>
-                <div class="rc-acts">
-                  <button class="rc-btn" onclick="copyText('3d30b6735be3a756aab95473b2b834dd1c6d9db631490033e7cd2ffc16d0641a', this)">Copy SHA-256</button>
-                  <a class="rc-btn" href="/assets/receipts/forecast-cycle-2026-c01.json" download>Download JSON ↓</a>
-                </div>
-              </div>
-              <div class="rc-hash">3d30b6735be3a756aab95473b2b834dd1c6d9db631490033e7cd2ffc16d0641a</div>
-            </div>
-
-            <div class="rc-card">
-              <div class="rc-top">
-                <span class="rc-lbl">Cycle 2026-C01 Forecast · CSV (36,982 bytes · 101 corridors)</span>
-                <div class="rc-acts">
-                  <button class="rc-btn" onclick="copyText('770ee45e333b536cd60a4ea0d7c31916c6f0c118fe4d624a805a131df0968f15', this)">Copy SHA-256</button>
-                  <a class="rc-btn" href="/assets/receipts/forecast-cycle-2026-c01.csv" download>Download CSV ↓</a>
-                </div>
-              </div>
-              <div class="rc-hash">770ee45e333b536cd60a4ea0d7c31916c6f0c118fe4d624a805a131df0968f15</div>
-            </div>
-
-            <div class="rc-card">
-              <div class="rc-top">
-                <span class="rc-lbl">Historical Indian Event Back-Test v1 · JSON (7,859 bytes · 10 events)</span>
-                <div class="rc-acts">
-                  <button class="rc-btn" onclick="copyText('160bfae0685b2d70023b3c2214690fd55593e4f73a80372893dcf6faa4f5b13e', this)">Copy SHA-256</button>
-                  <a class="rc-btn" href="/assets/receipts/historical-backtest-india-v1.json" download>Download JSON ↓</a>
-                </div>
-              </div>
-              <div class="rc-hash">160bfae0685b2d70023b3c2214690fd55593e4f73a80372893dcf6faa4f5b13e</div>
-            </div>
-          </div>
-
-          <p class="caveat-note">
-            <strong>Receipt caveat:</strong> A matching SHA-256 digest proves file identity and the timestamp at which OpenNISAR issued these pre-pass risk scores. It verifies forecast provenance, not geophysical certainty.
-          </p>
-        </section>
-
-        <!-- 05 PURE-RUST ENGINE & BENCHMARKS -->
-        <section id="core">
-          <h2>OpenNISAR Core — Pure-Rust Engine</h2>
-          <p class="lead">
-            Licensed under <strong>Apache-2.0</strong> with <code>0 unsafe</code> blocks and zero C/GDAL/libhdf5 dependencies. Decoupled into three crates: <code>opennisar-edge</code> (<code>#![no_std]</code>), <code>opennisar-core</code> (zero-FFI HDF5 + HTTP byte-range), and <code>opennisar-wasm</code> (<strong>47.1 KB</strong> browser module).
-          </p>
-
-          <div class="btn-row">
-            <a class="btn primary" href="https://github.com/maplore/opennisar" target="_blank" rel="noopener">View on GitHub ↗</a>
-            <button class="btn" id="btnTestWasm">Verify 47.1 KB WASM Live</button>
-            <a class="btn" href="/assets/wasm/opennisar_wasm.wasm" download>Download .wasm ↓</a>
-          </div>
-          <div class="code-box" id="wasmOut" style="display:none;"></div>
-
-          <table class="tbl">
-            <thead>
-              <tr><th>Workload / Metric</th><th>OpenNISAR (Pure Rust)</th><th>C libhdf5 / GDAL Stack</th></tr>
-            </thead>
-            <tbody>
-              <tr><td>4-byte HDF5 unshuffle (<code>opennisar-edge</code>)</td><td class="mono"><strong>25.35 GB/s</strong> (NEON/AVX2)</td><td class="td-dim">~2.57 GB/s scalar</td></tr>
-              <tr><td>Branchless backscatter dB (<code>fast_linear_to_db</code>)</td><td class="mono"><strong>680 Mpx/s</strong></td><td class="td-dim">~120 Mpx/s</td></tr>
-              <tr><td>Zero-FFI HDF5 tile throughput (<code>zlib-rs</code>)</td><td class="mono"><strong>385 tiles/s</strong> (lock-free)</td><td class="td-dim">~45 tiles/s (mutex)</td></tr>
-              <tr><td>Single-site cloud stream (Bhote Koshi <code>GOFF</code>)</td><td class="mono"><strong>6.8 s</strong> · 0 GB disk</td><td class="td-dim">1.1 GB full download</td></tr>
-              <tr><td>101-site concurrent NASA ASF batch refresh</td><td class="mono"><strong>~91 s</strong> · 8 streams</td><td class="td-dim">Hours + &gt;300 GB disk</td></tr>
-              <tr><td>Static CLI binary / Peak RSS</td><td class="mono"><strong>4.2 MB</strong> / 18 MB RAM</td><td class="td-dim">&gt;400 MB / &gt;500 MB RAM</td></tr>
-              <tr><td>Browser WebAssembly (<code>opennisar-wasm</code>)</td><td class="mono"><strong>47.1 KB</strong></td><td class="td-dim">Not possible with C libhdf5</td></tr>
-              <tr><td>Bit-exact parity &amp; formal verification</td><td class="mono"><strong>13.2 GB</strong> · <code>cargo-kani</code></td><td class="td-dim">Oracle reference</td></tr>
-            </tbody>
-          </table>
-
-          <div class="code-box"># Install decoupled pure-Rust crate (zero C FFI)
-cargo add opennisar-core --no-default-features --features http-range
-
-# Stream and refresh sites directly over HTTPS byte-range
-opennisar stream-scan --manifest sites_101.json --concurrency 8 --update-if-newer</div>
-        </section>
-
-        <!-- 06 DEVELOPER API & KEYLESS AI MCP -->
-        <section id="pulse">
-          <h2>Developer API &amp; Keyless MCP</h2>
-          <p>
-            Every monitored corridor, STAC 1.0.0 item, and pre-pass ORS forecast is queryable without an API key via our Streamable HTTP MCP endpoint at <code>https://api.opennisar.org/mcp</code>.
-          </p>
-
-          <div class="mcp-tabs" id="mcpTabs">
-            <button class="mcp-tab active" data-client="claude">Claude Code</button>
-            <button class="mcp-tab" data-client="cursor">Cursor</button>
-            <button class="mcp-tab" data-client="codex">Codex</button>
-            <button class="mcp-tab" data-client="vscode">VS Code</button>
-            <button class="mcp-tab" data-client="skill">SKILL.md</button>
-          </div>
-          <div class="code-box" id="mcpCode">claude mcp add --transport http opennisar https://api.opennisar.org/mcp</div>
-          <div class="btn-row">
-            <button class="btn" id="btnCopyMcp">Copy Command</button>
-            <button class="btn" id="btnRunMcp">Test Live POST /mcp</button>
-          </div>
-          <div class="code-box" id="mcpOutput" style="display:none;"></div>
-        </section>
-
-        <!-- 07 SOURCES & LICENSES -->
-        <section id="sources">
-          <h2>Sources &amp; licenses</h2>
-          <ul class="kv-list">
-            <li><span>NASA–ISRO NISAR Validated L2 (L-Band · CRID P05036)</span><span class="kv-v">NASA ASF DAAC</span></li>
-            <li><span>NISAR S-Band Archive &amp; Mission Telemetry</span><span class="kv-v">ISRO Bhoonidhi</span></li>
-            <li><span>3D Elevation Relief &amp; Slope Context</span><span class="kv-v">AWS Terrarium DEM</span></li>
-            <li><span>Optical Context &amp; Global Night Lights</span><span class="kv-v">Esri · NASA Black Marble</span></li>
-            <li><span>OpenNISAR Engine &amp; CLI Source Code</span><span class="kv-v">Apache-2.0</span></li>
-            <li><span>GeoTIFFs, STAC Catalog &amp; Forecast Receipts</span><span class="kv-v">CC BY 4.0</span></li>
-          </ul>
-        </section>
+    <!-- HOW IT WORKS (VISUAL 3-STEP PIPELINE) -->
+    <section class="band" id="scoring">
+      <div class="band-hd">
+        <div>
+          <h2>How a 12-day pass becomes a risk score</h2>
+          <p>Every score is computed in Pure Rust (<code>opennisar-edge</code>, <code>#![no_std]</code>, <code>0 unsafe</code>) and locked before the next satellite pass arrives.</p>
+        </div>
       </div>
-    </div>
 
-    <section class="closing-band">
-      <div>
-        <div class="cb-kicker">Observatory &amp; Cases</div>
-        <h2>Inspect the ground shift in 3D.</h2>
-        <p>Compare optical terrain against 12-day NISAR displacement across 58 editorial cases, or track the live orbital pass across all 101 monitored places.</p>
+      <div class="flow-3">
+        <div class="flow-step">
+          <div class="fs-num">01 · STREAM</div>
+          <h3>Cloud-piercing radar</h3>
+          <p>Streams validated NASA–ISRO NISAR L2 chunks (<code>CRID P05036</code>) over HTTPS byte-range in ~6.8 s per site—zero multi-GB downloads.</p>
+        </div>
+        <div class="flow-step">
+          <div class="fs-num">02 · SCORE (PURE RUST)</div>
+          <h3>Hazard × Exposure × Vulnerability</h3>
+          <p>Evaluates IPCC AR6 risk (<code>ORS 0–100</code>), 5 km critical-infra asset buffers, and a 10,000-trial Monte Carlo exceedance check.</p>
+        </div>
+        <div class="flow-step">
+          <div class="fs-num">03 · LOCK RECEIPT</div>
+          <h3>Stepped trigger + SHA-256</h3>
+          <p>Assigns World Bank-style stepped tiers (<code>30% / 65% / 100%</code>) and hashes the full 101-site forecast prior to the next pass.</p>
+        </div>
       </div>
-      <div class="btn-row" style="margin:0;">
-        <a class="btn primary" href="/assets/bulletin/cycle-2026-c01.html">Open 58 Cases →</a>
-        <a class="btn" href="/">Live Observatory ↗</a>
+
+      <div class="std-bar">
+        <span><span class="std-dot"></span>IPCC AR6 (H × E × V)</span>
+        <span><span class="std-dot"></span>ISO/TS 19159-3 (SAR Cal/Val)</span>
+        <span><span class="std-dot"></span>World Bank GFDRR Parametric</span>
+        <span><span class="std-dot"></span>Cycle 2026-C01: 8 Critical · 24 Elevated</span>
+      </div>
+
+      <details class="tech-drawer">
+        <summary>▸ View Cycle 2026-C01 top pre-pass forecasts &amp; stepped trigger thresholds</summary>
+        <table class="tbl">
+          <thead><tr><th>Asset Corridor</th><th>ORS</th><th>Observed</th><th>Trigger Tier</th><th>Target Pass</th></tr></thead>
+          <tbody><tr><td><strong>Chungthang &amp; Teesta-III</strong><br><span class="dim">Hydro &amp; Glacial Moraine</span></td><td class="mono" style="color:var(--accent);font-weight:600;">90</td><td class="mono">1.8 m</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-31</td></tr><tr><td><strong>South Lhonak Moraine Dam</strong><br><span class="dim">Hydro &amp; Glacial Moraine</span></td><td class="mono" style="color:var(--accent);font-weight:600;">88</td><td class="mono">1.5 m</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-31</td></tr><tr><td><strong>Venice &amp; Lagoon Barriers</strong><br><span class="dim">Port &amp; Coastal Industrial</span></td><td class="mono" style="color:var(--accent);font-weight:600;">87</td><td class="mono">±2.7 cm</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-28</td></tr><tr><td><strong>Imja Tsho Moraine</strong><br><span class="dim">Hydro &amp; Glacial Moraine</span></td><td class="mono" style="color:var(--accent);font-weight:600;">86</td><td class="mono">1.5 m</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-26</td></tr><tr><td><strong>Joshimath–Badrinath NH-7</strong><br><span class="dim">Mountain Highway &amp; Urban</span></td><td class="mono" style="color:var(--accent);font-weight:600;">85</td><td class="mono">High relief</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-27</td></tr><tr><td><strong>Chamlang South Tsho</strong><br><span class="dim">Hydro &amp; Glacial Moraine</span></td><td class="mono" style="color:var(--accent);font-weight:600;">82</td><td class="mono">1.9 m</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-26</td></tr></tbody>
+        </table>
+        <table class="tbl">
+          <thead><tr><th>Asset Class (5 km Buffer)</th><th>Tier 1 (30%)</th><th>Tier 2 (65%)</th><th>Tier 3 (100%)</th></tr></thead>
+          <tbody>
+            <tr><td>Hydro, Glacial Moraine &amp; Mountain Highway</td><td class="mono">≥ 0.5 m</td><td class="mono">≥ 0.9 m</td><td class="mono">≥ 1.4 m</td></tr>
+            <tr><td>Port &amp; Coastal Industrial</td><td class="mono">±1.1 cm / pass</td><td class="mono">±1.6 cm / pass</td><td class="mono">±2.2 cm / pass</td></tr>
+            <tr><td>Urban &amp; Volcanic Basin</td><td class="mono">≥ 4.0 cm/yr</td><td class="mono">≥ 8.0 cm/yr</td><td class="mono">≥ 12.0 cm/yr</td></tr>
+          </tbody>
+        </table>
+      </details>
+    </section>
+
+    <!-- HISTORICAL INDIA BACK-TEST -->
+    <section class="band" id="backtest">
+      <div class="band-hd">
+        <div>
+          <h2>Retrospective India back-test (2013–2025)</h2>
+          <p>We ran the exact Pure-Rust scoring binary across 10 documented Indian infrastructure events and control passes (IMD, CWC, ISRO NRSC, GSI, NDMA).</p>
+        </div>
+        <a class="btn" href="/assets/receipts/historical-backtest-india-v1.json" download>Download Back-Test JSON ↓</a>
+      </div>
+
+      <div class="bt-kpis">
+        <div><div class="kpi-v" style="color:var(--green)">7 / 8</div><div class="kpi-l">Real disasters caught (≥ Tier 1)</div></div>
+        <div><div class="kpi-v">0 / 2</div><div class="kpi-l">False alarms on control passes</div></div>
+        <div><div class="kpi-v">0.240</div><div class="kpi-l">Brier calibration score</div></div>
+      </div>
+
+      <div class="bt-list">
+        <div class="bt-row"><div class="bt-main"><span class="bt-dt">2023-10</span><strong>South Lhonak / Teesta-III GLOF</strong><span class="bt-src">NDMA / CWC / ISRO NRSC</span></div><div class="bt-right"><span class="bt-ors">ORS 88 · Tier 3</span><span class="bt-badge hit">HIT</span></div></div><div class="bt-row"><div class="bt-main"><span class="bt-dt">2023-01</span><strong>Joshimath Town Subsidence Crisis</strong><span class="bt-src">ISRO NRSC / GSI</span></div><div class="bt-right"><span class="bt-ors">ORS 86 · Tier 3</span><span class="bt-badge hit">HIT</span></div></div><div class="bt-row"><div class="bt-main"><span class="bt-dt">2021-08</span><strong>Kinnaur–Nigulsari NH-5 Rockslide</strong><span class="bt-src">GSI / NDMA</span></div><div class="bt-right"><span class="bt-ors">ORS 58 · Tier 2</span><span class="bt-badge hit">HIT</span></div></div><div class="bt-row"><div class="bt-main"><span class="bt-dt">2021-02</span><strong>Tapovan–Vishnugad / Rishiganga Avalanche</strong><span class="bt-src">GSI / Wadia Institute</span></div><div class="bt-right"><span class="bt-ors">ORS 34 · Tier 0</span><span class="bt-badge miss">MISS · BASIS RISK</span></div></div><div class="bt-row"><div class="bt-main"><span class="bt-dt">2013-06</span><strong>Chorabari / Kedarnath Valley Disaster</strong><span class="bt-src">IMD / NRSC / NDMA</span></div><div class="bt-right"><span class="bt-ors">ORS 73 · Tier 2</span><span class="bt-badge hit">HIT</span></div></div><div class="bt-row"><div class="bt-main"><span class="bt-dt">2023-12</span><strong>Cyclone Michaung — Chennai &amp; Ennore</strong><span class="bt-src">IMD / ISRO NRSC</span></div><div class="bt-right"><span class="bt-ors">ORS 67 · Tier 2</span><span class="bt-badge hit">HIT</span></div></div><div class="bt-row"><div class="bt-main"><span class="bt-dt">2024-07</span><strong>Assam Brahmaputra Monsoon Floods</strong><span class="bt-src">CWC / ASDMA / NRSC</span></div><div class="bt-right"><span class="bt-ors">ORS 68 · Tier 2</span><span class="bt-badge hit">HIT</span></div></div><div class="bt-row"><div class="bt-main"><span class="bt-dt">2024-05</span><strong>Delhi NCR / Dwarka–IGI Aquifer Bowl</strong><span class="bt-src">Peer-reviewed InSAR / CGWB</span></div><div class="bt-right"><span class="bt-ors">ORS 67 · Tier 2</span><span class="bt-badge hit">HIT</span></div></div><div class="bt-row"><div class="bt-main"><span class="bt-dt">2024-11</span><strong>Control Pass — Sriharikota Spaceport</strong><span class="bt-src">ISRO / IMD (No event)</span></div><div class="bt-right"><span class="bt-ors">ORS 24 · Tier 0</span><span class="bt-badge tn">CONTROL OK</span></div></div><div class="bt-row"><div class="bt-main"><span class="bt-dt">2025-03</span><strong>Control Pass — Chandigarh Urban Grid</strong><span class="bt-src">IMD (No event)</span></div><div class="bt-right"><span class="bt-ors">ORS 22 · Tier 0</span><span class="bt-badge tn">CONTROL OK</span></div></div>
+      </div>
+
+      <p class="honest-note">
+        <strong>Known limit (basis-risk disclosure):</strong> The 2021 Tapovan–Vishnugad / Rishiganga rock-ice avalanche is an explicit miss (<code>ORS 35 · Tier 0</code>). Sudden brittle icefalls inside a single 12-day window need complementary seismic or rainfall triggers; L-band radar excels at moraine creep, slope instability, town subsidence, and monsoon flood extent.
+      </p>
+    </section>
+
+    <!-- LOCKED SHA-256 RECEIPTS -->
+    <section class="band" id="receipt">
+      <div class="band-hd">
+        <div>
+          <h2>Locked SHA-256 forecast receipts</h2>
+          <p>Generated by Pure-Rust <code>opennisar parametric-receipt</code> before the next satellite pass—so our track record can be audited without hindsight.</p>
+        </div>
+      </div>
+
+      <div class="rc-list">
+        <div class="rc-card">
+          <div>
+            <div class="rc-lbl">Cycle 2026-C01 Pre-Pass Forecast · JSON (99,642 B)</div>
+            <div class="rc-hash">1b47595783bae8254aff9cd73d0c59e5d7e5a95b1d3df4231533832eb9461358</div>
+          </div>
+          <div class="rc-acts">
+            <button class="btn" onclick="copyText('1b47595783bae8254aff9cd73d0c59e5d7e5a95b1d3df4231533832eb9461358', this)">Copy SHA-256</button>
+            <a class="btn" href="/assets/receipts/forecast-cycle-2026-c01.json" download>JSON ↓</a>
+          </div>
+        </div>
+        <div class="rc-card">
+          <div>
+            <div class="rc-lbl">Cycle 2026-C01 Pre-Pass Forecast · CSV (23,383 B)</div>
+            <div class="rc-hash">c34ded13c46425a61c5bf6fa724b1a9ab9496ff288a269bb47947010457d6d0f</div>
+          </div>
+          <div class="rc-acts">
+            <button class="btn" onclick="copyText('c34ded13c46425a61c5bf6fa724b1a9ab9496ff288a269bb47947010457d6d0f', this)">Copy SHA-256</button>
+            <a class="btn" href="/assets/receipts/forecast-cycle-2026-c01.csv" download>CSV ↓</a>
+          </div>
+        </div>
+        <div class="rc-card">
+          <div>
+            <div class="rc-lbl">Historical India Back-Test v1 · JSON (7,629 B)</div>
+            <div class="rc-hash">85ae9084f889c16647874ef69e87a86f2df01e4b6bf52e44bdaf073627de7612</div>
+          </div>
+          <div class="rc-acts">
+            <button class="btn" onclick="copyText('85ae9084f889c16647874ef69e87a86f2df01e4b6bf52e44bdaf073627de7612', this)">Copy SHA-256</button>
+            <a class="btn" href="/assets/receipts/historical-backtest-india-v1.json" download>JSON ↓</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PURE-RUST ENGINE & KEYLESS MCP -->
+    <section class="band" id="core">
+      <div class="band-hd">
+        <div>
+          <h2>Pure-Rust Engine &amp; Keyless MCP</h2>
+          <p>Zero C/GDAL dependencies, <code>0 unsafe</code>, bit-exact against NASA&apos;s C <code>libhdf5</code> across 13.2 GB of real NISAR granules. Licensed under <strong>Apache-2.0</strong>.</p>
+        </div>
+        <div class="rc-acts">
+          <a class="btn primary" href="https://github.com/maplore/opennisar" target="_blank" rel="noopener">GitHub ↗</a>
+          <button class="btn" id="btnTestWasm">Verify 47.1 KB WASM</button>
+        </div>
+      </div>
+      <div class="code-box" id="wasmOut" style="display:none;"></div>
+
+      <table class="tbl">
+        <thead><tr><th>Workload</th><th>OpenNISAR (Pure Rust)</th><th>C libhdf5 / GDAL</th></tr></thead>
+        <tbody>
+          <tr><td>4-byte HDF5 unshuffle (<code>opennisar-edge</code>)</td><td class="mono"><strong>25.35 GB/s</strong> (SIMD)</td><td class="dim">~2.57 GB/s scalar</td></tr>
+          <tr><td>Single-site cloud stream (Bhote Koshi)</td><td class="mono"><strong>6.8 s</strong> · 0 GB disk</td><td class="dim">1.1 GB full download</td></tr>
+          <tr><td>Parametric risk &amp; 10k-trial Monte Carlo (101 sites)</td><td class="mono"><strong>&lt;15 ms</strong> (<code>#![no_std]</code>)</td><td class="dim">Separate Python/GIS stack</td></tr>
+          <tr><td>Browser WebAssembly module</td><td class="mono"><strong>47.1 KB</strong></td><td class="dim">Not possible</td></tr>
+          <tr><td>Static binary / Peak RSS</td><td class="mono"><strong>4.2 MB</strong> / 18 MB RAM</td><td class="dim">&gt;400 MB / &gt;500 MB RAM</td></tr>
+        </tbody>
+      </table>
+
+      <div id="pulse" style="margin-top:32px;">
+        <div class="kicker" style="margin-bottom:8px;">Keyless AI Connector · https://api.opennisar.org/mcp</div>
+        <div class="mcp-tabs">
+          <button class="mcp-tab active" data-client="claude">Claude Code</button>
+          <button class="mcp-tab" data-client="cursor">Cursor</button>
+          <button class="mcp-tab" data-client="codex">Codex</button>
+          <button class="mcp-tab" data-client="vscode">VS Code</button>
+          <button class="mcp-tab" data-client="skill">SKILL.md</button>
+        </div>
+        <div class="code-box" id="mcpCode">claude mcp add --transport http opennisar https://api.opennisar.org/mcp</div>
+        <div class="rc-acts">
+          <button class="btn" id="btnCopyMcp">Copy Command</button>
+          <button class="btn" id="btnRunMcp">Test Live POST /mcp</button>
+        </div>
+        <div class="code-box" id="mcpOutput" style="display:none;"></div>
       </div>
     </section>
 
     <footer>
-      <span>OpenNISAR by Maplore · maplore.in</span>
-      <span><a href="/assets/receipts/forecast-cycle-2026-c01.json">Forecast Receipt JSON</a> · <a href="/assets/stac/catalog.json">STAC 1.0.0</a> · <a href="https://github.com/maplore/opennisar">GitHub</a></span>
+      <span>OpenNISAR by Maplore · Code: Apache-2.0 · Data &amp; Receipts: CC BY 4.0</span>
+      <span><a href="/assets/bulletin/cycle-2026-c01.html">58 Cases</a> · <a href="/assets/stac/catalog.json">STAC 1.0.0</a> · <a href="/">Live Observatory</a></span>
     </footer>
   </main>
 
@@ -639,35 +518,21 @@ opennisar stream-scan --manifest sites_101.json --concurrency 8 --update-if-newe
       navigator.clipboard?.writeText(txt);
       const prev = btn.textContent;
       btn.textContent = 'Copied ✓';
-      setTimeout(() => btn.textContent = prev, 1600);
+      setTimeout(() => btn.textContent = prev, 1500);
     }
 
-    // Opening physics plate toggle
     let showingOpt = false;
     document.getElementById('btnPhysicsToggle').addEventListener('click', (e) => {
       showingOpt = !showingOpt;
-      document.getElementById('ppImg').src = showingOpt
+      document.getElementById('vsImg').src = showingOpt
         ? '/assets/bulletin/briefs/south_lhonak_optical.jpg'
         : '/assets/bulletin/briefs/south_lhonak_oblique3d.jpg';
-      document.getElementById('ppMeta').textContent = showingOpt
+      document.getElementById('vsMeta').textContent = showingOpt
         ? 'SOUTH LHONAK · 5,200 M · NATURAL-COLOR OPTICAL SATELLITE'
         : 'SOUTH LHONAK · 5,200 M · OBLIQUE 3D RELIEF + 12-DAY NISAR SHIFT';
-      e.target.textContent = showingOpt ? 'Isolate 12-Day Shift (3D Relief)' : 'Show Optical Terrain';
+      e.target.textContent = showingOpt ? 'Show 3D Radar Shift' : 'Show Optical Terrain';
     });
 
-    // Scroll-tracking sticky TOC
-    const sections = [...document.querySelectorAll('.prose section[id]')];
-    const tocLinks = [...document.querySelectorAll('#tocNav a')];
-    const obs = new IntersectionObserver((entries) => {
-      entries.forEach(en => {
-        if (en.isIntersecting) {
-          tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + en.target.id));
-        }
-      });
-    }, { rootMargin: '-20% 0px -65% 0px' });
-    sections.forEach(s => obs.observe(s));
-
-    // Live 47.1 KB WASM verification
     document.getElementById('btnTestWasm').addEventListener('click', async () => {
       const out = document.getElementById('wasmOut');
       out.style.display = 'block';
@@ -681,7 +546,6 @@ opennisar stream-scan --manifest sites_101.json --concurrency 8 --update-if-newe
       } catch (err) { out.textContent = 'WASM error: ' + err; }
     });
 
-    // MCP Client tabs + Live POST /mcp
     const MCP_SNIPS = {
       claude: 'claude mcp add --transport http opennisar https://api.opennisar.org/mcp',
       cursor: '{"mcpServers":{"opennisar":{"url":"https://api.opennisar.org/mcp"}}}',
@@ -705,8 +569,7 @@ opennisar stream-scan --manifest sites_101.json --concurrency 8 --update-if-newe
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_evidence_card', arguments: { aoi_id: 'south_lhonak' } } })
         });
-        const j = await r.json();
-        out.textContent = JSON.stringify(j, null, 2).slice(0, 1200);
+        out.textContent = JSON.stringify(await r.json(), null, 2).slice(0, 1200);
       } catch (err) { out.textContent = 'MCP error: ' + err; }
     });
   </script>

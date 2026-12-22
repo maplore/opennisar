@@ -8,6 +8,8 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+pub mod parametric;
+
 pub const MM_PER_RAD_L_BAND: f32 = -18.971_46; // -lambda / (4*pi) * 1000 for 1.2575 GHz
 pub const MM_PER_RAD_S_BAND: f32 = -7.455_52;  // -lambda / (4*pi) * 1000 for 3.2000 GHz
 
