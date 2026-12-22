@@ -70,7 +70,7 @@ END_DATE="$(date -u +%Y-%m-%d)"
     /srv/studio-nisar/private/maplore-parametric/maplore-parametric \
       /srv/studio-nisar/assets/layers/catalog.json \
       "$TMP_RECEIPTS"
-    cp -f "$TMP_RECEIPTS"/* /srv/studio-nisar/assets/receipts/
+    cp -f "$TMP_RECEIPTS"/* /srv/studio-nisar/assets/receipts/ && cp -f /srv/studio-nisar/assets/receipts/historical-backtest-india-v1.json /srv/studio-nisar/assets/receipts/india-backtest-ledger.json
   fi
 
   # 4. Append all corridor passes + locked SHA-256 receipt into immutable PostGIS time-series ledger

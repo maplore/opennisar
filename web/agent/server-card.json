@@ -1,0 +1,21 @@
+{
+  "name": "org.opennisar/radar",
+  "version": "1.0.0",
+  "title": "OpenNISAR — NASA-ISRO NISAR Orbital Radar & Parametric Risk MCP",
+  "description": "Keyless read-only Streamable HTTP MCP server backed by PostGIS for NASA-ISRO NISAR 12-day ground displacement, 50 Himalayan Watch hazard corridors, 101 Pulse ORS-AR6 parametric risk corridors, STAC 1.0.0 GeoTIFF COGs, and locked SHA-256 pre-pass receipts.",
+  "endpoint": "https://api.opennisar.org/mcp",
+  "transport": "streamable-http",
+  "auth": "none",
+  "homepage": "https://opennisar.org/assets/about/index.html#pulse",
+  "skill": "https://opennisar.org/assets/agent/SKILL.md",
+  "stac": "https://opennisar.org/assets/stac/catalog.json",
+  "license": "Apache-2.0 (Core) / CC-BY-4.0 (Data)",
+  "tools": [
+    "list_aois",
+    "get_catalog_summary",
+    "get_zonal_stats",
+    "get_granule_provenance",
+    "get_rapid_events",
+    "get_evidence_card"
+  ]
+}
