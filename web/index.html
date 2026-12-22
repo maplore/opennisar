@@ -891,7 +891,8 @@
       clearSceneCallouts();
       map.stop();
       try { map.setTerrain(null); map.setProjection({ type: 'globe' }); } catch (_) {}
-      const cam = { center: [79.0, 26.0], zoom: 2.45, pitch: 28, bearing: 0, padding: { left: 0, right: 0, top: 340, bottom: 0 } };
+      const live = computeNisarState(Date.now());
+      const cam = { center: [live.lon, Math.max(-58, Math.min(58, live.lat))], zoom: 2.45, pitch: 24, bearing: 0, padding: { left: 0, right: 0, top: 340, bottom: 0 } };
       if (animate && map.getZoom() < 6) map.easeTo({ ...cam, duration: 900, essential: true });
       else map.jumpTo(cam);
     }
@@ -1015,6 +1016,17 @@
       const startInSpace = (!hashId && !qParam) || hashId === 'orbit' || hashId === 'home';
       if (!startInSpace) document.body.classList.remove('home-orbit');
 
+      const initSat = computeNisarState(Date.now());
+      const updateTelemetryUI = (cur) => {
+        const pl = describeGeoLocation(cur.lat, cur.lon);
+        const ns = cur.lat >= 0 ? 'N' : 'S', ew = cur.lon >= 0 ? 'E' : 'W';
+        document.getElementById('tmPlace').textContent = `Over ${pl}`;
+        document.getElementById('heroPlace').textContent = `OVER ${pl.toUpperCase()} · 747 KM`;
+        document.getElementById('tmCoord').textContent = `${Math.abs(cur.lat).toFixed(1)}° ${ns}, ${Math.abs(cur.lon).toFixed(1)}° ${ew}`;
+        document.getElementById('tmPass').textContent = cur.asc ? 'ASC' : 'DESC';
+      };
+      updateTelemetryUI(initSat);
+
       map = new maplibregl.Map({
         container: 'map',
         style: {
@@ -1031,7 +1043,7 @@
           projection: { type: 'globe' },
           sky: { 'sky-color': '#02040a', 'horizon-color': '#183768', 'fog-color': '#081224', 'sky-horizon-blend': 0.55, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.92, 4, 0.65, 7, 0.0] }
         },
-        center: [79.0, 26.0], zoom: 2.45, pitch: 28, bearing: 0, maxPitch: 75, antialias: true, preserveDrawingBuffer: true
+        center: [initSat.lon, Math.max(-58, Math.min(58, initSat.lat))], zoom: 2.45, pitch: 24, bearing: 0, maxPitch: 75, antialias: true, preserveDrawingBuffer: true
       });
       window.__ONR_MAP = map; window.__ONR_SCENES = SCENES;
 
@@ -1060,12 +1072,7 @@
         const tick = () => {
           const cur = computeNisarState(Date.now());
           map.getSource('nisar-sat')?.setData({ type: 'Feature', geometry: { type: 'Point', coordinates: [cur.lon, cur.lat] } });
-          const pl = describeGeoLocation(cur.lat, cur.lon);
-          const ns = cur.lat >= 0 ? 'N' : 'S', ew = cur.lon >= 0 ? 'E' : 'W';
-          document.getElementById('tmPlace').textContent = `Over ${pl}`;
-          document.getElementById('heroPlace').textContent = `OVER ${pl.toUpperCase()} · 747 KM`;
-          document.getElementById('tmCoord').textContent = `${Math.abs(cur.lat).toFixed(1)}° ${ns}, ${Math.abs(cur.lon).toFixed(1)}° ${ew}`;
-          document.getElementById('tmPass').textContent = cur.asc ? 'ASC' : 'DESC';
+          updateTelemetryUI(cur);
         };
         tick(); setInterval(tick, 1000);
 
