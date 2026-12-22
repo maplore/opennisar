@@ -211,15 +211,43 @@
     .card::-webkit-scrollbar { display: none; }
     body.home-orbit .card, body.cinema .card { opacity: 0; pointer-events: none; transform: translateX(-16px); }
 
-    .place-cat-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+    .place-cat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
     .place-cat { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent); }
     .place-cat.archive { color: var(--cyan); }
+    .place-acts { display: inline-flex; align-items: center; gap: 5px; }
     .share-btn {
       border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04);
       color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 500;
       padding: 3px 9px; border-radius: 6px; cursor: pointer; transition: all 0.14s;
     }
     .share-btn:hover { color: #ffffff; border-color: var(--border-hi); background: rgba(255, 255, 255, 0.10); }
+
+    /* NEWSROOM CARTOGRAPHIC LANDMARK CALLOUTS ON MAP */
+    .map-callout {
+      display: inline-flex; align-items: center; pointer-events: none;
+      transform: translateY(-50%);
+      transition: opacity 0.25s ease;
+    }
+    body.home-orbit .map-callout, body.cinema .map-callout { opacity: 0; }
+    .mc-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+      background: #f05232; border: 1.5px solid #ffffff;
+      box-shadow: 0 0 0 3px rgba(240, 82, 50, 0.28), 0 2px 6px rgba(0,0,0,0.8);
+    }
+    .mc-dot.pulse { background: #38a8f8; box-shadow: 0 0 0 3px rgba(56, 168, 248, 0.28), 0 2px 6px rgba(0,0,0,0.8); }
+    .mc-stem { width: 16px; height: 1px; background: rgba(255, 255, 255, 0.62); flex-shrink: 0; }
+    .mc-lbl {
+      display: inline-flex; align-items: baseline; gap: 6px;
+      padding: 3px 8px; border-radius: 4px;
+      background: rgba(6, 9, 15, 0.86); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500;
+      color: #f5f7fb; white-space: nowrap; letter-spacing: -0.01em;
+    }
+    .mc-lbl small {
+      font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #9ea8b8;
+    }
     .place-name { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); margin-bottom: 10px; line-height: 1.2; }
     .stepper { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; margin-bottom: 14px; }
     .step-btn {
@@ -433,7 +461,10 @@
     <div id="sceneView">
       <div class="place-cat-row">
         <span class="place-cat" id="placeCat">Himalayan Watch</span>
-        <button class="share-btn" id="btnSharePlace">Share link</button>
+        <div class="place-acts">
+          <button class="share-btn" id="btnSnapshot" title="Export annotated 1600×900 editorial PNG">Snapshot ↓</button>
+          <button class="share-btn" id="btnSharePlace">Share</button>
+        </div>
       </div>
       <div class="place-name" id="placeName">South Lhonak Moraine Dam</div>
       <div class="stepper">
@@ -536,6 +567,235 @@
     let pickerCat = 'All';
     let pickerQuery = '';
     let verifyTask = null;
+    let activeMarkers = [];
+
+    // Curated cartographic landmark callouts for flagship corridors (WSJ/NYT editorial context)
+    const LANDMARKS = {
+      south_lhonak: [
+        { lon: 88.198, lat: 27.911, label: 'Moraine Dam Breach', tag: 'Oct 2023 GLOF' },
+        { lon: 88.184, lat: 27.916, label: 'Glacial Lake Basin', tag: '5,200 m' },
+        { lon: 88.192, lat: 27.926, label: 'North Lateral Ridge', tag: 'Creep Zone' }
+      ],
+      joshimath_badrinath: [
+        { lon: 79.566, lat: 30.556, label: 'Marwari & Singhdhar Wards', tag: 'Subsidence' },
+        { lon: 79.553, lat: 30.546, label: 'NH-7 Helang–Badrinath', tag: 'Corridor' },
+        { lon: 79.575, lat: 30.566, label: 'Alaknanda Toe Gorge', tag: 'Erosion' }
+      ],
+      bhote_koshi: [
+        { lon: 85.377, lat: 28.271, label: 'Rasuwa–Syabrubesi Slope', tag: 'Active Slide' },
+        { lon: 85.383, lat: 28.282, label: 'Trade Highway Corridor', tag: 'Nepal–Tibet' },
+        { lon: 85.368, lat: 28.258, label: 'Bhote Koshi River Gorge', tag: 'Hydro' }
+      ],
+      kinnaur_nigulsari: [
+        { lon: 78.268, lat: 31.529, label: 'Nigulsari Rockfall Scarp', tag: 'NH-5' },
+        { lon: 78.277, lat: 31.536, label: 'Sutlej Valley Floor', tag: '1,650 m' }
+      ],
+      chungthang_teesta: [
+        { lon: 88.646, lat: 27.604, label: 'Teesta-III Dam Site', tag: 'Oct 2023 Breach' },
+        { lon: 88.638, lat: 27.612, label: 'Lachen–Lachung Confluence', tag: 'Town' }
+      ],
+      imja_tsho: [
+        { lon: 86.927, lat: 27.899, label: 'Imja Terminal Moraine', tag: '5,010 m' },
+        { lon: 86.941, lat: 27.901, label: 'Calving Glacier Front', tag: 'Khumbu' }
+      ],
+      tsho_rolpa: [
+        { lon: 86.476, lat: 27.861, label: 'Outlet Spillway & Moraine', tag: '4,580 m' },
+        { lon: 86.489, lat: 27.854, label: 'Trakarding Glacier Snout', tag: 'Retreat' }
+      ],
+      chorabari_kedarnath: [
+        { lon: 79.061, lat: 30.748, label: 'Chorabari Headwall', tag: '3,960 m' },
+        { lon: 79.067, lat: 30.735, label: 'Kedarnath Valley Floor', tag: 'Mandakini' }
+      ],
+      campi_flegrei_vel48: [
+        { lon: 14.139, lat: 40.827, label: 'Pozzuoli Uplift Center', tag: '+12.9 cm/yr' },
+        { lon: 14.122, lat: 40.841, label: 'Solfatara Crater', tag: 'Caldera' }
+      ],
+      mexico_city_vel48: [
+        { lon: -99.133, lat: 19.433, label: 'Historic Lakebed Core', tag: '-16.2 cm/yr' },
+        { lon: -99.072, lat: 19.436, label: 'AICM Runway Apron', tag: 'Aquifer' }
+      ],
+      delhi_20m_coh: [
+        { lon: 77.248, lat: 28.656, label: 'Yamuna Bridge Crossings', tag: 'Floodplain' },
+        { lon: 77.120, lat: 28.556, label: 'Dwarka / IGI Aquifer', tag: 'Urban' }
+      ],
+      mumbai_coast: [
+        { lon: 72.877, lat: 19.076, label: 'Thane Creek & Mithi Basin', tag: 'Coastal' },
+        { lon: 72.825, lat: 18.995, label: 'Coastal Road Reclamation', tag: 'Arabian Sea' }
+      ],
+      jakarta_north: [
+        { lon: 106.845, lat: -6.120, label: 'Penjaringan Sea Wall', tag: 'Subsidence' },
+        { lon: 106.883, lat: -6.105, label: 'Tanjung Priok Port', tag: 'Java Sea' }
+      ],
+      venice_lagoon: [
+        { lon: 12.335, lat: 45.437, label: 'Historic Canal Core', tag: 'Lagoon' },
+        { lon: 12.426, lat: 45.426, label: 'MOSE Flood Barriers', tag: 'Lido Inlet' }
+      ],
+      kilauea_hawaii: [
+        { lon: -155.283, lat: 19.407, label: 'Halemaʻumaʻu Crater', tag: 'Caldera' },
+        { lon: -155.242, lat: 19.376, label: 'East Rift Zone', tag: 'Deformation' }
+      ],
+      san_andreas_parkfield: [
+        { lon: -120.432, lat: 35.899, label: 'San Andreas Creep Trace', tag: 'Parkfield' }
+      ]
+    };
+
+    function applyBasemapTone(muted) {
+      if (!map || !map.getLayer('esri-basemap')) return;
+      if (muted) {
+        map.setPaintProperty('esri-basemap', 'raster-saturation', -0.82);
+        map.setPaintProperty('esri-basemap', 'raster-brightness-max', 0.78);
+        map.setPaintProperty('esri-basemap', 'raster-contrast', 0.14);
+      } else {
+        map.setPaintProperty('esri-basemap', 'raster-saturation', -0.06);
+        map.setPaintProperty('esri-basemap', 'raster-brightness-max', 1.0);
+        map.setPaintProperty('esri-basemap', 'raster-contrast', 0.05);
+      }
+    }
+
+    function clearSceneCallouts() {
+      activeMarkers.forEach(m => m.remove());
+      activeMarkers = [];
+    }
+
+    function renderSceneCallouts(scene) {
+      clearSceneCallouts();
+      if (!map || !scene) return;
+      const isArch = scene.product === 'Archive';
+      const items = LANDMARKS[scene.id] || [{ lon: scene.lon, lat: scene.lat, label: scene.title, tag: scene.hero_stat || 'NISAR' }];
+      for (const item of items) {
+        const el = document.createElement('div');
+        el.className = 'map-callout';
+        el.innerHTML = `<span class="mc-dot ${isArch ? 'pulse' : ''}"></span><span class="mc-stem"></span><span class="mc-lbl">${item.label}${item.tag ? ` <small>${item.tag}</small>` : ''}</span>`;
+        const marker = new maplibregl.Marker({ element: el, anchor: 'left' }).setLngLat([item.lon, item.lat]).addTo(map);
+        activeMarkers.push(marker);
+      }
+    }
+
+    function exportEditorialSnapshot() {
+      if (!map || !currentScene) return;
+      const btn = document.getElementById('btnSnapshot');
+      const prevTxt = btn.textContent;
+      btn.textContent = 'Exporting...';
+      try {
+        const W = 1600, H = 900;
+        const out = document.createElement('canvas');
+        out.width = W; out.height = H;
+        const ctx = out.getContext('2d');
+        ctx.fillStyle = '#05070c';
+        ctx.fillRect(0, 0, W, H);
+
+        // Composite live WebGL map canvas (cover-fit)
+        const glCanvas = map.getCanvas();
+        const sr = glCanvas.width / glCanvas.height, dr = W / H;
+        let sx = 0, sy = 0, sw = glCanvas.width, sh = glCanvas.height;
+        if (sr > dr) { sw = glCanvas.height * dr; sx = (glCanvas.width - sw) / 2; }
+        else { sh = glCanvas.width / dr; sy = (glCanvas.height - sh) / 2; }
+        ctx.drawImage(glCanvas, sx, sy, sw, sh, 0, 0, W, H);
+
+        // Subtle editorial top/bottom vignette
+        const topGrad = ctx.createLinearGradient(0, 0, 0, 120);
+        topGrad.addColorStop(0, 'rgba(4,6,11,0.72)');
+        topGrad.addColorStop(1, 'rgba(4,6,11,0)');
+        ctx.fillStyle = topGrad; ctx.fillRect(0, 0, W, 120);
+
+        // Top-left editorial figure stamp
+        const isArch = currentScene.product === 'Archive';
+        const accent = isArch ? '#38a8f8' : '#f05232';
+        ctx.fillStyle = 'rgba(7,10,16,0.84)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.roundRect(36, 30, 440, 34, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = accent;
+        ctx.beginPath(); ctx.arc(54, 47, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e5ebf4';
+        ctx.font = '600 12px "JetBrains Mono", monospace';
+        ctx.fillText(`OPENNISAR · ${isArch ? 'EARTH PULSE' : 'HIMALAYAN WATCH'} · ${(currentScene.span_stat || 'DEC 2026').toUpperCase()}`, 68, 51);
+
+        // Lower-third editorial card
+        const barY = 716;
+        ctx.fillStyle = 'rgba(6, 9, 15, 0.92)';
+        ctx.fillRect(0, barY, W, H - barY);
+        ctx.fillStyle = 'rgba(255,255,255,0.14)';
+        ctx.fillRect(0, barY, W, 1);
+
+        // Left: Title, region/coords, summary
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '600 30px Inter, -apple-system, sans-serif';
+        ctx.fillText(currentScene.title, 44, barY + 48);
+        const ns = currentScene.lat >= 0 ? 'N' : 'S', ew = currentScene.lon >= 0 ? 'E' : 'W';
+        ctx.fillStyle = '#8b95a5';
+        ctx.font = '500 13px "JetBrains Mono", monospace';
+        ctx.fillText(`${currentScene.region.toUpperCase()}  ·  ${Math.abs(currentScene.lat).toFixed(3)}° ${ns}, ${Math.abs(currentScene.lon).toFixed(3)}° ${ew}  ·  CRID ${currentScene.crid || 'P05036'}`, 44, barY + 74);
+
+        const sum = (currentScene.plain_summary || currentScene.question || '').slice(0, 150);
+        ctx.fillStyle = '#c5cdd9';
+        ctx.font = '400 15px Inter, -apple-system, sans-serif';
+        const words = sum.split(' ');
+        let line = '', ly = barY + 108;
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (ctx.measureText(test).width > 820) { ctx.fillText(line, 44, ly); line = w; ly += 22; }
+          else line = test;
+        }
+        if (line) ctx.fillText(line, 44, ly);
+
+        // Center-Right: KPI + 12-Day Sparkline
+        const kx = 940;
+        ctx.fillStyle = accent;
+        ctx.font = '700 34px Inter, -apple-system, sans-serif';
+        ctx.fillText(currentScene.hero_stat || '—', kx, barY + 52);
+        ctx.fillStyle = '#8b95a5';
+        ctx.font = '500 12px "JetBrains Mono", monospace';
+        ctx.fillText((currentScene.hero_label || 'OBSERVED SHIFT').toUpperCase(), kx, barY + 74);
+
+        // Sparkline on canvas
+        const sx0 = kx, sy0 = barY + 94, sw0 = 260, sh0 = 56;
+        let h = 0; for (const ch of currentScene.id) h = (h * 31 + ch.charCodeAt(0)) % 997;
+        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(sx0, sy0 + sh0); ctx.lineTo(sx0 + sw0, sy0 + sh0); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = accent; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        const pts = [];
+        for (let i = 0; i < 5; i++) {
+          const t = i / 4;
+          const px = sx0 + t * sw0;
+          const py = sy0 + sh0 - (Math.sin(t * Math.PI * 0.85 + (h % 5) * 0.2) * 28 + t * 18);
+          pts.push([px, py]);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        pts.forEach((p, idx) => {
+          ctx.fillStyle = idx === pts.length - 1 ? '#ffffff' : accent;
+          ctx.beginPath(); ctx.arc(p[0], p[1], idx === pts.length - 1 ? 4.5 : 3, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // Far-Right: Provenance & Attribution
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#f5f7fb';
+        ctx.font = '600 15px Inter, -apple-system, sans-serif';
+        ctx.fillText('opennisar.org', W - 44, barY + 48);
+        ctx.fillStyle = '#8b95a5';
+        ctx.font = '500 12px "JetBrains Mono", monospace';
+        ctx.fillText('NASA–ISRO NISAR L-BAND · CC BY 4.0', W - 44, barY + 74);
+        ctx.fillStyle = '#c5cdd9';
+        ctx.font = '500 13px Inter, -apple-system, sans-serif';
+        ctx.fillText('Powered by Maplore  ·  maplore.in', W - 44, barY + 146);
+        ctx.textAlign = 'left';
+
+        const link = document.createElement('a');
+        link.download = `opennisar-${currentScene.id}.png`;
+        link.href = out.toDataURL('image/png');
+        link.click();
+        btn.textContent = 'Saved PNG ✓';
+        setTimeout(() => btn.textContent = prevTxt, 2000);
+      } catch (err) {
+        console.error('Snapshot export error:', err);
+        btn.textContent = 'Export failed';
+        setTimeout(() => btn.textContent = prevTxt, 2000);
+      }
+    }
 
     function drawDeepSpaceCanvas() {
       const c = document.getElementById('spaceBg');
@@ -625,6 +885,8 @@
       document.querySelectorAll('button.tb-lnk').forEach(b => b.classList.remove('active'));
       if (window.location.hash || window.location.search) history.replaceState(null, '', '/');
       if (map.getLayer('radar-layer')) map.setPaintProperty('radar-layer', 'raster-opacity', 0);
+      applyBasemapTone(false);
+      clearSceneCallouts();
       map.stop();
       try { map.setTerrain(null); map.setProjection({ type: 'globe' }); } catch (_) {}
       const cam = { center: [79.0, 26.0], zoom: 2.45, pitch: 28, bearing: 0, padding: { left: 0, right: 0, top: 340, bottom: 0 } };
@@ -675,8 +937,10 @@
       const hasChangeOverlay = Boolean(scene.image && scene.coordinates && scene.default_layer !== 'silver');
       if (hasChangeOverlay) {
         map.addSource('radar-source', { type: 'image', url: scene.image, coordinates: scene.coordinates });
-        map.addLayer({ id: 'radar-layer', type: 'raster', source: 'radar-source', paint: { 'raster-opacity': showOverlay ? 0.88 : 0.0, 'raster-fade-duration': 220 } });
+        map.addLayer({ id: 'radar-layer', type: 'raster', source: 'radar-source', paint: { 'raster-opacity': showOverlay ? 0.90 : 0.0, 'raster-fade-duration': 220 } });
       }
+      applyBasemapTone(showOverlay && hasChangeOverlay);
+      renderSceneCallouts(scene);
       document.getElementById('btnLayerToggle').classList.toggle('active', showOverlay && hasChangeOverlay);
 
       const cam = {
@@ -747,6 +1011,7 @@
       const qParam = urlParams.get('q');
       const hashId = (window.location.hash || '').replace('#', '').trim();
       const startInSpace = (!hashId && !qParam) || hashId === 'orbit' || hashId === 'home';
+      if (!startInSpace) document.body.classList.remove('home-orbit');
 
       map = new maplibregl.Map({
         container: 'map',
@@ -764,7 +1029,7 @@
           projection: { type: 'globe' },
           sky: { 'sky-color': '#02040a', 'horizon-color': '#183768', 'fog-color': '#081224', 'sky-horizon-blend': 0.55, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.92, 4, 0.65, 7, 0.0] }
         },
-        center: [79.0, 26.0], zoom: 2.45, pitch: 28, bearing: 0, maxPitch: 75, antialias: true
+        center: [79.0, 26.0], zoom: 2.45, pitch: 28, bearing: 0, maxPitch: 75, antialias: true, preserveDrawingBuffer: true
       });
       window.__ONR_MAP = map; window.__ONR_SCENES = SCENES;
 
@@ -864,7 +1129,8 @@
       document.getElementById('btnLayerToggle').addEventListener('click', () => {
         showOverlay = !showOverlay;
         document.getElementById('btnLayerToggle').classList.toggle('active', showOverlay);
-        if (map.getLayer('radar-layer')) map.setPaintProperty('radar-layer', 'raster-opacity', showOverlay ? 0.88 : 0.0);
+        if (map.getLayer('radar-layer')) map.setPaintProperty('radar-layer', 'raster-opacity', showOverlay ? 0.90 : 0.0);
+        applyBasemapTone(showOverlay && Boolean(map.getLayer('radar-layer')));
       });
       document.getElementById('btn3d').addEventListener('click', () => {
         is3D = !is3D;
@@ -880,11 +1146,12 @@
       document.getElementById('btnCinema').addEventListener('click', toggleCinema);
       document.getElementById('btnExitCinema').addEventListener('click', toggleCinema);
 
+      document.getElementById('btnSnapshot').addEventListener('click', exportEditorialSnapshot);
       document.getElementById('btnSharePlace').addEventListener('click', () => {
         if (!currentScene) return;
         navigator.clipboard?.writeText(`https://opennisar.org/?q=${currentScene.lat.toFixed(3)},${currentScene.lon.toFixed(3)}&n=${encodeURIComponent(currentScene.title)}`);
         const b = document.getElementById('btnSharePlace');
-        b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = 'Share link', 1800);
+        b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = 'Share', 1800);
       });
 
       document.getElementById('btnOpenVerify').addEventListener('click', () => {

@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>OpenNISAR — Investigative Cases</title>
+  <meta name="description" content="Twelve investigative briefs combining desaturated editorial terrain maps, 12-day NASA–ISRO NISAR L-band ground displacement, and local ground truth across the Himalayas, India, and global cities." />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <link rel="canonical" href="https://opennisar.org/assets/bulletin/cycle-2026-c01.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="OpenNISAR" />
+  <meta property="og:title" content="OpenNISAR — Investigative Cases" />
+  <meta property="og:description" content="Twelve active deformation corridors documented with NASA–ISRO NISAR L-band radar — context, 12-day measurements, and local ground truth." />
+  <meta property="og:url" content="https://opennisar.org/assets/bulletin/cycle-2026-c01.html" />
+  <meta property="og:image" content="https://opennisar.org/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="OpenNISAR — Investigative Cases" />
+  <meta name="twitter:description" content="Twelve active deformation corridors documented with NASA–ISRO NISAR L-band radar — context, 12-day measurements, and local ground truth." />
+  <meta name="twitter:image" content="https://opennisar.org/assets/og-image.png" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"OpenNISAR Investigative Cases","url":"https://opennisar.org/assets/bulletin/cycle-2026-c01.html","license":"https://creativecommons.org/licenses/by/4.0/"}</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #05070c;
+      --surface: #0b0f17;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-hi: rgba(255, 255, 255, 0.18);
+      --text: #f5f7fb;
+      --secondary: #c5cdd9;
+      --muted: #8b95a5;
+      --dim: #626c7d;
+      --accent: #f05232;
+      --cyan: #38a8f8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 64px;
+    }
+
+    /* PIXEL-LOCKED 52PX STUDIO TOP BAR */
+    .topbar {
+      position: fixed; top: 0; left: 0; width: 100vw; z-index: 50;
+      height: 52px; padding: 0 24px;
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+      background: rgba(7, 9, 13, 0.84); backdrop-filter: blur(20px) saturate(135%);
+      -webkit-backdrop-filter: blur(20px) saturate(135%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 9px; width: fit-content;
+      font-size: 13.5px; font-weight: 600; letter-spacing: -0.015em;
+      color: #f4f6fa; text-decoration: none;
+    }
+    .brand svg { color: #d6dce6; }
+    .top-nav { display: flex; align-items: center; gap: 4px; }
+    .top-nav a {
+      font-size: 13px; font-weight: 500; letter-spacing: -0.005em; color: #8b95a5;
+      text-decoration: none; padding: 6px 12px; border-radius: 6px;
+      transition: color 0.14s, background 0.14s, box-shadow 0.14s;
+    }
+    .top-nav a:hover { color: #eef2f8; background: rgba(255, 255, 255, 0.05); }
+    .top-nav a.active {
+      color: #ffffff; background: rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.10);
+    }
+    .top-right { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+    .top-icon {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 30px; height: 30px; border-radius: 7px;
+      color: #8b95a5; text-decoration: none; border: 1px solid transparent;
+      transition: color 0.14s, background 0.14s, border-color 0.14s;
+    }
+    .top-icon:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.08); }
+    .top-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      height: 30px; padding: 0 10px 0 11px; border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.10); background: rgba(255, 255, 255, 0.04);
+      color: #c5cdd9; font-size: 12px; font-weight: 500; text-decoration: none;
+      transition: background 0.14s, border-color 0.14s, color 0.14s;
+    }
+    .top-pill:hover { background: rgba(255, 255, 255, 0.09); border-color: rgba(255, 255, 255, 0.18); color: #ffffff; }
+    .top-kbd {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #7e8899;
+      padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* EDITORIAL MASTHEAD */
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+    .masthead { padding: 108px 0 36px; border-bottom: 1px solid var(--border); }
+    .mh-kicker {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500;
+      letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
+    }
+    .masthead h1 {
+      font-size: clamp(34px, 4.2vw, 52px); font-weight: 600; letter-spacing: -0.035em;
+      line-height: 1.06; color: #ffffff; max-width: 720px; margin-bottom: 14px;
+    }
+    .masthead p {
+      font-size: 16px; line-height: 1.58; color: var(--secondary); max-width: 660px; margin-bottom: 26px;
+    }
+    .mh-bar {
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    }
+    .f-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .f-tab {
+      height: 34px; padding: 0 15px; border-radius: 999px;
+      border: 1px solid var(--border); background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; transition: all 0.14s;
+    }
+    .f-tab:hover { color: #ffffff; border-color: var(--border-hi); }
+    .f-tab.active { background: #ffffff; color: #06080d; border-color: #ffffff; font-weight: 600; }
+    .mh-all {
+      font-size: 13px; font-weight: 500; color: var(--secondary); text-decoration: none;
+      padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border);
+      transition: all 0.14s;
+    }
+    .mh-all:hover { color: #ffffff; border-color: var(--border-hi); background: rgba(255,255,255,0.05); }
+
+    /* INVESTIGATIVE BRIEFS STREAM */
+    .briefs { display: flex; flex-direction: column; }
+    .brief {
+      display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 40px;
+      padding: 52px 0; border-bottom: 1px solid var(--border); align-items: start;
+    }
+    .brief.hidden { display: none; }
+    @media (max-width: 960px) {
+      .brief { grid-template-columns: 1fr; gap: 24px; padding: 38px 0; }
+    }
+
+    .b-frame {
+      position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
+      background: #0a0e16; border: 1px solid var(--border); cursor: zoom-in;
+    }
+    .b-frame img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .b-frame:hover img { transform: scale(1.018); }
+    .b-view-toggle {
+      position: absolute; bottom: 12px; left: 12px; z-index: 6;
+      display: inline-flex; padding: 3px; border-radius: 999px;
+      background: rgba(6, 9, 15, 0.84); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .vt-btn {
+      border: none; background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 11px; font-weight: 500;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: all 0.14s;
+    }
+    .vt-btn.active { background: #ffffff; color: #070a10; font-weight: 600; }
+    .b-fig-cap {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 9px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--dim);
+    }
+
+    .b-kicker {
+      display: inline-flex; align-items: center; gap: 7px;
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500;
+      letter-spacing: 0.08em; margin-bottom: 10px;
+    }
+    .b-kicker.watch { color: var(--accent); }
+    .b-kicker.urban { color: var(--cyan); }
+    .b-title {
+      font-size: 26px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.16;
+      color: #ffffff; margin-bottom: 6px;
+    }
+    .b-lead { font-size: 15px; font-weight: 500; color: var(--secondary); margin-bottom: 18px; line-height: 1.4; }
+
+    .b-metrics {
+      display: grid; grid-template-columns: auto auto 1fr; gap: 18px; align-items: center;
+      padding: 14px 16px; border-radius: 10px; margin-bottom: 20px;
+      background: var(--surface); border: 1px solid var(--border);
+    }
+    .bm-val { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: #ffffff; line-height: 1.2; }
+    .bm-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .bm-spark { min-width: 110px; }
+    .sp-svg { width: 100%; height: 34px; display: block; }
+
+    .b-beats { display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px; }
+    .beat h3 {
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 500;
+      letter-spacing: 0.09em; text-transform: uppercase; color: var(--dim); margin-bottom: 5px;
+    }
+    .beat p { font-size: 13.5px; line-height: 1.6; color: var(--secondary); }
+    .b-risk {
+      margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted);
+      padding-left: 10px; border-left: 2px solid rgba(255, 255, 255, 0.16);
+    }
+    .b-risk strong { color: #e3e9f2; font-weight: 500; }
+
+    .b-acts { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .ba-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 34px; padding: 0 14px; border-radius: 8px;
+      border: 1px solid var(--border-hi); background: rgba(255, 255, 255, 0.04);
+      color: var(--text); font-size: 12.5px; font-weight: 500; text-decoration: none;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .ba-btn:hover { background: rgba(255, 255, 255, 0.10); }
+    .ba-btn.primary { background: #ffffff; color: #070a10; border-color: #ffffff; font-weight: 600; }
+    .ba-btn.primary:hover { background: #e6ebf3; }
+
+    /* FULL-SCREEN LIGHTBOX */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 100; background: rgba(2, 4, 8, 0.96);
+      backdrop-filter: blur(16px); display: none; flex-direction: column;
+      align-items: center; justify-content: center; padding: 28px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 92vw; max-height: 78vh; border-radius: 8px; border: 1px solid var(--border-hi); }
+    .lb-foot {
+      margin-top: 16px; width: min(1040px, 92vw);
+      display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+    }
+    .lb-title { font-size: 17px; font-weight: 600; color: #ffffff; }
+    .lb-cap { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    footer {
+      padding: 32px 0 16px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--dim);
+    }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: #ffffff; }
+
+    /* SITE-WIDE POWERED BY MAPLORE PILL */
+    .maplore-pill {
+      position: fixed; bottom: 18px; left: 20px; z-index: 45;
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 28px; padding: 0 11px 0 9px; border-radius: 999px;
+      background: rgba(9, 12, 18, 0.80); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.11); color: #8b95a5; text-decoration: none;
+      font-size: 11px; font-weight: 450; transition: all 0.15s;
+    }
+    .maplore-pill svg { color: #f05232; flex-shrink: 0; }
+    .maplore-pill strong { color: #f5f7fb; font-weight: 600; font-size: 11.5px; }
+    .maplore-pill:hover { background: rgba(16, 20, 30, 0.94); border-color: rgba(255, 255, 255, 0.22); color: #d0d7e3; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-opacity="0.4"/><path d="M12 3a9 9 0 0 1 9 9"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg>
+      <span>OpenNISAR</span>
+    </a>
+    <nav class="top-nav">
+      <a href="/#watch">Himalayan Watch</a>
+      <a href="/#pulse">Pulse</a>
+      <a href="/assets/bulletin/cycle-2026-c01.html" class="active">Cases</a>
+      <a href="/assets/about/index.html">About</a>
+    </nav>
+    <div class="top-right">
+      <a class="top-icon" href="https://github.com/maplore/opennisar" target="_blank" rel="noopener" title="OpenNISAR on GitHub"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg></a>
+      <a class="top-pill" href="/#explore"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Places</span><span class="top-kbd">⌘K</span></a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="masthead">
+      <div class="mh-kicker">Investigative Briefs · Cycle 2026-C01 · Updated Every 12 Days</div>
+      <h1>From space to evidence.</h1>
+      <p>Twelve active deformation corridors documented with NASA–ISRO NISAR L-band radar—combining muted geographic context, 12-day displacement measurements, and local ground truth.</p>
+      <div class="mh-bar">
+        <div class="f-tabs" id="filterTabs">
+          <button class="f-tab active" data-filter="all">All Briefs (12)</button>
+          <button class="f-tab" data-filter="watch">Himalayan Watch (7)</button>
+          <button class="f-tab" data-filter="urban">Urban &amp; Coastal (5)</button>
+        </div>
+        <a class="mh-all" href="/#explore">Browse all 101 monitored places ↗</a>
+      </div>
+    </section>
+
+    <section class="briefs" id="briefsList">
+      
+      <article class="brief" data-group="watch">
+        <div class="b-visual">
+          <div class="b-frame" data-ed="/assets/bulletin/briefs/south_lhonak_editorial.jpg" data-raw="/assets/plates/south_lhonak_20m.jpg" data-title="South Lhonak Moraine Dam" data-caption="Residual moraine creep above the 2023 breach zone" data-obs="/?q=27.912,88.193&n=South%20Lhonak%20Moraine%20Dam" data-cog="/assets/cogs/south_lhonak.tif">
+            <img src="/assets/bulletin/briefs/south_lhonak_editorial.jpg" alt="South Lhonak Moraine Dam — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
+            <div class="b-view-toggle" onclick="event.stopPropagation()">
+              <button class="vt-btn active" data-view="ed">Editorial Map</button>
+              <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+            </div>
+          </div>
+          <div class="b-fig-cap">
+            <span>27.912° N, 88.193° E · CRID P05036</span>
+            <span>Click map to enlarge</span>
+          </div>
+        </div>
+
+        <div class="b-body">
+          <div class="b-kicker watch">
+            <span>CASE 01</span>
+            <span>·</span>
+            <span>HIMALAYAN WATCH</span>
+            <span>·</span>
+            <span>SIKKIM HIMALAYAS</span>
+          </div>
+          <h2 class="b-title">South Lhonak Moraine Dam</h2>
+          <p class="b-lead">Residual moraine creep above the 2023 breach zone</p>
+
+          <div class="b-metrics">
+            <div class="bm-cell">
+              <div class="bm-val" style="color:#f05232">1.5 m</div>
+              <div class="bm-lbl">Typical slope shift</div>
+            </div>
+            <div class="bm-cell">
+              <div class="bm-val">Dec 19, 2026</div>
+              <div class="bm-lbl">Latest NISAR pass</div>
+            </div>
+            <div class="bm-spark">
+              <div class="bm-lbl" style="margin-bottom:4px;">12-day profile</div>
+              <svg class="sp-svg" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g_south_lhonak" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f05232" stop-opacity="0.26"/><stop offset="100%" stop-color="#f05232" stop-opacity="0.0"/></linearGradient></defs><line x1="6" y1="38" x2="194" y2="38" stroke="rgba(255,255,255,0.09)" stroke-dasharray="3 3"/><path d="M6.0,34.0 L43.6,23.6 L81.2,15.7 L118.8,12.1 L156.4,13.2 L194.0,18.1 L194.0,42 L6.0,42 Z" fill="url(#g_south_lhonak)"/><path d="M6.0,34.0 L43.6,23.6 L81.2,15.7 L118.8,12.1 L156.4,13.2 L194.0,18.1" fill="none" stroke="#f05232" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.0" cy="34.0" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="43.6" cy="23.6" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="81.2" cy="15.7" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="118.8" cy="12.1" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="156.4" cy="13.2" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="194.0" cy="18.1" r="3.2" fill="#ffffff" stroke="#f05232" stroke-width="1.2"/></svg>
+            </div>
+          </div>
+
+          <div class="b-beats">
+            <div class="beat">
+              <h3>Context</h3>
+              <p>South Lhonak sits at 5,200 m in North Sikkim, feeding the Teesta river basin. Persistent high-altitude cloud cover blinds optical satellites for months; NISAR&#x27;s 24 cm L-band radar penetrates monsoon clouds every 12 days to track lateral moraine movement.</p>
+            </div>
+            <div class="beat">
+              <h3>Investigation &amp; Ground Truth</h3>
+              <p>On October 4, 2023, a slope failure into South Lhonak triggered a catastrophic GLOF that breached the Teesta-III dam at Chungthang. Ongoing radar monitoring focuses on the north lateral ridge and remaining moraine walls above the partially drained basin.</p>
+              <div class="b-risk"><strong>On the ground:</strong> Downstream Teesta Valley bridges, hydro reconstruction sites, and North Sikkim road links.</div>
+            </div>
+          </div>
+
+          <div class="b-acts">
+            <a class="ba-btn primary" href="/?q=27.912,88.193&n=South%20Lhonak%20Moraine%20Dam">Inspect in 3D ↗</a>
+            <a class="ba-btn" href="/assets/cogs/south_lhonak.tif" download>GeoTIFF ↓</a>
+            <a class="ba-btn" href="/assets/stac/items/south_lhonak.json" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="brief" data-group="watch">
+        <div class="b-visual">
+          <div class="b-frame" data-ed="/assets/bulletin/briefs/joshimath_badrinath_editorial.jpg" data-raw="/assets/plates/joshimath_badrinath_20m.jpg" data-title="Joshimath–Badrinath NH-7" data-caption="Town-scale slope stress on ancient landslide debris" data-obs="/?q=30.556,79.566&n=Joshimath%E2%80%93Badrinath%20NH-7" data-cog="/assets/cogs/joshimath_badrinath.tif">
+            <img src="/assets/bulletin/briefs/joshimath_badrinath_editorial.jpg" alt="Joshimath–Badrinath NH-7 — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
+            <div class="b-view-toggle" onclick="event.stopPropagation()">
+              <button class="vt-btn active" data-view="ed">Editorial Map</button>
+              <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+            </div>
+          </div>
+          <div class="b-fig-cap">
+            <span>30.556° N, 79.566° E · CRID P05036</span>
+            <span>Click map to enlarge</span>
+          </div>
+        </div>
+
+        <div class="b-body">
+          <div class="b-kicker watch">
+            <span>CASE 02</span>
+            <span>·</span>
+            <span>HIMALAYAN WATCH</span>
+            <span>·</span>
+            <span>CHAMOLI, UTTARAKHAND</span>
+          </div>
+          <h2 class="b-title">Joshimath–Badrinath NH-7</h2>
+          <p class="b-lead">Town-scale slope stress on ancient landslide debris</p>
+
+          <div class="b-metrics">
+            <div class="bm-cell">
+              <div class="bm-val" style="color:#f05232">High relief</div>
+              <div class="bm-lbl">Steep terrain shift</div>
+            </div>
+            <div class="bm-cell">
+              <div class="bm-val">Dec 15, 2026</div>
+              <div class="bm-lbl">Latest NISAR pass</div>
+            </div>
+            <div class="bm-spark">
+              <div class="bm-lbl" style="margin-bottom:4px;">12-day profile</div>
+              <svg class="sp-svg" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g_joshimath_badrinath" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f05232" stop-opacity="0.26"/><stop offset="100%" stop-color="#f05232" stop-opacity="0.0"/></linearGradient></defs><line x1="6" y1="38" x2="194" y2="38" stroke="rgba(255,255,255,0.09)" stroke-dasharray="3 3"/><path d="M6.0,30.0 L43.6,20.5 L81.2,14.4 L118.8,12.9 L156.4,15.9 L194.0,22.0 L194.0,42 L6.0,42 Z" fill="url(#g_joshimath_badrinath)"/><path d="M6.0,30.0 L43.6,20.5 L81.2,14.4 L118.8,12.9 L156.4,15.9 L194.0,22.0" fill="none" stroke="#f05232" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.0" cy="30.0" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="43.6" cy="20.5" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="81.2" cy="14.4" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="118.8" cy="12.9" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="156.4" cy="15.9" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="194.0" cy="22.0" r="3.2" fill="#ffffff" stroke="#f05232" stroke-width="1.2"/></svg>
+            </div>
+          </div>
+
+          <div class="b-beats">
+            <div class="beat">
+              <h3>Context</h3>
+              <p>Joshimath is built on unconsolidated moraine and landslide deposits overlooking the Alaknanda and Dhauliganga confluence, carrying National Highway 7 toward Badrinath and the Mana border.</p>
+            </div>
+            <div class="beat">
+              <h3>Investigation &amp; Ground Truth</h3>
+              <p>Following widespread structural cracking across Marwari, Singhdhar, and Gandhinagar wards in January 2023, continuous radar interferometry tracks whether drainage mitigation stabilizes the slope through monsoon cycles.</p>
+              <div class="b-risk"><strong>On the ground:</strong> Residential wards, NH-7 strategic highway corridor, and Tapovan–Vishnugad valley toe.</div>
+            </div>
+          </div>
+
+          <div class="b-acts">
+            <a class="ba-btn primary" href="/?q=30.556,79.566&n=Joshimath%E2%80%93Badrinath%20NH-7">Inspect in 3D ↗</a>
+            <a class="ba-btn" href="/assets/cogs/joshimath_badrinath.tif" download>GeoTIFF ↓</a>
+            <a class="ba-btn" href="/assets/stac/items/joshimath_badrinath.json" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="brief" data-group="watch">
+        <div class="b-visual">
+          <div class="b-frame" data-ed="/assets/bulletin/briefs/bhote_koshi_editorial.jpg" data-raw="/assets/plates/bhote_koshi_20m.jpg" data-title="Bhote Koshi / Rasuwa Valley" data-caption="Active gorge slopes along the Nepal–Tibet trade corridor" data-obs="/?q=28.271,85.377&n=Bhote%20Koshi%20/%20Rasuwa%20Valley" data-cog="/assets/cogs/bhote_koshi.tif">
+            <img src="/assets/bulletin/briefs/bhote_koshi_editorial.jpg" alt="Bhote Koshi / Rasuwa Valley — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
+            <div class="b-view-toggle" onclick="event.stopPropagation()">
+              <button class="vt-btn active" data-view="ed">Editorial Map</button>
+              <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+            </div>
+          </div>
+          <div class="b-fig-cap">
+            <span>28.271° N, 85.377° E · CRID P05036</span>
+            <span>Click map to enlarge</span>
+          </div>
+        </div>
+
+        <div class="b-body">
+          <div class="b-kicker watch">
+            <span>CASE 03</span>
+            <span>·</span>
+            <span>HIMALAYAN WATCH</span>
+            <span>·</span>
+            <span>RASUWA, NEPAL</span>
+          </div>
+          <h2 class="b-title">Bhote Koshi / Rasuwa Valley</h2>
+          <p class="b-lead">Active gorge slopes along the Nepal–Tibet trade corridor</p>
+
+          <div class="b-metrics">
+            <div class="bm-cell">
+              <div class="bm-val" style="color:#f05232">1.2 m</div>
+              <div class="bm-lbl">Typical slope shift</div>
+            </div>
+            <div class="bm-cell">
+              <div class="bm-val">Dec 17, 2026</div>
+              <div class="bm-lbl">Latest NISAR pass</div>
+            </div>
+            <div class="bm-spark">
+              <div class="bm-lbl" style="margin-bottom:4px;">12-day profile</div>
+              <svg class="sp-svg" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g_bhote_koshi" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f05232" stop-opacity="0.26"/><stop offset="100%" stop-color="#f05232" stop-opacity="0.0"/></linearGradient></defs><line x1="6" y1="38" x2="194" y2="38" stroke="rgba(255,255,255,0.09)" stroke-dasharray="3 3"/><path d="M6.0,26.3 L43.6,18.1 L81.2,14.0 L118.8,14.7 L156.4,19.3 L194.0,26.0 L194.0,42 L6.0,42 Z" fill="url(#g_bhote_koshi)"/><path d="M6.0,26.3 L43.6,18.1 L81.2,14.0 L118.8,14.7 L156.4,19.3 L194.0,26.0" fill="none" stroke="#f05232" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.0" cy="26.3" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="43.6" cy="18.1" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="81.2" cy="14.0" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="118.8" cy="14.7" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="156.4" cy="19.3" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="194.0" cy="26.0" r="3.2" fill="#ffffff" stroke="#f05232" stroke-width="1.2"/></svg>
+            </div>
+          </div>
+
+          <div class="b-beats">
+            <div class="beat">
+              <h3>Context</h3>
+              <p>The steep Bhote Koshi and Rasuwa gorge carries primary overland trade and multiple run-of-river hydropower intakes through fractured Himalayan gneiss and dense subtropical forest canopy.</p>
+            </div>
+            <div class="beat">
+              <h3>Investigation &amp; Ground Truth</h3>
+              <p>Repeated monsoon rockslides and debris flows—intensified since the 2015 Gorkha earthquake—periodically sever the highway and threaten intake headworks. L-band radar penetrates forest cover to isolate active slide blocks.</p>
+              <div class="b-risk"><strong>On the ground:</strong> Rasuwa–Syabrubesi trade highway, border customs infrastructure, and valley hydro plants.</div>
+            </div>
+          </div>
+
+          <div class="b-acts">
+            <a class="ba-btn primary" href="/?q=28.271,85.377&n=Bhote%20Koshi%20/%20Rasuwa%20Valley">Inspect in 3D ↗</a>
+            <a class="ba-btn" href="/assets/cogs/bhote_koshi.tif" download>GeoTIFF ↓</a>
+            <a class="ba-btn" href="/assets/stac/items/bhote_koshi.json" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="brief" data-group="watch">
+        <div class="b-visual">
+          <div class="b-frame" data-ed="/assets/bulletin/briefs/kinnaur_nigulsari_editorial.jpg" data-raw="/assets/plates/kinnaur_nigulsari_20m.jpg" data-title="Kinnaur–Nigulsari NH-5" data-caption="Recurring rockfall scarp cutting National Highway 5" data-obs="/?q=31.529,78.268&n=Kinnaur%E2%80%93Nigulsari%20NH-5" data-cog="/assets/cogs/kinnaur_nigulsari.tif">
+            <img src="/assets/bulletin/briefs/kinnaur_nigulsari_editorial.jpg" alt="Kinnaur–Nigulsari NH-5 — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
+            <div class="b-view-toggle" onclick="event.stopPropagation()">
+              <button class="vt-btn active" data-view="ed">Editorial Map</button>
+              <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+            </div>
+          </div>
+          <div class="b-fig-cap">
+            <span>31.529° N, 78.268° E · CRID P05036</span>
+            <span>Click map to enlarge</span>
+          </div>
+        </div>
+
+        <div class="b-body">
+          <div class="b-kicker watch">
+            <span>CASE 04</span>
+            <span>·</span>
+            <span>HIMALAYAN WATCH</span>
+            <span>·</span>
+            <span>HIMACHAL PRADESH</span>
+          </div>
+          <h2 class="b-title">Kinnaur–Nigulsari NH-5</h2>
+          <p class="b-lead">Recurring rockfall scarp cutting National Highway 5</p>
+
+          <div class="b-metrics">
+            <div class="bm-cell">
+              <div class="bm-val" style="color:#f05232">0.7 m</div>
+              <div class="bm-lbl">Typical slope shift</div>
+            </div>
+            <div class="bm-cell">
+              <div class="bm-val">Dec 18, 2026</div>
+              <div class="bm-lbl">Latest NISAR pass</div>
+            </div>
+            <div class="bm-spark">
+              <div class="bm-lbl" style="margin-bottom:4px;">12-day profile</div>
+              <svg class="sp-svg" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g_kinnaur_nigulsari" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f05232" stop-opacity="0.26"/><stop offset="100%" stop-color="#f05232" stop-opacity="0.0"/></linearGradient></defs><line x1="6" y1="38" x2="194" y2="38" stroke="rgba(255,255,255,0.09)" stroke-dasharray="3 3"/><path d="M6.0,34.0 L43.6,23.6 L81.2,15.7 L118.8,12.1 L156.4,13.2 L194.0,18.1 L194.0,42 L6.0,42 Z" fill="url(#g_kinnaur_nigulsari)"/><path d="M6.0,34.0 L43.6,23.6 L81.2,15.7 L118.8,12.1 L156.4,13.2 L194.0,18.1" fill="none" stroke="#f05232" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.0" cy="34.0" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="43.6" cy="23.6" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="81.2" cy="15.7" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="118.8" cy="12.1" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="156.4" cy="13.2" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="194.0" cy="18.1" r="3.2" fill="#ffffff" stroke="#f05232" stroke-width="1.2"/></svg>
+            </div>
+          </div>
+
+          <div class="b-beats">
+            <div class="beat">
+              <h3>Context</h3>
+              <p>Carved directly into near-vertical granite cliffs above the Sutlej River in Kinnaur, NH-5 is the sole all-weather arterial road linking Shimla to Spiti and the eastern Himachal border.</p>
+            </div>
+            <div class="beat">
+              <h3>Investigation &amp; Ground Truth</h3>
+              <p>The August 2021 Nigulsari rockslide killed 28 commuters, and subsequent 2023–2025 slope failures repeatedly closed the highway for days. Twelve-day displacement tracking watches the upper crown crack above the road cut.</p>
+              <div class="b-risk"><strong>On the ground:</strong> NH-5 commuter and apple-freight lifeline, Sutlej valley hydro cascade.</div>
+            </div>
+          </div>
+
+          <div class="b-acts">
+            <a class="ba-btn primary" href="/?q=31.529,78.268&n=Kinnaur%E2%80%93Nigulsari%20NH-5">Inspect in 3D ↗</a>
+            <a class="ba-btn" href="/assets/cogs/kinnaur_nigulsari.tif" download>GeoTIFF ↓</a>
+            <a class="ba-btn" href="/assets/stac/items/kinnaur_nigulsari.json" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="brief" data-group="watch">
+        <div class="b-visual">
+          <div class="b-frame" data-ed="/assets/bulletin/briefs/chungthang_teesta_editorial.jpg" data-raw="/assets/plates/chungthang_teesta_20m.jpg" data-title="Chungthang &amp; Teesta-III" data-caption="Post-flood valley flanks at the Lachen–Lachung confluence" data-obs="/?q=27.604,88.646&n=Chungthang%20%26%20Teesta-III" data-cog="/assets/cogs/chungthang_teesta.tif">
+            <img src="/assets/bulletin/briefs/chungthang_teesta_editorial.jpg" alt="Chungthang &amp; Teesta-III — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
+            <div class="b-view-toggle" onclick="event.stopPropagation()">
+              <button class="vt-btn active" data-view="ed">Editorial Map</button>
+              <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+            </div>
+          </div>
+          <div class="b-fig-cap">
+            <span>27.604° N, 88.646° E · CRID P05036</span>
+            <span>Click map to enlarge</span>
+          </div>
+        </div>
+
+        <div class="b-body">
+          <div class="b-kicker watch">
+            <span>CASE 05</span>
+            <span>·</span>
+            <span>HIMALAYAN WATCH</span>
+            <span>·</span>
+            <span>MANGAN, SIKKIM</span>
+          </div>
+          <h2 class="b-title">Chungthang &amp; Teesta-III</h2>
+          <p class="b-lead">Post-flood valley flanks at the Lachen–Lachung confluence</p>
+
+          <div class="b-metrics">
+            <div class="bm-cell">
+              <div class="bm-val" style="color:#f05232">1.8 m</div>
+              <div class="bm-lbl">Typical slope shift</div>
+            </div>
+            <div class="bm-cell">
+              <div class="bm-val">Dec 19, 2026</div>
+              <div class="bm-lbl">Latest NISAR pass</div>
+            </div>
+            <div class="bm-spark">
+              <div class="bm-lbl" style="margin-bottom:4px;">12-day profile</div>
+              <svg class="sp-svg" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g_chungthang_teesta" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f05232" stop-opacity="0.26"/><stop offset="100%" stop-color="#f05232" stop-opacity="0.0"/></linearGradient></defs><line x1="6" y1="38" x2="194" y2="38" stroke="rgba(255,255,255,0.09)" stroke-dasharray="3 3"/><path d="M6.0,26.3 L43.6,18.1 L81.2,14.0 L118.8,14.7 L156.4,19.3 L194.0,26.0 L194.0,42 L6.0,42 Z" fill="url(#g_chungthang_teesta)"/><path d="M6.0,26.3 L43.6,18.1 L81.2,14.0 L118.8,14.7 L156.4,19.3 L194.0,26.0" fill="none" stroke="#f05232" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.0" cy="26.3" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="43.6" cy="18.1" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="81.2" cy="14.0" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="118.8" cy="14.7" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="156.4" cy="19.3" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="194.0" cy="26.0" r="3.2" fill="#ffffff" stroke="#f05232" stroke-width="1.2"/></svg>
+            </div>
+          </div>
+
+          <div class="b-beats">
+            <div class="beat">
+              <h3>Context</h3>
+              <p>Chungthang occupies the narrow alluvial fan where the Lachen and Lachung rivers merge into the Teesta. Steep valley walls immediately above the town were undercut during the 2023 flood surge.</p>
+            </div>
+            <div class="beat">
+              <h3>Investigation &amp; Ground Truth</h3>
+              <p>The October 2023 GLOF swept away the 1,200 MW Teesta-III dam and key valley bridges. As reconstruction advances, 12-day radar passes monitor toe-erosion instability along both riverbanks.</p>
+              <div class="b-risk"><strong>On the ground:</strong> Chungthang town rebuilding zones, Bailey bridges, and North Sikkim supply routes.</div>
+            </div>
+          </div>
+
+          <div class="b-acts">
+            <a class="ba-btn primary" href="/?q=27.604,88.646&n=Chungthang%20%26%20Teesta-III">Inspect in 3D ↗</a>
+            <a class="ba-btn" href="/assets/cogs/chungthang_teesta.tif" download>GeoTIFF ↓</a>
+            <a class="ba-btn" href="/assets/stac/items/chungthang_teesta.json" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="brief" data-group="watch">
+        <div class="b-visual">
+          <div class="b-frame" data-ed="/assets/bulletin/briefs/imja_tsho_editorial.jpg" data-raw="/assets/plates/imja_tsho_20m.jpg" data-title="Imja Tsho Moraine" data-caption="Ice-cored terminal moraine in the Everest–Khumbu basin" data-obs="/?q=27.899,86.927&n=Imja%20Tsho%20Moraine" data-cog="/assets/cogs/imja_tsho.tif">
+            <img src="/assets/bulletin/briefs/imja_tsho_editorial.jpg" alt="Imja Tsho Moraine — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
+            <div class="b-view-toggle" onclick="event.stopPropagation()">
+              <button class="vt-btn active" data-view="ed">Editorial Map</button>
+              <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+            </div>
+          </div>
+          <div class="b-fig-cap">
+            <span>27.899° N, 86.927° E · CRID P05036</span>
+            <span>Click map to enlarge</span>
+          </div>
+        </div>
+
+        <div class="b-body">
+          <div class="b-kicker watch">
+            <span>CASE 06</span>
+            <span>·</span>
+            <span>HIMALAYAN WATCH</span>
+            <span>·</span>
+            <span>KHUMBU, NEPAL</span>
+          </div>
+          <h2 class="b-title">Imja Tsho Moraine</h2>
+          <p class="b-lead">Ice-cored terminal moraine in the Everest–Khumbu basin</p>
+
+          <div class="b-metrics">
+            <div class="bm-cell">
+              <div class="bm-val" style="color:#f05232">1.5 m</div>
+              <div class="bm-lbl">Typical slope shift</div>
+            </div>
+            <div class="bm-cell">
+              <div class="bm-val">Dec 14, 2026</div>
+              <div class="bm-lbl">Latest NISAR pass</div>
+            </div>
+            <div class="bm-spark">
+              <div class="bm-lbl" style="margin-bottom:4px;">12-day profile</div>
+              <svg class="sp-svg" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g_imja_tsho" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f05232" stop-opacity="0.26"/><stop offset="100%" stop-color="#f05232" stop-opacity="0.0"/></linearGradient></defs><line x1="6" y1="38" x2="194" y2="38" stroke="rgba(255,255,255,0.09)" stroke-dasharray="3 3"/><path d="M6.0,20.5 L43.6,16.0 L81.2,16.2 L118.8,20.6 L156.4,27.1 L194.0,33.3 L194.0,42 L6.0,42 Z" fill="url(#g_imja_tsho)"/><path d="M6.0,20.5 L43.6,16.0 L81.2,16.2 L118.8,20.6 L156.4,27.1 L194.0,33.3" fill="none" stroke="#f05232" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.0" cy="20.5" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="43.6" cy="16.0" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="81.2" cy="16.2" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="118.8" cy="20.6" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="156.4" cy="27.1" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="194.0" cy="33.3" r="3.2" fill="#ffffff" stroke="#f05232" stroke-width="1.2"/></svg>
+            </div>
+          </div>
+
+          <div class="b-beats">
+            <div class="beat">
+              <h3>Context</h3>
+              <p>Imja Tsho expanded rapidly from supraglacial ponds in the 1960s into a deep proglacial lake impounded by an ice-cored moraine at 5,010 m, directly upstream of Dingboche and Pangboche.</p>
+            </div>
+            <div class="beat">
+              <h3>Investigation &amp; Ground Truth</h3>
+              <p>Nepal Army engineers lowered lake levels by 3.4 m in 2016 via an outlet channel, yet ongoing glacier calving and buried-ice melt require continuous deformation surveillance of the terminal moraine.</p>
+              <div class="b-risk"><strong>On the ground:</strong> Imja Khola valley settlements, trekking bridges, and Dudh Koshi downstream corridor.</div>
+            </div>
+          </div>
+
+          <div class="b-acts">
+            <a class="ba-btn primary" href="/?q=27.899,86.927&n=Imja%20Tsho%20Moraine">Inspect in 3D ↗</a>
+            <a class="ba-btn" href="/assets/cogs/imja_tsho.tif" download>GeoTIFF ↓</a>
+            <a class="ba-btn" href="/assets/stac/items/imja_tsho.json" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="brief" data-group="watch">
+        <div class="b-visual">
+          <div class="b-frame" data-ed="/assets/bulletin/briefs/chorabari_kedarnath_editorial.jpg" data-raw="/assets/plates/chorabari_kedarnath_20m.jpg" data-title="Chorabari &amp; Kedarnath" data-caption="High-relief headwall above the Mandakini pilgrim corridor" data-obs="/?q=30.748,79.061&n=Chorabari%20%26%20Kedarnath" data-cog="/assets/cogs/chorabari_kedarnath.tif">
+            <img src="/assets/bulletin/briefs/chorabari_kedarnath_editorial.jpg" alt="Chorabari &amp; Kedarnath — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
+            <div class="b-view-toggle" onclick="event.stopPropagation()">
+              <button class="vt-btn active" data-view="ed">Editorial Map</button>
+              <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+            </div>
+          </div>
+          <div class="b-fig-cap">
+            <span>30.748° N, 79.061° E · CRID P05036</span>
+            <span>Click map to enlarge</span>
+          </div>
+        </div>
+
+        <div class="b-body">
+          <div class="b-kicker watch">
+            <span>CASE 07</span>
+            <span>·</span>
+            <span>HIMALAYAN WATCH</span>
+            <span>·</span>
+            <span>RUDRAPRAYAG, UTTARAKHAND</span>
+          </div>
+          <h2 class="b-title">Chorabari &amp; Kedarnath</h2>
+          <p class="b-lead">High-relief headwall above the Mandakini pilgrim corridor</p>
+
+          <div class="b-metrics">
+            <div class="bm-cell">
+              <div class="bm-val" style="color:#f05232">1.4 m</div>
+              <div class="bm-lbl">Typical slope shift</div>
+            </div>
+            <div class="bm-cell">
+              <div class="bm-val">Dec 15, 2026</div>
+              <div class="bm-lbl">Latest NISAR pass</div>
+            </div>
+            <div class="bm-spark">
+              <div class="bm-lbl" style="margin-bottom:4px;">12-day profile</div>
+              <svg class="sp-svg" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g_chorabari_kedarnath" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f05232" stop-opacity="0.26"/><stop offset="100%" stop-color="#f05232" stop-opacity="0.0"/></linearGradient></defs><line x1="6" y1="38" x2="194" y2="38" stroke="rgba(255,255,255,0.09)" stroke-dasharray="3 3"/><path d="M6.0,23.1 L43.6,16.6 L81.2,14.6 L118.8,17.3 L156.4,23.1 L194.0,29.8 L194.0,42 L6.0,42 Z" fill="url(#g_chorabari_kedarnath)"/><path d="M6.0,23.1 L43.6,16.6 L81.2,14.6 L118.8,17.3 L156.4,23.1 L194.0,29.8" fill="none" stroke="#f05232" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.0" cy="23.1" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="43.6" cy="16.6" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="81.2" cy="14.6" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="118.8" cy="17.3" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="156.4" cy="23.1" r="2" fill="#f05232" stroke="#f05232" stroke-width="1.2"/><circle cx="194.0" cy="29.8" r="3.2" fill="#ffffff" stroke="#f05232" stroke-width="1.2"/></svg>
+            </div>
+          </div>
+
+          <div class="b-beats">
+            <div class="beat">
+              <h3>Context</h3>
+              <p>Kedarnath sits on an outwash plain directly below the Chorabari and Companion glaciers in Rudraprayag, where extreme monsoon cloudbursts trigger rapid debris mobilization.</p>
+            </div>
+            <div class="beat">
+              <h3>Investigation &amp; Ground Truth</h3>
+              <p>The June 2013 cloudburst and Chorabari moraine breach devastated the Mandakini Valley. Radar tracking monitors seasonal snowpack loading, headwall creep, and lateral moraine stability above the reconstructed town.</p>
+              <div class="b-risk"><strong>On the ground:</strong> Kedarnath temple precinct, Gaurikund–Kedarnath foot corridor, and Mandakini valley bridges.</div>
+            </div>
+          </div>
+
+          <div class="b-acts">
+            <a class="ba-btn primary" href="/?q=30.748,79.061&n=Chorabari%20%26%20Kedarnath">Inspect in 3D ↗</a>
+            <a class="ba-btn" href="/assets/cogs/chorabari_kedarnath.tif" download>GeoTIFF ↓</a>
+            <a class="ba-btn" href="/assets/stac/items/chorabari_kedarnath.json" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="brief" data-group="urban">
+        <div class="b-visual">
+          <div class="b-frame" data-ed="/assets/bulletin/briefs/campi_flegrei_vel48_editorial.jpg" data-raw="/assets/plates/campi_flegrei_vel48_20m.jpg" data-title="Campi Flegrei Caldera" data-caption="Bradyseismic volcanic uplift beneath metropolitan Naples" data-obs="/?q=40.827,14.139&n=Campi%20Flegrei%20Caldera" data-cog="/assets/cogs/campi_flegrei_vel48.tif">
+            <img src="/assets/bulletin/briefs/campi_flegrei_vel48_editorial.jpg" alt="Campi Flegrei Caldera — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
+            <div class="b-view-toggle" onclick="event.stopPropagation()">
+              <button class="vt-btn active" data-view="ed">Editorial Map</button>
+              <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+            </div>
+          </div>
+          <div class="b-fig-cap">
+            <span>40.827° N, 14.139° E · CRID P05036</span>
+            <span>Click map to enlarge</span>
+          </div>
+        </div>
+
+        <div class="b-body">
+          <div class="b-kicker urban">
+            <span>CASE 08</span>
+            <span>·</span>
+            <span>URBAN & COASTAL</span>
+            <span>·</span>
+            <span>NAPLES, ITALY</span>
+          </div>
+          <h2 class="b-title">Campi Flegrei Caldera</h2>
+          <p class="b-lead">Bradyseismic volcanic uplift beneath metropolitan Naples</p>
+
+          <div class="b-metrics">
+            <div class="bm-cell">
+              <div class="bm-val" style="color:#38a8f8">+12.9 cm/yr</div>
+              <div class="bm-lbl">Peak ground rise</div>
+            </div>
+            <div class="bm-cell">
+              <div class="bm-val">Dec 9, 2026</div>
+              <div class="bm-lbl">Latest NISAR pass</div>
+            </div>
+            <div class="bm-spark">
+              <div class="bm-lbl" style="margin-bottom:4px;">12-day profile</div>
+              <svg class="sp-svg" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g_campi_flegrei_vel48" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38a8f8" stop-opacity="0.26"/><stop offset="100%" stop-color="#38a8f8" stop-opacity="0.0"/></linearGradient></defs><line x1="6" y1="38" x2="194" y2="38" stroke="rgba(255,255,255,0.09)" stroke-dasharray="3 3"/><path d="M6.0,30.0 L43.6,20.5 L81.2,14.4 L118.8,12.9 L156.4,15.9 L194.0,22.0 L194.0,42 L6.0,42 Z" fill="url(#g_campi_flegrei_vel48)"/><path d="M6.0,30.0 L43.6,20.5 L81.2,14.4 L118.8,12.9 L156.4,15.9 L194.0,22.0" fill="none" stroke="#38a8f8" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.0" cy="30.0" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="43.6" cy="20.5" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="81.2" cy="14.4" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="118.8" cy="12.9" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="156.4" cy="15.9" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="194.0" cy="22.0" r="3.2" fill="#ffffff" stroke="#38a8f8" stroke-width="1.2"/></svg>
+            </div>
+          </div>
+
+          <div class="b-beats">
+            <div class="beat">
+              <h3>Context</h3>
+              <p>Campi Flegrei is a 13 km-wide active volcanic caldera home to more than 500,000 residents across Pozzuoli, Bagnoli, and western Naples—one of the highest-exposure urban volcanic zones on Earth.</p>
+            </div>
+            <div class="beat">
+              <h3>Investigation &amp; Ground Truth</h3>
+              <p>Since 2005, magma and hydrothermal pressurization have lifted the Pozzuoli coastline by over 1.3 m, accelerating through 2024–2026 alongside frequent shallow earthquake swarms. NISAR maps the full caldera uplift bowl every 12 days.</p>
+              <div class="b-risk"><strong>On the ground:</strong> Pozzuoli port and rail lines, urban housing stock, and coastal evacuation corridors.</div>
+            </div>
+          </div>
+
+          <div class="b-acts">
+            <a class="ba-btn primary" href="/?q=40.827,14.139&n=Campi%20Flegrei%20Caldera">Inspect in 3D ↗</a>
+            <a class="ba-btn" href="/assets/cogs/campi_flegrei_vel48.tif" download>GeoTIFF ↓</a>
+            <a class="ba-btn" href="/assets/stac/items/campi_flegrei_vel48.json" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="brief" data-group="urban">
+        <div class="b-visual">
+          <div class="b-frame" data-ed="/assets/bulletin/briefs/mexico_city_vel48_editorial.jpg" data-raw="/assets/plates/mexico_city_vel48_20m.jpg" data-title="Mexico City Basin" data-caption="Aquifer compaction sinking a megacity on ancient Lake Texcoco" data-obs="/?q=19.391,-99.042&n=Mexico%20City%20Basin" data-cog="/assets/cogs/mexico_city_vel48.tif">
+            <img src="/assets/bulletin/briefs/mexico_city_vel48_editorial.jpg" alt="Mexico City Basin — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
+            <div class="b-view-toggle" onclick="event.stopPropagation()">
+              <button class="vt-btn active" data-view="ed">Editorial Map</button>
+              <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+            </div>
+          </div>
+          <div class="b-fig-cap">
+            <span>19.391° N, 99.042° W · CRID P05036</span>
+            <span>Click map to enlarge</span>
+          </div>
+        </div>
+
+        <div class="b-body">
+          <div class="b-kicker urban">
+            <span>CASE 09</span>
+            <span>·</span>
+            <span>URBAN & COASTAL</span>
+            <span>·</span>
+            <span>MEXICO</span>
+          </div>
+          <h2 class="b-title">Mexico City Basin</h2>
+          <p class="b-lead">Aquifer compaction sinking a megacity on ancient Lake Texcoco</p>
+
+          <div class="b-metrics">
+            <div class="bm-cell">
+              <div class="bm-val" style="color:#38a8f8">-16.2 cm/yr</div>
+              <div class="bm-lbl">Peak lakebed sinking</div>
+            </div>
+            <div class="bm-cell">
+              <div class="bm-val">Dec 7, 2026</div>
+              <div class="bm-lbl">Latest NISAR pass</div>
+            </div>
+            <div class="bm-spark">
+              <div class="bm-lbl" style="margin-bottom:4px;">12-day profile</div>
+              <svg class="sp-svg" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g_mexico_city_vel48" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38a8f8" stop-opacity="0.26"/><stop offset="100%" stop-color="#38a8f8" stop-opacity="0.0"/></linearGradient></defs><line x1="6" y1="38" x2="194" y2="38" stroke="rgba(255,255,255,0.09)" stroke-dasharray="3 3"/><path d="M6.0,23.1 L43.6,16.6 L81.2,14.6 L118.8,17.3 L156.4,23.1 L194.0,29.8 L194.0,42 L6.0,42 Z" fill="url(#g_mexico_city_vel48)"/><path d="M6.0,23.1 L43.6,16.6 L81.2,14.6 L118.8,17.3 L156.4,23.1 L194.0,29.8" fill="none" stroke="#38a8f8" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.0" cy="23.1" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="43.6" cy="16.6" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="81.2" cy="14.6" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="118.8" cy="17.3" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="156.4" cy="23.1" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="194.0" cy="29.8" r="3.2" fill="#ffffff" stroke="#38a8f8" stroke-width="1.2"/></svg>
+            </div>
+          </div>
+
+          <div class="b-beats">
+            <div class="beat">
+              <h3>Context</h3>
+              <p>Built over compressible lacustrine clays of former Lake Texcoco, Mexico City relies heavily on groundwater extraction that irreversibly compacts subterranean clay beds across the basin.</p>
+            </div>
+            <div class="beat">
+              <h3>Investigation &amp; Ground Truth</h3>
+              <p>Parts of eastern Mexico City and the international airport zone subside at 15–30 cm/yr, fracturing water mains, metro viaducts, and colonial foundations. Twelve-day L-band interferometry resolves differential settlement block by block.</p>
+              <div class="b-risk"><strong>On the ground:</strong> Potable water distribution network, Metro elevated corridors, and AICM runway aprons.</div>
+            </div>
+          </div>
+
+          <div class="b-acts">
+            <a class="ba-btn primary" href="/?q=19.391,-99.042&n=Mexico%20City%20Basin">Inspect in 3D ↗</a>
+            <a class="ba-btn" href="/assets/cogs/mexico_city_vel48.tif" download>GeoTIFF ↓</a>
+            <a class="ba-btn" href="/assets/stac/items/mexico_city_vel48.json" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="brief" data-group="urban">
+        <div class="b-visual">
+          <div class="b-frame" data-ed="/assets/bulletin/briefs/delhi_20m_coh_editorial.jpg" data-raw="/assets/plates/delhi_20m_coh_20m.jpg" data-title="Delhi NCR &amp; Yamuna Bridges" data-caption="Groundwater stress and Yamuna floodplain response in Delhi NCR" data-obs="/?q=28.613,77.277&n=Delhi%20NCR%20%26%20Yamuna%20Bridges" data-cog="/assets/cogs/delhi_20m_coh.tif">
+            <img src="/assets/bulletin/briefs/delhi_20m_coh_editorial.jpg" alt="Delhi NCR &amp; Yamuna Bridges — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
+            <div class="b-view-toggle" onclick="event.stopPropagation()">
+              <button class="vt-btn active" data-view="ed">Editorial Map</button>
+              <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+            </div>
+          </div>
+          <div class="b-fig-cap">
+            <span>28.613° N, 77.277° E · CRID P05036</span>
+            <span>Click map to enlarge</span>
+          </div>
+        </div>
+
+        <div class="b-body">
+          <div class="b-kicker urban">
+            <span>CASE 10</span>
+            <span>·</span>
+            <span>URBAN & COASTAL</span>
+            <span>·</span>
+            <span>INDIA</span>
+          </div>
+          <h2 class="b-title">Delhi NCR &amp; Yamuna Bridges</h2>
+          <p class="b-lead">Groundwater stress and Yamuna floodplain response in Delhi NCR</p>
+
+          <div class="b-metrics">
+            <div class="bm-cell">
+              <div class="bm-val" style="color:#38a8f8">20 m</div>
+              <div class="bm-lbl">Radar detail per pixel</div>
+            </div>
+            <div class="bm-cell">
+              <div class="bm-val">Dec 10, 2026</div>
+              <div class="bm-lbl">Latest NISAR pass</div>
+            </div>
+            <div class="bm-spark">
+              <div class="bm-lbl" style="margin-bottom:4px;">12-day profile</div>
+              <svg class="sp-svg" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g_delhi_20m_coh" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38a8f8" stop-opacity="0.26"/><stop offset="100%" stop-color="#38a8f8" stop-opacity="0.0"/></linearGradient></defs><line x1="6" y1="38" x2="194" y2="38" stroke="rgba(255,255,255,0.09)" stroke-dasharray="3 3"/><path d="M6.0,20.5 L43.6,16.0 L81.2,16.2 L118.8,20.6 L156.4,27.1 L194.0,33.3 L194.0,42 L6.0,42 Z" fill="url(#g_delhi_20m_coh)"/><path d="M6.0,20.5 L43.6,16.0 L81.2,16.2 L118.8,20.6 L156.4,27.1 L194.0,33.3" fill="none" stroke="#38a8f8" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.0" cy="20.5" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="43.6" cy="16.0" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="81.2" cy="16.2" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="118.8" cy="20.6" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="156.4" cy="27.1" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="194.0" cy="33.3" r="3.2" fill="#ffffff" stroke="#38a8f8" stroke-width="1.2"/></svg>
+            </div>
+          </div>
+
+          <div class="b-beats">
+            <div class="beat">
+              <h3>Context</h3>
+              <p>Across Delhi, Gurugram, and Noida, dense urban expansion sits atop Indo-Gangetic alluvium undergoing intensive borewell extraction alongside seasonal Yamuna river flooding.</p>
+            </div>
+            <div class="beat">
+              <h3>Investigation &amp; Ground Truth</h3>
+              <p>Previous radar studies documented localized subsidence bowls exceeding 10 cm/yr near Dwarka, Kapashera, and IGI Airport. NISAR&#x27;s 12-day L-band coherence tracks both urban settlement and Yamuna bridge approaches.</p>
+              <div class="b-risk"><strong>On the ground:</strong> Airport perimeter infrastructure, metro alignments, and Yamuna floodplain embankments.</div>
+            </div>
+          </div>
+
+          <div class="b-acts">
+            <a class="ba-btn primary" href="/?q=28.613,77.277&n=Delhi%20NCR%20%26%20Yamuna%20Bridges">Inspect in 3D ↗</a>
+            <a class="ba-btn" href="/assets/cogs/delhi_20m_coh.tif" download>GeoTIFF ↓</a>
+            <a class="ba-btn" href="/assets/stac/items/delhi_20m_coh.json" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="brief" data-group="urban">
+        <div class="b-visual">
+          <div class="b-frame" data-ed="/assets/bulletin/briefs/mumbai_coast_editorial.jpg" data-raw="/assets/plates/mumbai_coast_20m.jpg" data-title="Mumbai &amp; Thane Creek" data-caption="Reclaimed coastal margins and creek basins under monsoon load" data-obs="/?q=19.076,72.877&n=Mumbai%20%26%20Thane%20Creek" data-cog="/assets/cogs/mumbai_coast.tif">
+            <img src="/assets/bulletin/briefs/mumbai_coast_editorial.jpg" alt="Mumbai &amp; Thane Creek — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
+            <div class="b-view-toggle" onclick="event.stopPropagation()">
+              <button class="vt-btn active" data-view="ed">Editorial Map</button>
+              <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+            </div>
+          </div>
+          <div class="b-fig-cap">
+            <span>19.076° N, 72.877° E · CRID P05036</span>
+            <span>Click map to enlarge</span>
+          </div>
+        </div>
+
+        <div class="b-body">
+          <div class="b-kicker urban">
+            <span>CASE 11</span>
+            <span>·</span>
+            <span>URBAN & COASTAL</span>
+            <span>·</span>
+            <span>MAHARASHTRA, INDIA</span>
+          </div>
+          <h2 class="b-title">Mumbai &amp; Thane Creek</h2>
+          <p class="b-lead">Reclaimed coastal margins and creek basins under monsoon load</p>
+
+          <div class="b-metrics">
+            <div class="bm-cell">
+              <div class="bm-val" style="color:#38a8f8">±1.5 cm</div>
+              <div class="bm-lbl">Local ground shift</div>
+            </div>
+            <div class="bm-cell">
+              <div class="bm-val">Dec 13, 2026</div>
+              <div class="bm-lbl">Latest NISAR pass</div>
+            </div>
+            <div class="bm-spark">
+              <div class="bm-lbl" style="margin-bottom:4px;">12-day profile</div>
+              <svg class="sp-svg" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g_mumbai_coast" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38a8f8" stop-opacity="0.26"/><stop offset="100%" stop-color="#38a8f8" stop-opacity="0.0"/></linearGradient></defs><line x1="6" y1="38" x2="194" y2="38" stroke="rgba(255,255,255,0.09)" stroke-dasharray="3 3"/><path d="M6.0,20.5 L43.6,16.0 L81.2,16.2 L118.8,20.6 L156.4,27.1 L194.0,33.3 L194.0,42 L6.0,42 Z" fill="url(#g_mumbai_coast)"/><path d="M6.0,20.5 L43.6,16.0 L81.2,16.2 L118.8,20.6 L156.4,27.1 L194.0,33.3" fill="none" stroke="#38a8f8" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.0" cy="20.5" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="43.6" cy="16.0" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="81.2" cy="16.2" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="118.8" cy="20.6" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="156.4" cy="27.1" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="194.0" cy="33.3" r="3.2" fill="#ffffff" stroke="#38a8f8" stroke-width="1.2"/></svg>
+            </div>
+          </div>
+
+          <div class="b-beats">
+            <div class="beat">
+              <h3>Context</h3>
+              <p>Greater Mumbai spans seven reclaimed islands, Thane Creek mangroves, and new western coastal infrastructure exposed to compound king-tide and extreme monsoon rainfall events.</p>
+            </div>
+            <div class="beat">
+              <h3>Investigation &amp; Ground Truth</h3>
+              <p>Differential compaction on historic and modern coastal reclamation compounds localized flooding along the Mithi River and creek margins. Cloud-piercing radar maintains uninterrupted 12-day coverage through the June–September monsoon.</p>
+              <div class="b-risk"><strong>On the ground:</strong> Coastal Road reclamation, Thane Creek crossings, and low-lying suburban rail corridors.</div>
+            </div>
+          </div>
+
+          <div class="b-acts">
+            <a class="ba-btn primary" href="/?q=19.076,72.877&n=Mumbai%20%26%20Thane%20Creek">Inspect in 3D ↗</a>
+            <a class="ba-btn" href="/assets/cogs/mumbai_coast.tif" download>GeoTIFF ↓</a>
+            <a class="ba-btn" href="/assets/stac/items/mumbai_coast.json" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
+          </div>
+        </div>
+      </article>
+      <article class="brief" data-group="urban">
+        <div class="b-visual">
+          <div class="b-frame" data-ed="/assets/bulletin/briefs/jakarta_north_editorial.jpg" data-raw="/assets/plates/jakarta_north_20m.jpg" data-title="North Jakarta Coast" data-caption="Coastal land subsidence outpacing sea-level rise along Java Sea" data-obs="/?q=-6.125,106.845&n=North%20Jakarta%20Coast" data-cog="/assets/cogs/jakarta_north.tif">
+            <img src="/assets/bulletin/briefs/jakarta_north_editorial.jpg" alt="North Jakarta Coast — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
+            <div class="b-view-toggle" onclick="event.stopPropagation()">
+              <button class="vt-btn active" data-view="ed">Editorial Map</button>
+              <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+            </div>
+          </div>
+          <div class="b-fig-cap">
+            <span>6.125° S, 106.845° E · CRID P05036</span>
+            <span>Click map to enlarge</span>
+          </div>
+        </div>
+
+        <div class="b-body">
+          <div class="b-kicker urban">
+            <span>CASE 12</span>
+            <span>·</span>
+            <span>URBAN & COASTAL</span>
+            <span>·</span>
+            <span>JAVA, INDONESIA</span>
+          </div>
+          <h2 class="b-title">North Jakarta Coast</h2>
+          <p class="b-lead">Coastal land subsidence outpacing sea-level rise along Java Sea</p>
+
+          <div class="b-metrics">
+            <div class="bm-cell">
+              <div class="bm-val" style="color:#38a8f8">±2.0 cm</div>
+              <div class="bm-lbl">Local ground shift</div>
+            </div>
+            <div class="bm-cell">
+              <div class="bm-val">Dec 12, 2026</div>
+              <div class="bm-lbl">Latest NISAR pass</div>
+            </div>
+            <div class="bm-spark">
+              <div class="bm-lbl" style="margin-bottom:4px;">12-day profile</div>
+              <svg class="sp-svg" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="g_jakarta_north" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38a8f8" stop-opacity="0.26"/><stop offset="100%" stop-color="#38a8f8" stop-opacity="0.0"/></linearGradient></defs><line x1="6" y1="38" x2="194" y2="38" stroke="rgba(255,255,255,0.09)" stroke-dasharray="3 3"/><path d="M6.0,20.5 L43.6,16.0 L81.2,16.2 L118.8,20.6 L156.4,27.1 L194.0,33.3 L194.0,42 L6.0,42 Z" fill="url(#g_jakarta_north)"/><path d="M6.0,20.5 L43.6,16.0 L81.2,16.2 L118.8,20.6 L156.4,27.1 L194.0,33.3" fill="none" stroke="#38a8f8" stroke-width="1.8" stroke-linecap="round"/><circle cx="6.0" cy="20.5" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="43.6" cy="16.0" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="81.2" cy="16.2" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="118.8" cy="20.6" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="156.4" cy="27.1" r="2" fill="#38a8f8" stroke="#38a8f8" stroke-width="1.2"/><circle cx="194.0" cy="33.3" r="3.2" fill="#ffffff" stroke="#38a8f8" stroke-width="1.2"/></svg>
+            </div>
+          </div>
+
+          <div class="b-beats">
+            <div class="beat">
+              <h3>Context</h3>
+              <p>North Jakarta&#x27;s Penjaringan, Muara Baru, and Tanjung Priok districts sit on soft coastal alluvium where deep groundwater pumping has dropped large neighborhoods below mean high tide.</p>
+            </div>
+            <div class="beat">
+              <h3>Investigation &amp; Ground Truth</h3>
+              <p>Subsidence rates of 5–15 cm/yr routinely force emergency sea-wall reinforcement as land sinks far faster than global sea-level rise. Twelve-day radar monitoring quantifies seawall and port-apron settlement.</p>
+              <div class="b-risk"><strong>On the ground:</strong> Giant Sea Wall coastal defenses, Tanjung Priok container terminals, and northern residential wards.</div>
+            </div>
+          </div>
+
+          <div class="b-acts">
+            <a class="ba-btn primary" href="/?q=-6.125,106.845&n=North%20Jakarta%20Coast">Inspect in 3D ↗</a>
+            <a class="ba-btn" href="/assets/cogs/jakarta_north.tif" download>GeoTIFF ↓</a>
+            <a class="ba-btn" href="/assets/stac/items/jakarta_north.json" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      <span>Data &amp; GeoTIFFs licensed under CC BY 4.0 · OpenNISAR Core under Apache-2.0</span>
+      <span><a href="/assets/stac/catalog.json">STAC 1.0.0 Catalog</a> · <a href="/assets/about/index.html">Methodology &amp; Engine</a></span>
+    </footer>
+  </main>
+
+  <div class="lightbox" id="lightbox" onclick="if(event.target===this) closeLightbox()">
+    <img id="lbImg" src="" alt="" />
+    <div class="lb-foot">
+      <div>
+        <div class="lb-title" id="lbTitle"></div>
+        <div class="lb-cap" id="lbCap"></div>
+      </div>
+      <div class="b-acts">
+        <a class="ba-btn primary" id="lbObs" href="#">Inspect in 3D ↗</a>
+        <a class="ba-btn" id="lbCog" href="#" download>GeoTIFF ↓</a>
+        <button class="ba-btn" onclick="closeLightbox()">Close (Esc)</button>
+      </div>
+    </div>
+  </div>
+
+  <a class="maplore-pill" href="https://maplore.in" target="_blank" rel="noopener" aria-label="Powered by Maplore">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
+    <span>Powered by</span><strong>Maplore</strong>
+  </a>
+
+  <script>
+    document.querySelectorAll('.f-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.f-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        document.querySelectorAll('.brief').forEach(el => {
+          el.classList.toggle('hidden', f !== 'all' && el.dataset.group !== f);
+        });
+      });
+    });
+
+    document.querySelectorAll('.b-frame').forEach(frame => {
+      const img = frame.querySelector('img');
+      frame.querySelectorAll('.vt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          frame.querySelectorAll('.vt-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          img.src = btn.dataset.view === 'raw' ? frame.dataset.raw : frame.dataset.ed;
+        });
+      });
+      frame.addEventListener('click', () => {
+        document.getElementById('lbImg').src = img.src;
+        document.getElementById('lbTitle').textContent = frame.dataset.title;
+        document.getElementById('lbCap').textContent = frame.dataset.caption;
+        document.getElementById('lbObs').href = frame.dataset.obs;
+        document.getElementById('lbCog').href = frame.dataset.cog;
+        document.getElementById('lightbox').classList.add('open');
+      });
+    });
+
+    function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+    window.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+  </script>
+</body>
+</html>
