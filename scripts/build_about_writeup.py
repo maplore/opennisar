@@ -203,6 +203,45 @@ def main():
       background: rgba(255, 255, 255, 0.06); padding: 1px 5px; border-radius: 4px;
     }}
 
+    /* NASA-ISRO NISAR SPACECRAFT GALLERY & SWISS SPEC GRID */
+    .nisar-grid {{
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px;
+    }}
+    @media (max-width: 720px) {{ .nisar-grid {{ grid-template-columns: 1fr; }} }}
+    .nisar-fig {{
+      border: 1px solid var(--border); background: #070a11; overflow: hidden;
+    }}
+    .nisar-fig img {{
+      width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block;
+    }}
+    .nisar-fig figcaption {{
+      display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+      padding: 9px 12px; border-top: 1px solid var(--border);
+      font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 500; color: #e2e8f2;
+    }}
+    .nisar-fig figcaption span {{
+      font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: var(--muted); white-space: nowrap;
+    }}
+    .spec-grid {{
+      display: grid; grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--border-hi); border-bottom: 1px solid var(--border);
+      font-family: 'IBM Plex Sans', sans-serif;
+    }}
+    @media (max-width: 720px) {{ .spec-grid {{ grid-template-columns: 1fr; }} }}
+    .spec-cell {{
+      padding: 13px 16px 13px 0; border-bottom: 1px solid var(--border);
+    }}
+    .spec-cell:nth-child(even) {{ padding-left: 18px; padding-right: 0; border-left: 1px solid var(--border); }}
+    .spec-cell:nth-last-child(-n+2) {{ border-bottom: none; }}
+    @media (max-width: 720px) {{
+      .spec-cell:nth-child(even) {{ padding-left: 0; border-left: none; }}
+      .spec-cell:nth-last-child(-n+2) {{ border-bottom: 1px solid var(--border); }}
+      .spec-cell:last-child {{ border-bottom: none; }}
+    }}
+    .spec-k {{ font-size: 11px; color: var(--muted); margin-bottom: 3px; }}
+    .spec-v {{ font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 500; color: #ffffff; }}
+    .spec-s {{ font-size: 11.5px; color: var(--dim); margin-top: 2px; line-height: 1.4; }}
+
     /* OPENING PHYSICS VISUAL */
     .vs-top {{ display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }}
     .vs-frame {{ aspect-ratio: 16 / 9; max-height: 440px; width: 100%; border-radius: 8px; overflow: hidden; border: 1px solid var(--border); background: #05070c; }}
@@ -375,6 +414,7 @@ def main():
         <div class="toc-hd">On this page</div>
         <nav id="tocNav">
           <a href="#physics" class="active">Why L-band radar</a>
+          <a href="#mission">NISAR spacecraft</a>
           <a href="#architecture">Live architecture</a>
           <a href="#core">OpenNISAR Core</a>
           <a href="#scoring">Pulse &amp; methodology</a>
@@ -398,6 +438,64 @@ def main():
             <img id="vsImg" src="/assets/bulletin/briefs/south_lhonak_oblique3d.jpg" alt="South Lhonak 3D relief slab with 12-day NISAR ground shift" />
           </div>
           <div class="vs-cap">Click to toggle between natural-color optical satellite and vertically exaggerated 3D relief draped with measured 12-day NISAR displacement.</div>
+        </section>
+
+        <!-- 01B NASA-ISRO NISAR SPACECRAFT & PAYLOAD SPECIFICATIONS -->
+        <section class="band" id="mission">
+          <h2>NASA–ISRO NISAR spacecraft</h2>
+          <p class="sub">The first dual-frequency synthetic aperture radar mission jointly built by NASA JPL (L-band 24 cm) and ISRO SAC (S-band 10 cm), pairing a 12-meter deployable gold-mesh reflector with SweepSAR technology to map nearly all of Earth&apos;s land and ice every 12 days.</p>
+
+          <div class="nisar-grid">
+            <figure class="nisar-fig">
+              <img src="/assets/brand_plates/nisar_cinema_01_hero_orbit_1797593782266.jpg" alt="NASA-ISRO NISAR spacecraft in 747 km sun-synchronous orbit" loading="lazy" />
+              <figcaption>747 km sun-synchronous orbit<span>98.4° · 12-day repeat</span></figcaption>
+            </figure>
+            <figure class="nisar-fig">
+              <img src="/assets/brand_plates/nisar_cinema_03_reflector_lowangle_v2_1797593808183.jpg" alt="12-meter deployable gold-mesh drum reflector on 9-meter boom" loading="lazy" />
+              <figcaption>12 m deployable drum reflector<span>9 m boom · SweepSAR</span></figcaption>
+            </figure>
+            <figure class="nisar-fig">
+              <img src="/assets/brand_plates/nisar_cinema_02_hardware_macro_1797593779584.jpg" alt="Dual L-band and S-band radar electronics payload" loading="lazy" />
+              <figcaption>Dual L-band &amp; S-band payload<span>24 cm JPL · 10 cm ISRO</span></figcaption>
+            </figure>
+            <figure class="nisar-fig">
+              <img src="/assets/brand_plates/nisar_cinema_04_studio_hero_1797593782552.jpg" alt="Integrated NASA-ISRO NISAR spacecraft bus and solar arrays" loading="lazy" />
+              <figcaption>Integrated ISRO I-3K bus<span>~80 TB/day open science</span></figcaption>
+            </figure>
+          </div>
+
+          <div class="spec-grid">
+            <div class="spec-cell">
+              <div class="spec-k">L-band radar (NASA JPL)</div>
+              <div class="spec-v">1.257 GHz · 24 cm wavelength</div>
+              <div class="spec-s">Penetrates monsoon clouds, Himalayan forest canopy, and dry snowpack for centimeter-scale InSAR deformation.</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-k">S-band radar (ISRO SAC)</div>
+              <div class="spec-v">3.20 GHz · 10 cm wavelength</div>
+              <div class="spec-s">High-sensitivity scattering over Indian agricultural basins, coastal wetlands, and surface water extent.</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-k">Orbit &amp; revisit cadence</div>
+              <div class="spec-v">747 km · 98.4° · 12-day exact repeat</div>
+              <div class="spec-s">Dawn–dusk sun-synchronous orbit (99.8 min period), imaging ascending and descending passes every 6 days.</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-k">Swath &amp; spatial resolution</div>
+              <div class="spec-v">240 km SweepSAR · 3–10 m native</div>
+              <div class="spec-s">Validated Level-2 GCOV and GUNW products (20 m geocoded grid, CRID P05036) streamed via HTTP Byte-Range.</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-k">Reflector &amp; spacecraft mass</div>
+              <div class="spec-v">12 m gold-mesh drum · ~2,800 kg</div>
+              <div class="spec-s">Largest radar reflector ever deployed by NASA, fed by multi-channel digital beamforming on a 9 m boom.</div>
+            </div>
+            <div class="spec-cell">
+              <div class="spec-k">Open data policy &amp; archive</div>
+              <div class="spec-v">~80 TB/day · Free &amp; open</div>
+              <div class="spec-s">Distributed publicly through NASA ASF DAAC and ISRO Bhoonidhi; ingested automatically every 6 hours by OpenNISAR.</div>
+            </div>
+          </div>
         </section>
 
         <!-- 02 ANIMATED LIVE ARCHITECTURE INFODIAGRAM -->
