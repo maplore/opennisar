@@ -81,8 +81,8 @@ def main():
             ],
             "id": sid,
             "collection": coll_id,
-            "geometry": bbox_to_poly(sc["bbox"]),
-            "bbox": sc["bbox"],
+            "geometry": bbox_to_poly((sc.get("bbox") or [round(sc["lon"]-0.05,4), round(sc["lat"]-0.05,4), round(sc["lon"]+0.05,4), round(sc["lat"]+0.05,4)])),
+            "bbox": (sc.get("bbox") or [round(sc["lon"]-0.05,4), round(sc["lat"]-0.05,4), round(sc["lon"]+0.05,4), round(sc["lat"]+0.05,4)]),
             "properties": {
                 "datetime": dt_iso,
                 "title": sc["title"],

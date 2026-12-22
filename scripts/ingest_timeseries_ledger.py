@@ -37,7 +37,7 @@ def main():
 
     cycle_id = fc.get("cycle_id", "2026-C01")
     preds = fc.get("predictions", [])
-    india_scores = [p["ors_score"] for p in preds if p.get("is_india")]
+    india_scores = [p["ors_score"] for p in preds if (6.0 <= float(p.get("lat", 0)) <= 37.5 and 68.0 <= float(p.get("lon", 0)) <= 97.5) or "india" in str(p.get("region", "")).lower()]
     india_comp = round(sum(india_scores) / max(1, len(india_scores)), 2)
     crit_cnt = sum(1 for p in preds if p.get("ors_score", 0) >= 80)
 
@@ -48,7 +48,7 @@ def main():
         f"INSERT INTO receipt_ledger (receipt_sha256, cycle_id, corridor_count, india_composite, critical_count, json_path, csv_path) "
         f"VALUES ({sql_str(receipt_sha)}, {sql_str(cycle_id)}, {len(preds)}, {india_comp}, {crit_cnt}, "
         f"{sql_str('/assets/receipts/forecast-cycle-2026-c01.json')}, {sql_str('/assets/receipts/forecast-cycle-2026-c01.csv')}) "
-        f"ON CONFLICT (receipt_sha256) DO NOTHING;"
+        f"ON CONFLICT (receipt_sha256) DO UPDATE SET india_composite = EXCLUDED.india_composite, critical_count = EXCLUDED.critical_count;"
     )
 
     # 2. Append current cycle observations for all 101 corridors
