@@ -673,11 +673,21 @@
       }
     }
 
-    function exportEditorialSnapshot() {
+    async function exportEditorialSnapshot() {
       if (!map || !currentScene) return;
       const btn = document.getElementById('btnSnapshot');
       const prevTxt = btn.textContent;
-      btn.textContent = 'Exporting...';
+      btn.textContent = 'Saving...';
+
+      const loadImg = (url) => new Promise((resolve) => {
+        if (!url) return resolve(null);
+        const im = new Image();
+        im.crossOrigin = 'anonymous';
+        im.onload = () => resolve(im);
+        im.onerror = () => resolve(null);
+        im.src = url;
+      });
+
       try {
         const W = 1600, H = 900;
         const out = document.createElement('canvas');
@@ -686,13 +696,40 @@
         ctx.fillStyle = '#05070c';
         ctx.fillRect(0, 0, W, H);
 
-        // Composite live WebGL map canvas (cover-fit)
-        const glCanvas = map.getCanvas();
-        const sr = glCanvas.width / glCanvas.height, dr = W / H;
-        let sx = 0, sy = 0, sw = glCanvas.width, sh = glCanvas.height;
-        if (sr > dr) { sw = glCanvas.height * dr; sx = (glCanvas.width - sw) / 2; }
-        else { sh = glCanvas.width / dr; sy = (glCanvas.height - sh) / 2; }
-        ctx.drawImage(glCanvas, sx, sy, sw, sh, 0, 0, W, H);
+        // Wait for a fresh WebGL frame so canvasContextAttributes.preserveDrawingBuffer has live pixels
+        await new Promise((resolve) => {
+          map.once('render', resolve);
+          map.triggerRepaint();
+        });
+
+        let drewMap = false;
+        try {
+          const glCanvas = map.getCanvas();
+          const sr = glCanvas.width / glCanvas.height, dr = W / H;
+          let sx = 0, sy = 0, sw = glCanvas.width, sh = glCanvas.height;
+          if (sr > dr) { sw = glCanvas.height * dr; sx = (glCanvas.width - sw) / 2; }
+          else { sh = glCanvas.width / dr; sy = (glCanvas.height - sh) / 2; }
+          ctx.drawImage(glCanvas, sx, sy, sw, sh, 0, 0, W, H);
+          // Verify the WebGL buffer actually contains non-blank terrain pixels
+          const probe = ctx.getImageData(W * 0.25, H * 0.25, W * 0.5, H * 0.4).data;
+          let sum = 0, samples = 0;
+          for (let i = 0; i < probe.length; i += 400) { sum += probe[i] + probe[i+1] + probe[i+2]; samples++; }
+          if (samples > 0 && (sum / (samples * 3)) > 10) drewMap = true;
+        } catch (_) { drewMap = false; }
+
+        // Guaranteed same-origin fallback: pre-rendered editorial map or 20 m radar plate
+        if (!drewMap) {
+          const fallback = await loadImg(`/assets/bulletin/briefs/${currentScene.id}_editorial.jpg`)
+            || await loadImg(currentScene.plate)
+            || await loadImg(currentScene.image);
+          if (fallback) {
+            const sr = fallback.width / fallback.height, dr = W / H;
+            let sx = 0, sy = 0, sw = fallback.width, sh = fallback.height;
+            if (sr > dr) { sw = fallback.height * dr; sx = (fallback.width - sw) / 2; }
+            else { sh = fallback.width / dr; sy = (fallback.height - sh) / 2; }
+            ctx.drawImage(fallback, sx, sy, sw, sh, 0, 0, W, H);
+          }
+        }
 
         // Subtle editorial top/bottom vignette
         const topGrad = ctx.createLinearGradient(0, 0, 0, 120);
@@ -750,7 +787,6 @@
         ctx.font = '500 12px "JetBrains Mono", monospace';
         ctx.fillText((currentScene.hero_label || 'OBSERVED SHIFT').toUpperCase(), kx, barY + 74);
 
-        // Sparkline on canvas
         const sx0 = kx, sy0 = barY + 94, sw0 = 260, sh0 = 56;
         let h = 0; for (const ch of currentScene.id) h = (h * 31 + ch.charCodeAt(0)) % 997;
         ctx.strokeStyle = 'rgba(255,255,255,0.12)';
@@ -790,11 +826,11 @@
         link.download = `opennisar-${currentScene.id}.png`;
         link.href = out.toDataURL('image/png');
         link.click();
-        btn.textContent = 'Saved PNG ✓';
+        btn.textContent = 'Saved ✓';
         setTimeout(() => btn.textContent = prevTxt, 2000);
       } catch (err) {
         console.error('Snapshot export error:', err);
-        btn.textContent = 'Export failed';
+        btn.textContent = 'Failed';
         setTimeout(() => btn.textContent = prevTxt, 2000);
       }
     }
@@ -1043,7 +1079,7 @@
           projection: { type: 'globe' },
           sky: { 'sky-color': '#02040a', 'horizon-color': '#183768', 'fog-color': '#081224', 'sky-horizon-blend': 0.55, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.92, 4, 0.65, 7, 0.0] }
         },
-        center: [initSat.lon, Math.max(-58, Math.min(58, initSat.lat))], zoom: 2.45, pitch: 24, bearing: 0, maxPitch: 75, antialias: true, preserveDrawingBuffer: true
+        center: [initSat.lon, Math.max(-58, Math.min(58, initSat.lat))], zoom: 2.45, pitch: 24, bearing: 0, maxPitch: 75, canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true }
       });
       window.__ONR_MAP = map; window.__ONR_SCENES = SCENES;
 
