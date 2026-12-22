@@ -1,4 +1,3 @@
-mod parametric_receipt;
 mod velocity_stack;
 mod stream_scan;
 use anyhow::{Context, Result};
@@ -118,13 +117,6 @@ enum Commands {
     },
 
     /// Native 20 m wrapped interferogram coherence stream over HTTPS Byte-Range
-    /// Compute IPCC AR6 / ISO 19159-3 / World Bank parametric scores, back-test & SHA-256 receipts in Pure Rust
-    ParametricReceipt {
-        #[arg(long, default_value = "/assets/layers/catalog.json")]
-        catalog: String,
-        #[arg(long, default_value = "/assets/receipts")]
-        out_dir: String,
-    },
     Wrapped20m {
         #[arg(long)] site_id: String,
         #[arg(long)] name: String,
@@ -366,9 +358,6 @@ async fn main() -> Result<()> {
             let de = parse_opt_date(Some(&end), true);
             let rep = velocity_stack::run_gcov_diff(&token, &site_id, &name, lat, lon, ds, de).await?;
             println!("{}", serde_json::to_string_pretty(&rep)?);
-        }
-        Commands::ParametricReceipt { catalog, out_dir } => {
-            parametric_receipt::run_parametric_receipt(&catalog, &out_dir)?;
         }
         Commands::Wrapped20m { site_id, name, lat, lon, start, end } => {
             let token = EarthdataToken::load(cli.env_file.as_deref())?;
