@@ -444,13 +444,6 @@
     }
     body.live-cam .cam-hud { opacity: 1; }
     body.live-cam #map { cursor: crosshair; }
-    .cam-sweep {
-      position: absolute; left: 0; right: 0; height: 2px; top: 0;
-      background: linear-gradient(90deg, transparent, rgba(240, 82, 50, 0.85), rgba(255, 255, 255, 0.95), rgba(240, 82, 50, 0.85), transparent);
-      box-shadow: 0 0 18px rgba(240, 82, 50, 0.65);
-      animation: camSweep 3.4s linear infinite;
-    }
-    @keyframes camSweep { 0% { top: 0%; opacity: 0; } 8% { opacity: 0.95; } 92% { opacity: 0.95; } 100% { top: 100%; opacity: 0; } }
     .cam-jump {
       pointer-events: auto; margin-left: 4px; padding: 3px 9px; border-radius: 999px;
       border: 1px solid rgba(240, 82, 50, 0.5); background: rgba(240, 82, 50, 0.18);
@@ -460,27 +453,14 @@
     .cam-jump:hover { background: #f05232; color: #ffffff; border-color: #f05232; }
 
     body.live-cam .space-hero { opacity: 0 !important; pointer-events: none !important; }
-    .cam-reticle {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: min(56vw, 680px); height: min(46vh, 380px);
+    .cam-spin {
+      display: none; width: 12px; height: 12px; border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.22); border-top-color: #ffffff;
+      animation: camSpin 0.75s linear infinite; flex-shrink: 0;
     }
-    .cam-corner {
-      position: absolute; width: 26px; height: 26px;
-      border-color: rgba(255, 255, 255, 0.55); border-style: solid; border-width: 0;
-    }
-    .cam-tl { top: 0; left: 0; border-top-width: 1.5px; border-left-width: 1.5px; }
-    .cam-tr { top: 0; right: 0; border-top-width: 1.5px; border-right-width: 1.5px; }
-    .cam-bl { bottom: 0; left: 0; border-bottom-width: 1.5px; border-left-width: 1.5px; }
-    .cam-br { bottom: 0; right: 0; border-bottom-width: 1.5px; border-right-width: 1.5px; }
-    .cam-cross {
-      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: 14px; height: 14px;
-    }
-    .cam-cross::before, .cam-cross::after {
-      content: ""; position: absolute; background: rgba(240, 82, 50, 0.85);
-    }
-    .cam-cross::before { top: 6.5px; left: 0; width: 14px; height: 1px; }
-    .cam-cross::after { left: 6.5px; top: 0; width: 1px; height: 14px; }
+    @keyframes camSpin { to { transform: rotate(360deg); } }
+    body.live-loading .cam-spin { display: inline-block; }
+    body.live-loading .cam-dot { display: none; }
     .cam-top-tag {
       position: absolute; top: 20px; left: 50%; transform: translateX(-50%);
       display: inline-flex; align-items: center; gap: 10px;
@@ -489,12 +469,6 @@
       border: 1px solid rgba(255, 255, 255, 0.14);
       font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #e6ecf5;
       letter-spacing: 0.06em; text-transform: uppercase;
-    }
-    .cam-swath-lbl {
-      position: absolute; bottom: -26px; left: 50%; transform: translateX(-50%);
-      font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
-      letter-spacing: 0.1em; color: rgba(255, 255, 255, 0.65); text-transform: uppercase;
-      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
     }
     .tm-cam {
       height: 28px; padding: 0 11px; border-radius: 7px;
@@ -520,18 +494,9 @@
     </div>
   </section>
 
-  <!-- ONBOARD LIVE CAMERA RETICLE HUD -->
-  <div class="cam-hud" id="camHud" aria-hidden="true">
-    <div class="cam-top-tag"><span class="sh-pulse"></span><span id="camStatus">LIVE OPENNISAR-CORE STREAM · CLICK ANY LAND ON EARTH</span><span id="camUtc" style="color:#8b95a5;">UTC</span></div>
-    <div class="cam-reticle">
-      <div class="cam-corner cam-tl"></div>
-      <div class="cam-corner cam-tr"></div>
-      <div class="cam-corner cam-bl"></div>
-      <div class="cam-corner cam-br"></div>
-      <div class="cam-sweep"></div>
-      <div class="cam-cross"></div>
-      <div class="cam-swath-lbl" id="camSwathLbl">CLICK ANY LAND POINT TO STREAM REAL 20M NASA–ISRO NISAR RADAR</div>
-    </div>
+  <!-- MINIMAL LIVE STREAM STATUS PILL (NO FAKE RETICLES OR SCANLINES) -->
+  <div class="cam-hud" id="camHud" aria-live="polite">
+    <div class="cam-top-tag"><span class="cam-spin"></span><span class="sh-pulse cam-dot"></span><span id="camStatus">Live 20 m NISAR stream · Click any land point</span><span id="camUtc" style="color:#8b95a5;">UTC</span></div>
   </div>
 
   <!-- LIVE SPACECRAFT TELEMETRY BAR (HOME VIEW) -->
@@ -830,46 +795,107 @@
       return best;
     }
 
+
+    let liveCamTiles = [];
+    let liveCamGlide = null; // { lat, lon, dLat, dLon, baseLat, baseLon, label, prefetching }
+    let liveCamPaused = false;
+
+    function clearLiveStreamTiles() {
+      for (const id of liveCamTiles) {
+        if (map.getLayer(id)) map.removeLayer(id);
+        if (map.getSource(id)) map.removeSource(id);
+      }
+      liveCamTiles = [];
+      liveCamGlide = null;
+      liveCamPaused = false;
+    }
+
+    function startLiveCamGlideLoop() {
+      if (window.__ONR_GLIDE_LOOP) return;
+      window.__ONR_GLIDE_LOOP = true;
+      let lastTs = performance.now();
+      const step = (ts) => {
+        const dt = Math.min(0.1, (ts - lastTs) / 1000);
+        lastTs = ts;
+        if (isHomeOrbit && liveCameraMode && liveCamGlide && !liveCamPaused && map && !map.isMoving()) {
+          // Smooth continuous orbital glide across real 20m NISAR radar (~0.0045 deg/sec ~ 0.5 km/s visual cruise)
+          liveCamGlide.lat += liveCamGlide.dLat * dt;
+          liveCamGlide.lon += liveCamGlide.dLon * dt;
+          map.setCenter([liveCamGlide.lon, liveCamGlide.lat]);
+          // When we approach 65% of the current streamed 20m tile (~0.065 deg), prefetch next tile ahead along track!
+          const dist = Math.hypot(liveCamGlide.lat - liveCamGlide.baseLat, liveCamGlide.lon - liveCamGlide.baseLon);
+          if (dist > 0.062 && !liveCamGlide.prefetching && !liveStreamBusy) {
+            liveCamGlide.prefetching = true;
+            const nextLat = liveCamGlide.baseLat + Math.sign(liveCamGlide.dLat || 1) * 0.105;
+            const nextLon = liveCamGlide.baseLon + Math.sign(liveCamGlide.dLon || 0) * 0.018;
+            streamLiveRadarAt(nextLat, nextLon, liveCamGlide.label, true).then((ok) => {
+              if (liveCamGlide) {
+                if (ok) { liveCamGlide.baseLat = nextLat; liveCamGlide.baseLon = nextLon; }
+                else { liveCamPaused = true; }
+                liveCamGlide.prefetching = false;
+              }
+            });
+          }
+        }
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    }
+
     let liveStreamBusy = false;
-    async function streamLiveRadarAt(lat, lon, label = '') {
-      if (liveStreamBusy) return;
+    async function streamLiveRadarAt(lat, lon, label = '', appendTile = false) {
+      if (liveStreamBusy) return false;
       liveStreamBusy = true;
+      document.body.classList.add('live-loading');
       const stEl = document.getElementById('camStatus');
-      const swEl = document.getElementById('camSwathLbl');
       const t0 = performance.now();
       const timer = setInterval(() => {
-        const s = ((performance.now() - t0) / 1000).toFixed(1);
-        if (stEl) stEl.textContent = `STREAMING 512×512 HDF5 CHUNKS FROM NASA ASF · ${s}s...`;
+        const sec = ((performance.now() - t0) / 1000).toFixed(1);
+        if (stEl) stEl.textContent = appendTile
+          ? `Streaming next 20 m NISAR frame ahead · ${sec}s`
+          : `Streaming 20 m NISAR chunks from NASA ASF · ${sec}s`;
       }, 100);
       try {
-        userInteractedGlobe = true;
-        map.stop();
-        try { map.setTerrain(null); map.setProjection({ type: 'mercator' }); } catch (_) {}
-        map.jumpTo({ center: [lon, lat], zoom: 11.4, pitch: 0, bearing: 0, padding: { left: 0, right: 0, top: 0, bottom: 0 } });
+        if (!appendTile) {
+          userInteractedGlobe = true;
+          clearLiveStreamTiles();
+          map.stop();
+          try { map.setTerrain(null); map.setProjection({ type: 'mercator' }); } catch (_) {}
+          map.jumpTo({ center: [lon, lat], zoom: 12.15, pitch: 0, bearing: 0, padding: { left: 0, right: 0, top: 0, bottom: 0 } });
+        }
         const resp = await fetch(`/api/v1/stream-live?lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}`);
         const d = await resp.json();
         clearInterval(timer);
         if (!d.ok || !d.image_data_url) {
-          if (stEl) stEl.textContent = d.error || 'NO RECENT LAND PASS HERE · CLICK ANOTHER SPOT';
-          if (swEl) swEl.textContent = 'OPEN OCEAN · CLICK ANY LAND POINT TO STREAM 20M NISAR RADAR';
+          if (!appendTile && stEl) stEl.textContent = d.error || 'No land pass here · Click any land point to stream';
           return false;
         }
-        if (map.getLayer('live-stream-layer')) map.removeLayer('live-stream-layer');
-        if (map.getSource('live-stream-src')) map.removeSource('live-stream-src');
-        map.addSource('live-stream-src', { type: 'image', url: d.image_data_url, coordinates: d.coordinates });
-        map.addLayer({ id: 'live-stream-layer', type: 'raster', source: 'live-stream-src', paint: { 'raster-opacity': 0.98, 'raster-fade-duration': 250 } });
-        map.jumpTo({ center: [lon, lat], zoom: 11.55, pitch: 0, bearing: 0, padding: { left: 0, right: 0, top: 0, bottom: 0 } });
+        const tid = `live-stream-${Date.now()}-${Math.floor(Math.random()*999)}`;
+        map.addSource(tid, { type: 'image', url: d.image_data_url, coordinates: d.coordinates });
+        map.addLayer({ id: tid, type: 'raster', source: tid, paint: { 'raster-opacity': 0.98, 'raster-fade-duration': 300 } });
+        liveCamTiles.push(tid);
+        if (liveCamTiles.length > 6) {
+          const oldId = liveCamTiles.shift();
+          if (map.getLayer(oldId)) map.removeLayer(oldId);
+          if (map.getSource(oldId)) map.removeSource(oldId);
+        }
+        if (!appendTile) {
+          map.jumpTo({ center: [lon, lat], zoom: 12.15, pitch: 0, bearing: 0, padding: { left: 0, right: 0, top: 0, bottom: 0 } });
+          liveCamPaused = false;
+          liveCamGlide = { lat, lon, dLat: 0.0042, dLon: -0.0007, baseLat: lat, baseLon: lon, label, prefetching: false };
+          startLiveCamGlideLoop();
+        }
         const sec = ((performance.now() - t0) / 1000).toFixed(1);
         const day = (d.acquired_utc || '').slice(0, 10);
-        if (stEl) stEl.textContent = `REAL 20M NISAR STREAM · ${sec}s · 0 GB DOWNLOAD · ${d.crid || 'P05036'} (${day})`;
-        if (swEl) swEl.textContent = `${label ? label + ' · ' : ''}${lat.toFixed(2)}°, ${lon.toFixed(2)}° · ${(d.valid_pixels || 0).toLocaleString()} VALID PX · CLICK ANYWHERE TO STREAM AGAIN`;
+        if (stEl) stEl.textContent = `${label ? label + ' · ' : ''}${lat.toFixed(2)}°, ${lon.toFixed(2)}° · 20 m NISAR (${day}, ${d.crid || 'P05036'}) · ${sec}s · Click anywhere to stream`;
         return true;
       } catch (e) {
         clearInterval(timer);
-        if (stEl) stEl.textContent = 'STREAM ERROR · CLICK ANOTHER LAND POINT TO RETRY';
+        if (stEl) stEl.textContent = 'Stream error · Click another land point to retry';
         return false;
       } finally {
         liveStreamBusy = false;
+        document.body.classList.remove('live-loading');
       }
     }
 
@@ -885,8 +911,7 @@
       document.querySelectorAll('button.tb-lnk').forEach(b => b.classList.remove('active'));
       if (window.location.hash) history.replaceState(null, '', '/');
       try { map.setProjection({ type: 'globe' }); } catch (_) {}
-      if (map.getLayer('live-stream-layer')) map.removeLayer('live-stream-layer');
-      if (map.getSource('live-stream-src')) map.removeSource('live-stream-src');
+      clearLiveStreamTiles();
       if (map.getLayer('radar-layer')) map.setPaintProperty('radar-layer', 'raster-opacity', 0);
       if (fly) {
         map.flyTo({ center: [76.5, 24.5], zoom: 1.95, pitch: 18, bearing: -8, padding: { left: 240, right: 0, top: 20, bottom: 0 }, speed: 1.35, essential: true });
@@ -914,8 +939,7 @@
       document.body.classList.remove('home-orbit');
       document.getElementById('btnTrackNisar')?.classList.remove('active');
       try { map.setProjection({ type: 'mercator' }); if (is3D) map.setTerrain({ source: 'terrain', exaggeration: 1.4 }); } catch (_) {}
-      if (map.getLayer('live-stream-layer')) map.removeLayer('live-stream-layer');
-      if (map.getSource('live-stream-src')) map.removeSource('live-stream-src');
+      clearLiveStreamTiles();
       if (map.getLayer('radar-layer')) map.setPaintProperty('radar-layer', 'raster-opacity', 0.92);
     }
 
@@ -1192,7 +1216,7 @@
       map = new maplibregl.Map({ container: 'map', style: mapStyle, center: initCenter, zoom: initZoom, pitch: initPitch, bearing: initBearing, maxPitch: 75, antialias: true });
       window.__ONR_MAP = map; window.__ONR_SCENES = SCENES; window.__ONR_LOAD = loadScene;
       window.__ONR_SET_LAYER = (m) => { layerMode = m; if (currentScene) loadScene(currentScene, false, true); };
-      map.on('dragstart', () => { userInteractedGlobe = true; });
+      map.on('dragstart', () => { userInteractedGlobe = true; if (liveCameraMode) liveCamPaused = true; });
       map.on('load', () => {
         addConstellationLayer();
         addNisarOrbitLayer();
