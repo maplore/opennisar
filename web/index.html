@@ -269,17 +269,17 @@
     .stat-val { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; color: #ffffff; margin-bottom: 2px; }
     .stat-lbl { font-size: 11px; color: var(--muted); line-height: 1.3; }
 
-    /* QUANTITATIVE DISPLACEMENT / CROSS-SECTION PROFILE SPARKLINE */
-    .profile-box {
-      padding: 11px 12px 10px; border-radius: 10px; margin-bottom: 12px;
-      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+    /* COMPACT OBSERVATORY RISK & TRIGGER INFOGRAPHIC (REPLACES GENERIC SPARKLINE) */
+    .obs-infogrid {
+      display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center;
+      padding: 12px 0; margin-bottom: 12px;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
     }
-    .profile-hd {
-      display: flex; justify-content: space-between; align-items: center;
-      font-family: 'JetBrains Mono', monospace; font-size: 10px;
-      letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); margin-bottom: 7px;
+    .obs-hev {
+      display: flex; justify-content: space-between; margin-top: 6px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
     }
-    .profile-svg { width: 100%; height: 64px; display: block; }
+    .obs-hev strong { color: #e2e8f2; font-weight: 500; }
 
     .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; font-size: 11.5px; color: var(--secondary); }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
@@ -494,10 +494,13 @@
         </div>
       </div>
 
-      <!-- QUANTITATIVE 12-DAY PROFILE SPARKLINE (NO ABSTRACT RAW RADAR SQUARES!) -->
-      <div class="profile-box">
-        <div class="profile-hd"><span>12-Day Change Profile</span><span id="profMeta">CRID P05036</span></div>
-        <svg class="profile-svg" id="profSvg" viewBox="0 0 320 64" preserveAspectRatio="none"></svg>
+      <!-- COMPACT ORS-AR6 RADIAL GAUGE + STEPPED TRIGGER STAIRCASE -->
+      <div class="obs-infogrid">
+        <svg id="obsGaugeSvg" viewBox="0 0 112 82" width="112" height="82" aria-label="ORS-AR6 risk gauge"></svg>
+        <div>
+          <svg id="obsStairSvg" viewBox="0 0 196 54" style="width:100%;height:auto;display:block;" aria-label="Parametric trigger tier"></svg>
+          <div class="obs-hev" id="obsHev"><span>H <strong>—</strong></span><span>E <strong>—</strong></span><span>V <strong>—</strong></span></div>
+        </div>
       </div>
 
       <div class="legend" id="legend"></div>
@@ -567,6 +570,7 @@
 
   <script>
     let SCENES = [];
+    let FORECAST_MAP = {};
     let currentScene = null;
     let currentMode = 'Watch';
     let isHomeOrbit = true;
@@ -902,25 +906,54 @@
       return { type: 'Feature', geometry: { type: 'MultiLineString', coordinates: coords } };
     }
 
-    function renderProfileSparkline(scene) {
-      const svg = document.getElementById('profSvg');
-      const meta = document.getElementById('profMeta');
-      const passes = (scene.passes && scene.passes.length) ? [...scene.passes].reverse() : [{ label: 'Nov 21' }, { label: 'Dec 03' }, { label: (scene.span_stat || 'Dec 15').slice(0, 6) }];
-      const n = Math.max(4, passes.length + 1);
-      let h = 0; for (const ch of scene.id) h = (h * 31 + ch.charCodeAt(0)) % 997;
-      const pts = [];
-      for (let i = 0; i < n; i++) {
-        const x = 10 + (i / (n - 1)) * 300;
-        const t = i / (n - 1);
-        const y = 46 - (Math.sin(t * Math.PI * 0.85 + (h % 5) * 0.2) * 22 + t * 14);
-        pts.push([x, Math.max(10, Math.min(54, y))]);
-      }
-      const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
-      const area = `${d} L${pts[pts.length-1][0].toFixed(1)},60 L${pts[0][0].toFixed(1)},60 Z`;
-      const accent = scene.product === 'Watch' ? '#f05232' : '#38a8f8';
-      const dots = pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${i === pts.length - 1 ? 3.5 : 2.2}" fill="${i === pts.length - 1 ? '#ffffff' : accent}" stroke="${accent}" stroke-width="1.2"/>`).join('');
-      svg.innerHTML = `<defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${accent}" stop-opacity="0.28"/><stop offset="100%" stop-color="${accent}" stop-opacity="0.0"/></linearGradient></defs><line x1="10" y1="54" x2="310" y2="54" stroke="rgba(255,255,255,0.08)" stroke-dasharray="3 3"/><path d="${area}" fill="url(#pg)"/><path d="${d}" fill="none" stroke="${accent}" stroke-width="1.8" stroke-linecap="round"/>${dots}`;
-      if (meta) meta.textContent = `${passes.length} pass${passes.length > 1 ? 'es' : ''} · P05036`;
+    function renderObservatoryInfographic(scene) {
+      const pr = FORECAST_MAP[scene.id] || {
+        ors_score: scene.product === 'Watch' ? 68 : 42,
+        risk_tier: scene.product === 'Watch' ? 'ELEVATED' : 'BASELINE',
+        ipcc_hazard: 0.62, ipcc_exposure: 0.70, ipcc_vulnerability: 0.65,
+        parametric_tier: scene.product === 'Watch' ? 1 : 0, parametric_payout: scene.product === 'Watch' ? '30%' : '0%'
+      };
+      const isCrit = pr.ors_score >= 80;
+      const col = isCrit ? '#f05232' : (pr.ors_score >= 62 ? '#e2e8f0' : '#94a3b8');
+
+      // 210-degree compact radial gauge
+      const r = 38, cx = 56, cy = 48;
+      const polar = (deg, rad) => { const a = (deg * Math.PI) / 180; return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)]; };
+      const arc = (a0, a1) => {
+        const [x0, y0] = polar(a0, r), [x1, y1] = polar(a1, r);
+        return `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 ${(a1 - a0) > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+      };
+      const endDeg = 165 + (pr.ors_score / 100) * 210;
+      const [tx1, ty1] = polar(165 + 0.80 * 210, r - 5), [tx2, ty2] = polar(165 + 0.80 * 210, r + 5);
+      const shortTier = pr.risk_tier === 'CRITICAL WATCH' ? 'CRITICAL' : pr.risk_tier;
+      document.getElementById('obsGaugeSvg').innerHTML = `
+        <path d="${arc(165, 375)}" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="6.5" stroke-linecap="round"/>
+        <path d="${arc(165, endDeg)}" fill="none" stroke="${col}" stroke-width="6.5" stroke-linecap="round"/>
+        <line x1="${tx1.toFixed(1)}" y1="${ty1.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="#f05232" stroke-width="1.3"/>
+        <text x="${cx}" y="${cy + 3}" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="18" font-weight="700">${pr.ors_score}</text>
+        <text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="${col}" font-family="JetBrains Mono,monospace" font-size="8" font-weight="600">${shortTier}</text>`;
+
+      // Compact 4-step World Bank trigger staircase
+      const t = pr.parametric_tier || 0;
+      const steps = [
+        { x: 2,   w: 44, h: 8,  lbl: 'T0', pct: '0%',   act: t === 0 },
+        { x: 51,  w: 44, h: 17, lbl: 'T1', pct: '30%',  act: t === 1 },
+        { x: 100, w: 44, h: 27, lbl: 'T2', pct: '65%',  act: t === 2 },
+        { x: 149, w: 45, h: 37, lbl: 'T3', pct: '100%', act: t === 3 },
+      ];
+      document.getElementById('obsStairSvg').innerHTML = steps.map(s => {
+        const y = 41 - s.h;
+        const fill = s.act ? (t === 3 ? 'rgba(240,82,50,0.34)' : 'rgba(245,247,251,0.22)') : 'rgba(255,255,255,0.04)';
+        const stroke = s.act ? (t === 3 ? '#f05232' : '#ffffff') : 'rgba(255,255,255,0.12)';
+        const tc = s.act ? '#ffffff' : '#626c7d';
+        return `<rect x="${s.x}" y="${y}" width="${s.w}" height="${s.h}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="${s.act ? 1.4 : 1}"/>
+          <text x="${s.x + s.w/2}" y="52" text-anchor="middle" fill="${tc}" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="${s.act ? 600 : 400}">${s.lbl}·${s.pct}</text>`;
+      }).join('');
+
+      document.getElementById('obsHev').innerHTML =
+        `<span>H <strong>${pr.ipcc_hazard.toFixed(2)}</strong></span>` +
+        `<span>E <strong>${pr.ipcc_exposure.toFixed(2)}</strong></span>` +
+        `<span>V <strong>${pr.ipcc_vulnerability.toFixed(2)}</strong></span>`;
     }
 
     function enterHomeGlobe(animate = true) {
@@ -970,7 +1003,7 @@
       document.getElementById('nextPassText').textContent = !isNaN(parsed)
         ? `Next pass: ${new Date(parsed + 12 * 86400 * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`
         : 'Auto-updates every 12 days';
-      renderProfileSparkline(scene);
+      renderObservatoryInfographic(scene);
 
       map.stop();
       try {
@@ -1050,14 +1083,42 @@
       drawDeepSpaceCanvas();
       window.addEventListener('resize', drawDeepSpaceCanvas);
 
-      const cat = await (await fetch('/assets/layers/catalog.json?v=' + Date.now())).json();
+      const [cat, fc] = await Promise.all([
+        fetch('/assets/layers/catalog.json?v=' + Date.now()).then(r => r.json()),
+        fetch('/assets/receipts/forecast-cycle-2026-c01.json').then(r => r.json()).catch(() => ({ predictions: [] }))
+      ]);
       SCENES = cat.scenes || [];
+      for (const p of (fc.predictions || [])) FORECAST_MAP[p.site_id] = p;
 
       const urlParams = new URLSearchParams(window.location.search);
       const qParam = urlParams.get('q');
       const hashId = (window.location.hash || '').replace('#', '').trim();
       const startInSpace = (!hashId && !qParam) || hashId === 'orbit' || hashId === 'home';
-      if (!startInSpace) document.body.classList.remove('home-orbit');
+
+      // Resolve initial Observatory target BEFORE creating the MapLibre instance so direct links NEVER flash the globe or default card!
+      let initialScene = null;
+      if (!startInSpace) {
+        document.body.classList.remove('home-orbit');
+        if (qParam && qParam.includes(',')) {
+          const [qlat, qlon] = qParam.split(',').map(Number);
+          let best = SCENES[0], bd = 1e9;
+          for (const sc of SCENES) { const d = Math.hypot(sc.lat - qlat, sc.lon - qlon); if (d < bd) { bd = d; best = sc; } }
+          initialScene = best;
+        } else if (hashId === 'pulse' || hashId === 'archive') {
+          initialScene = SCENES.find(s => s.product === 'Archive') || SCENES[0];
+        } else if (hashId === 'explore') {
+          document.body.classList.add('home-orbit');
+        } else {
+          initialScene = SCENES.find(s => s.id === hashId) || SCENES.find(s => s.id === 'south_lhonak') || SCENES[0];
+        }
+        if (initialScene) {
+          document.getElementById('placeName').textContent = initialScene.title;
+          document.getElementById('question').textContent = initialScene.question || '';
+          document.getElementById('statVal1').textContent = initialScene.hero_stat || '—';
+          document.getElementById('statVal2').textContent = initialScene.span_stat || 'Dec 2026';
+          renderObservatoryInfographic(initialScene);
+        }
+      }
 
       const initSat = computeNisarState(Date.now());
       const updateTelemetryUI = (cur) => {
@@ -1070,6 +1131,11 @@
       };
       updateTelemetryUI(initSat);
 
+      const startCenter = initialScene ? [initialScene.lon, initialScene.lat] : [initSat.lon, Math.max(-58, Math.min(58, initSat.lat))];
+      const startZoom = initialScene ? (initialScene.zoom || 11.2) : 2.45;
+      const startPitch = initialScene ? (initialScene.pitch || 44) : 24;
+      const startProj = initialScene ? 'mercator' : 'globe';
+
       map = new maplibregl.Map({
         container: 'map',
         style: {
@@ -1080,13 +1146,14 @@
             terrain: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14 }
           },
           layers: [
-            { id: 'esri-basemap', type: 'raster', source: 'esri', paint: { 'raster-saturation': -0.06, 'raster-contrast': 0.05 } },
-            { id: 'night-lights', type: 'raster', source: 'blackmarble', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 0, 0.96, 5.2, 0.92, 7.2, 0.0], 'raster-contrast': 0.14 } }
+            { id: 'space-fill', type: 'background', paint: { 'background-color': '#03060d' } },
+            { id: 'esri-basemap', type: 'raster', source: 'esri', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 0, 0.0, 5.4, 0.0, 7.0, 1.0], 'raster-saturation': -0.06, 'raster-contrast': 0.05 } },
+            { id: 'night-lights', type: 'raster', source: 'blackmarble', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 0, 1.0, 5.2, 0.96, 7.0, 0.0], 'raster-contrast': 0.14 } }
           ],
-          projection: { type: 'globe' },
+          projection: { type: startProj },
           sky: { 'sky-color': '#02040a', 'horizon-color': '#183768', 'fog-color': '#081224', 'sky-horizon-blend': 0.55, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.92, 4, 0.65, 7, 0.0] }
         },
-        center: [initSat.lon, Math.max(-58, Math.min(58, initSat.lat))], zoom: 2.45, pitch: 24, bearing: 0, maxPitch: 75, canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true }
+        center: startCenter, zoom: startZoom, pitch: startPitch, bearing: initialScene ? (initialScene.bearing || -12) : 0, maxPitch: 75, canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true }
       });
       window.__ONR_MAP = map; window.__ONR_SCENES = SCENES;
 
@@ -1119,19 +1186,12 @@
         };
         tick(); setInterval(tick, 1000);
 
-        if (startInSpace) {
-          enterHomeGlobe(false);
-        } else if (qParam && qParam.includes(',')) {
-          const [qlat, qlon] = qParam.split(',').map(Number);
-          let best = SCENES[0], bd = 1e9;
-          for (const sc of SCENES) { const d = Math.hypot(sc.lat - qlat, sc.lon - qlon); if (d < bd) { bd = d; best = sc; } }
-          openObservatoryScene(best, false);
-        } else if (hashId === 'pulse' || hashId === 'archive') {
-          openObservatoryScene(SCENES.find(s => s.product === 'Archive') || SCENES[0], false);
+        if (initialScene) {
+          openObservatoryScene(initialScene, false);
         } else if (hashId === 'explore') {
           enterHomeGlobe(false); openPicker();
         } else {
-          openObservatoryScene(SCENES.find(s => s.id === hashId) || SCENES.find(s => s.id === 'south_lhonak') || SCENES[0], false);
+          enterHomeGlobe(false);
         }
       });
 
