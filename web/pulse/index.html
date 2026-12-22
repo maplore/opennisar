@@ -220,43 +220,52 @@
     .audit-foot a { color: #ffffff; text-decoration: none; font-weight: 500; }
     .audit-foot a:hover { text-decoration: underline; }
 
-    /* SLIDE-OVER AUDIT DRAWER */
+    /* SLIDE-OVER INFOGRAPHIC AUDIT DRAWER */
     .drawer-bg {
-      position: fixed; inset: 0; z-index: 80; background: rgba(2, 4, 8, 0.65);
+      position: fixed; inset: 0; z-index: 80; background: rgba(2, 4, 8, 0.68);
       backdrop-filter: blur(8px); opacity: 0; pointer-events: none;
       transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .drawer-bg.open { opacity: 1; pointer-events: auto; }
     .drawer {
       position: fixed; top: 0; right: 0; bottom: 0; z-index: 85;
-      width: min(450px, 94vw); background: #090d16; border-left: 1px solid var(--border-hi);
-      padding: 24px 24px 32px; overflow-y: auto;
+      width: min(490px, 95vw); background: #080c14; border-left: 1px solid var(--border-hi);
+      padding: 22px 24px 32px; overflow-y: auto;
       transform: translateX(100%); transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .drawer.open { transform: translateX(0); }
-    .dr-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 18px; }
-    .dr-title { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: #ffffff; margin-bottom: 4px; }
+    .dr-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .dr-title { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: #ffffff; margin-bottom: 3px; }
     .dr-sub { font-size: 13px; color: var(--muted); }
     .dr-close {
       background: transparent; border: 1px solid var(--border); color: var(--muted);
-      width: 30px; height: 30px; border-radius: 6px; cursor: pointer; font-size: 15px;
+      width: 30px; height: 30px; border-radius: 6px; cursor: pointer; font-size: 15px; flex-shrink: 0;
     }
     .dr-close:hover { color: #ffffff; border-color: var(--border-hi); }
-    .dr-kpis {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
-      padding: 16px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-      margin-bottom: 18px;
+    .dr-preview {
+      width: 100%; aspect-ratio: 16 / 9; border-radius: 7px; overflow: hidden;
+      border: 1px solid var(--border); background: #05070c; margin-bottom: 16px;
     }
-    .dr-kv { font-size: 18px; font-weight: 600; color: #ffffff; }
-    .dr-kl { font-size: 12px; color: var(--muted); margin-top: 3px; }
-    .dr-sec { margin-bottom: 18px; }
-    .dr-sec h3 { font-size: 13px; font-weight: 600; color: #ffffff; margin-bottom: 8px; }
-    .dr-bar-row { display: grid; grid-template-columns: 98px 1fr 40px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; color: var(--secondary); }
-    .dr-track { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.08); overflow: hidden; }
-    .dr-fill { height: 100%; border-radius: 99px; }
-    .dr-note { font-size: 13.5px; line-height: 1.55; color: var(--muted); }
-    .dr-meta { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--dim); line-height: 1.6; padding: 12px 0; border-top: 1px solid var(--border); }
-    .dr-acts { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 16px; }
+    .dr-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .dr-infogrid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+      padding: 14px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .dr-viz-box { display: flex; flex-direction: column; align-items: center; }
+    .dr-viz-lbl { font-size: 11.5px; color: var(--muted); margin-top: 4px; text-align: center; }
+    .dr-sec { margin-bottom: 16px; }
+    .dr-sec h3 { font-size: 12.5px; font-weight: 600; color: #ffffff; margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .dr-sec h3 span { font-weight: 400; color: var(--muted); }
+    .dr-note { font-size: 13px; line-height: 1.55; color: var(--muted); }
+    .dr-prov {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px;
+      padding: 14px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .dp-k { font-size: 11px; color: var(--dim); margin-bottom: 2px; }
+    .dp-v { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--secondary); }
+    .dr-acts { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
     .dr-acts a.sec { color: var(--secondary); text-decoration: none; font-size: 13px; font-weight: 500; }
     .dr-acts a.sec:hover { color: #ffffff; }
 
@@ -374,22 +383,36 @@
       </div>
       <button class="dr-close" id="drClose" aria-label="Close">×</button>
     </div>
-    <div class="dr-kpis">
-      <div><div class="dr-kv" id="drOrs"></div><div class="dr-kl" id="drTierLbl"></div></div>
-      <div><div class="dr-kv" id="drTrig"></div><div class="dr-kl" id="drPay"></div></div>
-      <div><div class="dr-kv" id="drEl"></div><div class="dr-kl">10k MC expected loss</div></div>
+
+    <div class="dr-preview" id="drPreviewWrap">
+      <img id="drPreviewImg" src="" alt="Corridor editorial context map" />
     </div>
-    <div class="dr-sec">
-      <h3>IPCC AR6 decomposition</h3>
-      <div class="dr-bar-row"><span>Hazard (H)</span><div class="dr-track"><div class="dr-fill" id="barH" style="background:var(--accent)"></div></div><span id="valH"></span></div>
-      <div class="dr-bar-row"><span>Exposure (E)</span><div class="dr-track"><div class="dr-fill" id="barE" style="background:#cbd5e1"></div></div><span id="valE"></span></div>
-      <div class="dr-bar-row"><span>Vulnerability (V)</span><div class="dr-track"><div class="dr-fill" id="barV" style="background:#64748b"></div></div><span id="valV"></span></div>
+
+    <!-- INFOGRAPHIC 1: ORS-AR6 RADIAL GAUGE + IPCC AR6 TRIANGLE RADAR -->
+    <div class="dr-infogrid">
+      <div class="dr-viz-box">
+        <svg id="svgGauge" viewBox="0 0 180 126" width="180" height="126"></svg>
+        <div class="dr-viz-lbl" id="drGaugeLbl">ORS-AR6 composite</div>
+      </div>
+      <div class="dr-viz-box">
+        <svg id="svgTri" viewBox="0 0 180 126" width="180" height="126"></svg>
+        <div class="dr-viz-lbl">IPCC AR6 (H × E × V)</div>
+      </div>
     </div>
+
+    <!-- INFOGRAPHIC 2: WORLD BANK STEPPED PAYOUT STAIRCASE -->
     <div class="dr-sec">
-      <h3>Exposure &amp; asset buffer</h3>
+      <h3>Parametric trigger staircase <span id="drStairMeta"></span></h3>
+      <svg id="svgStair" viewBox="0 0 430 96" style="width:100%;height:auto;display:block;"></svg>
+    </div>
+
+    <div class="dr-sec">
+      <h3>Exposure &amp; precedent</h3>
       <p class="dr-note" id="drRat"></p>
     </div>
-    <div class="dr-meta" id="drMeta"></div>
+
+    <div class="dr-prov" id="drProv"></div>
+
     <div class="dr-acts">
       <a class="idx-dl" id="drObs" href="#">Open in 3D Observatory ↗</a>
       <a class="sec" id="drCog" href="#" download>GeoTIFF ↓</a>
@@ -412,27 +435,94 @@
     document.getElementById('cntIndia').textContent = DATA.filter(d => d.is_india).length;
     document.getElementById('cntGlobal').textContent = DATA.filter(d => !d.is_india && d.program !== 'Himalayan Watch').length;
 
+    function drawDrawerInfographics(item) {
+      const isCrit = item.ors_score >= 80;
+      const col = isCrit ? '#f05232' : (item.ors_score >= 62 ? '#e2e8f0' : '#94a3b8');
+
+      // 1. 210-degree ORS-AR6 Radial Gauge
+      const r = 52, cx = 90, cy = 74;
+      const polar = (deg, rad) => {
+        const a = (deg * Math.PI) / 180;
+        return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)];
+      };
+      const arc = (a0, a1) => {
+        const [x0, y0] = polar(a0, r), [x1, y1] = polar(a1, r);
+        const lg = (a1 - a0) > 180 ? 1 : 0;
+        return `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 ${lg} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+      };
+      const endDeg = 165 + (item.ors_score / 100) * 210;
+      const [t80x, t80y] = polar(165 + 0.80 * 210, r + 6);
+      const [t80ix, t80iy] = polar(165 + 0.80 * 210, r - 6);
+      document.getElementById('svgGauge').innerHTML = `
+        <path d="${arc(165, 375)}" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="8" stroke-linecap="round"/>
+        <path d="${arc(165, endDeg)}" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round"/>
+        <line x1="${t80ix.toFixed(1)}" y1="${t80iy.toFixed(1)}" x2="${t80x.toFixed(1)}" y2="${t80y.toFixed(1)}" stroke="#f05232" stroke-width="1.5"/>
+        <text x="${cx}" y="${cy + 4}" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="24" font-weight="700">${item.ors_score}</text>
+        <text x="${cx}" y="${cy + 20}" text-anchor="middle" fill="${col}" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600">${item.risk_tier}</text>
+        <text x="28" y="106" fill="#626c7d" font-family="JetBrains Mono,monospace" font-size="9">0</text>
+        <text x="142" y="106" fill="#626c7d" font-family="JetBrains Mono,monospace" font-size="9">100</text>`;
+
+      // 2. IPCC AR6 (H x E x V) Geometric Radar Triangle
+      const tx = 90, ty = 70, R = 42;
+      const pt = (deg, frac) => {
+        const a = (deg * Math.PI) / 180;
+        return [tx + R * frac * Math.cos(a), ty + R * frac * Math.sin(a)];
+      };
+      const poly = (f) => [-90, 30, 150].map(d => pt(d, f).map(n => n.toFixed(1)).join(',')).join(' ');
+      const dataPoly = [
+        pt(-90, item.ipcc_hazard),
+        pt(30, item.ipcc_exposure),
+        pt(150, item.ipcc_vulnerability),
+      ];
+      const dStr = dataPoly.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
+      const [hx, hy] = pt(-90, 1), [ex, ey] = pt(30, 1), [vx, vy] = pt(150, 1);
+      document.getElementById('svgTri').innerHTML = `
+        <polygon points="${poly(1)}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+        <polygon points="${poly(0.6)}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+        <line x1="${tx}" y1="${ty}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="rgba(255,255,255,0.09)"/>
+        <line x1="${tx}" y1="${ty}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="rgba(255,255,255,0.09)"/>
+        <line x1="${tx}" y1="${ty}" x2="${vx.toFixed(1)}" y2="${vy.toFixed(1)}" stroke="rgba(255,255,255,0.09)"/>
+        <polygon points="${dStr}" fill="${isCrit ? 'rgba(240,82,50,0.26)' : 'rgba(226,232,240,0.18)'}" stroke="${col}" stroke-width="1.8"/>
+        ${dataPoly.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="#ffffff" stroke="${col}" stroke-width="1.4"/>`).join('')}
+        <text x="${tx}" y="18" text-anchor="middle" fill="#c5cdd9" font-family="JetBrains Mono,monospace" font-size="9.5">H ${item.ipcc_hazard.toFixed(2)}</text>
+        <text x="148" y="104" text-anchor="middle" fill="#c5cdd9" font-family="JetBrains Mono,monospace" font-size="9.5">E ${item.ipcc_exposure.toFixed(2)}</text>
+        <text x="32" y="104" text-anchor="middle" fill="#c5cdd9" font-family="JetBrains Mono,monospace" font-size="9.5">V ${item.ipcc_vulnerability.toFixed(2)}</text>`;
+
+      // 3. World Bank GFDRR Stepped Payout Staircase + Live Position Marker
+      const t = item.parametric_tier;
+      const steps = [
+        { x: 6,   w: 96,  h: 12, lbl: 'Below',  pct: '0%',   active: t === 0 },
+        { x: 112, w: 96,  h: 26, lbl: 'Tier 1', pct: '30%',  active: t === 1 },
+        { x: 218, w: 96,  h: 42, lbl: 'Tier 2', pct: '65%',  active: t === 2 },
+        { x: 324, w: 100, h: 58, lbl: 'Tier 3', pct: '100%', active: t === 3 },
+      ];
+      document.getElementById('drStairMeta').textContent = `EL ${item.mc_expected_loss_pct.toFixed(1)}% · Attach ${(item.mc_attach_prob*100).toFixed(0)}%`;
+      document.getElementById('svgStair').innerHTML = steps.map(s => {
+        const y = 74 - s.h;
+        const fill = s.active ? (t === 3 ? 'rgba(240,82,50,0.34)' : 'rgba(245,247,251,0.22)') : 'rgba(255,255,255,0.04)';
+        const stroke = s.active ? (t === 3 ? '#f05232' : '#ffffff') : 'rgba(255,255,255,0.12)';
+        const txtCol = s.active ? '#ffffff' : '#626c7d';
+        return `
+          <rect x="${s.x}" y="${y}" width="${s.w}" height="${s.h}" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="${s.active ? 1.5 : 1}"/>
+          <text x="${s.x + s.w/2}" y="${y - 5}" text-anchor="middle" fill="${txtCol}" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="${s.active ? 600 : 400}">${s.pct}</text>
+          <text x="${s.x + s.w/2}" y="90" text-anchor="middle" fill="${txtCol}" font-family="Inter,sans-serif" font-size="10.5" font-weight="${s.active ? 600 : 400}">${s.lbl}</text>`;
+      }).join('');
+    }
+
     function openDrawer(item) {
       document.getElementById('drTitle').textContent = item.title;
       document.getElementById('drSub').textContent = `${item.asset_class} · ${item.region} · ${item.buffer_km} km buffer`;
-      const oEl = document.getElementById('drOrs');
-      oEl.textContent = `${item.ors_score} / 100`;
-      oEl.style.color = item.ors_score >= 80 ? '#f05232' : '#ffffff';
-      document.getElementById('drTierLbl').textContent = item.risk_tier;
-      document.getElementById('drTrig').textContent = item.parametric_tier > 0 ? `Tier ${item.parametric_tier}` : 'Below trigger';
-      document.getElementById('drPay').textContent = `${item.parametric_payout} stepped payout`;
-      document.getElementById('drEl').textContent = `${item.mc_expected_loss_pct.toFixed(1)}%`;
-      document.getElementById('barH').style.width = `${Math.round(item.ipcc_hazard * 100)}%`;
-      document.getElementById('barE').style.width = `${Math.round(item.ipcc_exposure * 100)}%`;
-      document.getElementById('barV').style.width = `${Math.round(item.ipcc_vulnerability * 100)}%`;
-      document.getElementById('valH').textContent = item.ipcc_hazard.toFixed(2);
-      document.getElementById('valE').textContent = item.ipcc_exposure.toFixed(2);
-      document.getElementById('valV').textContent = item.ipcc_vulnerability.toFixed(2);
+      const imgEl = document.getElementById('drPreviewImg');
+      imgEl.onerror = () => { imgEl.onerror = null; imgEl.src = `/assets/plates/${item.site_id}_20m.jpg`; };
+      imgEl.src = `/assets/bulletin/briefs/${item.site_id}_editorial.jpg`;
+      drawDrawerInfographics(item);
       document.getElementById('drRat').textContent = item.exposure_rationale;
-      document.getElementById('drMeta').textContent =
-        `${item.iso_19159_flag}
-Latest pass: ${item.latest_pass} · Target pass: ${item.forecast_target_pass}
-Coordinates: ${item.lat.toFixed(3)}, ${item.lon.toFixed(3)} · Attachment prob: ${(item.mc_attach_prob*100).toFixed(1)}%`;
+      const ns = item.lat >= 0 ? 'N' : 'S', ew = item.lon >= 0 ? 'E' : 'W';
+      document.getElementById('drProv').innerHTML = `
+        <div><div class="dp-k">Observed signal</div><div class="dp-v">${item.observed_signal}</div></div>
+        <div><div class="dp-k">Pass window</div><div class="dp-v">${item.latest_pass} → ${item.forecast_target_pass}</div></div>
+        <div><div class="dp-k">Coordinates</div><div class="dp-v">${Math.abs(item.lat).toFixed(3)}° ${ns}, ${Math.abs(item.lon).toFixed(3)}° ${ew}</div></div>
+        <div><div class="dp-k">ISO/TS 19159-3</div><div class="dp-v">${item.iso_19159_flag.replace('ISO19159-3: ', '')}</div></div>`;
       document.getElementById('drObs').href = `/?q=${item.lat.toFixed(3)},${item.lon.toFixed(3)}&n=${encodeURIComponent(item.title)}`;
       document.getElementById('drCog').href = item.cog;
       document.getElementById('drStac').href = item.stac;
