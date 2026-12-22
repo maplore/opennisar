@@ -564,6 +564,12 @@ def main():
     .maplore-pill strong {{ color: #f5f7fb; font-weight: 600; font-size: 11.5px; }}
     .maplore-pill:hover {{ background: rgba(16, 20, 30, 0.94); border-color: rgba(255, 255, 255, 0.22); color: #d0d7e3; }}
   </style>
+
+  <!-- ANALYTICS_START -->
+  <meta name="google-site-verification" content="Cz8X_6MBCO_0n7wuqaKa3QxJ8ubTA1jxy-gEgHAytU8" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-2V8CMGG2EE"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag("js",new Date());gtag("config","G-2V8CMGG2EE");</script>
+  <!-- ANALYTICS_END -->
 </head>
 <body>
   <header class="topbar">
