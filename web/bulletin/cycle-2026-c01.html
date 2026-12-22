@@ -94,7 +94,7 @@
 
     /* EDITORIAL MASTHEAD */
     .wrap { max-width: 1260px; margin: 0 auto; padding: 0 28px; }
-    .masthead { padding: 108px 0 36px; border-bottom: 1px solid var(--border); }
+    .masthead { padding: 108px 0 0; border-bottom: 1px solid var(--border); }
     .mh-kicker {
       font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500;
       letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
@@ -104,25 +104,36 @@
       line-height: 1.06; color: #ffffff; max-width: 740px; margin-bottom: 14px;
     }
     .masthead p {
-      font-size: 16px; line-height: 1.58; color: var(--secondary); max-width: 680px; margin-bottom: 26px;
+      font-size: 16px; line-height: 1.58; color: var(--secondary); max-width: 680px; margin-bottom: 28px;
     }
     .mh-bar {
-      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+      display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
     }
-    .f-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .f-tabs { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
     .f-tab {
-      height: 34px; padding: 0 15px; border-radius: 999px;
-      border: 1px solid var(--border); background: transparent; color: var(--muted);
-      font-family: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer; transition: all 0.14s;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 12px 2px 13px; margin-bottom: -1px;
+      border: none; border-bottom: 2px solid transparent;
+      background: transparent; color: var(--muted);
+      font-family: inherit; font-size: 13.5px; font-weight: 500;
+      cursor: pointer; transition: color 0.15s, border-color 0.15s;
     }
-    .f-tab:hover { color: #ffffff; border-color: var(--border-hi); }
-    .f-tab.active { background: #ffffff; color: #06080d; border-color: #ffffff; font-weight: 600; }
+    .f-tab svg { opacity: 0.68; transition: opacity 0.15s; flex-shrink: 0; }
+    .f-tab .ft-cnt {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--dim);
+      margin-left: 1px; transition: color 0.15s;
+    }
+    .f-tab:hover { color: #e2e8f2; }
+    .f-tab:hover svg { opacity: 0.92; }
+    .f-tab.active { color: #ffffff; border-bottom-color: #ffffff; font-weight: 600; }
+    .f-tab.active svg { opacity: 1; }
+    .f-tab.active .ft-cnt { color: var(--secondary); }
     .mh-all {
-      font-size: 13px; font-weight: 500; color: var(--secondary); text-decoration: none;
-      padding: 6px 12px; border-radius: 7px; border: 1px solid var(--border);
-      transition: all 0.14s;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 10px 0 12px; font-size: 13px; font-weight: 500;
+      color: var(--muted); text-decoration: none; transition: color 0.15s;
     }
-    .mh-all:hover { color: #ffffff; border-color: var(--border-hi); background: rgba(255,255,255,0.05); }
+    .mh-all:hover { color: #ffffff; }
 
     /* LEAD INVESTIGATIVE BRIEFS */
     .briefs { display: flex; flex-direction: column; }
@@ -299,14 +310,32 @@
       <h1>From space to evidence.</h1>
       <p>58 curated places documented with NASA–ISRO NISAR L-band radar—combining desaturated geographic context, 12-day displacement &amp; structural backscatter, and local ground truth.</p>
       <div class="mh-bar">
-        <div class="f-tabs" id="filterTabs">
-          <button class="f-tab active" data-filter="all">All Cases (58)</button>
-          <button class="f-tab" data-filter="briefs">Investigative Briefs (12)</button>
-          <button class="f-tab" data-filter="watch">Himalayan Watch (7)</button>
-          <button class="f-tab" data-filter="india">India Icons (25)</button>
-          <button class="f-tab" data-filter="global">Global Icons (26)</button>
+        <div class="f-tabs" id="filterTabs" role="tablist">
+          <button class="f-tab active" data-filter="all" role="tab">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>All</span><span class="ft-cnt">58</span>
+          </button>
+          <button class="f-tab" data-filter="briefs" role="tab">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            <span>Briefs</span><span class="ft-cnt">12</span>
+          </button>
+          <button class="f-tab" data-filter="watch" role="tab">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+            <span>Himalayas</span><span class="ft-cnt">7</span>
+          </button>
+          <button class="f-tab" data-filter="india" role="tab">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>India</span><span class="ft-cnt">25</span>
+          </button>
+          <button class="f-tab" data-filter="global" role="tab">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            <span>Global</span><span class="ft-cnt">26</span>
+          </button>
         </div>
-        <a class="mh-all" href="/#explore">Browse all 101 monitored places ↗</a>
+        <a class="mh-all" href="/#explore">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <span>All 101 places ↗</span>
+        </a>
       </div>
     </section>
 
