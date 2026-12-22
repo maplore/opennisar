@@ -298,17 +298,52 @@
     .stat-val { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: #ffffff; line-height: 1.2; font-variant-numeric: tabular-nums; }
     .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
 
-    /* COMPACT OBSERVATORY RISK & TRIGGER INFOGRAPHIC (REPLACES GENERIC SPARKLINE) */
-    .obs-infogrid {
-      display: grid; grid-template-columns: 112px 1fr; gap: 12px; align-items: center;
-      padding: 12px 0; margin-bottom: 12px;
+    /* SWISS SCIENTIFIC INSTRUMENT BLOCK (VERNIER RISK SCALE + IPCC AR6 TRIANGLE · IBM PLEX) */
+    .obs-inst {
+      font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+      padding: 13px 0 12px; margin-bottom: 12px;
       border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
     }
-    .obs-hev {
-      display: flex; justify-content: space-between; margin-top: 6px;
-      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
+    .oi-head {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      margin-bottom: 7px;
     }
-    .obs-hev strong { color: #e2e8f2; font-weight: 500; }
+    .oi-lbl { font-size: 11px; font-weight: 500; color: var(--muted); letter-spacing: 0.01em; }
+    .oi-score {
+      display: inline-flex; align-items: baseline; gap: 6px;
+      font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums;
+    }
+    .oi-score strong { font-size: 16px; font-weight: 600; color: #ffffff; letter-spacing: -0.02em; }
+    .oi-score span { font-size: 10.5px; color: var(--dim); }
+    .oi-score em { font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: 0.03em; }
+    .oi-vernier { width: 100%; height: 42px; display: block; overflow: visible; margin-bottom: 11px; }
+    .oi-split {
+      display: grid; grid-template-columns: 98px 1fr; gap: 12px; align-items: center;
+      padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .oi-tri { width: 98px; height: 84px; display: block; overflow: visible; }
+    .oi-bars { display: flex; flex-direction: column; gap: 7px; }
+    .oi-row { display: flex; flex-direction: column; gap: 3px; }
+    .oi-rk {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 10.5px; color: var(--muted);
+    }
+    .oi-rk strong {
+      font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 500;
+      color: #e2e8f2; font-variant-numeric: tabular-nums;
+    }
+    .oi-track { width: 100%; height: 2.5px; background: rgba(255, 255, 255, 0.08); border-radius: 2px; overflow: hidden; }
+    .oi-fill { height: 100%; border-radius: 2px; background: #cbd5e1; }
+    .oi-fill.crit { background: #f05232; }
+    .oi-mc {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-top: 2px; padding-top: 6px; border-top: 1px dashed rgba(255, 255, 255, 0.08);
+      font-size: 10.5px; color: var(--dim);
+    }
+    .oi-mc strong {
+      font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600;
+      color: #ffffff; font-variant-numeric: tabular-nums;
+    }
 
     .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; font-size: 11.5px; color: var(--secondary); }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
@@ -662,12 +697,16 @@
         </div>
       </div>
 
-      <!-- COMPACT ORS-AR6 RADIAL GAUGE + STEPPED TRIGGER STAIRCASE -->
-      <div class="obs-infogrid">
-        <svg id="obsGaugeSvg" viewBox="0 0 112 82" width="112" height="82" aria-label="ORS-AR6 risk gauge"></svg>
-        <div>
-          <svg id="obsStairSvg" viewBox="0 0 196 54" style="width:100%;height:auto;display:block;" aria-label="Parametric trigger tier"></svg>
-          <div class="obs-hev" id="obsHev"><span>H <strong>—</strong></span><span>E <strong>—</strong></span><span>V <strong>—</strong></span></div>
+      <!-- SWISS SCIENTIFIC INSTRUMENT: ORS-AR6 VERNIER SCALE + IPCC AR6 TRIANGLE + MC EXPECTED LOSS -->
+      <div class="obs-inst">
+        <div class="oi-head">
+          <span class="oi-lbl">ORS-AR6 risk index</span>
+          <span class="oi-score" id="obsScoreHead"><strong>—</strong><span>/ 100</span></span>
+        </div>
+        <svg class="oi-vernier" id="obsVernierSvg" viewBox="0 0 312 42" aria-label="ORS-AR6 vernier scale and World Bank trigger tiers"></svg>
+        <div class="oi-split">
+          <svg class="oi-tri" id="obsTriSvg" viewBox="0 0 98 84" aria-label="IPCC AR6 Hazard Exposure Vulnerability triangle"></svg>
+          <div class="oi-bars" id="obsHevBars"></div>
         </div>
       </div>
 
@@ -1178,49 +1217,84 @@
         ors_score: scene.product === 'Watch' ? 68 : 42,
         risk_tier: scene.product === 'Watch' ? 'ELEVATED' : 'BASELINE',
         ipcc_hazard: 0.62, ipcc_exposure: 0.70, ipcc_vulnerability: 0.65,
-        parametric_tier: scene.product === 'Watch' ? 1 : 0, parametric_payout: scene.product === 'Watch' ? '30%' : '0%'
+        parametric_tier: scene.product === 'Watch' ? 1 : 0, parametric_payout: scene.product === 'Watch' ? '30%' : '0%',
+        mc_expected_loss_pct: scene.product === 'Watch' ? 48.0 : 12.0
       };
-      const isCrit = pr.ors_score >= 80;
-      const col = isCrit ? '#f05232' : (pr.ors_score >= 62 ? '#e2e8f0' : '#94a3b8');
+      const score = Math.max(0, Math.min(100, pr.ors_score || 0));
+      const isCrit = score >= 80;
+      const col = isCrit ? '#f05232' : (score >= 62 ? '#e2e8f2' : '#94a3b8');
+      const shortTier = pr.risk_tier === 'CRITICAL WATCH' ? 'CRITICAL' : (pr.risk_tier || 'BASELINE');
 
-      // 210-degree compact radial gauge
-      const r = 38, cx = 56, cy = 48;
-      const polar = (deg, rad) => { const a = (deg * Math.PI) / 180; return [cx + rad * Math.cos(a), cy + rad * Math.sin(a)]; };
-      const arc = (a0, a1) => {
-        const [x0, y0] = polar(a0, r), [x1, y1] = polar(a1, r);
-        return `M ${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 ${(a1 - a0) > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
-      };
-      const endDeg = 165 + (pr.ors_score / 100) * 210;
-      const [tx1, ty1] = polar(165 + 0.80 * 210, r - 5), [tx2, ty2] = polar(165 + 0.80 * 210, r + 5);
-      const shortTier = pr.risk_tier === 'CRITICAL WATCH' ? 'CRITICAL' : pr.risk_tier;
-      document.getElementById('obsGaugeSvg').innerHTML = `
-        <path d="${arc(165, 375)}" fill="none" stroke="rgba(255,255,255,0.09)" stroke-width="6.5" stroke-linecap="round"/>
-        <path d="${arc(165, endDeg)}" fill="none" stroke="${col}" stroke-width="6.5" stroke-linecap="round"/>
-        <line x1="${tx1.toFixed(1)}" y1="${ty1.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="#f05232" stroke-width="1.3"/>
-        <text x="${cx}" y="${cy + 3}" text-anchor="middle" fill="#ffffff" font-family="Inter,sans-serif" font-size="18" font-weight="700">${pr.ors_score}</text>
-        <text x="${cx}" y="${cy + 16}" text-anchor="middle" fill="${col}" font-family="JetBrains Mono,monospace" font-size="8" font-weight="600">${shortTier}</text>`;
+      const headEl = document.getElementById('obsScoreHead');
+      if (headEl) {
+        headEl.innerHTML = `<em style="color:${col}">${shortTier}</em><strong>${score}</strong><span>/ 100</span>`;
+      }
 
-      // Compact 4-step World Bank trigger staircase
+      // 1. Unified Precision Vernier Scale (0..100) + World Bank Trigger Zones
+      const W = 312, L = 2, R = 310, span = R - L;
+      const xOf = (v) => L + (v / 100) * span;
+      const curX = xOf(score), x80 = xOf(80);
+      let ticks = '';
+      for (let v = 0; v <= 100; v += 2.5) {
+        const tx = xOf(v).toFixed(1);
+        const major = (v === 0 || v === 40 || v === 62.5 || v === 80 || v === 100);
+        const th = major ? 9 : (v % 10 === 0 ? 6 : 3.5);
+        const tc = v === 80 ? '#f05232' : (v <= score ? (isCrit && v >= 80 ? 'rgba(240,82,50,0.85)' : 'rgba(245,247,251,0.55)') : 'rgba(255,255,255,0.14)');
+        ticks += `<line x1="${tx}" y1="${14 - th}" x2="${tx}" y2="14" stroke="${tc}" stroke-width="${major ? 1.1 : 0.75}"/>`;
+      }
       const t = pr.parametric_tier || 0;
-      const steps = [
-        { x: 2,   w: 44, h: 8,  lbl: 'T0', pct: '0%',   act: t === 0 },
-        { x: 51,  w: 44, h: 17, lbl: 'T1', pct: '30%',  act: t === 1 },
-        { x: 100, w: 44, h: 27, lbl: 'T2', pct: '65%',  act: t === 2 },
-        { x: 149, w: 45, h: 37, lbl: 'T3', pct: '100%', act: t === 3 },
+      const zones = [
+        { a: 0, b: 40, lbl: 'T0 · 0%', act: t === 0 },
+        { a: 40, b: 62, lbl: 'T1 · 30%', act: t === 1 },
+        { a: 62, b: 80, lbl: 'T2 · 65%', act: t === 2 },
+        { a: 80, b: 100, lbl: 'T3 · 100%', act: t === 3 }
       ];
-      document.getElementById('obsStairSvg').innerHTML = steps.map(s => {
-        const y = 41 - s.h;
-        const fill = s.act ? (t === 3 ? 'rgba(240,82,50,0.34)' : 'rgba(245,247,251,0.22)') : 'rgba(255,255,255,0.04)';
-        const stroke = s.act ? (t === 3 ? '#f05232' : '#ffffff') : 'rgba(255,255,255,0.12)';
-        const tc = s.act ? '#ffffff' : '#626c7d';
-        return `<rect x="${s.x}" y="${y}" width="${s.w}" height="${s.h}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="${s.act ? 1.4 : 1}"/>
-          <text x="${s.x + s.w/2}" y="52" text-anchor="middle" fill="${tc}" font-family="JetBrains Mono,monospace" font-size="8.5" font-weight="${s.act ? 600 : 400}">${s.lbl}·${s.pct}</text>`;
+      const zoneEls = zones.map(z => {
+        const cx = ((xOf(z.a) + xOf(z.b)) / 2).toFixed(1);
+        const zc = z.act ? (t === 3 ? '#f05232' : '#ffffff') : '#5d6778';
+        return `<text x="${cx}" y="35" text-anchor="middle" fill="${zc}" font-family="IBM Plex Mono,monospace" font-size="8.5" font-weight="${z.act ? 600 : 400}">${z.lbl}</text>`;
       }).join('');
 
-      document.getElementById('obsHev').innerHTML =
-        `<span>H <strong>${pr.ipcc_hazard.toFixed(2)}</strong></span>` +
-        `<span>E <strong>${pr.ipcc_exposure.toFixed(2)}</strong></span>` +
-        `<span>V <strong>${pr.ipcc_vulnerability.toFixed(2)}</strong></span>`;
+      document.getElementById('obsVernierSvg').innerHTML = `
+        <rect x="${x80.toFixed(1)}" y="4" width="${(R - x80).toFixed(1)}" height="16" fill="rgba(240,82,50,0.08)"/>
+        ${ticks}
+        <line x1="${L}" y1="18" x2="${R}" y2="18" stroke="rgba(255,255,255,0.12)" stroke-width="2" stroke-linecap="round"/>
+        <line x1="${L}" y1="18" x2="${curX.toFixed(1)}" y2="18" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>
+        <line x1="${x80.toFixed(1)}" y1="2" x2="${x80.toFixed(1)}" y2="23" stroke="#f05232" stroke-width="1" stroke-dasharray="2 1.5"/>
+        <line x1="${curX.toFixed(1)}" y1="2" x2="${curX.toFixed(1)}" y2="23" stroke="#ffffff" stroke-width="1.5"/>
+        <circle cx="${curX.toFixed(1)}" cy="18" r="3.4" fill="#ffffff" stroke="${col}" stroke-width="1.6"/>
+        ${zoneEls}`;
+
+      // 2. Geometric IPCC AR6 Radar Triangle (H / E / V)
+      const tx = 49, ty = 46, rad = 30;
+      const pt = (deg, f) => {
+        const a = (deg * Math.PI) / 180;
+        return [tx + rad * f * Math.cos(a), ty + rad * f * Math.sin(a)];
+      };
+      const ring = (f) => [-90, 30, 150].map(d => pt(d, f).map(n => n.toFixed(1)).join(',')).join(' ');
+      const H = pr.ipcc_hazard || 0, E = pr.ipcc_exposure || 0, V = pr.ipcc_vulnerability || 0;
+      const dPts = [pt(-90, H), pt(30, E), pt(150, V)];
+      const dPoly = dPts.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
+      const [hx, hy] = pt(-90, 1), [ex, ey] = pt(30, 1), [vx, vy] = pt(150, 1);
+      document.getElementById('obsTriSvg').innerHTML = `
+        <polygon points="${ring(1)}" fill="none" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+        <polygon points="${ring(0.55)}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
+        <line x1="${tx}" y1="${ty}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="rgba(255,255,255,0.08)"/>
+        <line x1="${tx}" y1="${ty}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="rgba(255,255,255,0.08)"/>
+        <line x1="${tx}" y1="${ty}" x2="${vx.toFixed(1)}" y2="${vy.toFixed(1)}" stroke="rgba(255,255,255,0.08)"/>
+        <polygon points="${dPoly}" fill="${isCrit ? 'rgba(240,82,50,0.24)' : 'rgba(226,232,242,0.16)'}" stroke="${col}" stroke-width="1.5"/>
+        ${dPts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.4" fill="#ffffff" stroke="${col}" stroke-width="1.2"/>`).join('')}
+        <text x="${tx}" y="11" text-anchor="middle" fill="#9ea8b8" font-family="IBM Plex Mono,monospace" font-size="8.5" font-weight="500">H</text>
+        <text x="86" y="70" text-anchor="middle" fill="#9ea8b8" font-family="IBM Plex Mono,monospace" font-size="8.5" font-weight="500">E</text>
+        <text x="12" y="70" text-anchor="middle" fill="#9ea8b8" font-family="IBM Plex Mono,monospace" font-size="8.5" font-weight="500">V</text>`;
+
+      // 3. Hairline H/E/V Bars + 10k MC Expected Loss
+      const elPct = typeof pr.mc_expected_loss_pct === 'number' ? pr.mc_expected_loss_pct.toFixed(1) : '—';
+      document.getElementById('obsHevBars').innerHTML = `
+        <div class="oi-row"><div class="oi-rk"><span>Hazard</span><strong>${H.toFixed(2)}</strong></div><div class="oi-track"><div class="oi-fill ${isCrit ? 'crit' : ''}" style="width:${(H * 100).toFixed(0)}%"></div></div></div>
+        <div class="oi-row"><div class="oi-rk"><span>Exposure</span><strong>${E.toFixed(2)}</strong></div><div class="oi-track"><div class="oi-fill" style="width:${(E * 100).toFixed(0)}%"></div></div></div>
+        <div class="oi-row"><div class="oi-rk"><span>Vulnerability</span><strong>${V.toFixed(2)}</strong></div><div class="oi-track"><div class="oi-fill" style="width:${(V * 100).toFixed(0)}%"></div></div></div>
+        <div class="oi-mc"><span>10k MC expected loss</span><strong>${elPct}%</strong></div>`;
     }
 
     /* HIMALAYAN ARC ELEVATION & RISK TIMELINE (74.0°E → 95.6°E · 2,400 KM) */
