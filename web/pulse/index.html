@@ -85,36 +85,53 @@
     .wrap { max-width: 1280px; margin: 0 auto; padding: 80px 28px 0; }
     @media (max-width: 720px) { .wrap { padding: 68px 16px 0; } }
 
-    /* RESTRAINED MASTHEAD: TITLE + ONE INLINE ACTION (NO BUTTON WALL, NO RAINBOW KPI BAR) */
-    .idx-head {
-      display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; flex-wrap: wrap;
-      padding-bottom: 24px; border-bottom: 1px solid var(--border);
+    /* SWISS-GRID STANDARDIZED MASTHEAD TABLE */
+    .swiss-box {
+      display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1.05fr) 216px;
+      border: 1px solid var(--border-hi); background: #070a11;
+      margin-bottom: 24px;
     }
-    .idx-head h1 {
-      font-size: clamp(28px, 3.2vw, 38px); font-weight: 600; letter-spacing: -0.03em;
-      line-height: 1.1; color: #ffffff; margin-bottom: 8px;
+    @media (max-width: 980px) { .swiss-box { grid-template-columns: 1fr; } }
+    .sb-lead {
+      padding: 24px 26px; border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
     }
-    .idx-head p { font-size: 14.5px; color: var(--muted); max-width: 600px; line-height: 1.5; }
-    .idx-meta {
-      display: flex; flex-direction: column; align-items: flex-end; gap: 6px;
+    @media (max-width: 980px) { .sb-lead { border-right: none; border-bottom: 1px solid var(--border); } }
+    .sb-lead h1 {
+      font-size: clamp(28px, 3vw, 34px); font-weight: 600; letter-spacing: -0.03em;
+      line-height: 1.08; color: #ffffff;
     }
-    @media (max-width: 760px) { .idx-meta { align-items: flex-start; } }
-    .idx-dl {
-      display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px;
-      border-radius: 7px; background: #ffffff; color: #05070c;
-      font-size: 13px; font-weight: 600; text-decoration: none;
-      transition: background-color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    .sb-lead p { font-size: 13.5px; line-height: 1.58; color: var(--secondary); max-width: 520px; }
+
+    .sb-specs {
+      display: grid; grid-template-columns: 1fr 1fr; border-right: 1px solid var(--border);
     }
-    .idx-dl:hover { background: #e3e9f2; }
-    .idx-sublinks {
-      display: inline-flex; align-items: center; gap: 12px;
-      font-size: 12.5px; color: var(--muted);
+    @media (max-width: 980px) { .sb-specs { border-right: none; border-bottom: 1px solid var(--border); } }
+    .sb-cell {
+      padding: 15px 18px; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; justify-content: center;
     }
-    .idx-sublinks a, .idx-sublinks button {
-      color: var(--muted); text-decoration: none; background: transparent; border: none;
-      font-family: inherit; font-size: 12.5px; cursor: pointer; padding: 0;
+    .sb-cell:nth-child(2n) { border-right: none; }
+    .sb-cell:nth-child(n+3) { border-bottom: none; }
+    .sb-k { font-size: 11.5px; color: var(--muted); margin-bottom: 4px; }
+    .sb-v { font-size: 16px; font-weight: 600; color: #ffffff; letter-spacing: -0.02em; }
+    .sb-v.crit { color: var(--accent); }
+    .sb-s { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+    .sb-acts { display: flex; flex-direction: column; }
+    .sb-act {
+      flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 0 18px; min-height: 40px; border: none; border-bottom: 1px solid var(--border);
+      background: transparent; color: var(--secondary); font-family: inherit;
+      font-size: 12.5px; font-weight: 500; text-decoration: none; cursor: pointer;
+      transition: background-color 0.14s cubic-bezier(0.22, 1, 0.36, 1), color 0.14s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .idx-sublinks a:hover, .idx-sublinks button:hover { color: #ffffff; }
+    .sb-act:last-child { border-bottom: none; }
+    .sb-act:hover { background: rgba(255, 255, 255, 0.05); color: #ffffff; }
+    .sb-act .sa-l { display: inline-flex; align-items: center; gap: 8px; }
+    .sb-act svg { color: var(--muted); flex-shrink: 0; }
+    .sb-act:hover svg { color: #ffffff; }
+    .sb-act.pri { color: #ffffff; font-weight: 600; background: rgba(255, 255, 255, 0.03); }
 
     /* FOCAL VISUAL: 101-CORRIDOR RANKED RISK CURVE (FT / BLOOMBERG CLARITY) */
     .curve-band {
@@ -266,6 +283,12 @@
     .dp-k { font-size: 11px; color: var(--dim); margin-bottom: 2px; }
     .dp-v { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--secondary); }
     .dr-acts { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+    .idx-dl {
+      display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px;
+      border-radius: 6px; background: #ffffff; color: #05070c;
+      font-size: 13px; font-weight: 600; text-decoration: none;
+    }
+    .idx-dl:hover { background: #e3e9f2; }
     .dr-acts a.sec { color: var(--secondary); text-decoration: none; font-size: 13px; font-weight: 500; }
     .dr-acts a.sec:hover { color: #ffffff; }
 
@@ -301,20 +324,50 @@
   </header>
 
   <main class="wrap">
-    <section class="idx-head">
-      <div>
-        <h1>Parametric Infrastructure Risk Index</h1>
-        <p>Cycle 2026-C01 pre-pass scores across 101 corridors. India infrastructure composite stands at <strong style="color:#ffffff">47.9 / 100</strong> with <strong style="color:#f05232">8 critical watch</strong> sites.</p>
+    <section class="swiss-box" aria-label="Pulse index specification">
+      <div class="sb-lead">
+        <h1>Pulse</h1>
+        <p>Pulse is OpenNISAR&apos;s 12-day parametric risk index for critical infrastructure. Every cycle, each monitored dam, highway, port, and basin is scored before the next satellite pass arrives and locked with a verifiable SHA-256 receipt.</p>
       </div>
-      <div class="idx-meta">
-        <a class="idx-dl" href="/assets/receipts/forecast-cycle-2026-c01.csv" download>Export Cycle 2026-C01 CSV ↓</a>
-        <div class="idx-sublinks">
-          <a href="/assets/receipts/forecast-cycle-2026-c01.json" download>JSON Receipt</a>
-          <span>·</span>
-          <button id="btnCopySha" title="Copy SHA-256 digest">SHA-256 1b47595783…</button>
-          <span>·</span>
-          <a href="/assets/about/index.html#scoring">Methodology ↗</a>
+      <div class="sb-specs">
+        <div class="sb-cell">
+          <div class="sb-k">Active cycle</div>
+          <div class="sb-v">2026-C01</div>
+          <div class="sb-s">101 corridors · 12-day repeat</div>
         </div>
+        <div class="sb-cell">
+          <div class="sb-k">India composite</div>
+          <div class="sb-v">47.9 / 100</div>
+          <div class="sb-s">56 Indian assets</div>
+        </div>
+        <div class="sb-cell">
+          <div class="sb-k">Critical watch</div>
+          <div class="sb-v crit">8</div>
+          <div class="sb-s">ORS ≥ 80 · Tier 3 active</div>
+        </div>
+        <div class="sb-cell">
+          <div class="sb-k">Standards</div>
+          <div class="sb-v" style="font-size:13.5px;">IPCC AR6 · ISO 19159-3</div>
+          <div class="sb-s">World Bank stepped triggers</div>
+        </div>
+      </div>
+      <div class="sb-acts">
+        <a class="sb-act pri" href="/assets/receipts/forecast-cycle-2026-c01.csv" download>
+          <span class="sa-l"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export CSV</span>
+          <span>↓</span>
+        </a>
+        <a class="sb-act" href="/assets/receipts/forecast-cycle-2026-c01.json" download>
+          <span class="sa-l"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>JSON Receipt</span>
+          <span>↓</span>
+        </a>
+        <button class="sb-act" id="btnCopySha" title="Copy SHA-256 digest">
+          <span class="sa-l"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg><span id="shaTxt">SHA-256 1b475957…</span></span>
+          <span>Copy</span>
+        </button>
+        <a class="sb-act" href="/assets/about/index.html#scoring">
+          <span class="sa-l"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>Methodology</span>
+          <span>↗</span>
+        </a>
       </div>
     </section>
 
@@ -629,11 +682,12 @@
     }));
     document.getElementById('idxSearch').addEventListener('input', e => { query = e.target.value.trim(); render(); });
     document.getElementById('idxSort').addEventListener('change', e => { sortBy = e.target.value; render(); });
-    document.getElementById('btnCopySha').addEventListener('click', (e) => {
+    document.getElementById('btnCopySha').addEventListener('click', () => {
       navigator.clipboard?.writeText(SHA);
-      const prev = e.target.textContent;
-      e.target.textContent = 'SHA-256 copied ✓';
-      setTimeout(() => e.target.textContent = prev, 1600);
+      const t = document.getElementById('shaTxt');
+      const prev = t.textContent;
+      t.textContent = 'SHA-256 copied ✓';
+      setTimeout(() => t.textContent = prev, 1600);
     });
 
     render();

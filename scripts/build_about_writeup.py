@@ -374,7 +374,7 @@ def main():
           <a href="#physics" class="active">Why L-band radar</a>
           <a href="#architecture">Live architecture</a>
           <a href="#core">OpenNISAR Core</a>
-          <a href="#scoring">Parametric methodology</a>
+          <a href="#scoring">Pulse &amp; methodology</a>
           <a href="#backtest">India back-test</a>
           <a href="#receipt">SHA-256 receipts</a>
           <a href="#pulse">API &amp; keyless MCP</a>
@@ -537,10 +537,10 @@ cargo add opennisar-core --no-default-features --features http-range
 opennisar stream-scan --manifest sites_101.json --concurrency 8 --update-if-newer</div>
         </section>
 
-        <!-- 04 PARAMETRIC METHODOLOGY & STANDARDS -->
+        <!-- 04 PULSE & PARAMETRIC METHODOLOGY -->
         <section class="band" id="scoring">
-          <h2>Parametric scoring methodology</h2>
-          <p class="sub">Maplore&apos;s proprietary parametric engine evaluates every 12-day NISAR pass against international catastrophe-modeling frameworks, publishing verifiable pre-pass outputs and stepped trigger tiers across India&apos;s critical infrastructure.</p>
+          <h2>Pulse &amp; parametric methodology</h2>
+          <p class="sub">Pulse is OpenNISAR&apos;s 12-day parametric risk index for critical infrastructure. Every cycle, each monitored dam, highway, port, and basin is scored before the next satellite pass arrives and locked with a verifiable SHA-256 receipt. Maplore&apos;s proprietary calculation engine evaluates each pass against IPCC AR6, ISO/TS 19159-3, and World Bank GFDRR stepped triggers.</p>
 
           <div class="std-bar">
             <span>IPCC AR6</span><span>·</span><span>ISO/TS 19159-3</span><span>·</span><span>World Bank GFDRR</span>
