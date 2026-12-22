@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
 """
 Generate /srv/studio-nisar/assets/bulletin/cycle-2026-c01.html
-featuring:
-  - 12 Deep Investigative Briefs (7 Himalayan Watch + 5 Urban & Coastal)
-  - 25 India Icons & Basins rendered in the new desaturated editorial cartography
-  - 26 Global Icons & Basins rendered in the new desaturated editorial cartography
-  - Total: 58 curated editorial cases, each with Editorial Map | Raw 20 m Radar
-    toggle, full-screen Lightbox, Inspect in 3D, GeoTIFF, and STAC 1.0.0 links.
+combining:
+  1. Featured Investigative Stage (01-12):
+     - Draggable pixel-aligned Optical <-> NISAR Editorial split-compare slider
+     - Floating pre-rendered Oblique 3D Terrain Slab on pure #05070c
+     - Raw 20 m NASA JPL Dual-Pol toggle + Lightbox
+     - Hairline 3-metric dossier with live ORS Risk Score (from locked forecast receipt)
+     - Quiet 01-12 oblique-slab filmstrip selector
+  2. Full 58-Case Editorial Atlas (7 Watch + 25 India Icons + 26 Global Icons)
+     with borderless icon tabs (zero chip clutter).
 """
-import html, json, math, os
+import html, json, os
 from urllib.parse import quote
 
 CATALOG_PATH = "/srv/studio-nisar/assets/layers/catalog.json"
+RECEIPT_PATH = "/srv/studio-nisar/assets/receipts/forecast-cycle-2026-c01.json"
 OUT_PATHS = [
     "/srv/studio-nisar/assets/bulletin/cycle-2026-c01.html",
     "/srv/studio-nisar/scratch/bulletin/cycle-2026-c01.html",
@@ -21,87 +25,75 @@ OUT_PATHS = [
 STORIES = [
     {
         "id": "south_lhonak", "num": "01", "group": "watch", "group_label": "Himalayan Watch",
-        "headline": "Residual moraine creep above the 2023 breach zone",
-        "context": "South Lhonak sits at 5,200 m in North Sikkim, feeding the Teesta river basin. Persistent high-altitude cloud cover blinds optical satellites for months; NISAR's 24 cm L-band radar penetrates monsoon clouds every 12 days to track lateral moraine movement.",
-        "ground_truth": "On October 4, 2023, a slope failure into South Lhonak triggered a catastrophic GLOF that breached the Teesta-III dam at Chungthang. Ongoing radar monitoring focuses on the north lateral ridge and remaining moraine walls above the partially drained basin.",
-        "risk": "Downstream Teesta Valley bridges, hydro reconstruction sites, and North Sikkim road links.",
+        "headline": "Residual moraine creep above the 2023 breach zone.",
+        "context": "South Lhonak sits at 5,200 m in North Sikkim, feeding the Teesta basin. Persistent high-altitude cloud cover blinds optical satellites for months; NISAR's 24 cm L-band radar penetrates monsoon clouds every 12 days to track lateral moraine movement.",
+        "ground_truth": "On October 4, 2023, a slope failure into South Lhonak triggered a GLOF that breached Teesta-III at Chungthang. Current radar monitoring isolates the north lateral ridge and remaining moraine walls above the drained basin.",
     },
     {
         "id": "joshimath_badrinath", "num": "02", "group": "watch", "group_label": "Himalayan Watch",
-        "headline": "Town-scale slope stress on ancient landslide debris",
-        "context": "Joshimath is built on unconsolidated moraine and landslide deposits overlooking the Alaknanda and Dhauliganga confluence, carrying National Highway 7 toward Badrinath and the Mana border.",
-        "ground_truth": "Following widespread structural cracking across Marwari, Singhdhar, and Gandhinagar wards in January 2023, continuous radar interferometry tracks whether drainage mitigation stabilizes the slope through monsoon cycles.",
-        "risk": "Residential wards, NH-7 strategic highway corridor, and Tapovan–Vishnugad valley toe.",
+        "headline": "Town-scale slope stress on ancient landslide debris.",
+        "context": "Joshimath is built on unconsolidated moraine deposits overlooking the Alaknanda and Dhauliganga confluence, carrying National Highway 7 toward Badrinath and the Mana border.",
+        "ground_truth": "Following structural cracking across Marwari and Singhdhar wards in January 2023, 12-day interferometry tracks whether drainage mitigation stabilizes the slope across monsoon cycles.",
     },
     {
         "id": "bhote_koshi", "num": "03", "group": "watch", "group_label": "Himalayan Watch",
-        "headline": "Active gorge slopes along the Nepal–Tibet trade corridor",
-        "context": "The steep Bhote Koshi and Rasuwa gorge carries primary overland trade and multiple run-of-river hydropower intakes through fractured Himalayan gneiss and dense subtropical forest canopy.",
-        "ground_truth": "Repeated monsoon rockslides and debris flows—intensified since the 2015 Gorkha earthquake—periodically sever the highway and threaten intake headworks. L-band radar penetrates forest cover to isolate active slide blocks.",
-        "risk": "Rasuwa–Syabrubesi trade highway, border customs infrastructure, and valley hydro plants.",
+        "headline": "Active gorge slopes along the Nepal–Tibet trade corridor.",
+        "context": "The steep Bhote Koshi and Rasuwa gorge carries primary overland trade and run-of-river hydropower intakes through fractured Himalayan gneiss under dense subtropical forest canopy.",
+        "ground_truth": "Repeated monsoon rockslides—intensified since the 2015 Gorkha earthquake—periodically sever the highway. L-band radar penetrates forest cover to isolate active slide blocks.",
     },
     {
         "id": "kinnaur_nigulsari", "num": "04", "group": "watch", "group_label": "Himalayan Watch",
-        "headline": "Recurring rockfall scarp cutting National Highway 5",
-        "context": "Carved directly into near-vertical granite cliffs above the Sutlej River in Kinnaur, NH-5 is the sole all-weather arterial road linking Shimla to Spiti and the eastern Himachal border.",
-        "ground_truth": "The August 2021 Nigulsari rockslide killed 28 commuters, and subsequent 2023–2025 slope failures repeatedly closed the highway for days. Twelve-day displacement tracking watches the upper crown crack above the road cut.",
-        "risk": "NH-5 commuter and apple-freight lifeline, Sutlej valley hydro cascade.",
+        "headline": "Recurring rockfall scarp cutting National Highway 5.",
+        "context": "Carved into near-vertical granite cliffs above the Sutlej River in Kinnaur, NH-5 is the sole all-weather arterial road linking Shimla to Spiti and the eastern Himachal border.",
+        "ground_truth": "The August 2021 Nigulsari rockslide killed 28 commuters, and subsequent 2023–2025 failures repeatedly closed the highway. Twelve-day displacement tracking watches the upper crown crack.",
     },
     {
         "id": "chungthang_teesta", "num": "05", "group": "watch", "group_label": "Himalayan Watch",
-        "headline": "Post-flood valley flanks at the Lachen–Lachung confluence",
+        "headline": "Post-flood valley flanks at the Lachen–Lachung confluence.",
         "context": "Chungthang occupies the narrow alluvial fan where the Lachen and Lachung rivers merge into the Teesta. Steep valley walls immediately above the town were undercut during the 2023 flood surge.",
-        "ground_truth": "The October 2023 GLOF swept away the 1,200 MW Teesta-III dam and key valley bridges. As reconstruction advances, 12-day radar passes monitor toe-erosion instability along both riverbanks.",
-        "risk": "Chungthang town rebuilding zones, Bailey bridges, and North Sikkim supply routes.",
+        "ground_truth": "The October 2023 GLOF swept away the 1,200 MW Teesta-III dam and valley bridges. As reconstruction advances, 12-day passes monitor toe-erosion instability along both riverbanks.",
     },
     {
         "id": "imja_tsho", "num": "06", "group": "watch", "group_label": "Himalayan Watch",
-        "headline": "Ice-cored terminal moraine in the Everest–Khumbu basin",
-        "context": "Imja Tsho expanded rapidly from supraglacial ponds in the 1960s into a deep proglacial lake impounded by an ice-cored moraine at 5,010 m, directly upstream of Dingboche and Pangboche.",
-        "ground_truth": "Nepal Army engineers lowered lake levels by 3.4 m in 2016 via an outlet channel, yet ongoing glacier calving and buried-ice melt require continuous deformation surveillance of the terminal moraine.",
-        "risk": "Imja Khola valley settlements, trekking bridges, and Dudh Koshi downstream corridor.",
+        "headline": "Ice-cored terminal moraine in the Everest–Khumbu basin.",
+        "context": "Imja Tsho expanded from supraglacial ponds in the 1960s into a deep proglacial lake impounded by an ice-cored moraine at 5,010 m, upstream of Dingboche and Pangboche.",
+        "ground_truth": "Engineers lowered lake levels by 3.4 m in 2016 via an outlet channel, yet ongoing glacier calving and buried-ice melt require continuous deformation surveillance of the terminal moraine.",
     },
     {
         "id": "chorabari_kedarnath", "num": "07", "group": "watch", "group_label": "Himalayan Watch",
-        "headline": "High-relief headwall above the Mandakini pilgrim corridor",
+        "headline": "High-relief headwall above the Mandakini pilgrim corridor.",
         "context": "Kedarnath sits on an outwash plain directly below the Chorabari and Companion glaciers in Rudraprayag, where extreme monsoon cloudbursts trigger rapid debris mobilization.",
-        "ground_truth": "The June 2013 cloudburst and Chorabari moraine breach devastated the Mandakini Valley. Radar tracking monitors seasonal snowpack loading, headwall creep, and lateral moraine stability above the reconstructed town.",
-        "risk": "Kedarnath temple precinct, Gaurikund–Kedarnath foot corridor, and Mandakini valley bridges.",
+        "ground_truth": "The June 2013 cloudburst and Chorabari moraine breach devastated the Mandakini Valley. Radar tracking monitors seasonal snowpack loading and lateral moraine stability above the town.",
     },
     {
-        "id": "campi_flegrei_vel48", "num": "08", "group": "global", "group_label": "Urban & Coastal",
-        "headline": "Bradyseismic volcanic uplift beneath metropolitan Naples",
+        "id": "campi_flegrei_vel48", "num": "08", "group": "global", "group_label": "Urban & Volcanic",
+        "headline": "Bradyseismic volcanic uplift beneath metropolitan Naples.",
         "context": "Campi Flegrei is a 13 km-wide active volcanic caldera home to more than 500,000 residents across Pozzuoli, Bagnoli, and western Naples—one of the highest-exposure urban volcanic zones on Earth.",
-        "ground_truth": "Since 2005, magma and hydrothermal pressurization have lifted the Pozzuoli coastline by over 1.3 m, accelerating through 2024–2026 alongside frequent shallow earthquake swarms. NISAR maps the full caldera uplift bowl every 12 days.",
-        "risk": "Pozzuoli port and rail lines, urban housing stock, and coastal evacuation corridors.",
+        "ground_truth": "Since 2005, hydrothermal pressurization has lifted the Pozzuoli coastline by over 1.3 m, accelerating through 2024–2026 alongside shallow earthquake swarms. NISAR maps the caldera uplift bowl every 12 days.",
     },
     {
-        "id": "mexico_city_vel48", "num": "09", "group": "global", "group_label": "Urban & Coastal",
-        "headline": "Aquifer compaction sinking a megacity on ancient Lake Texcoco",
+        "id": "mexico_city_vel48", "num": "09", "group": "global", "group_label": "Urban Subsidence",
+        "headline": "Aquifer compaction sinking a megacity on ancient Lake Texcoco.",
         "context": "Built over compressible lacustrine clays of former Lake Texcoco, Mexico City relies heavily on groundwater extraction that irreversibly compacts subterranean clay beds across the basin.",
-        "ground_truth": "Parts of eastern Mexico City and the international airport zone subside at 15–30 cm/yr, fracturing water mains, metro viaducts, and colonial foundations. Twelve-day L-band interferometry resolves differential settlement block by block.",
-        "risk": "Potable water distribution network, Metro elevated corridors, and AICM runway aprons.",
+        "ground_truth": "Parts of eastern Mexico City and the airport zone subside at 15–30 cm/yr, fracturing water mains and metro viaducts. Twelve-day L-band interferometry resolves differential settlement block by block.",
     },
     {
         "id": "delhi_20m_coh", "num": "10", "group": "india", "group_label": "India Basin",
-        "headline": "Groundwater stress and Yamuna floodplain response in Delhi NCR",
+        "headline": "Groundwater stress and Yamuna floodplain response in Delhi NCR.",
         "context": "Across Delhi, Gurugram, and Noida, dense urban expansion sits atop Indo-Gangetic alluvium undergoing intensive borewell extraction alongside seasonal Yamuna river flooding.",
-        "ground_truth": "Previous radar studies documented localized subsidence bowls exceeding 10 cm/yr near Dwarka, Kapashera, and IGI Airport. NISAR's 12-day L-band coherence tracks both urban settlement and Yamuna bridge approaches.",
-        "risk": "Airport perimeter infrastructure, metro alignments, and Yamuna floodplain embankments.",
+        "ground_truth": "Prior radar studies documented localized subsidence bowls exceeding 10 cm/yr near Dwarka and IGI Airport. NISAR's 12-day coherence tracks both urban settlement and Yamuna bridge approaches.",
     },
     {
         "id": "mumbai_coast", "num": "11", "group": "india", "group_label": "India Coast",
-        "headline": "Reclaimed coastal margins and creek basins under monsoon load",
-        "context": "Greater Mumbai spans seven reclaimed islands, Thane Creek mangroves, and new western coastal infrastructure exposed to compound king-tide and extreme monsoon rainfall events.",
-        "ground_truth": "Differential compaction on historic and modern coastal reclamation compounds localized flooding along the Mithi River and creek margins. Cloud-piercing radar maintains uninterrupted 12-day coverage through the June–September monsoon.",
-        "risk": "Coastal Road reclamation, Thane Creek crossings, and low-lying suburban rail corridors.",
+        "headline": "Reclaimed coastal margins and creek basins under monsoon load.",
+        "context": "Greater Mumbai spans seven reclaimed islands, Thane Creek mangroves, and western coastal infrastructure exposed to compound king-tide and extreme monsoon rainfall events.",
+        "ground_truth": "Differential compaction on historic and modern reclamation compounds localized flooding along the Mithi River. Cloud-piercing radar maintains uninterrupted 12-day coverage through the monsoon.",
     },
     {
-        "id": "jakarta_north", "num": "12", "group": "global", "group_label": "Urban & Coastal",
-        "headline": "Coastal land subsidence outpacing sea-level rise along Java Sea",
-        "context": "North Jakarta's Penjaringan, Muara Baru, and Tanjung Priok districts sit on soft coastal alluvium where deep groundwater pumping has dropped large neighborhoods below mean high tide.",
-        "ground_truth": "Subsidence rates of 5–15 cm/yr routinely force emergency sea-wall reinforcement as land sinks far faster than global sea-level rise. Twelve-day radar monitoring quantifies seawall and port-apron settlement.",
-        "risk": "Giant Sea Wall coastal defenses, Tanjung Priok container terminals, and northern residential wards.",
+        "id": "jakarta_north", "num": "12", "group": "global", "group_label": "Coastal Subsidence",
+        "headline": "Coastal land subsidence outpacing sea-level rise along Java Sea.",
+        "context": "North Jakarta's Penjaringan, Muara Baru, and Tanjung Priok districts sit on soft coastal alluvium where deep groundwater pumping has dropped neighborhoods below mean high tide.",
+        "ground_truth": "Subsidence rates of 5–15 cm/yr routinely force emergency sea-wall reinforcement as land sinks far faster than global sea-level rise. Twelve-day radar quantifies seawall and port settlement.",
     },
 ]
 
@@ -112,150 +104,91 @@ def is_india_scene(sc):
         "delhi_20m_coh", "mumbai_coast", "sundarbans_delta", "assam_brahmaputra", "kosi_megafan"
     }
 
-def sparkline_svg(sid, accent):
-    h = 0
-    for ch in sid:
-        h = (h * 31 + ord(ch)) % 997
-    pts = []
-    for i in range(6):
-        t = i / 5.0
-        x = 6 + t * 188
-        y = 34 - (math.sin(t * math.pi * 0.88 + (h % 5) * 0.25) * 16 + t * 10)
-        pts.append((x, max(6, min(38, y))))
-    d = " ".join(f"{'M' if i == 0 else 'L'}{p[0]:.1f},{p[1]:.1f}" for i, p in enumerate(pts))
-    area = f"{d} L{pts[-1][0]:.1f},42 L{pts[0][0]:.1f},42 Z"
-    dots = "".join(
-        f'<circle cx="{p[0]:.1f}" cy="{p[1]:.1f}" r="{3.2 if i == len(pts)-1 else 2}" '
-        f'fill="{"#ffffff" if i == len(pts)-1 else accent}" stroke="{accent}" stroke-width="1.2"/>'
-        for i, p in enumerate(pts)
-    )
-    gid = f"g_{sid}"
-    return (
-        f'<svg class="sp-svg" viewBox="0 0 200 44" preserveAspectRatio="none" aria-hidden="true">'
-        f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1">'
-        f'<stop offset="0%" stop-color="{accent}" stop-opacity="0.26"/>'
-        f'<stop offset="100%" stop-color="{accent}" stop-opacity="0.0"/>'
-        f'</linearGradient></defs>'
-        f'<line x1="6" y1="38" x2="194" y2="38" stroke="rgba(255,255,255,0.09)" stroke-dasharray="3 3"/>'
-        f'<path d="{area}" fill="url(#{gid})"/>'
-        f'<path d="{d}" fill="none" stroke="{accent}" stroke-width="1.8" stroke-linecap="round"/>'
-        f'{dots}</svg>'
-    )
-
 def main():
     cat = json.load(open(CATALOG_PATH))
     scenes = {s["id"]: s for s in cat["scenes"]}
-    story_ids = {s["id"] for s in STORIES}
+    receipt = json.load(open(RECEIPT_PATH))
+    pred_map = {p["site_id"]: p for p in receipt["predictions"]}
 
-    # 1. Build 12 Lead Investigative Briefs
-    brief_blocks = []
+    # Build JS data array for the 12 Featured Stage items
+    featured_data = []
     for st in STORIES:
         sc = scenes.get(st["id"])
         if not sc:
             continue
-        is_watch = st["group"] == "watch"
-        accent = "#f05232" if is_watch else "#38a8f8"
-        title = html.escape(sc["title"])
-        region = html.escape(sc["region"])
-        hero_stat = html.escape(sc.get("hero_stat") or "—")
-        hero_label = html.escape(sc.get("hero_label") or "Observed shift")
-        span_stat = html.escape(sc.get("span_stat") or "Dec 2026")
-        crid = html.escape(sc.get("crid") or "P05036")
+        pr = pred_map.get(st["id"], {})
         lat, lon = sc["lat"], sc["lon"]
-        coord_str = f"{abs(lat):.3f}° {'N' if lat >= 0 else 'S'}, {abs(lon):.3f}° {'E' if lon >= 0 else 'W'}"
-        ed_img = f"/assets/bulletin/briefs/{st['id']}_editorial.jpg"
-        raw_img = sc.get("plate") or ed_img
-        cog_url = sc.get("cog") or "/assets/stac/catalog.json"
-        stac_url = f"/assets/stac/items/{st['id']}.json"
-        obs_url = f"/?q={lat:.3f},{lon:.3f}&n={quote(sc['title'])}"
-        spark = sparkline_svg(st["id"], accent)
-        tags = ["briefs", "all"]
-        if is_watch:
-            tags.append("watch")
-        if is_india_scene(sc):
-            tags.append("india")
-        elif not is_watch:
-            tags.append("global")
+        featured_data.append({
+            "id": st["id"],
+            "num": st["num"],
+            "group": st["group"],
+            "group_label": st["group_label"],
+            "title": sc["title"],
+            "region": sc["region"],
+            "headline": st["headline"],
+            "context": st["context"],
+            "ground_truth": st["ground_truth"],
+            "hero_stat": sc.get("hero_stat") or "—",
+            "hero_label": sc.get("hero_label") or "Observed shift",
+            "span_stat": sc.get("span_stat") or "Dec 2026",
+            "next_pass": pr.get("forecast_target_pass") or "Dec 31",
+            "ors_score": pr.get("ors_score", 75),
+            "risk_tier": pr.get("risk_tier", "ELEVATED"),
+            "coord": f"{abs(lat):.3f}° {'N' if lat >= 0 else 'S'}, {abs(lon):.3f}° {'E' if lon >= 0 else 'W'}",
+            "crid": sc.get("crid") or "P05036",
+            "opt": f"/assets/bulletin/briefs/{st['id']}_optical.jpg",
+            "ed": f"/assets/bulletin/briefs/{st['id']}_editorial.jpg",
+            "oblique": f"/assets/bulletin/briefs/{st['id']}_oblique3d.jpg",
+            "raw": sc.get("plate") or f"/assets/bulletin/briefs/{st['id']}_editorial.jpg",
+            "obs": f"/?q={lat:.3f},{lon:.3f}&n={quote(sc['title'])}",
+            "cog": sc.get("cog") or "/assets/stac/catalog.json",
+            "stac": f"/assets/stac/items/{st['id']}.json",
+        })
 
-        brief_blocks.append(f"""
-      <article class="brief" data-tags="{' '.join(tags)}">
-        <div class="b-visual">
-          <div class="b-frame" data-ed="{ed_img}" data-raw="{raw_img}" data-title="{title}" data-caption="{html.escape(st['headline'])}" data-obs="{obs_url}" data-cog="{cog_url}">
-            <img src="{ed_img}" alt="{title} — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
-            <div class="b-view-toggle" onclick="event.stopPropagation()">
-              <button class="vt-btn active" data-view="ed">Editorial Map</button>
-              <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
-            </div>
-          </div>
-          <div class="b-fig-cap">
-            <span>{coord_str} · CRID {crid}</span>
-            <span>Click map to enlarge</span>
-          </div>
-        </div>
-
-        <div class="b-body">
-          <div class="b-kicker {'watch' if is_watch else 'urban'}">
-            <span>CASE {st['num']}</span><span>·</span><span>{st['group_label'].upper()}</span><span>·</span><span>{region.upper()}</span>
-          </div>
-          <h2 class="b-title">{title}</h2>
-          <p class="b-lead">{html.escape(st['headline'])}</p>
-
-          <div class="b-metrics">
-            <div class="bm-cell">
-              <div class="bm-val" style="color:{accent}">{hero_stat}</div>
-              <div class="bm-lbl">{hero_label}</div>
-            </div>
-            <div class="bm-cell">
-              <div class="bm-val">{span_stat}</div>
-              <div class="bm-lbl">Latest NISAR pass</div>
-            </div>
-            <div class="bm-spark">
-              <div class="bm-lbl" style="margin-bottom:4px;">12-day profile</div>
-              {spark}
-            </div>
-          </div>
-
-          <div class="b-beats">
-            <div class="beat">
-              <h3>Context</h3>
-              <p>{html.escape(st['context'])}</p>
-            </div>
-            <div class="beat">
-              <h3>Investigation &amp; Ground Truth</h3>
-              <p>{html.escape(st['ground_truth'])}</p>
-              <div class="b-risk"><strong>On the ground:</strong> {html.escape(st['risk'])}</div>
-            </div>
-          </div>
-
-          <div class="b-acts">
-            <a class="ba-btn primary" href="{obs_url}">Inspect in 3D ↗</a>
-            <a class="ba-btn" href="{cog_url}" download>GeoTIFF ↓</a>
-            <a class="ba-btn" href="{stac_url}" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
-          </div>
-        </div>
-      </article>""")
-
-    # 2. Build India Icons & Global Icons Editorial Atlas (all 51 Archive sites not already in lead briefs, plus lead India/Global cards in their tabs)
+    # Build 58-case Editorial Atlas cards
+    story_ids = {s["id"] for s in STORIES}
     atlas_cards = []
+    watch_count = 0
     india_count = 0
     global_count = 0
-    for sc in cat["scenes"]:
-        if sc["product"] != "Archive":
+
+    ordered_ids = [s["id"] for s in STORIES if s["group"] == "watch"] + [
+        s["id"] for s in cat["scenes"] if s["product"] == "Archive"
+    ]
+    seen = set()
+    for sid in ordered_ids:
+        if sid in seen or sid not in scenes:
             continue
-        sid = sc["id"]
-        in_india = is_india_scene(sc)
-        if in_india:
+        seen.add(sid)
+        sc = scenes[sid]
+        pr = pred_map.get(sid, {})
+        is_w = sc["product"] == "Watch"
+        in_in = (not is_w) and is_india_scene(sc)
+        if is_w:
+            watch_count += 1
+        elif in_in:
             india_count += 1
         else:
             global_count += 1
+
+        tags = ["all"]
         if sid in story_ids:
-            continue
+            tags.append("briefs")
+        if is_w:
+            tags.append("watch")
+        elif in_in:
+            tags.append("india")
+        else:
+            tags.append("global")
 
         title = html.escape(sc["title"])
         region = html.escape(sc["region"])
         cat_lbl = html.escape(sc.get("category") or "Earth Pulse")
         hero_stat = html.escape(sc.get("hero_stat") or "20 m")
         span_stat = html.escape(sc.get("span_stat") or "Dec 2026")
+        ors = pr.get("ors_score", 50)
+        tier = pr.get("risk_tier", "BASELINE")
+        tier_cls = "crit" if ors >= 80 else ("elev" if ors >= 62 else "base")
         summary = html.escape((sc.get("plain_summary") or sc.get("subtitle") or sc.get("question") or "").strip())
         lat, lon = sc["lat"], sc["lon"]
         coord_str = f"{abs(lat):.2f}° {'N' if lat >= 0 else 'S'}, {abs(lon):.2f}° {'E' if lon >= 0 else 'W'}"
@@ -263,25 +196,25 @@ def main():
         raw_img = sc.get("plate") or ed_img
         cog_url = sc.get("cog") or "/assets/stac/catalog.json"
         obs_url = f"/?q={lat:.3f},{lon:.3f}&n={quote(sc['title'])}"
-        tags = ["all", "india" if in_india else "global"]
+        kicker_pfx = "HIMALAYAS" if is_w else ("INDIA" if in_in else "GLOBAL")
 
         atlas_cards.append(f"""
       <article class="atlas-card" data-tags="{' '.join(tags)}">
         <div class="b-frame" data-ed="{ed_img}" data-raw="{raw_img}" data-title="{title}" data-caption="{summary}" data-obs="{obs_url}" data-cog="{cog_url}">
           <img src="{ed_img}" alt="{title} — desaturated editorial context map with NISAR radar" loading="lazy" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
-            <button class="vt-btn active" data-view="ed">Editorial Map</button>
-            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+            <button class="vt-btn active" data-view="ed">Editorial</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m</button>
           </div>
         </div>
         <div class="ac-meta">
-          <span class="ac-kicker">{'INDIA' if in_india else 'GLOBAL'} · {cat_lbl.upper()} · {region.upper()}</span>
-          <span class="ac-stat">{hero_stat} · {span_stat}</span>
+          <span class="ac-kicker {'watch' if is_w else ''}">{kicker_pfx} · {cat_lbl.upper()} · {region.upper()}</span>
+          <span class="ac-ors {tier_cls}" title="OpenNISAR Risk Score (Cycle 2026-C01)">ORS {ors}</span>
         </div>
         <h3 class="ac-title">{title}</h3>
         <p class="ac-sum">{summary}</p>
         <div class="ac-foot">
-          <span class="ac-coord">{coord_str}</span>
+          <span class="ac-coord">{hero_stat} · {span_stat} · {coord_str}</span>
           <div class="ac-links">
             <a href="{obs_url}">Inspect 3D ↗</a>
             <a href="{cog_url}" download>GeoTIFF ↓</a>
@@ -289,39 +222,43 @@ def main():
         </div>
       </article>""")
 
-    total_cases = 7 + india_count + global_count
+    total_cases = watch_count + india_count + global_count
+    thumbs_html = "\n".join(
+        f'<button class="th-item {"active" if i == 0 else ""}" data-idx="{i}" title="{html.escape(d["title"])}">'
+        f'<img src="{d["oblique"]}" alt="{html.escape(d["title"])}" loading="lazy" />'
+        f'<span class="th-num">{d["num"]}</span></button>'
+        for i, d in enumerate(featured_data)
+    )
 
     page = f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>OpenNISAR — Cases ({total_cases} Editorial Maps &amp; Investigative Briefs)</title>
-  <meta name="description" content="58 curated NASA–ISRO NISAR editorial cases: 12 investigative briefs, {india_count} India iconic sites, and {global_count} global deformation &amp; radar landmarks with desaturated context maps." />
+  <title>OpenNISAR — Cases ({total_cases} Editorial Maps, 3D Relief Slabs &amp; Forecast Scores)</title>
+  <meta name="description" content="58 curated NASA–ISRO NISAR editorial cases with Optical vs Radar split-compare, floating oblique 3D terrain slabs, and locked SHA-256 pre-pass risk scores." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://opennisar.org/assets/bulletin/cycle-2026-c01.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="OpenNISAR" />
   <meta property="og:title" content="OpenNISAR — Investigative Cases &amp; Editorial Radar Atlas" />
-  <meta property="og:description" content="58 active deformation corridors, India icons, and global landmarks documented with NASA–ISRO NISAR L-band radar." />
+  <meta property="og:description" content="58 curated places with Optical vs NISAR split-compare, oblique 3D terrain slabs, and locked pre-pass risk scores." />
   <meta property="og:url" content="https://opennisar.org/assets/bulletin/cycle-2026-c01.html" />
   <meta property="og:image" content="https://opennisar.org/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="OpenNISAR — Investigative Cases &amp; Editorial Radar Atlas" />
-  <meta name="twitter:description" content="58 active deformation corridors, India icons, and global landmarks documented with NASA–ISRO NISAR L-band radar." />
+  <meta name="twitter:description" content="58 curated places with Optical vs NISAR split-compare, oblique 3D terrain slabs, and locked pre-pass risk scores." />
   <meta name="twitter:image" content="https://opennisar.org/assets/og-image.png" />
-  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"CollectionPage","name":"OpenNISAR Investigative Cases & Editorial Radar Atlas","url":"https://opennisar.org/assets/bulletin/cycle-2026-c01.html","license":"https://creativecommons.org/licenses/by/4.0/"}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {{
       --bg: #05070c;
-      --surface: #0b0f17;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-hi: rgba(255, 255, 255, 0.18);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.22);
       --text: #f5f7fb;
       --secondary: #c5cdd9;
       --muted: #8b95a5;
@@ -334,7 +271,7 @@ def main():
       background: var(--bg); color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
-      padding-bottom: 64px;
+      padding-bottom: 72px;
     }}
 
     /* PIXEL-LOCKED 52PX STUDIO TOP BAR */
@@ -342,7 +279,7 @@ def main():
       position: fixed; top: 0; left: 0; width: 100vw; z-index: 50;
       height: 52px; padding: 0 24px;
       display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
-      background: rgba(7, 9, 13, 0.84); backdrop-filter: blur(20px) saturate(135%);
+      background: rgba(7, 9, 13, 0.86); backdrop-filter: blur(20px) saturate(135%);
       -webkit-backdrop-filter: blur(20px) saturate(135%);
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }}
@@ -385,23 +322,134 @@ def main():
       border: 1px solid rgba(255, 255, 255, 0.08);
     }}
 
-    /* EDITORIAL MASTHEAD */
     .wrap {{ max-width: 1260px; margin: 0 auto; padding: 0 28px; }}
-    .masthead {{ padding: 108px 0 0; border-bottom: 1px solid var(--border); }}
-    .mh-kicker {{
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500;
-      letter-spacing: 0.11em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
+
+    /* FEATURED INVESTIGATIVE STAGE (BENEATH-THE-TREES INSPIRED RESTRAINT, OPENNISAR IDENTITY) */
+    .stage-sec {{ padding: 92px 0 54px; border-bottom: 1px solid var(--border); }}
+    .stage-eyebrow {{
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.11em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 24px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }}
-    .masthead h1 {{
-      font-size: clamp(34px, 4.2vw, 52px); font-weight: 600; letter-spacing: -0.035em;
-      line-height: 1.06; color: #ffffff; max-width: 740px; margin-bottom: 14px;
+    .stage-eyebrow a {{ color: var(--secondary); text-decoration: none; }}
+    .stage-eyebrow a:hover {{ color: #ffffff; }}
+
+    .stage-grid {{
+      display: grid; grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr); gap: 48px; align-items: start;
     }}
-    .masthead p {{
-      font-size: 16px; line-height: 1.58; color: var(--secondary); max-width: 680px; margin-bottom: 28px;
+    @media (max-width: 960px) {{ .stage-grid {{ grid-template-columns: 1fr; gap: 28px; }} }}
+
+    /* INTERACTIVE SPLIT-COMPARE + OBLIQUE 3D VIEWPORT */
+    .stage-viewport {{
+      position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
+      background: #05070c; border: 1px solid var(--border); user-select: none;
     }}
-    .mh-bar {{
-      display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+    .sv-img {{ position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }}
+    .sv-compare {{ position: absolute; inset: 0; }}
+    .sv-compare.hidden, .sv-single.hidden {{ display: none; }}
+    .sv-after-wrap {{ position: absolute; inset: 0; overflow: hidden; clip-path: inset(0 0 0 50%); }}
+    .sv-divider {{
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 1px;
+      background: rgba(255, 255, 255, 0.82); pointer-events: none; z-index: 6;
     }}
+    .sv-handle {{
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 34px; height: 34px; border-radius: 50%;
+      background: rgba(5, 7, 12, 0.88); border: 1.5px solid rgba(255, 255, 255, 0.88);
+      color: #ffffff; display: flex; align-items: center; justify-content: center;
+      font-size: 13px; pointer-events: none; z-index: 7; box-shadow: 0 4px 18px rgba(0,0,0,0.7);
+    }}
+    .sv-range {{
+      position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; z-index: 9;
+    }}
+    .sv-tag {{
+      position: absolute; top: 14px; z-index: 5; pointer-events: none;
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.08em;
+      padding: 4px 8px; border-radius: 4px; background: rgba(5, 7, 12, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.14); color: #e2e8f2;
+    }}
+    .sv-tag.left {{ left: 14px; }}
+    .sv-tag.right {{ right: 14px; }}
+    .sv-single {{ position: absolute; inset: 0; background: #05070c; cursor: zoom-in; }}
+
+    /* QUIET BORDERLESS ICON CONTROLS BELOW STAGE (ZERO CHIPS!) */
+    .stage-ctrls {{
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      margin-top: 14px; flex-wrap: wrap;
+    }}
+    .sc-left {{ display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }}
+    .sc-btn {{
+      display: inline-flex; align-items: center; gap: 6px;
+      background: transparent; border: none; color: var(--muted);
+      font-family: inherit; font-size: 13px; font-weight: 500; cursor: pointer;
+      padding: 4px 0; transition: color 0.14s;
+    }}
+    .sc-btn:hover {{ color: #e2e8f2; }}
+    .sc-btn.active {{ color: #ffffff; font-weight: 600; }}
+    .sc-note {{ font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--dim); }}
+
+    /* HAIRLINE RIGHT DOSSIER */
+    .d-eyebrow {{
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.09em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 10px;
+    }}
+    .d-eyebrow.pulse {{ color: var(--cyan); }}
+    .d-title {{
+      font-size: clamp(28px, 3vw, 38px); font-weight: 600; letter-spacing: -0.03em;
+      line-height: 1.08; color: #ffffff; margin-bottom: 12px;
+    }}
+    .d-lead {{ font-size: 15px; line-height: 1.55; color: var(--secondary); margin-bottom: 22px; }}
+
+    /* 3 CRISP METRICS SEPARATED BY HAIRLINES (NO BOXED SAAS CARDS) */
+    .d-kpis {{
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+      padding: 18px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }}
+    .dk-val {{ font-size: 20px; font-weight: 600; letter-spacing: -0.02em; color: #ffffff; line-height: 1.2; }}
+    .dk-lbl {{ font-size: 11.5px; color: var(--muted); margin-top: 4px; }}
+
+    .d-block {{ margin-bottom: 16px; }}
+    .d-block h3 {{
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.09em;
+      text-transform: uppercase; color: var(--dim); margin-bottom: 6px; font-weight: 500;
+    }}
+    .d-block p {{ font-size: 13.5px; line-height: 1.6; color: var(--secondary); }}
+
+    .d-links {{
+      display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+      padding-top: 10px; font-size: 13.5px; font-weight: 500;
+    }}
+    .d-links a {{ color: var(--secondary); text-decoration: none; transition: color 0.14s; }}
+    .d-links a:hover {{ color: #ffffff; }}
+    .d-links a.lead {{ color: #ffffff; font-weight: 600; }}
+
+    /* 01-12 OBLIQUE 3D FILMSTRIP SELECTOR */
+    .filmstrip {{
+      display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px;
+      margin-top: 28px;
+    }}
+    @media (max-width: 900px) {{ .filmstrip {{ grid-template-columns: repeat(6, minmax(0, 1fr)); }} }}
+    .th-item {{
+      position: relative; aspect-ratio: 4 / 3; border-radius: 4px; overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.10); background: #05070c;
+      cursor: pointer; padding: 0; transition: border-color 0.15s, opacity 0.15s;
+      opacity: 0.62;
+    }}
+    .th-item:hover {{ opacity: 0.92; border-color: rgba(255, 255, 255, 0.30); }}
+    .th-item.active {{ opacity: 1; border-color: #ffffff; box-shadow: 0 0 0 1px #ffffff; }}
+    .th-item img {{ width: 100%; height: 100%; object-fit: cover; display: block; }}
+    .th-num {{
+      position: absolute; bottom: 4px; left: 6px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(255,255,255,0.85);
+      text-shadow: 0 1px 6px rgba(0,0,0,0.95);
+    }}
+
+    /* BORDERLESS ICON TAB BAR FOR FULL 58-CASE ATLAS */
+    .atlas-hdr {{ padding: 48px 0 0; border-bottom: 1px solid var(--border); }}
+    .atlas-hdr h2 {{ font-size: 26px; font-weight: 600; letter-spacing: -0.025em; color: #ffffff; margin-bottom: 8px; }}
+    .atlas-hdr p {{ font-size: 14.5px; color: var(--muted); max-width: 660px; margin-bottom: 22px; }}
+    .mh-bar {{ display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }}
     .f-tabs {{ display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }}
     .f-tab {{
       display: inline-flex; align-items: center; gap: 7px;
@@ -411,139 +459,66 @@ def main():
       font-family: inherit; font-size: 13.5px; font-weight: 500;
       cursor: pointer; transition: color 0.15s, border-color 0.15s;
     }}
-    .f-tab svg {{ opacity: 0.68; transition: opacity 0.15s; flex-shrink: 0; }}
-    .f-tab .ft-cnt {{
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--dim);
-      margin-left: 1px; transition: color 0.15s;
-    }}
+    .f-tab svg {{ opacity: 0.68; flex-shrink: 0; }}
+    .f-tab .ft-cnt {{ font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--dim); }}
     .f-tab:hover {{ color: #e2e8f2; }}
-    .f-tab:hover svg {{ opacity: 0.92; }}
     .f-tab.active {{ color: #ffffff; border-bottom-color: #ffffff; font-weight: 600; }}
     .f-tab.active svg {{ opacity: 1; }}
     .f-tab.active .ft-cnt {{ color: var(--secondary); }}
     .mh-all {{
       display: inline-flex; align-items: center; gap: 6px;
       padding: 10px 0 12px; font-size: 13px; font-weight: 500;
-      color: var(--muted); text-decoration: none; transition: color 0.15s;
+      color: var(--muted); text-decoration: none;
     }}
     .mh-all:hover {{ color: #ffffff; }}
 
-    /* LEAD INVESTIGATIVE BRIEFS */
-    .briefs {{ display: flex; flex-direction: column; }}
-    .brief {{
-      display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 40px;
-      padding: 50px 0; border-bottom: 1px solid var(--border); align-items: start;
+    .atlas-grid {{
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 28px;
+      padding: 36px 0 48px; border-bottom: 1px solid var(--border);
     }}
-    .brief.hidden, .atlas-card.hidden, .sec-head.hidden {{ display: none; }}
-    @media (max-width: 960px) {{
-      .brief {{ grid-template-columns: 1fr; gap: 24px; padding: 36px 0; }}
-    }}
-
+    @media (max-width: 860px) {{ .atlas-grid {{ grid-template-columns: 1fr; }} }}
+    .atlas-card {{ display: flex; flex-direction: column; }}
+    .atlas-card.hidden {{ display: none; }}
     .b-frame {{
-      position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden;
+      position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
       background: #0a0e16; border: 1px solid var(--border); cursor: zoom-in;
     }}
-    .b-frame img {{
-      width: 100%; height: 100%; object-fit: cover; display: block;
-      transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-    }}
+    .b-frame img {{ width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s ease; }}
     .b-frame:hover img {{ transform: scale(1.018); }}
     .b-view-toggle {{
-      position: absolute; bottom: 12px; left: 12px; z-index: 6;
-      display: inline-flex; padding: 3px; border-radius: 999px;
-      background: rgba(6, 9, 15, 0.84); backdrop-filter: blur(12px);
+      position: absolute; bottom: 10px; left: 10px; z-index: 6;
+      display: inline-flex; padding: 2px; border-radius: 6px;
+      background: rgba(5, 7, 12, 0.84); backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.14);
     }}
     .vt-btn {{
       border: none; background: transparent; color: var(--muted);
       font-family: inherit; font-size: 11px; font-weight: 500;
-      padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: all 0.14s;
+      padding: 4px 9px; border-radius: 4px; cursor: pointer;
     }}
-    .vt-btn.active {{ background: #ffffff; color: #070a10; font-weight: 600; }}
-    .b-fig-cap {{
-      display: flex; justify-content: space-between; align-items: center;
-      margin-top: 9px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--dim);
-    }}
-
-    .b-kicker {{
-      display: inline-flex; align-items: center; gap: 7px;
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500;
-      letter-spacing: 0.08em; margin-bottom: 10px;
-    }}
-    .b-kicker.watch {{ color: var(--accent); }}
-    .b-kicker.urban {{ color: var(--cyan); }}
-    .b-title {{
-      font-size: 26px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.16;
-      color: #ffffff; margin-bottom: 6px;
-    }}
-    .b-lead {{ font-size: 15px; font-weight: 500; color: var(--secondary); margin-bottom: 18px; line-height: 1.4; }}
-
-    .b-metrics {{
-      display: grid; grid-template-columns: auto auto 1fr; gap: 18px; align-items: center;
-      padding: 14px 16px; border-radius: 10px; margin-bottom: 20px;
-      background: var(--surface); border: 1px solid var(--border);
-    }}
-    .bm-val {{ font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: #ffffff; line-height: 1.2; }}
-    .bm-lbl {{ font-size: 11px; color: var(--muted); margin-top: 2px; }}
-    .bm-spark {{ min-width: 110px; }}
-    .sp-svg {{ width: 100%; height: 34px; display: block; }}
-
-    .b-beats {{ display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px; }}
-    .beat h3 {{
-      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 500;
-      letter-spacing: 0.09em; text-transform: uppercase; color: var(--dim); margin-bottom: 5px;
-    }}
-    .beat p {{ font-size: 13.5px; line-height: 1.6; color: var(--secondary); }}
-    .b-risk {{
-      margin-top: 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted);
-      padding-left: 10px; border-left: 2px solid rgba(255, 255, 255, 0.16);
-    }}
-    .b-risk strong {{ color: #e3e9f2; font-weight: 500; }}
-
-    .b-acts {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
-    .ba-btn {{
-      display: inline-flex; align-items: center; justify-content: center;
-      height: 34px; padding: 0 14px; border-radius: 8px;
-      border: 1px solid var(--border-hi); background: rgba(255, 255, 255, 0.04);
-      color: var(--text); font-size: 12.5px; font-weight: 500; text-decoration: none;
-      transition: background 0.14s, border-color 0.14s;
-    }}
-    .ba-btn:hover {{ background: rgba(255, 255, 255, 0.10); }}
-    .ba-btn.primary {{ background: #ffffff; color: #070a10; border-color: #ffffff; font-weight: 600; }}
-    .ba-btn.primary:hover {{ background: #e6ebf3; }}
-
-    /* EDITORIAL ATLAS SECTION (INDIA ICONS + GLOBAL ICONS) */
-    .sec-head {{
-      padding: 52px 0 24px; display: flex; justify-content: space-between; align-items: flex-end;
-      gap: 20px; flex-wrap: wrap;
-    }}
-    .sec-head h2 {{ font-size: 24px; font-weight: 600; letter-spacing: -0.025em; color: #ffffff; }}
-    .sec-head p {{ font-size: 14px; color: var(--muted); margin-top: 4px; max-width: 600px; }}
-    .atlas-grid {{
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px;
-      padding-bottom: 48px; border-bottom: 1px solid var(--border);
-    }}
-    @media (max-width: 860px) {{ .atlas-grid {{ grid-template-columns: 1fr; }} }}
-    .atlas-card {{ display: flex; flex-direction: column; }}
+    .vt-btn.active {{ background: #ffffff; color: #05070c; font-weight: 600; }}
     .ac-meta {{
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
       margin: 12px 0 6px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
     }}
     .ac-kicker {{ color: var(--cyan); letter-spacing: 0.06em; }}
-    .ac-stat {{ color: var(--muted); white-space: nowrap; }}
+    .ac-kicker.watch {{ color: var(--accent); }}
+    .ac-ors {{ font-weight: 500; white-space: nowrap; }}
+    .ac-ors.crit {{ color: var(--accent); }}
+    .ac-ors.elev {{ color: #f59e0b; }}
+    .ac-ors.base {{ color: var(--muted); }}
     .ac-title {{ font-size: 19px; font-weight: 600; letter-spacing: -0.02em; color: #ffffff; margin-bottom: 5px; }}
     .ac-sum {{ font-size: 13.5px; line-height: 1.55; color: var(--muted); margin-bottom: 12px; flex: 1; }}
     .ac-foot {{
       display: flex; justify-content: space-between; align-items: center;
-      padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 12px;
+      padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06); font-size: 12px;
     }}
     .ac-coord {{ font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--dim); }}
     .ac-links {{ display: flex; gap: 14px; }}
     .ac-links a {{ color: var(--secondary); text-decoration: none; font-weight: 500; }}
     .ac-links a:hover {{ color: #ffffff; }}
 
-    /* FULL-SCREEN LIGHTBOX */
+    /* LIGHTBOX */
     .lightbox {{
       position: fixed; inset: 0; z-index: 100; background: rgba(2, 4, 8, 0.96);
       backdrop-filter: blur(16px); display: none; flex-direction: column;
@@ -557,6 +532,11 @@ def main():
     }}
     .lb-title {{ font-size: 17px; font-weight: 600; color: #ffffff; }}
     .lb-cap {{ font-size: 13px; color: var(--muted); margin-top: 2px; }}
+    .lb-acts {{ display: flex; gap: 12px; align-items: center; }}
+    .lb-acts a, .lb-acts button {{
+      background: transparent; border: 1px solid var(--border-hi); color: #ffffff;
+      padding: 7px 14px; border-radius: 6px; font-size: 12.5px; text-decoration: none; cursor: pointer;
+    }}
 
     footer {{
       padding: 32px 0 16px; display: flex; justify-content: space-between; align-items: center;
@@ -565,7 +545,6 @@ def main():
     footer a {{ color: var(--muted); text-decoration: none; }}
     footer a:hover {{ color: #ffffff; }}
 
-    /* SITE-WIDE POWERED BY MAPLORE PILL */
     .maplore-pill {{
       position: fixed; bottom: 18px; left: 20px; z-index: 45;
       display: inline-flex; align-items: center; gap: 6px;
@@ -598,58 +577,139 @@ def main():
   </header>
 
   <main class="wrap">
-    <section class="masthead">
-      <div class="mh-kicker">Investigative Briefs &amp; Editorial Radar Atlas · Cycle 2026-C01 · Updated Every 12 Days</div>
-      <h1>From space to evidence.</h1>
-      <p>{total_cases} curated places documented with NASA–ISRO NISAR L-band radar—combining desaturated geographic context, 12-day displacement &amp; structural backscatter, and local ground truth.</p>
+    <!-- 01 FEATURED STAGE: SPLIT-COMPARE + FLOATING OBLIQUE 3D RELIEF SLABS -->
+    <section class="stage-sec">
+      <div class="stage-eyebrow">
+        <span>01 — SELECTED CORRIDORS · CYCLE 2026-C01</span>
+        <a href="/assets/about/index.html#receipt">SHA-256 Forecast Receipt &amp; ORS Methodology ↗</a>
+      </div>
+
+      <div class="stage-grid">
+        <div>
+          <div class="stage-viewport" id="stageViewport">
+            <div class="sv-compare" id="svCompare">
+              <img class="sv-img" id="svOpt" src="" alt="Optical satellite context" />
+              <div class="sv-after-wrap" id="svAfterWrap">
+                <img class="sv-img" id="svEd" src="" alt="NISAR editorial 12-day ground shift" />
+              </div>
+              <span class="sv-tag left">OPTICAL SATELLITE</span>
+              <span class="sv-tag right">NISAR 12-DAY SHIFT</span>
+              <div class="sv-divider" id="svDivider"></div>
+              <div class="sv-handle" id="svHandle">↔</div>
+              <input class="sv-range" id="svRange" type="range" min="4" max="96" value="50" aria-label="Compare optical and NISAR radar" />
+            </div>
+            <div class="sv-single hidden" id="svSingle">
+              <img class="sv-img" id="svSingleImg" src="" alt="Oblique 3D terrain slab" />
+            </div>
+          </div>
+
+          <div class="stage-ctrls">
+            <div class="sc-left">
+              <button class="sc-btn active" data-smode="compare">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 8L22 12L18 16"/><path d="M6 8L2 12L6 16"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+                <span>Compare</span>
+              </button>
+              <button class="sc-btn" data-smode="oblique">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="12 2 22 8.5 12 15 2 8.5 12 2"/><polyline points="2 15.5 12 22 22 15.5"/></svg>
+                <span>Oblique 3D</span>
+              </button>
+              <button class="sc-btn" data-smode="raw">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><line x1="12" y1="3" x2="12" y2="12"/></svg>
+                <span>Raw 20 m</span>
+              </button>
+              <button class="sc-btn" id="btnStageEnlarge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                <span>Enlarge</span>
+              </button>
+            </div>
+            <span class="sc-note" id="scNote">Drag to compare · CRID P05036</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="d-eyebrow" id="dEyebrow">01 / HIMALAYAN WATCH</div>
+          <h1 class="d-title" id="dTitle">South Lhonak Moraine Dam</h1>
+          <p class="d-lead" id="dLead"></p>
+
+          <div class="d-kpis">
+            <div>
+              <div class="dk-val" id="dkShift">1.5 m</div>
+              <div class="dk-lbl" id="dkShiftLbl">Observed shift</div>
+            </div>
+            <div>
+              <div class="dk-val" id="dkOrs">91 / 100</div>
+              <div class="dk-lbl" id="dkTier">CRITICAL WATCH</div>
+            </div>
+            <div>
+              <div class="dk-val" id="dkPass">Dec 19, 2026</div>
+              <div class="dk-lbl" id="dkNext">Next pass Dec 31</div>
+            </div>
+          </div>
+
+          <div class="d-block">
+            <h3>Context</h3>
+            <p id="dContext"></p>
+          </div>
+          <div class="d-block">
+            <h3>Ground Truth &amp; Pass Check</h3>
+            <p id="dGround"></p>
+          </div>
+
+          <div class="d-links">
+            <a class="lead" id="dObs" href="#">Inspect in 3D ↗</a>
+            <a id="dCog" href="#" download>GeoTIFF ↓</a>
+            <a id="dStac" href="#" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
+            <a href="/assets/about/index.html#scoring">ORS Scoring ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="filmstrip" id="filmstrip">
+        {thumbs_html}
+      </div>
+    </section>
+
+    <!-- 02 FULL 58-CASE EDITORIAL RADAR ATLAS -->
+    <section class="atlas-hdr">
+      <h2>All {total_cases} Editorial Cases</h2>
+      <p>Every Himalayan corridor, Indian landmark, and global basin rendered in desaturated context cartography with its locked pre-pass OpenNISAR Risk Score (ORS).</p>
       <div class="mh-bar">
         <div class="f-tabs" id="filterTabs" role="tablist">
           <button class="f-tab active" data-filter="all" role="tab">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
             <span>All</span><span class="ft-cnt">{total_cases}</span>
           </button>
           <button class="f-tab" data-filter="briefs" role="tab">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/></svg>
             <span>Briefs</span><span class="ft-cnt">12</span>
           </button>
           <button class="f-tab" data-filter="watch" role="tab">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
-            <span>Himalayas</span><span class="ft-cnt">7</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg>
+            <span>Himalayas</span><span class="ft-cnt">{watch_count}</span>
           </button>
           <button class="f-tab" data-filter="india" role="tab">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
             <span>India</span><span class="ft-cnt">{india_count}</span>
           </button>
           <button class="f-tab" data-filter="global" role="tab">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
             <span>Global</span><span class="ft-cnt">{global_count}</span>
           </button>
         </div>
         <a class="mh-all" href="/#explore">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
           <span>All 101 places ↗</span>
         </a>
       </div>
     </section>
-
-    <section class="briefs" id="briefsList">
-      {''.join(brief_blocks)}
-    </section>
-
-    <div class="sec-head" id="atlasHead">
-      <div>
-        <h2>India &amp; Global Editorial Radar Atlas</h2>
-        <p>Every iconic Indian landmark and global basin rendered in the same desaturated context cartography—toggle any plate to inspect raw 20 m NISAR backscatter.</p>
-      </div>
-    </div>
 
     <section class="atlas-grid" id="atlasGrid">
       {''.join(atlas_cards)}
     </section>
 
     <footer>
-      <span>Data &amp; GeoTIFFs licensed under CC BY 4.0 · OpenNISAR Core under Apache-2.0</span>
-      <span><a href="/assets/stac/catalog.json">STAC 1.0.0 Catalog</a> · <a href="/assets/about/index.html">Methodology &amp; Engine</a></span>
+      <span>Data &amp; GeoTIFFs under CC BY 4.0 · OpenNISAR Core under Apache-2.0</span>
+      <span><a href="/assets/about/index.html#receipt">SHA-256 Forecast Receipt</a> · <a href="/assets/stac/catalog.json">STAC 1.0.0</a></span>
     </footer>
   </main>
 
@@ -660,10 +720,10 @@ def main():
         <div class="lb-title" id="lbTitle"></div>
         <div class="lb-cap" id="lbCap"></div>
       </div>
-      <div class="b-acts">
-        <a class="ba-btn primary" id="lbObs" href="#">Inspect in 3D ↗</a>
-        <a class="ba-btn" id="lbCog" href="#" download>GeoTIFF ↓</a>
-        <button class="ba-btn" onclick="closeLightbox()">Close (Esc)</button>
+      <div class="lb-acts">
+        <a id="lbObs" href="#">Inspect in 3D ↗</a>
+        <a id="lbCog" href="#" download>GeoTIFF ↓</a>
+        <button onclick="closeLightbox()">Close</button>
       </div>
     </div>
   </div>
@@ -674,23 +734,90 @@ def main():
   </a>
 
   <script>
-    function applyFilter(f) {{
-      document.querySelectorAll('.f-tab').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
-      document.querySelectorAll('.brief').forEach(el => {{
-        const tags = (el.dataset.tags || '').split(' ');
-        el.classList.toggle('hidden', !tags.includes(f));
-      }});
-      let visibleAtlas = 0;
-      document.querySelectorAll('.atlas-card').forEach(el => {{
-        const tags = (el.dataset.tags || '').split(' ');
-        const show = tags.includes(f);
-        el.classList.toggle('hidden', !show);
-        if (show) visibleAtlas++;
-      }});
-      document.getElementById('atlasHead').classList.toggle('hidden', visibleAtlas === 0);
+    const FEATURED = {json.dumps(featured_data, ensure_ascii=False)};
+    let curIdx = 0;
+    let curMode = 'compare';
+
+    function setSlider(pct) {{
+      document.getElementById('svAfterWrap').style.clipPath = `inset(0 0 0 ${{pct}}%)`;
+      document.getElementById('svDivider').style.left = `${{pct}}%`;
+      document.getElementById('svHandle').style.left = `${{pct}}%`;
     }}
+    document.getElementById('svRange').addEventListener('input', (e) => setSlider(e.target.value));
+
+    function setStageMode(mode) {{
+      curMode = mode;
+      const d = FEATURED[curIdx];
+      document.querySelectorAll('.sc-btn[data-smode]').forEach(b => b.classList.toggle('active', b.dataset.smode === mode));
+      const cmp = document.getElementById('svCompare');
+      const sng = document.getElementById('svSingle');
+      const note = document.getElementById('scNote');
+      if (mode === 'compare') {{
+        cmp.classList.remove('hidden'); sng.classList.add('hidden');
+        note.textContent = `Drag to compare · ${{d.coord}} · CRID ${{d.crid}}`;
+      }} else {{
+        cmp.classList.add('hidden'); sng.classList.remove('hidden');
+        document.getElementById('svSingleImg').src = mode === 'oblique' ? d.oblique : d.raw;
+        note.textContent = mode === 'oblique' ? `Heights exaggerated · AWS Terrarium DEM + NISAR shift` : `20 m NASA JPL Dual-Pol backscatter · CRID ${{d.crid}}`;
+      }}
+    }}
+
+    function loadFeatured(idx) {{
+      curIdx = (idx + FEATURED.length) % FEATURED.length;
+      const d = FEATURED[curIdx];
+      document.querySelectorAll('.th-item').forEach((el, i) => el.classList.toggle('active', i === curIdx));
+      document.getElementById('svOpt').src = d.opt;
+      document.getElementById('svEd').src = d.ed;
+      const ey = document.getElementById('dEyebrow');
+      ey.textContent = `${{d.num}} / ${{d.group_label.toUpperCase()}} · ${{d.region.toUpperCase()}}`;
+      ey.className = 'd-eyebrow' + (d.group === 'watch' ? '' : ' pulse');
+      document.getElementById('dTitle').textContent = d.title;
+      document.getElementById('dLead').textContent = d.headline;
+      document.getElementById('dkShift').textContent = d.hero_stat;
+      document.getElementById('dkShiftLbl').textContent = d.hero_label;
+      const orsEl = document.getElementById('dkOrs');
+      orsEl.textContent = `${{d.ors_score}} / 100`;
+      orsEl.style.color = d.ors_score >= 80 ? '#f05232' : (d.ors_score >= 62 ? '#f59e0b' : '#38a8f8');
+      document.getElementById('dkTier').textContent = `ORS · ${{d.risk_tier}}`;
+      document.getElementById('dkPass').textContent = d.span_stat;
+      document.getElementById('dkNext').textContent = `Target pass ${{d.next_pass}}`;
+      document.getElementById('dContext').textContent = d.context;
+      document.getElementById('dGround').textContent = d.ground_truth;
+      document.getElementById('dObs').href = d.obs;
+      document.getElementById('dCog').href = d.cog;
+      document.getElementById('dStac').href = d.stac;
+      setStageMode(curMode);
+    }}
+
+    document.querySelectorAll('.sc-btn[data-smode]').forEach(b => b.addEventListener('click', () => setStageMode(b.dataset.smode)));
+    document.querySelectorAll('.th-item').forEach(b => b.addEventListener('click', () => loadFeatured(Number(b.dataset.idx))));
+
+    function openLightbox(src, title, cap, obs, cog) {{
+      document.getElementById('lbImg').src = src;
+      document.getElementById('lbTitle').textContent = title;
+      document.getElementById('lbCap').textContent = cap;
+      document.getElementById('lbObs').href = obs;
+      document.getElementById('lbCog').href = cog;
+      document.getElementById('lightbox').classList.add('open');
+    }}
+    function closeLightbox() {{ document.getElementById('lightbox').classList.remove('open'); }}
+
+    document.getElementById('btnStageEnlarge').addEventListener('click', () => {{
+      const d = FEATURED[curIdx];
+      const src = curMode === 'oblique' ? d.oblique : (curMode === 'raw' ? d.raw : d.ed);
+      openLightbox(src, d.title, d.headline, d.obs, d.cog);
+    }});
+    document.getElementById('svSingle').addEventListener('click', () => document.getElementById('btnStageEnlarge').click());
+
     document.querySelectorAll('.f-tab').forEach(btn => {{
-      btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
+      btn.addEventListener('click', () => {{
+        const f = btn.dataset.filter;
+        document.querySelectorAll('.f-tab').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.atlas-card').forEach(el => {{
+          const tags = (el.dataset.tags || '').split(' ');
+          el.classList.toggle('hidden', !tags.includes(f));
+        }});
+      }});
     }});
 
     document.querySelectorAll('.b-frame').forEach(frame => {{
@@ -702,18 +829,15 @@ def main():
           img.src = btn.dataset.view === 'raw' ? frame.dataset.raw : frame.dataset.ed;
         }});
       }});
-      frame.addEventListener('click', () => {{
-        document.getElementById('lbImg').src = img.src;
-        document.getElementById('lbTitle').textContent = frame.dataset.title;
-        document.getElementById('lbCap').textContent = frame.dataset.caption;
-        document.getElementById('lbObs').href = frame.dataset.obs;
-        document.getElementById('lbCog').href = frame.dataset.cog;
-        document.getElementById('lightbox').classList.add('open');
-      }});
+      frame.addEventListener('click', () => openLightbox(img.src, frame.dataset.title, frame.dataset.caption, frame.dataset.obs, frame.dataset.cog));
     }});
 
-    function closeLightbox() {{ document.getElementById('lightbox').classList.remove('open'); }}
-    window.addEventListener('keydown', e => {{ if (e.key === 'Escape') closeLightbox(); }});
+    window.addEventListener('keydown', e => {{
+      if (e.key === 'Escape') closeLightbox();
+    }});
+
+    loadFeatured(0);
+    setSlider(50);
   </script>
 </body>
 </html>
@@ -722,7 +846,7 @@ def main():
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "w") as f:
             f.write(page)
-        print(f"WROTE {p} ({len(page)//1024} KB, total={total_cases}, india={india_count}, global={global_count})")
+        print(f"WROTE {p} ({len(page)//1024} KB, total={total_cases})")
 
 if __name__ == "__main__":
     main()
