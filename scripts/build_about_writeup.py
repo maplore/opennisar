@@ -54,7 +54,7 @@ def main():
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>OpenNISAR — Architecture, Open-Source Core &amp; Parametric Methodology</title>
-  <meta name="description" content="OpenNISAR combines an Apache-2.0 Pure-Rust NISAR streaming &amp; rendering engine with open 12-day radar data and Maplore&apos;s institutional parametric risk methodology." />
+  <meta name="description" content="OpenNISAR architecture: open-source zero-FFI Pure-Rust streaming core (Apache-2.0, 47.1 KB WASM), Maplore proprietary ORS-AR6 parametric scoring (IPCC AR6, ISO/TS 19159-3, World Bank GFDRR), 10-event India Back-Test Ledger (87.5% recall, 0% false alarms), locked SHA-256 receipts, and keyless MCP." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://opennisar.org/assets/about/index.html" />
   <meta property="og:type" content="article" />

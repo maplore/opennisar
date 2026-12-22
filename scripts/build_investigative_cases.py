@@ -240,7 +240,7 @@ def main():
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>OpenNISAR — Cases ({total_cases} Editorial Maps, 3D Relief Slabs &amp; Forecast Scores)</title>
-  <meta name="description" content="58 curated NASA–ISRO NISAR editorial cases with Optical vs Radar split-compare, floating oblique 3D terrain slabs, and locked SHA-256 pre-pass risk scores." />
+  <meta name="description" content="12 featured investigative briefs with pixel-aligned optical-vs-NISAR 12-day shift split sliders and oblique 3D terrain relief slabs, plus a 58-corridor editorial radar atlas across India, the Himalayas, and global basins." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://opennisar.org/assets/bulletin/cycle-2026-c01.html" />
   <meta property="og:type" content="website" />

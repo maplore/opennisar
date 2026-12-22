@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>OpenNISAR — Architecture, Open-Source Core &amp; Parametric Methodology</title>
-  <meta name="description" content="OpenNISAR combines an Apache-2.0 Pure-Rust NISAR streaming &amp; rendering engine with open 12-day radar data and Maplore&apos;s institutional parametric risk methodology." />
+  <meta name="description" content="OpenNISAR architecture: open-source zero-FFI Pure-Rust streaming core (Apache-2.0, 47.1 KB WASM), Maplore proprietary ORS-AR6 parametric scoring (IPCC AR6, ISO/TS 19159-3, World Bank GFDRR), 10-event India Back-Test Ledger (87.5% recall, 0% false alarms), locked SHA-256 receipts, and keyless MCP." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://opennisar.org/assets/about/index.html" />
   <meta property="og:type" content="article" />
@@ -618,10 +618,10 @@ opennisar stream-scan --manifest sites_101.json --concurrency 8 --update-if-newe
           </div>
 
           <details class="tech-drawer" open>
-            <summary>▸ Cycle 2026-C01 top pre-pass forecasts (8 Critical · 24 Elevated) &amp; stepped trigger tiers</summary>
+            <summary>▸ Cycle 2026-C01 top pre-pass forecasts (2 Critical · 15 Elevated) &amp; stepped trigger tiers</summary>
             <table class="tbl">
               <thead><tr><th>Asset Corridor</th><th>ORS</th><th>Observed</th><th>Trigger Tier</th><th>Target Pass</th></tr></thead>
-              <tbody><tr><td><strong>Chungthang &amp; Teesta-III</strong><br><span class="dim">Hydro &amp; Glacial Moraine</span></td><td class="mono" style="color:var(--accent);font-weight:600;">90</td><td class="mono">1.8 m</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-31</td></tr><tr><td><strong>South Lhonak Moraine Dam</strong><br><span class="dim">Hydro &amp; Glacial Moraine</span></td><td class="mono" style="color:var(--accent);font-weight:600;">88</td><td class="mono">1.5 m</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-31</td></tr><tr><td><strong>Venice &amp; Lagoon Barriers</strong><br><span class="dim">Port &amp; Coastal Industrial</span></td><td class="mono" style="color:var(--accent);font-weight:600;">87</td><td class="mono">±2.7 cm</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-28</td></tr><tr><td><strong>Imja Tsho Moraine</strong><br><span class="dim">Hydro &amp; Glacial Moraine</span></td><td class="mono" style="color:var(--accent);font-weight:600;">86</td><td class="mono">1.5 m</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-26</td></tr><tr><td><strong>Joshimath–Badrinath NH-7</strong><br><span class="dim">Mountain Highway &amp; Urban</span></td><td class="mono" style="color:var(--accent);font-weight:600;">85</td><td class="mono">High relief</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-27</td></tr><tr><td><strong>Chamlang South Tsho</strong><br><span class="dim">Hydro &amp; Glacial Moraine</span></td><td class="mono" style="color:var(--accent);font-weight:600;">82</td><td class="mono">1.9 m</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-26</td></tr></tbody>
+              <tbody><tr><td><strong>Chungthang &amp; Teesta-III</strong><br><span class="dim">Hydro &amp; Glacial Moraine</span></td><td class="mono" style="color:var(--accent);font-weight:600;">82</td><td class="mono">1.8 m</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-31</td></tr><tr><td><strong>South Lhonak Moraine Dam</strong><br><span class="dim">Hydro &amp; Glacial Moraine</span></td><td class="mono" style="color:var(--accent);font-weight:600;">82</td><td class="mono">1.5 m</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-31</td></tr><tr><td><strong>Venice &amp; Lagoon Barriers</strong><br><span class="dim">Port &amp; Coastal Industrial</span></td><td class="mono" style="color:var(--accent);font-weight:600;">79</td><td class="mono">±2.7 cm</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-28</td></tr><tr><td><strong>Mexico City Basin</strong><br><span class="dim">Urban Aquifer Basin</span></td><td class="mono" style="color:var(--accent);font-weight:600;">78</td><td class="mono">-16.2 cm/yr</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-19</td></tr><tr><td><strong>Campi Flegrei Caldera</strong><br><span class="dim">Volcanic Urban Basin</span></td><td class="mono" style="color:var(--accent);font-weight:600;">77</td><td class="mono">+12.9 cm/yr</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-21</td></tr><tr><td><strong>Imja Tsho Moraine</strong><br><span class="dim">Hydro &amp; Glacial Moraine</span></td><td class="mono" style="color:var(--accent);font-weight:600;">76</td><td class="mono">1.5 m</td><td class="mono">Tier 3 (100%)</td><td class="mono dim">2026-12-26</td></tr></tbody>
             </table>
             <table class="tbl">
               <thead><tr><th>Asset Class (5 km Buffer)</th><th>Tier 1 (30%)</th><th>Tier 2 (65%)</th><th>Tier 3 (100%)</th></tr></thead>
@@ -660,21 +660,21 @@ opennisar stream-scan --manifest sites_101.json --concurrency 8 --update-if-newe
           <div class="rc-list">
             <div class="rc-card">
               <div>
-                <div class="rc-lbl">Cycle 2026-C01 Pre-Pass Forecast · JSON (99,642 B)</div>
-                <div class="rc-hash">1b47595783bae8254aff9cd73d0c59e5d7e5a95b1d3df4231533832eb9461358</div>
+                <div class="rc-lbl">Cycle 2026-C01 Pre-Pass Forecast · JSON (99,778 B)</div>
+                <div class="rc-hash">870172c96d896a051018ed507d8df4598452200cf05fdafa34e20a3df4dab252</div>
               </div>
               <div class="btn-row" style="margin:0;">
-                <button class="btn" onclick="copyText('1b47595783bae8254aff9cd73d0c59e5d7e5a95b1d3df4231533832eb9461358', this)">Copy SHA-256</button>
+                <button class="btn" onclick="copyText('870172c96d896a051018ed507d8df4598452200cf05fdafa34e20a3df4dab252', this)">Copy SHA-256</button>
                 <a class="btn" href="/assets/receipts/forecast-cycle-2026-c01.json" download>JSON ↓</a>
               </div>
             </div>
             <div class="rc-card">
               <div>
-                <div class="rc-lbl">Cycle 2026-C01 Pre-Pass Forecast · CSV (23,383 B)</div>
-                <div class="rc-hash">c34ded13c46425a61c5bf6fa724b1a9ab9496ff288a269bb47947010457d6d0f</div>
+                <div class="rc-lbl">Cycle 2026-C01 Pre-Pass Forecast · CSV (23,335 B)</div>
+                <div class="rc-hash">9cb44c813fc554dd47d498ce49c8ecc637f61b83865faa30c49ffe0eab009e7d</div>
               </div>
               <div class="btn-row" style="margin:0;">
-                <button class="btn" onclick="copyText('c34ded13c46425a61c5bf6fa724b1a9ab9496ff288a269bb47947010457d6d0f', this)">Copy SHA-256</button>
+                <button class="btn" onclick="copyText('9cb44c813fc554dd47d498ce49c8ecc637f61b83865faa30c49ffe0eab009e7d', this)">Copy SHA-256</button>
                 <a class="btn" href="/assets/receipts/forecast-cycle-2026-c01.csv" download>CSV ↓</a>
               </div>
             </div>

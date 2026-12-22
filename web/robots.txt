@@ -1,20 +1,6 @@
 User-agent: *
 Allow: /
 
-User-agent: GPTBot
-Allow: /
-
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: Google-Extended
-Allow: /
-
 Sitemap: https://opennisar.org/sitemap.xml
-# AI-readable documentation: https://opennisar.org/llms.txt
+# AI & LLM discovery: https://opennisar.org/llms.txt
+# Keyless MCP endpoint: https://api.opennisar.org/mcp

@@ -54,15 +54,20 @@ def main():
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Pulse — OpenNISAR Parametric Infrastructure Risk Index</title>
-  <meta name="description" content="Live 101-corridor parametric catastrophe risk index powered by NASA–ISRO NISAR L-band radar, IPCC AR6 decomposition, World Bank stepped triggers, and locked SHA-256 pre-pass receipts." />
+  <meta name="description" content="Pulse is OpenNISAR's 12-day parametric risk index (ORS-AR6) across 101 critical-infrastructure corridors (56 Indian assets, 47.9/100 India composite), with IPCC AR6 decomposition, World Bank stepped triggers, Global Risk Meridian, and locked SHA-256 receipts." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://opennisar.org/assets/pulse/index.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="OpenNISAR" />
-  <meta property="og:title" content="Pulse — OpenNISAR Parametric Infrastructure Risk Index" />
-  <meta property="og:description" content="Live 101-corridor parametric risk index with ORS-AR6 scores, stepped payout triggers, and locked SHA-256 pre-pass receipts." />
+  <meta property="og:title" content="Pulse — OpenNISAR Parametric Infrastructure Risk Index (101 Corridors)" />
+  <meta property="og:description" content="Cycle 2026-C01 ORS-AR6 parametric risk index across 101 corridors (56 Indian assets), IPCC AR6 decomposition, World Bank stepped payout triggers, and locked SHA-256 pre-pass receipts." />
   <meta property="og:url" content="https://opennisar.org/assets/pulse/index.html" />
   <meta property="og:image" content="https://opennisar.org/assets/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Pulse — OpenNISAR Parametric Infrastructure Risk Index" />
+  <meta name="twitter:description" content="Live 101-corridor ORS-AR6 parametric risk index with Global Risk Meridian, IPCC AR6 decomposition, and locked SHA-256 receipts." />
+  <meta name="twitter:image" content="https://opennisar.org/assets/og-image.png" />
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"Dataset","name":"OpenNISAR Pulse Parametric Infrastructure Risk Index (Cycle 2026-C01)","description":"101 monitored critical-infrastructure corridors (56 Indian assets) scored with ORS-AR6, IPCC AR6 (H x E x V), 10,000-trial Monte Carlo expected loss, World Bank GFDRR stepped triggers, and locked SHA-256 receipts.","url":"https://opennisar.org/assets/pulse/index.html","license":"https://creativecommons.org/licenses/by/4.0/","creator":{{"@type":"Organization","name":"Maplore","url":"https://maplore.in"}}}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />

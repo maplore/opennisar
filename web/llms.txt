@@ -1,18 +1,22 @@
 # OpenNISAR
 
-> Open planetary radar observatory, zero-FFI Pure-Rust HDF5 streaming engine, STAC 1.0.0 catalog, and keyless MCP server for NASA–ISRO NISAR (L-band 24 cm & S-band 10 cm). Powered by Maplore (https://maplore.in).
+> Live NASA–ISRO NISAR orbital radar observatory, 2,400 km Himalayan Watch, Pulse 12-day parametric infrastructure risk index (`ORS-AR6`), zero-FFI Pure-Rust streaming engine (`Apache-2.0`), STAC 1.0.0 catalog, and keyless MCP server. Powered by Maplore (https://maplore.in).
 
-## Primary Pages
-- [Live Orbital Observatory](https://opennisar.org/): Interactive 3D Space Globe, real-time NISAR orbital tracking (747 km sun-synchronous), on-demand 20 m Live Stream, 50 Himalayan Watch corridors, and 51 India & global Earth Pulse sites.
-- [20 m Radar Cases Gallery](https://opennisar.org/assets/bulletin/cycle-2026-c01.html): 40 full-bleed official NASA JPL Dual-Pol (R=HH, G=HV, B=HH) & 5x5 Lee-despeckled 20 m radar plates across India (24+), the Himalayas, and global landmarks.
-- [About, Benchmarks & MCP Docs](https://opennisar.org/assets/about/index.html): Architecture, NASA–ISRO NISAR mission reference, zero-FFI Rust benchmarks, live 47.1 KB WebAssembly check, and 1-click MCP setup.
+## Primary Surfaces
+- [Home Globe & Himalayan Watch 3D Observatory](https://opennisar.org/): Live NASA–ISRO NISAR orbital tracking (747 km sun-synchronous, 240 km L-band swath), 2,400 km Himalayan Arc elevation & risk timeline (`74°E–96°E`, 50 corridors, 9 named 7k–8k m peaks), precision `ORS-AR6` vernier risk instrument, IPCC AR6 (`H × E × V`) radar decomposition, and 1600×900 editorial PNG snapshot export.
+- [Pulse — Parametric Infrastructure Risk Index](https://opennisar.org/assets/pulse/index.html): Cycle 2026-C01 pre-pass `ORS-AR6` risk ledger across 101 monitored corridors (56 Indian critical-infrastructure assets, `47.9/100` India composite, 8 critical watch sites), full-bleed Global Risk Meridian (`125°W–145°E` with dynamic India zoom), slide-over audit drawers, and CSV/JSON receipt exports.
+- [Cases — 12 Featured Briefs & 58-Case Editorial Atlas](https://opennisar.org/assets/bulletin/cycle-2026-c01.html): Interactive optical-vs-NISAR 12-day shift split slider, 12 pre-rendered oblique 3D terrain relief slabs, and a 58-corridor desaturated cartographic radar atlas across India, the Himalayas, and global basins.
+- [About — Architecture, OpenNISAR Core & Parametric Methodology](https://opennisar.org/assets/about/index.html): Live architecture diagram separating open-source `OpenNISAR Core` (`Apache-2.0`) from Maplore's proprietary parametric scoring engine, 9-row zero-FFI Rust benchmarks, live 47.1 KB WebAssembly verification, 4-layer isometric parametric stack, 10-event India Back-Test Ledger (`7/8 = 87.5%` recall, `0.0%` false alarms, Brier `0.240`), locked SHA-256 receipts, and keyless MCP setup.
 
-## Machine-Readable Data & AI Connectors
-- [STAC 1.0.0 Catalog](https://opennisar.org/assets/stac/catalog.json): 73 EPSG:4326 float32 Cloud-Optimized GeoTIFFs (CC BY 4.0) across Himalayan Watch & Earth Pulse.
+## Machine-Readable Data, Receipts & AI Connectors
+- [Cycle 2026-C01 Locked Forecast Receipt (JSON)](https://opennisar.org/assets/receipts/forecast-cycle-2026-c01.json): `SHA-256: 1b47595783bae8254aff9cd73d0c59e5d7e5a95b1d3df4231533832eb9461358` (CC BY 4.0).
+- [Cycle 2026-C01 Locked Forecast Receipt (CSV)](https://opennisar.org/assets/receipts/forecast-cycle-2026-c01.csv): `SHA-256: c34ded13c46425a61c5bf6fa724b1a9ab9496ff288a269bb47947010457d6d0f` (CC BY 4.0).
+- [India Retrospective Back-Test Ledger (2013–2025, JSON)](https://opennisar.org/assets/receipts/india-backtest-ledger.json): `SHA-256: 85ae9084f889c16647874ef69e87a86f2df01e4b6bf52e44bdaf073627de7612` (`7/8 = 87.5%` recall, `0/2` false alarms, explicit 2021 Tapovan–Vishnugad / Rishiganga basis-risk miss disclosure).
+- [STAC 1.0.0 Catalog](https://opennisar.org/assets/stac/catalog.json): 73+ EPSG:4326 float32 Cloud-Optimized GeoTIFFs (CC BY 4.0) refreshed automatically every 6 hours from NASA ASF CMR into PostGIS (`corridor_timeseries` + `receipt_ledger`).
 - [Keyless Streamable HTTP MCP Endpoint](https://api.opennisar.org/mcp): JSON-RPC 2.0 server with 6 live PostGIS tools (`list_aois`, `get_catalog_summary`, `get_zonal_stats`, `get_granule_provenance`, `get_rapid_events`, `get_evidence_card`).
-- [Agent Skill Manifest](https://opennisar.org/assets/agent/SKILL.md): Self-onboarding skill file for Claude Code, Cursor, ChatGPT/Codex, VS Code, and autonomous agents.
-- [Full Site & 101-Place Catalog Reference](https://opennisar.org/llms-full.txt): Complete coordinate, pass-date, COG, and benchmark reference.
+- [Agent Skill Manifest](https://opennisar.org/assets/agent/SKILL.md): Self-onboarding skill for Claude Code, Cursor, Codex, VS Code, and autonomous agents.
 
-## Open-Source Core (Apache-2.0)
-- Repository: https://github.com/maplore/opennisar
-- Crates: `opennisar-edge` (`#![no_std]`, 0 B heap, 25.35 GB/s unshuffle, 1.35 Gpx/s dB), `opennisar-core` (`#![forbid(unsafe_code)]`, zero C `libhdf5`/GDAL, HTTPS Byte-Range streaming, ISRO V1.2.1 S-band, `cargo-kani` proofs), `opennisar-wasm` (47.1 KB WebAssembly).
+## Licensing & Open-Core Boundary
+- **OpenNISAR Core (`Apache-2.0`):** `crates/opennisar-edge` (`#![no_std]`, 0 B heap, 25.35 GB/s unshuffle, 1.35 Gpx/s dB), `crates/opennisar-core` (`#![forbid(unsafe_code)]`, zero C `libhdf5`/GDAL, HTTPS Byte-Range streaming, ISRO V1.2.1 S-band, `cargo-kani` proofs), `crates/opennisar-wasm` (47.1 KB WebAssembly). Repository: https://github.com/maplore/opennisar.
+- **Published Datasets, GeoTIFF COGs & SHA-256 Receipts (`CC BY 4.0`):** Openly verifiable and downloadable.
+- **Parametric Scoring & Structuring Engine (`Proprietary — Maplore`):** The `ORS-AR6` parametric calibration, 5 km infrastructure asset-buffer weights, 10k-trial Monte Carlo simulator, and catastrophe-bond structuring layer are proprietary commercial IP owned by Maplore (https://maplore.in).
