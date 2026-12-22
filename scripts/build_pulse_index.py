@@ -65,7 +65,7 @@ def main():
   <meta property="og:image" content="https://opennisar.org/assets/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/nav-gsap.css" />
   <script src="/assets/vendor/gsap.min.js" defer></script>
   <script src="/assets/nav-gsap.js" defer></script>
@@ -88,7 +88,7 @@ def main():
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
-      padding-bottom: 72px;
+      padding-bottom: 188px;
     }}
 
     /* PIXEL-LOCKED 52PX STUDIO TOP BAR */
@@ -186,19 +186,102 @@ def main():
     .sb-act:hover svg {{ color: #ffffff; }}
     .sb-act.pri {{ color: #ffffff; font-weight: 600; background: rgba(255, 255, 255, 0.03); }}
 
-    /* FOCAL VISUAL: 101-CORRIDOR RANKED RISK CURVE (FT / BLOOMBERG CLARITY) */
-    .curve-band {{
-      padding: 24px 0 22px; border-bottom: 1px solid var(--border);
+    /* FULL-BLEED EDGE-TO-EDGE GLOBAL RISK MERIDIAN DOCK (MATCHES HIMALAYAN WATCH · IBM PLEX SANS) */
+    .pulse-dock {{
+      position: fixed; bottom: 0; left: 0; right: 0; width: 100vw; z-index: 45;
+      font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: rgba(7, 10, 16, 0.92);
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+      border-top: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.55);
     }}
-    .curve-top {{
-      display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap;
-      margin-bottom: 14px;
+    .pd-bar {{
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+      height: 36px; padding: 0 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }}
-    .curve-title {{ font-size: 13.5px; font-weight: 500; color: var(--secondary); }}
-    .curve-title strong {{ color: #ffffff; font-weight: 600; }}
-    .curve-hover {{ font-size: 13px; color: var(--muted); min-height: 18px; }}
-    .curve-hover b {{ color: #ffffff; font-weight: 600; }}
-    .curve-svg {{ width: 100%; height: 156px; display: block; }}
+    .pulse-dock.collapsed .pd-bar {{ border-bottom: none; }}
+    .pulse-dock.collapsed .pd-body {{ display: none; }}
+    .pd-left {{
+      display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; overflow: hidden;
+    }}
+    .pd-maplore {{
+      display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none; color: #9ea8b8; font-size: 11.5px; font-weight: 500;
+      padding-right: 12px; border-right: 1px solid rgba(255, 255, 255, 0.11);
+      flex-shrink: 0; transition: color 0.15s ease;
+    }}
+    .pd-maplore:hover {{ color: #ffffff; }}
+    .pd-maplore svg {{ color: #f05232; flex-shrink: 0; }}
+    .pd-maplore strong {{ color: #f5f7fb; font-weight: 600; }}
+    .pd-title {{ font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em; color: #f5f7fb; }}
+    .pd-meta {{
+      font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #7e8899;
+      font-variant-numeric: tabular-nums;
+    }}
+    .pd-active {{
+      font-size: 11.5px; font-weight: 500; color: #d5dce8;
+      overflow: hidden; text-overflow: ellipsis;
+    }}
+    .pd-active b {{
+      font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; font-weight: 500;
+      color: #f05232; margin-left: 5px;
+    }}
+    .pd-ctrls {{ display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }}
+    .pd-btn {{
+      position: relative; display: inline-flex; align-items: center; gap: 5px;
+      height: 36px; padding: 0 10px; border: none; background: transparent;
+      color: #8b95a5; font-family: 'IBM Plex Sans', sans-serif;
+      font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: color 0.14s ease;
+    }}
+    .pd-btn:hover {{ color: #ffffff; }}
+    .pd-btn.active {{ color: #ffffff; }}
+    .pd-btn.active::after {{
+      content: ''; position: absolute; left: 10px; right: 10px; bottom: 0;
+      height: 1.5px; background: #f5f7fb;
+    }}
+    .pd-btn .pd-dot {{
+      width: 6px; height: 6px; border-radius: 50%; background: #f05232;
+      box-shadow: 0 0 8px rgba(240, 82, 50, 0.7);
+    }}
+    .pd-sep {{ width: 1px; height: 14px; background: rgba(255, 255, 255, 0.10); margin: 0 4px; }}
+    .pd-toggle {{
+      width: 26px; height: 26px; border-radius: 5px; border: none;
+      background: transparent; color: #8b95a5; font-family: 'IBM Plex Mono', monospace;
+      font-size: 14px; line-height: 1; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: color 0.14s ease, background-color 0.14s ease;
+    }}
+    .pd-toggle:hover {{ color: #ffffff; background: rgba(255, 255, 255, 0.08); }}
+    .pd-body {{ position: relative; padding: 4px 20px 6px; }}
+    .pd-svg {{ width: 100%; height: auto; max-height: 112px; display: block; overflow: visible; }}
+    .pd-node {{ cursor: pointer; }}
+    .pd-node .pd-ndot {{ transition: fill 0.14s ease; }}
+    .pd-node:hover .pd-ndot {{ fill: #ffffff; }}
+    .pd-tip {{
+      position: absolute; bottom: 118px; left: 0; transform: translateX(-50%);
+      pointer-events: none; opacity: 0; z-index: 50;
+      padding: 7px 11px; border-radius: 7px; white-space: nowrap;
+      background: rgba(6, 9, 15, 0.96); backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+      transition: opacity 0.14s ease;
+    }}
+    .pd-tip.show {{ opacity: 1; }}
+    .pd-tip-name {{ font-size: 12px; font-weight: 600; color: #ffffff; line-height: 1.25; }}
+    .pd-tip-meta {{
+      font-family: 'IBM Plex Mono', monospace; font-size: 10px; color: #9aa5b6;
+      margin-top: 2px; font-variant-numeric: tabular-nums;
+    }}
+    .pd-tip-meta strong {{ color: #f05232; font-weight: 500; }}
+    .pd-tip-meta strong.elev {{ color: #e2e8f2; }}
+    @media (max-width: 960px) {{
+      .pd-bar {{ padding: 0 12px; }}
+      .pd-body {{ padding: 4px 10px 6px; }}
+      .pd-meta, .pd-active {{ display: none; }}
+    }}
 
     /* SINGLE-ROW TOOLBAR (NEVER STACKS ON DESKTOP) */
     .toolbar {{
@@ -424,15 +507,6 @@ def main():
       </div>
     </section>
 
-    <!-- FOCAL VISUAL: INTERACTIVE 101-CORRIDOR RISK DISTRIBUTION CURVE -->
-    <section class="curve-band" aria-label="101-corridor risk curve">
-      <div class="curve-top">
-        <span class="curve-title"><strong>ORS-AR6 distribution</strong> across active filter · click any bar to inspect trigger &amp; provenance</span>
-        <span class="curve-hover" id="curveHover">Hover a bar to inspect corridor</span>
-      </div>
-      <svg class="curve-svg" id="curveSvg" viewBox="0 0 1200 156" preserveAspectRatio="none"></svg>
-    </section>
-
     <section class="toolbar">
       <div class="scope-tabs" role="tablist">
         <button class="s-tab active" data-scope="all" role="tab">All <span class="s-cnt">101</span></button>
@@ -526,10 +600,34 @@ def main():
     </div>
   </aside>
 
-  <a class="maplore-pill" href="https://maplore.in" target="_blank" rel="noopener" aria-label="Powered by Maplore">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
-    <span>Powered by</span><strong>Maplore</strong>
-  </a>
+  <!-- FULL-BLEED EDGE-TO-EDGE GLOBAL RISK MERIDIAN DOCK (IBM PLEX SANS) -->
+  <section class="pulse-dock" id="pulseDock" aria-label="Pulse Global Risk Meridian">
+    <div class="pd-bar">
+      <div class="pd-left">
+        <a class="pd-maplore" href="https://maplore.in" target="_blank" rel="noopener" aria-label="Powered by Maplore">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
+          <span>Powered by <strong>Maplore</strong></span>
+        </a>
+        <span class="pd-title" id="pdTitle">Global Risk Meridian</span>
+        <span class="pd-meta" id="pdMeta">101 corridors · 125°W–145°E · ORS-AR6</span>
+        <span class="pd-active" id="pdActive"></span>
+      </div>
+      <div class="pd-ctrls">
+        <button class="pd-btn active" data-dock-scope="all">All 101</button>
+        <button class="pd-btn" data-dock-scope="india">India 56</button>
+        <button class="pd-btn" data-dock-scope="critical"><span class="pd-dot"></span><span>Critical {crit_cnt}</span></button>
+        <span class="pd-sep"></span>
+        <button class="pd-toggle" id="btnPdCollapse" title="Collapse meridian profile" aria-label="Collapse meridian profile">−</button>
+      </div>
+    </div>
+    <div class="pd-body" id="pdBody">
+      <div class="pd-tip" id="pdTip">
+        <div class="pd-tip-name" id="pdTipName"></div>
+        <div class="pd-tip-meta" id="pdTipMeta"></div>
+      </div>
+      <svg class="pd-svg" id="pdSvg" viewBox="0 0 1400 108" role="img" aria-label="Longitude risk meridian profile across monitored corridors"></svg>
+    </div>
+  </section>
 
   <script>
     const DATA = {json.dumps(enriched, ensure_ascii=False)};
@@ -634,6 +732,7 @@ def main():
       document.getElementById('drStac').href = item.stac;
       document.getElementById('drawerBg').classList.add('open');
       document.getElementById('drawer').classList.add('open');
+      updatePulseReticle(item);
     }}
     function closeDrawer() {{
       document.getElementById('drawerBg').classList.remove('open');
@@ -643,43 +742,163 @@ def main():
     document.getElementById('drawerBg').addEventListener('click', closeDrawer);
     window.addEventListener('keydown', e => {{ if (e.key === 'Escape') closeDrawer(); }});
 
-    function renderCurve(list) {{
-      const svg = document.getElementById('curveSvg');
-      const W = 1200, H = 156, padT = 16, padB = 18;
-      const plotH = H - padT - padB;
-      const yOf = (v) => padT + plotH * (1 - v / 100);
-      const y80 = yOf(80).toFixed(1), y62 = yOf(62).toFixed(1);
-      const n = Math.max(1, list.length);
-      const step = W / n;
-      const bw = Math.max(2.5, step - 3);
+    let PD_NODES = {{}};
+    function renderPulseMeridian(list) {{
+      const svg = document.getElementById('pdSvg');
+      if (!svg) return;
+      const W = 1400, L = 34, R = 1388, Y_TOP = 16, Y_BASE = 86;
+      const isIndiaZoom = (scope === 'india' || scope === 'watch');
+      const LON_MIN = isIndiaZoom ? 68.0 : -125.0;
+      const LON_MAX = isIndiaZoom ? 97.5 : 145.0;
 
-      const bars = list.map((d, i) => {{
-        const x = (i * step + 1.5).toFixed(1);
-        const y = yOf(d.ors_score).toFixed(1);
-        const h = Math.max(2, H - padB - yOf(d.ors_score)).toFixed(1);
-        const fill = d.ors_score >= 80 ? '#f05232' : (d.ors_score >= 62 ? 'rgba(245,247,251,0.58)' : 'rgba(139,149,165,0.28)');
-        return `<rect data-id="${{d.site_id}}" x="${{x}}" y="${{y}}" width="${{bw.toFixed(1)}}" height="${{h}}" rx="1.5" fill="${{fill}}" style="cursor:pointer"/>`;
+      document.getElementById('pdTitle').textContent = isIndiaZoom ? 'India & Himalayan Meridian' : 'Global Risk Meridian';
+      document.getElementById('pdMeta').textContent = isIndiaZoom
+        ? `${{list.length}} corridors · 68°E–97°E · ORS-AR6`
+        : `${{list.length}} corridors · 125°W–145°E · ORS-AR6`;
+
+      const xOf = (lon) => L + ((Math.max(LON_MIN, Math.min(LON_MAX, lon)) - LON_MIN) / (LON_MAX - LON_MIN)) * (R - L);
+      const yOf = (ors) => Y_BASE - 4 - (Math.max(0, Math.min(100, ors)) / 100) * (Y_BASE - Y_TOP - 4);
+
+      const sorted = [...list].sort((a, b) => a.lon - b.lon);
+      PD_NODES = {{}};
+
+      // Subtle highlighted India & Himalaya concentration band when in global view
+      const indiaBand = !isIndiaZoom
+        ? `<rect x="${{xOf(68).toFixed(1)}}" y="${{Y_TOP}}" width="${{(xOf(97) - xOf(68)).toFixed(1)}}" height="${{Y_BASE - Y_TOP}}" fill="rgba(240,82,50,0.055)"/>
+           <line x1="${{xOf(68).toFixed(1)}}" y1="${{Y_TOP}}" x2="${{xOf(68).toFixed(1)}}" y2="${{Y_BASE}}" stroke="rgba(240,82,50,0.18)" stroke-dasharray="2 3"/>
+           <line x1="${{xOf(97).toFixed(1)}}" y1="${{Y_TOP}}" x2="${{xOf(97).toFixed(1)}}" y2="${{Y_BASE}}" stroke="rgba(240,82,50,0.18)" stroke-dasharray="2 3"/>`
+        : '';
+
+      const y80 = yOf(80).toFixed(1), y62 = yOf(62).toFixed(1), y40 = yOf(40).toFixed(1);
+      const grid = `
+        <line x1="${{L}}" y1="${{y80}}" x2="${{R}}" y2="${{y80}}" stroke="rgba(240,82,50,0.34)" stroke-dasharray="3 4"/>
+        <text x="${{L - 6}}" y="${{(+y80 + 3).toFixed(1)}}" text-anchor="end" fill="#f05232" font-family="IBM Plex Mono,monospace" font-size="8.5">80</text>
+        <line x1="${{L}}" y1="${{y62}}" x2="${{R}}" y2="${{y62}}" stroke="rgba(255,255,255,0.09)" stroke-dasharray="2 4"/>
+        <text x="${{L - 6}}" y="${{(+y62 + 3).toFixed(1)}}" text-anchor="end" fill="#7e8899" font-family="IBM Plex Mono,monospace" font-size="8.5">62</text>
+        <line x1="${{L}}" y1="${{y40}}" x2="${{R}}" y2="${{y40}}" stroke="rgba(255,255,255,0.04)" stroke-dasharray="2 4"/>
+        <text x="${{L - 6}}" y="${{(+y40 + 3).toFixed(1)}}" text-anchor="end" fill="#545e6f" font-family="IBM Plex Mono,monospace" font-size="8.5">40</text>`;
+
+      const envPts = sorted.map(d => `${{xOf(d.lon).toFixed(1)}},${{yOf(d.ors_score).toFixed(1)}}`);
+      const areaPath = sorted.length > 1
+        ? `M ${{xOf(sorted[0].lon).toFixed(1)}} ${{Y_BASE}} L ${{envPts.join(' L ')}} L ${{xOf(sorted[sorted.length - 1].lon).toFixed(1)}} ${{Y_BASE}} Z`
+        : '';
+
+      const nodeEls = sorted.map(d => {{
+        const x = xOf(d.lon), y = yOf(d.ors_score);
+        PD_NODES[d.site_id] = {{ x, y, d }};
+        const isCrit = d.ors_score >= 80;
+        const isElev = d.ors_score >= 62 && !isCrit;
+        const col = isCrit ? '#f05232' : (isElev ? '#d9e1ec' : '#6c7789');
+        const stemCol = isCrit ? 'rgba(240,82,50,0.52)' : (isElev ? 'rgba(217,225,236,0.22)' : 'rgba(108,119,137,0.16)');
+        const r = isCrit ? 3.6 : (isElev ? 2.6 : 2.1);
+        return `<g class="pd-node" data-id="${{d.site_id}}">
+          <line x1="${{x.toFixed(1)}}" y1="${{Y_BASE}}" x2="${{x.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="${{stemCol}}" stroke-width="${{isCrit ? 1.2 : 0.9}}"/>
+          ${{isCrit ? `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="6.5" fill="rgba(240,82,50,0.16)"/>` : ''}}
+          <circle class="pd-ndot" cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="${{r}}" fill="${{col}}"/>
+          <circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="9" fill="transparent"/>
+        </g>`;
+      }}).join('');
+
+      // Smart non-overlapping peak callouts (sorted by ORS descending, min 135px horizontal clearance)
+      const placedX = [];
+      const callouts = [...sorted].sort((a, b) => b.ors_score - a.ors_score).filter(d => {{
+        const x = xOf(d.lon);
+        if (x < L + 50 || x > R - 50) return false;
+        if (placedX.some(px => Math.abs(px - x) < 138)) return false;
+        placedX.push(x);
+        return placedX.length <= 7;
+      }}).map(d => {{
+        const x = xOf(d.lon), y = yOf(d.ors_score);
+        const shortName = d.title.split(' & ')[0].split(' / ')[0].replace(' Moraine Dam', '').replace(' Moraine', '').replace(' Basin', '');
+        const ly = Math.max(11, y - 7);
+        const col = d.ors_score >= 80 ? '#f05232' : '#9aa5b6';
+        return `<g pointer-events="none">
+          <text x="${{x.toFixed(1)}}" y="${{ly.toFixed(1)}}" text-anchor="middle" fill="#c6cfdd" font-family="IBM Plex Sans,sans-serif" font-size="9" font-weight="500">${{shortName}} <tspan fill="${{col}}" font-family="IBM Plex Mono,monospace" font-size="8.5">${{d.ors_score}}</tspan></text>
+        </g>`;
+      }}).join('');
+
+      const bands = isIndiaZoom ? [
+        {{ lon: 72.5, lbl: 'Western Coast & Gujarat' }},
+        {{ lon: 76.2, lbl: 'Kashmir & Himachal' }},
+        {{ lon: 80.2, lbl: 'Uttarakhand & Ganga' }},
+        {{ lon: 85.4, lbl: 'Nepal & Bihar' }},
+        {{ lon: 89.2, lbl: 'Sikkim, Bengal & Bhutan' }},
+        {{ lon: 94.2, lbl: 'Brahmaputra & Arunachal' }}
+      ] : [
+        {{ lon: -96, lbl: 'Americas & Pacific Ring' }},
+        {{ lon: 14, lbl: 'Europe & Mediterranean' }},
+        {{ lon: 82.5, lbl: 'India & Himalayan Arc (56)' }},
+        {{ lon: 124, lbl: 'SE Asia & West Pacific' }}
+      ];
+      const bandEls = bands.map(b => `<text x="${{xOf(b.lon).toFixed(1)}}" y="102" text-anchor="middle" fill="${{b.lbl.includes('India') ? '#c6cfdd' : '#6d7788'}}" font-family="IBM Plex Sans,sans-serif" font-size="9.5" font-weight="500">${{b.lbl}}</text>`).join('');
+
+      const ticks = (isIndiaZoom ? [70, 75, 80, 85, 90, 95] : [-120, -60, 0, 60, 120]).map(lo => {{
+        const tx = xOf(lo).toFixed(1);
+        return `<line x1="${{tx}}" y1="${{Y_BASE}}" x2="${{tx}}" y2="${{Y_BASE + 3.5}}" stroke="rgba(255,255,255,0.20)"/>`;
       }}).join('');
 
       svg.innerHTML = `
-        <line x1="0" y1="${{y80}}" x2="${{W}}" y2="${{y80}}" stroke="rgba(240,82,50,0.45)" stroke-dasharray="4 4"/>
-        <text x="${{W - 4}}" y="${{Number(y80) - 5}}" text-anchor="end" fill="#f05232" font-family="JetBrains Mono,monospace" font-size="10">Critical threshold · 80</text>
-        <line x1="0" y1="${{y62}}" x2="${{W}}" y2="${{y62}}" stroke="rgba(255,255,255,0.14)" stroke-dasharray="3 4"/>
-        <text x="${{W - 4}}" y="${{Number(y62) - 5}}" text-anchor="end" fill="#8b95a5" font-family="JetBrains Mono,monospace" font-size="10">Elevated · 62</text>
-        <line x1="0" y1="${{H - padB}}" x2="${{W}}" y2="${{H - padB}}" stroke="rgba(255,255,255,0.10)"/>
-        ${{bars}}`;
+        <defs>
+          <linearGradient id="pdEnvFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f05232" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#f05232" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>
+        ${{indiaBand}}
+        ${{grid}}
+        ${{areaPath ? `<path d="${{areaPath}}" fill="url(#pdEnvFill)"/>` : ''}}
+        ${{envPts.length > 1 ? `<polyline points="${{envPts.join(' ')}}" fill="none" stroke="rgba(240,82,50,0.28)" stroke-width="1"/>` : ''}}
+        <line x1="${{L}}" y1="${{Y_BASE}}" x2="${{R}}" y2="${{Y_BASE}}" stroke="rgba(255,255,255,0.14)" stroke-width="1"/>
+        ${{ticks}}
+        ${{callouts}}
+        ${{nodeEls}}
+        <g id="pulseReticle" opacity="0" pointer-events="none">
+          <line id="pdRetLine" x1="0" y1="${{Y_TOP}}" x2="0" y2="${{Y_BASE}}" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1" stroke-dasharray="2 2"/>
+          <circle id="pdRetRing" cx="0" cy="0" r="6.5" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+        </g>
+        ${{bandEls}}`;
 
-      const hov = document.getElementById('curveHover');
-      svg.querySelectorAll('rect[data-id]').forEach(r => {{
-        r.addEventListener('mouseenter', () => {{
-          const item = DATA.find(x => x.site_id === r.dataset.id);
-          if (item) hov.innerHTML = `<b>${{item.title}}</b> · ORS ${{item.ors_score}} · ${{item.parametric_tier > 0 ? 'Tier ' + item.parametric_tier + ' (' + item.parametric_payout + ')' : 'Below trigger'}}`;
+      const tip = document.getElementById('pdTip');
+      const tipName = document.getElementById('pdTipName');
+      const tipMeta = document.getElementById('pdTipMeta');
+      const body = document.getElementById('pdBody');
+      svg.querySelectorAll('.pd-node').forEach(node => {{
+        const item = PD_NODES[node.dataset.id];
+        if (!item) return;
+        node.addEventListener('mouseenter', () => {{
+          const rect = svg.getBoundingClientRect();
+          const px = (item.x / W) * rect.width + 20;
+          tip.style.left = `${{Math.max(120, Math.min(body.clientWidth - 120, px))}}px`;
+          tipName.textContent = item.d.title;
+          const critCls = item.d.ors_score >= 80 ? '' : ' class="elev"';
+          const ew = item.d.lon >= 0 ? 'E' : 'W';
+          tipMeta.innerHTML = `<strong${{critCls}}>ORS ${{item.d.ors_score}}</strong> · T${{item.d.parametric_tier}} · EL ${{item.d.mc_expected_loss_pct.toFixed(1)}}% · ${{Math.abs(item.d.lon).toFixed(1)}}°${{ew}}`;
+          tip.classList.add('show');
         }});
-        r.addEventListener('click', () => {{
-          const item = DATA.find(x => x.site_id === r.dataset.id);
-          if (item) openDrawer(item);
-        }});
+        node.addEventListener('mouseleave', () => tip.classList.remove('show'));
+        node.addEventListener('click', () => openDrawer(item.d));
       }});
+    }}
+
+    function updatePulseReticle(item) {{
+      const ret = document.getElementById('pulseReticle');
+      const line = document.getElementById('pdRetLine');
+      const ring = document.getElementById('pdRetRing');
+      const actEl = document.getElementById('pdActive');
+      if (!item || !ret) return;
+      if (actEl) actEl.innerHTML = `· ${{item.title}}<b>ORS ${{item.ors_score}}</b>`;
+      const hit = PD_NODES[item.site_id];
+      if (!hit) {{ ret.setAttribute('opacity', '0'); return; }}
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (typeof window.gsap !== 'undefined' && !reduced) {{
+        gsap.to(ret, {{ attr: {{ opacity: 1 }}, duration: 0.22, ease: 'power2.out' }});
+        gsap.to(line, {{ attr: {{ x1: hit.x, x2: hit.x }}, duration: 0.36, ease: 'power3.out' }});
+        gsap.to(ring, {{ attr: {{ cx: hit.x, cy: hit.y }}, duration: 0.36, ease: 'power3.out' }});
+      }} else {{
+        ret.setAttribute('opacity', '1');
+        line.setAttribute('x1', hit.x); line.setAttribute('x2', hit.x);
+        ring.setAttribute('cx', hit.x); ring.setAttribute('cy', hit.y);
+      }}
     }}
 
     function render() {{
@@ -699,7 +918,8 @@ def main():
         return b.ors_score - a.ors_score;
       }});
 
-      renderCurve(list);
+      renderPulseMeridian(list);
+      document.querySelectorAll('.pd-btn[data-dock-scope]').forEach(b => b.classList.toggle('active', b.dataset.dockScope === scope));
 
       const tbody = document.getElementById('ledgerBody');
       tbody.innerHTML = list.map((d, idx) => {{
@@ -733,6 +953,16 @@ def main():
       document.querySelectorAll('.s-tab').forEach(x => x.classList.toggle('active', x === b));
       render();
     }}));
+    document.querySelectorAll('.pd-btn[data-dock-scope]').forEach(b => b.addEventListener('click', () => {{
+      scope = b.dataset.dockScope;
+      document.querySelectorAll('.s-tab').forEach(x => x.classList.toggle('active', x.dataset.scope === scope));
+      render();
+    }}));
+    document.getElementById('btnPdCollapse')?.addEventListener('click', () => {{
+      const dock = document.getElementById('pulseDock');
+      const collapsed = dock.classList.toggle('collapsed');
+      document.getElementById('btnPdCollapse').textContent = collapsed ? '+' : '−';
+    }});
     document.getElementById('idxSearch').addEventListener('input', e => {{ query = e.target.value.trim(); render(); }});
     document.getElementById('idxSort').addEventListener('change', e => {{ sortBy = e.target.value; render(); }});
     document.getElementById('btnCopySha').addEventListener('click', () => {{
