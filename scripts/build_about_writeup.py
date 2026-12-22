@@ -382,7 +382,7 @@ def main():
         </div>
         <div class="col-item">
           <h3><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>Insurers &amp; Developers</h3>
-          <p>Audit deterministic Pure-Rust parametric triggers (`Apache-2.0`), stream GeoTIFF/STAC 1.0.0, or query keyless MCP.</p>
+          <p>Audit deterministic Pure-Rust parametric triggers (Apache-2.0), stream GeoTIFF/STAC 1.0.0, or query keyless MCP.</p>
         </div>
       </div>
     </section>
