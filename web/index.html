@@ -606,8 +606,9 @@
     .pr-node.next { border-style: dashed; color: #7e8899; cursor: default; }
     .pr-dia { width: 6px; height: 6px; transform: rotate(45deg); background: #f05232; display: inline-block; }
     .pr-node.next .pr-dia { background: transparent; border: 1px solid #7e8899; }
-    .pill-bar { bottom: 72px !important; }
-    @media (max-width: 980px) { .pass-ruler { display: none; } .pill-bar { bottom: 18px !important; } }
+    .pill-bar { top: 66px !important; bottom: auto !important; left: 20px !important; transform: none !important; }
+    .pass-ruler { left: 216px !important; right: 20px !important; bottom: 16px !important; height: 40px !important; padding: 0 16px !important; }
+    @media (max-width: 980px) { .pass-ruler { display: none; } .pill-bar { top: auto !important; bottom: 18px !important; left: 50% !important; transform: translateX(-50%) !important; } }
   </style>
 </head>
 <body>
@@ -795,6 +796,9 @@
     let followNisar = false;
     let liveCameraMode = false;
     let trackFlyLock = false;
+    let navEpoch = 0;
+    let liveAbortCtrl = null;
+    let livePrefetchTimer = null;
     let orbitSpinRaf = null;
     let userInteractedGlobe = false;
 
@@ -969,9 +973,7 @@
         if (hpEl) hpEl.textContent = `OVER ${placeName.toUpperCase()}`;
         const utcEl = document.getElementById('camUtc');
         if (utcEl) utcEl.textContent = new Date(n).toISOString().slice(11, 19) + ' UTC';
-        if (isHomeOrbit && followNisar && !liveCameraMode && !trackFlyLock) {
-          map.setCenter([cur.lon, cur.lat]);
-        }
+        // Globe stays rock-steady in Track NISAR while the live spacecraft marker glides smoothly along its orbit
       }, 1000);
     }
 
@@ -992,87 +994,103 @@
     let liveCamGlide = null; // { lat, lon, dLat, dLon, baseLat, baseLon, label, prefetching }
     let liveCamPaused = false;
 
+    function cancelLiveWork() {
+      navEpoch++;
+      if (livePrefetchTimer) { clearTimeout(livePrefetchTimer); livePrefetchTimer = null; }
+      if (liveAbortCtrl) { try { liveAbortCtrl.abort(); } catch (_) {} liveAbortCtrl = null; }
+      liveStreamBusy = false;
+      liveCamPaused = true;
+      document.body.classList.remove('live-loading');
+    }
+
     function clearLiveStreamTiles() {
+      cancelLiveWork();
       for (const id of liveCamTiles) {
         if (map.getLayer(id)) map.removeLayer(id);
         if (map.getSource(id)) map.removeSource(id);
       }
       liveCamTiles = [];
       liveCamGlide = null;
-      liveCamPaused = false;
     }
 
-    function startCalmOrbitalPan() {
-      if (!isHomeOrbit || !liveCameraMode || !liveCamGlide || liveCamPaused || !map) return;
-      const nextLat = liveCamGlide.lat + 0.048;
-      const nextLon = liveCamGlide.lon - 0.007;
+    function startCalmOrbitalPan(myEpoch) {
+      if (myEpoch !== navEpoch || !isHomeOrbit || !liveCameraMode || !liveCamGlide || liveCamPaused || !map) return;
+      const nextLat = liveCamGlide.lat + 0.042;
+      const nextLon = liveCamGlide.lon - 0.006;
       liveCamGlide.lat = nextLat;
       liveCamGlide.lon = nextLon;
       map.easeTo({
-        center: [nextLon, nextLat], zoom: 12.15, pitch: 0, bearing: 0,
+        center: [nextLon, nextLat], zoom: 12.1, pitch: 0, bearing: 0,
         duration: 18000, easing: t => t, essential: true
       });
-      setTimeout(() => {
-        if (!liveCameraMode || liveCamPaused || !liveCamGlide || liveCamGlide.prefetching || liveStreamBusy) return;
+      if (livePrefetchTimer) clearTimeout(livePrefetchTimer);
+      livePrefetchTimer = setTimeout(() => {
+        if (myEpoch !== navEpoch || !liveCameraMode || liveCamPaused || !liveCamGlide || liveCamGlide.prefetching || liveStreamBusy) return;
         liveCamGlide.prefetching = true;
-        const aheadLat = liveCamGlide.baseLat + 0.096;
-        const aheadLon = liveCamGlide.baseLon - 0.014;
-        streamLiveRadarAt(aheadLat, aheadLon, liveCamGlide.label, true).then((ok) => {
-          if (liveCamGlide) {
-            if (ok) { liveCamGlide.baseLat = aheadLat; liveCamGlide.baseLon = aheadLon; }
-            liveCamGlide.prefetching = false;
-          }
+        const aheadLat = liveCamGlide.baseLat + 0.094;
+        const aheadLon = liveCamGlide.baseLon - 0.013;
+        streamLiveRadarAt(aheadLat, aheadLon, liveCamGlide.label, true, myEpoch).then((ok) => {
+          if (myEpoch !== navEpoch || !liveCamGlide) return;
+          if (ok) { liveCamGlide.baseLat = aheadLat; liveCamGlide.baseLon = aheadLon; }
+          liveCamGlide.prefetching = false;
         });
-      }, 6000);
+      }, 6500);
       map.once('moveend', () => {
-        if (isHomeOrbit && liveCameraMode && liveCamGlide && !liveCamPaused) {
-          startCalmOrbitalPan();
+        if (myEpoch === navEpoch && isHomeOrbit && liveCameraMode && liveCamGlide && !liveCamPaused) {
+          startCalmOrbitalPan(myEpoch);
         }
       });
     }
 
     let liveStreamBusy = false;
-    async function streamLiveRadarAt(lat, lon, label = '', appendTile = false) {
-      if (liveStreamBusy) return false;
+    async function streamLiveRadarAt(lat, lon, label = '', appendTile = false, existingEpoch = null) {
+      if (liveStreamBusy && appendTile) return false;
+      const myEpoch = appendTile ? existingEpoch : ++navEpoch;
+      if (!appendTile) {
+        if (livePrefetchTimer) { clearTimeout(livePrefetchTimer); livePrefetchTimer = null; }
+        if (liveAbortCtrl) { try { liveAbortCtrl.abort(); } catch (_) {} }
+      }
+      liveAbortCtrl = new AbortController();
       liveStreamBusy = true;
       document.body.classList.add('live-loading');
       const stEl = document.getElementById('camStatus');
       const t0 = performance.now();
       const timer = setInterval(() => {
+        if (myEpoch !== navEpoch) { clearInterval(timer); return; }
         const sec = ((performance.now() - t0) / 1000).toFixed(1);
         if (stEl) stEl.textContent = appendTile
           ? `Streaming next 20 m NISAR frame ahead · ${sec}s`
-          : `Streaming 20 m NISAR chunks from NASA ASF · ${sec}s`;
+          : `Streaming 20 m NISAR radar for ${label || describeGeoLocation(lat, lon)} · ${sec}s`;
       }, 100);
       try {
         if (!appendTile) {
           userInteractedGlobe = true;
-          clearLiveStreamTiles();
+          for (const id of liveCamTiles) {
+            if (map.getLayer(id)) map.removeLayer(id);
+            if (map.getSource(id)) map.removeSource(id);
+          }
+          liveCamTiles = [];
+          liveCamGlide = null;
           map.stop();
           try { map.setTerrain(null); map.setProjection({ type: 'mercator' }); } catch (_) {}
-          map.jumpTo({ center: [lon, lat], zoom: 12.15, pitch: 0, bearing: 0, padding: { left: 0, right: 0, top: 0, bottom: 0 } });
+          map.jumpTo({ center: [lon, lat], zoom: 12.1, pitch: 0, bearing: 0, padding: { left: 0, right: 0, top: 0, bottom: 0 } });
         }
-        const resp = await fetch(`/api/v1/stream-live?lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}`);
+        const resp = await fetch(`/api/v1/stream-live?lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}`, { signal: liveAbortCtrl.signal });
         const d = await resp.json();
         clearInterval(timer);
+        if (myEpoch !== navEpoch || !liveCameraMode) return false;
         if (!d.ok || !d.image_data_url) {
           if (!appendTile && stEl) stEl.textContent = d.error || 'No land pass here · Click any land point to stream';
           return false;
         }
         const tid = `live-stream-${Date.now()}-${Math.floor(Math.random()*999)}`;
         map.addSource(tid, { type: 'image', url: d.image_data_url, coordinates: d.coordinates });
-        map.addLayer({ id: tid, type: 'raster', source: tid, paint: { 'raster-opacity': 0.98, 'raster-fade-duration': 300 } });
+        map.addLayer({ id: tid, type: 'raster', source: tid, paint: { 'raster-opacity': 0.98, 'raster-fade-duration': 280 } });
         liveCamTiles.push(tid);
         if (liveCamTiles.length > 6) {
           const oldId = liveCamTiles.shift();
           if (map.getLayer(oldId)) map.removeLayer(oldId);
           if (map.getSource(oldId)) map.removeSource(oldId);
-        }
-        if (!appendTile) {
-          map.jumpTo({ center: [lon, lat], zoom: 12.15, pitch: 0, bearing: 0, padding: { left: 0, right: 0, top: 0, bottom: 0 } });
-          liveCamPaused = false;
-          liveCamGlide = { lat, lon, dLat: 0.0042, dLon: -0.0007, baseLat: lat, baseLon: lon, label, prefetching: false };
-          startCalmOrbitalPan();
         }
         const sec = ((performance.now() - t0) / 1000).toFixed(1);
         const day = (d.acquired_utc || '').slice(0, 10);
@@ -1085,14 +1103,22 @@
         const pEl = document.getElementById('tmPass');
         if (pEl) pEl.textContent = d.crid || 'P05036';
         if (stEl) stEl.textContent = `${locLbl} · 20 m NISAR (${day}, ${d.crid || 'P05036'}) · ${sec}s · Click any land point to stream`;
+        if (!appendTile) {
+          liveCamPaused = false;
+          liveCamGlide = { lat, lon, baseLat: lat, baseLon: lon, label: locLbl, prefetching: false };
+          startCalmOrbitalPan(myEpoch);
+        }
         return true;
       } catch (e) {
         clearInterval(timer);
-        if (stEl) stEl.textContent = 'Stream error · Click another land point to retry';
+        if (e && e.name === 'AbortError') return false;
+        if (myEpoch === navEpoch && stEl) stEl.textContent = 'Stream error · Click another land point to retry';
         return false;
       } finally {
-        liveStreamBusy = false;
-        document.body.classList.remove('live-loading');
+        if (myEpoch === navEpoch) {
+          liveStreamBusy = false;
+          document.body.classList.remove('live-loading');
+        }
       }
     }
 
@@ -1113,7 +1139,12 @@
       clearLiveStreamTiles();
       if (map.getLayer('radar-layer')) map.setPaintProperty('radar-layer', 'raster-opacity', 0);
       if (fly) {
-        map.flyTo({ center: [79.0, 26.0], zoom: 2.45, pitch: 28, bearing: 0, padding: { left: 0, right: 0, top: 340, bottom: 0 }, speed: 1.35, essential: true });
+        map.stop();
+        if (map.getZoom() > 6) {
+          map.jumpTo({ center: [79.0, 26.0], zoom: 2.45, pitch: 28, bearing: 0, padding: { left: 0, right: 0, top: 340, bottom: 0 } });
+        } else {
+          map.easeTo({ center: [79.0, 26.0], zoom: 2.45, pitch: 28, bearing: 0, padding: { left: 0, right: 0, top: 340, bottom: 0 }, duration: 900, essential: true });
+        }
       }
       // Subtle slow orbital spin when user hasn't dragged
       if (!orbitSpinRaf) {
@@ -1584,15 +1615,9 @@
       });
 
       document.getElementById('btnTrackNisar').addEventListener('click', () => {
-        if (followNisar && !liveCameraMode) {
-          syncDockButtons('btnDockGlobe');
-          enterHomeOrbit(true);
-          return;
-        }
-        // Cleanly exit Live Stream first (clear tiles, restore 3D globe, stop glide!)
-        liveCameraMode = false;
-        liveCamPaused = true;
+        // Cancel ALL in-flight Live Stream fetches/timers/glide first!
         clearLiveStreamTiles();
+        liveCameraMode = false;
         document.body.classList.remove('live-cam', 'live-loading');
         isHomeOrbit = true;
         document.body.classList.add('home-orbit');
@@ -1601,14 +1626,22 @@
         syncDockButtons('btnTrackNisar');
 
         map.stop();
-        try { map.setTerrain(null); map.setProjection({ type: 'globe' }); } catch (_) {}
         const cur = computeNisarState(Date.now());
-        trackFlyLock = true;
-        map.flyTo({
-          center: [cur.lon, cur.lat], zoom: 2.35, pitch: 18, bearing: 0,
-          padding: { left: 0, right: 0, top: 280, bottom: 0 }, speed: 1.35, essential: true
-        });
-        map.once('moveend', () => { trackFlyLock = false; });
+        // Refresh dock telemetry immediately to NISAR's live sub-satellite position
+        const ns = cur.lat >= 0 ? 'N' : 'S', ew = cur.lon >= 0 ? 'E' : 'W';
+        const pl = describeGeoLocation(cur.lat, cur.lon);
+        const plEl = document.getElementById('tmPlace'); if (plEl) plEl.textContent = `Over ${pl}`;
+        const cEl = document.getElementById('tmCoord'); if (cEl) cEl.textContent = `${Math.abs(cur.lat).toFixed(1)}° ${ns}, ${Math.abs(cur.lon).toFixed(1)}° ${ew}`;
+        const pEl = document.getElementById('tmPass'); if (pEl) pEl.textContent = cur.asc ? 'ASC' : 'DESC';
+
+        const wasMercator = (map.getProjection && map.getProjection().type !== 'globe');
+        try { map.setTerrain(null); map.setProjection({ type: 'globe' }); } catch (_) {}
+        if (wasMercator) {
+          // Clean single-frame handoff from high-zoom mercator to 3D globe (zero distorted zoom-out jump!)
+          map.jumpTo({ center: [cur.lon, cur.lat], zoom: 2.35, pitch: 18, bearing: 0, padding: { left: 0, right: 0, top: 240, bottom: 0 } });
+        } else {
+          map.easeTo({ center: [cur.lon, cur.lat], zoom: 2.35, pitch: 18, bearing: 0, padding: { left: 0, right: 0, top: 240, bottom: 0 }, duration: 950, essential: true });
+        }
       });
 
       map.on('click', (e) => {
@@ -1616,26 +1649,22 @@
         streamLiveRadarAt(e.lngLat.lat, e.lngLat.lng, describeGeoLocation(e.lngLat.lat, e.lngLat.lng));
       });
 
-      document.getElementById('btnLiveCam').addEventListener('click', async () => {
+      document.getElementById('btnLiveCam').addEventListener('click', () => {
         if (liveCameraMode) {
           syncDockButtons('btnDockGlobe');
           enterHomeOrbit(true);
           return;
         }
+        cancelLiveWork();
         followNisar = false;
-        trackFlyLock = false;
         liveCameraMode = true;
         isHomeOrbit = true;
         document.body.classList.add('home-orbit', 'live-cam');
         syncDockButtons('btnLiveCam');
+        // Go straight to the nearest real land corridor on NISAR's current orbital longitude (ONE clean jump, zero ocean-then-teleport!)
         const cur = computeNisarState(Date.now());
-        const ok = await streamLiveRadarAt(cur.lat, cur.lon, 'NISAR Sub-Satellite');
-        if (!ok && liveCameraMode) {
-          const near = findNearestOrbitLandSite(cur);
-          const stEl = document.getElementById('camStatus');
-          if (stEl) stEl.textContent = `NISAR over open ocean · streaming nearest orbital land pass (${near.title})...`;
-          await streamLiveRadarAt(near.lat, near.lon, near.title);
-        }
+        const near = findNearestOrbitLandSite(cur);
+        streamLiveRadarAt(near.lat, near.lon, near.title);
       });
       document.getElementById('btnTopPicker').addEventListener('click', openPicker);
       document.getElementById('btnPrev').addEventListener('click', () => stepScene(-1));
