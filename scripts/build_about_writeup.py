@@ -342,7 +342,7 @@ def main():
     <section class="hero">
       <div class="kicker">OpenNISAR · NASA–ISRO L-Band Radar Observatory</div>
       <h1>Earth, measured every 12 days.</h1>
-      <p>Open ground-shift measurements, pre-pass infrastructure risk forecasts, and a zero-dependency Pure-Rust engine—built for citizens, disaster agencies, insurers, and developers.</p>
+      <p>Open ground-shift measurements, pre-pass infrastructure risk forecasts, and a zero-dependency Pure-Rust engine built on NASA–ISRO NISAR.</p>
 
       <div class="kpi-strip">
         <div><div class="kpi-v">101</div><div class="kpi-l">Monitored places</div></div>
@@ -363,12 +363,12 @@ def main():
       </div>
     </section>
 
-    <!-- WHO USES OPENNISAR -->
+    <!-- OPEN BY DEFAULT -->
     <section class="band" id="stakeholders">
       <div class="band-hd">
         <div>
-          <h2>Built for four audiences</h2>
-          <p>One open measurement pipeline—readable at a glance, verifiable down to the raw satellite byte.</p>
+          <h2>Open by default</h2>
+          <p>One continuous 12-day radar record—readable on a map, downloadable as GeoTIFF, and verifiable down to the raw satellite byte.</p>
         </div>
       </div>
       <div class="cols-3">
