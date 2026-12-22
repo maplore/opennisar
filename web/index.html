@@ -201,73 +201,56 @@
     body.home-orbit .home-telem { opacity: 1; pointer-events: auto; }
     .home-telem b { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500; color: #f4f6fa; }
 
-    /* OBSERVATORY MODE: CLEAN LEFT PLACE SCORECARD */
+    /* OBSERVATORY MODE: SWISS HAIRLINE PLACE SCORECARD (ZERO NESTED CARDS, ZERO BUTTON WALLS) */
     .card {
       position: fixed; top: 68px; left: 20px; z-index: 20;
       width: 356px; max-height: calc(100vh - 132px); overflow-y: auto;
-      border-radius: 14px; padding: 18px 18px 16px;
-      scrollbar-width: none; transition: opacity 0.25s ease, transform 0.25s ease;
+      border-radius: 12px; padding: 20px 20px 16px;
+      scrollbar-width: none; transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1), transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .card::-webkit-scrollbar { display: none; }
     body.home-orbit .card, body.cinema .card { opacity: 0; pointer-events: none; transform: translateX(-16px); }
 
-    .place-cat-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-    .place-cat { font-size: 10.5px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-    .place-cat.archive { color: var(--cyan); }
-    .place-acts { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .share-btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-      height: 24px; padding: 0 8px; border-radius: 6px; white-space: nowrap; flex-shrink: 0;
-      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04);
-      color: var(--muted); font-family: inherit; font-size: 11px; font-weight: 500;
-      cursor: pointer; transition: all 0.14s;
+    .place-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .place-name { font-size: 19px; font-weight: 600; letter-spacing: -0.025em; color: #ffffff; line-height: 1.18; }
+    .place-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
+    .place-acts { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+    .icon-act {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 28px; height: 28px; border-radius: 6px; border: none;
+      background: transparent; color: var(--muted); cursor: pointer;
+      transition: color 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.14s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .share-btn:hover { color: #ffffff; border-color: var(--border-hi); background: rgba(255, 255, 255, 0.10); }
+    .icon-act:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+    .icon-act.ok { color: var(--green); }
 
-    /* NEWSROOM CARTOGRAPHIC LANDMARK CALLOUTS ON MAP */
-    .map-callout {
-      display: inline-flex; align-items: center; pointer-events: none;
-      transform: translateY(-50%);
-      transition: opacity 0.25s ease;
+    /* CONNECTED SEGMENTED STEPPER (ZERO SEPARATE BUTTON WALL) */
+    .stepper {
+      display: grid; grid-template-columns: 36px 1fr 36px;
+      border: 1px solid var(--border); border-radius: 7px; overflow: hidden;
+      margin-bottom: 16px; background: rgba(255, 255, 255, 0.02);
     }
-    body.home-orbit .map-callout, body.cinema .map-callout { opacity: 0; }
-    .mc-dot {
-      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
-      background: #f05232; border: 1.5px solid #ffffff;
-      box-shadow: 0 0 0 3px rgba(240, 82, 50, 0.28), 0 2px 6px rgba(0,0,0,0.8);
-    }
-    .mc-dot.pulse { background: #38a8f8; box-shadow: 0 0 0 3px rgba(56, 168, 248, 0.28), 0 2px 6px rgba(0,0,0,0.8); }
-    .mc-stem { width: 16px; height: 1px; background: rgba(255, 255, 255, 0.62); flex-shrink: 0; }
-    .mc-lbl {
-      display: inline-flex; align-items: baseline; gap: 6px;
-      padding: 3px 8px; border-radius: 4px;
-      background: rgba(6, 9, 15, 0.86); backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
-      font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500;
-      color: #f5f7fb; white-space: nowrap; letter-spacing: -0.01em;
-    }
-    .mc-lbl small {
-      font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #9ea8b8;
-    }
-    .place-name { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; color: var(--text); margin-bottom: 10px; line-height: 1.2; }
-    .stepper { display: grid; grid-template-columns: auto 1fr auto; gap: 6px; margin-bottom: 14px; }
     .step-btn {
-      height: 30px; padding: 0 10px; border-radius: 7px;
-      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.04);
-      color: var(--secondary); font-family: inherit; font-size: 11.5px; font-weight: 500;
-      cursor: pointer; transition: all 0.14s;
+      height: 30px; border: none; border-right: 1px solid var(--border);
+      background: transparent; color: var(--secondary); font-family: inherit;
+      font-size: 12px; font-weight: 500; cursor: pointer;
+      transition: background-color 0.14s cubic-bezier(0.22, 1, 0.36, 1), color 0.14s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .step-btn:hover { background: rgba(255, 255, 255, 0.10); color: #ffffff; }
-    .question { font-size: 15px; font-weight: 500; line-height: 1.38; color: #eef2f8; margin-bottom: 13px; }
+    .step-btn:last-child { border-right: none; }
+    .step-btn:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; }
 
-    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
-    .stat-card {
-      padding: 11px 12px; border-radius: 10px;
-      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+    .question { font-size: 14px; font-weight: 500; line-height: 1.45; color: #eef2f8; margin-bottom: 14px; }
+
+    /* HAIRLINE 2-COLUMN METRIC STRIP (ZERO NESTED CARD CAGES) */
+    .stats-row {
+      display: grid; grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--border);
+      padding: 13px 0;
     }
-    .stat-val { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; color: #ffffff; margin-bottom: 2px; }
-    .stat-lbl { font-size: 11px; color: var(--muted); line-height: 1.3; }
+    .stat-card { padding-right: 12px; }
+    .stat-card:last-child { padding-right: 0; padding-left: 14px; border-left: 1px solid var(--border); }
+    .stat-val { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; color: #ffffff; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.3; }
 
     /* COMPACT OBSERVATORY RISK & TRIGGER INFOGRAPHIC (REPLACES GENERIC SPARKLINE) */
     .obs-infogrid {
@@ -286,29 +269,45 @@
     .dot-swatch { width: 7px; height: 7px; border-radius: 50%; }
     .summary { font-size: 12.5px; line-height: 1.52; color: var(--muted); margin-bottom: 14px; }
 
-    .cta-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 10px; }
+    .cta-row { margin-bottom: 12px; }
     .btn-primary {
-      height: 36px; border-radius: 9px; border: none; background: var(--accent);
-      color: #ffffff; font-family: inherit; font-size: 12.5px; font-weight: 600;
-      cursor: pointer; transition: background 0.14s;
+      width: 100%; height: 34px; border-radius: 7px; border: none; background: #ffffff;
+      color: #05070c; font-family: inherit; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: background-color 0.14s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .btn-primary:hover { background: #ff6040; }
-    .btn-ghost {
-      display: inline-flex; align-items: center; justify-content: center;
-      height: 36px; padding: 0 13px; border-radius: 9px;
-      border: 1px solid var(--border-hi); background: rgba(255, 255, 255, 0.05);
-      color: var(--text); font-family: inherit; font-size: 12px; font-weight: 500;
-      text-decoration: none; cursor: pointer; transition: background 0.14s;
-    }
-    .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); }
-
+    .btn-primary:hover { background: #e3e9f2; }
     .meta-foot {
-      display: flex; justify-content: space-between; align-items: center;
-      font-size: 11px; color: var(--dim); padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      font-size: 12px; color: var(--dim); padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
     }
-    .meta-foot a { color: var(--muted); text-decoration: none; }
+    .meta-links { display: inline-flex; align-items: center; gap: 12px; }
+    .meta-foot a { color: var(--secondary); text-decoration: none; font-weight: 500; }
     .meta-foot a:hover { color: #ffffff; }
+
+    /* NEWSROOM CARTOGRAPHIC LANDMARK CALLOUTS ON MAP */
+    .map-callout {
+      display: inline-flex; align-items: center; pointer-events: none;
+      transform: translateY(-50%); transition: opacity 0.25s ease;
+    }
+    body.home-orbit .map-callout, body.cinema .map-callout { opacity: 0; }
+    .mc-dot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+      background: #f05232; border: 1.5px solid #ffffff;
+      box-shadow: 0 0 0 3px rgba(240, 82, 50, 0.28), 0 2px 6px rgba(0,0,0,0.8);
+    }
+    .mc-dot.pulse { background: #38a8f8; box-shadow: 0 0 0 3px rgba(56, 168, 248, 0.28), 0 2px 6px rgba(0,0,0,0.8); }
+    .mc-stem { width: 16px; height: 1px; background: rgba(255, 255, 255, 0.62); flex-shrink: 0; }
+    .mc-lbl {
+      display: inline-flex; align-items: baseline; gap: 6px;
+      padding: 3px 8px; border-radius: 4px;
+      background: rgba(6, 9, 15, 0.86); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+      font-family: 'Inter', sans-serif; font-size: 11px; font-weight: 500;
+      color: #f5f7fb; white-space: nowrap; letter-spacing: -0.01em;
+    }
+    .mc-lbl small { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #9ea8b8; }
     details.tech { margin-top: 8px; font-size: 11px; color: var(--muted); }
     details.tech summary { cursor: pointer; color: var(--dim); }
     details.tech p { margin-top: 6px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; line-height: 1.5; color: var(--secondary); }
@@ -316,9 +315,28 @@
     /* VERIFY VIEW */
     .verify-box { display: none; }
     .verify-box.show { display: block; }
-    .v-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
-    .v-real { height: 36px; border-radius: 8px; border: none; background: #10b981; color: #04130d; font-weight: 600; font-size: 12.5px; cursor: pointer; }
-    .v-noise { height: 36px; border-radius: 8px; border: 1px solid var(--border-hi); background: rgba(255,255,255,0.06); color: #fff; font-weight: 500; font-size: 12.5px; cursor: pointer; }
+    .v-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .v-back {
+      background: transparent; border: none; color: var(--secondary); font-family: inherit;
+      font-size: 12px; font-weight: 500; cursor: pointer; padding: 2px 0;
+      transition: color 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .v-back:hover { color: #ffffff; }
+    .v-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 8px; }
+    .v-real { height: 34px; border-radius: 7px; border: none; background: #ffffff; color: #05070c; font-family: inherit; font-weight: 600; font-size: 12.5px; cursor: pointer; }
+    .v-noise { height: 34px; border-radius: 7px; border: 1px solid var(--border-hi); background: transparent; color: #ffffff; font-family: inherit; font-weight: 500; font-size: 12.5px; cursor: pointer; }
+    .v-skip {
+      width: 100%; height: 32px; border-radius: 7px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); font-family: inherit; font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: color 0.14s, border-color 0.14s;
+    }
+    .v-skip:hover { color: #ffffff; border-color: var(--border-hi); }
+    .esc-btn {
+      height: 24px; padding: 0 8px; border-radius: 5px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); font-family: 'JetBrains Mono', monospace;
+      font-size: 11px; cursor: pointer; flex-shrink: 0;
+    }
+    .esc-btn:hover { color: #ffffff; border-color: var(--border-hi); }
 
     /* SINGLE CLEAN BOTTOM-CENTER OBSERVATORY PILL (ZERO STACKING!) */
     .pill-bar {
@@ -331,7 +349,7 @@
     .tool-btn {
       height: 30px; padding: 0 13px; border-radius: 999px; border: none;
       background: transparent; color: var(--muted); font-family: inherit;
-      font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.14s;
+      font-size: 12px; font-weight: 500; cursor: pointer; transition: background-color 0.14s, color 0.14s;
     }
     .tool-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.07); }
     .tool-btn.active { background: #ffffff; color: #080b11; font-weight: 600; }
@@ -468,18 +486,25 @@
   <!-- OBSERVATORY: CLEAN PLACE SCORECARD -->
   <aside class="card frosted" id="rail">
     <div id="sceneView">
-      <div class="place-cat-row">
-        <span class="place-cat" id="placeCat">Himalayan Watch</span>
+      <div class="place-hd">
+        <div>
+          <h2 class="place-name" id="placeName">South Lhonak Moraine Dam</h2>
+          <div class="place-sub" id="placeCat">Sikkim Himalayas · Glacial Lakes</div>
+        </div>
         <div class="place-acts">
-          <button class="share-btn" id="btnSnapshot" title="Export annotated 1600×900 editorial PNG">PNG ↓</button>
-          <button class="share-btn" id="btnSharePlace">Share</button>
+          <button class="icon-act" id="btnSnapshot" title="Export 1600×900 PNG snapshot" aria-label="Export PNG">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+          <button class="icon-act" id="btnSharePlace" title="Copy direct link" aria-label="Copy link">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          </button>
         </div>
       </div>
-      <div class="place-name" id="placeName">South Lhonak Moraine Dam</div>
+
       <div class="stepper">
-        <button class="step-btn" id="btnPrev">← Prev</button>
-        <button class="step-btn" id="btnOpenPicker">Browse all 101</button>
-        <button class="step-btn" id="btnNext">Next →</button>
+        <button class="step-btn" id="btnPrev" aria-label="Previous place">←</button>
+        <button class="step-btn" id="btnOpenPicker">All 101 places</button>
+        <button class="step-btn" id="btnNext" aria-label="Next place">→</button>
       </div>
       <div class="question" id="question">Which ridges above the glacial lake moved?</div>
 
@@ -507,13 +532,15 @@
       <p class="summary" id="summary"></p>
 
       <div class="cta-row">
-        <button class="btn-primary" id="btnOpenVerify">Verify This Pass</button>
-        <a class="btn-ghost" id="btnCogDl" href="#" download>GeoTIFF ↓</a>
+        <button class="btn-primary" id="btnOpenVerify">Verify this pass</button>
       </div>
 
       <div class="meta-foot">
         <span id="nextPassText">Auto-updates every 12 days</span>
-        <a id="stacItemLink" href="/assets/stac/catalog.json" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
+        <div class="meta-links">
+          <a id="btnCogDl" href="#" download>GeoTIFF ↓</a>
+          <a id="stacItemLink" href="/assets/stac/catalog.json" target="_blank" rel="noopener">STAC ↗</a>
+        </div>
       </div>
       <details class="tech">
         <summary>Technical provenance &amp; raw radar</summary>
@@ -524,17 +551,17 @@
 
     <!-- CITIZEN VERIFICATION VIEW -->
     <div class="verify-box" id="verifyView">
-      <div class="place-cat-row">
-        <span class="place-cat">Citizen Verification</span>
-        <button class="share-btn" id="btnVerifyBack">← Back</button>
+      <div class="v-head">
+        <span class="place-sub" style="margin-top:0;">Citizen verification</span>
+        <button class="v-back" id="btnVerifyBack">← Back</button>
       </div>
       <div class="place-name" id="vTitle">Loading work unit...</div>
-      <p class="summary" id="vDesc">Review the 12-day radar displacement signal over this corridor and vote whether it reflects real surface movement or atmospheric/radar noise.</p>
+      <p class="summary" id="vDesc" style="margin-top:8px;">Review the 12-day radar displacement signal over this corridor and vote whether it reflects real surface movement or atmospheric/radar noise.</p>
       <div class="v-btns">
-        <button class="v-real" id="btnVoteReal">Confirm Signal</button>
-        <button class="v-noise" id="btnVoteNoise">Flag as Noise</button>
+        <button class="v-real" id="btnVoteReal">Confirm signal</button>
+        <button class="v-noise" id="btnVoteNoise">Flag as noise</button>
       </div>
-      <button class="btn-ghost" id="btnVerifySkip" style="width:100%;">Skip to next pass →</button>
+      <button class="v-skip" id="btnVerifySkip">Skip to next pass →</button>
       <p id="vStatus" style="margin-top:10px;font-size:11.5px;color:#10b981;"></p>
     </div>
   </aside>
@@ -556,7 +583,7 @@
       <div class="picker-top">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b95a5" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <input class="picker-in" id="pickerInput" type="text" placeholder="Search 101 monitored places across the Himalayas, India &amp; Earth..." />
-        <button class="share-btn" onclick="closePicker()">Esc</button>
+        <button class="esc-btn" onclick="closePicker()">Esc</button>
       </div>
       <div class="picker-pills" id="pickerPills"></div>
       <div class="picker-grid" id="pickerGrid"></div>
@@ -687,9 +714,6 @@
     async function exportEditorialSnapshot() {
       if (!map || !currentScene) return;
       const btn = document.getElementById('btnSnapshot');
-      const prevTxt = btn.textContent;
-      btn.textContent = 'Saving...';
-
       const loadImg = (url) => new Promise((resolve) => {
         if (!url) return resolve(null);
         const im = new Image();
@@ -837,12 +861,10 @@
         link.download = `opennisar-${currentScene.id}.png`;
         link.href = out.toDataURL('image/png');
         link.click();
-        btn.textContent = 'Saved ✓';
-        setTimeout(() => btn.textContent = prevTxt, 2000);
+        btn.classList.add('ok');
+        setTimeout(() => btn.classList.remove('ok'), 1800);
       } catch (err) {
         console.error('Snapshot export error:', err);
-        btn.textContent = 'Failed';
-        setTimeout(() => btn.textContent = prevTxt, 2000);
       }
     }
 
@@ -982,10 +1004,8 @@
       document.getElementById('sceneView').classList.remove('hidden');
       document.querySelectorAll('button.tb-lnk').forEach(b => b.classList.toggle('active', b.dataset.mode === currentMode));
 
-      const isArch = currentMode === 'Archive';
       const catEl = document.getElementById('placeCat');
-      catEl.textContent = `${isArch ? 'Earth Pulse' : 'Himalayan Watch'} · ${scene.category}`;
-      catEl.className = 'place-cat' + (isArch ? ' archive' : '');
+      catEl.textContent = `${scene.region} · ${scene.category}`;
       document.getElementById('placeName').textContent = scene.title;
       document.getElementById('question').textContent = scene.question || `${scene.title} — 12-day radar monitoring`;
       document.getElementById('statVal1').textContent = scene.hero_stat || '—';
@@ -1263,7 +1283,7 @@
         if (!currentScene) return;
         navigator.clipboard?.writeText(`https://opennisar.org/?q=${currentScene.lat.toFixed(3)},${currentScene.lon.toFixed(3)}&n=${encodeURIComponent(currentScene.title)}`);
         const b = document.getElementById('btnSharePlace');
-        b.textContent = 'Copied ✓'; setTimeout(() => b.textContent = 'Share', 1800);
+        b.classList.add('ok'); setTimeout(() => b.classList.remove('ok'), 1800);
       });
 
       document.getElementById('btnOpenVerify').addEventListener('click', () => {
