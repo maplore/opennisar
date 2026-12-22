@@ -38,6 +38,7 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       font-variant-numeric: tabular-nums;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
       padding-bottom: 72px;
     }
 
@@ -130,7 +131,11 @@
       display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
       border-bottom: 1px solid var(--border); padding-top: 6px;
     }
-    .scope-tabs { display: flex; align-items: center; gap: 22px; overflow-x: auto; }
+    .scope-tabs {
+      display: flex; align-items: center; gap: 22px; overflow-x: auto;
+      max-width: 100%; scrollbar-width: none;
+    }
+    .scope-tabs::-webkit-scrollbar { display: none; }
     .s-tab {
       display: inline-flex; align-items: center; gap: 6px;
       padding: 12px 2px 13px; margin-bottom: -1px; white-space: nowrap;
@@ -142,11 +147,17 @@
     .s-tab.active { color: #ffffff; border-bottom-color: #ffffff; font-weight: 600; }
     .s-cnt { font-size: 12px; color: var(--dim); }
 
-    .tb-controls { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+    .tb-controls { display: flex; align-items: center; gap: 10px; padding: 8px 0; flex-wrap: wrap; }
     .search-box {
       display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 11px;
       border-radius: 7px; border: 1px solid var(--border); background: var(--surface);
-      width: min(280px, 60vw);
+      width: min(260px, 100%);
+    }
+    @media (max-width: 640px) {
+      .topbar { padding: 0 14px; grid-template-columns: auto 1fr; }
+      .top-right { display: none; }
+      .top-nav { justify-content: flex-end; gap: 2px; }
+      .top-nav a { padding: 5px 8px; font-size: 12px; }
     }
     .search-box:focus-within { border-color: var(--border-hi); }
     .search-box input {
