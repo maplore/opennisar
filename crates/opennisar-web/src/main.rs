@@ -80,6 +80,12 @@ struct EventAlertRow {
 }
 
 #[derive(Deserialize)]
+struct StreamLiveQuery {
+    lat: f64,
+    lon: f64,
+}
+
+#[derive(Deserialize)]
 struct VerifyVoteReq {
     work_unit_id: String,
     confirmed: bool,
@@ -94,6 +100,44 @@ struct JsonRpcRequest {
     method: String,
     #[serde(default)]
     params: Value,
+}
+
+
+async fn api_stream_live(
+    axum::extract::Query(q): axum::extract::Query<StreamLiveQuery>,
+) -> (StatusCode, Json<Value>) {
+    if !q.lat.is_finite() || !q.lon.is_finite() || q.lat.abs() > 80.0 || q.lon.abs() > 180.0 {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "ok": false, "error": "Invalid lat/lon coordinates" })),
+        );
+    }
+    let lat_s = format!("{:.3}", q.lat);
+    let lon_s = format!("{:.3}", q.lon);
+    let out = tokio::process::Command::new("python3")
+        .args(["/scratch/stream_live_point.py", "--lat", &lat_s, "--lon", &lon_s])
+        .output()
+        .await;
+    match out {
+        Ok(o) if o.status.success() => {
+            let txt = String::from_utf8_lossy(&o.stdout);
+            match serde_json::from_str::<Value>(txt.trim()) {
+                Ok(v) => (StatusCode::OK, Json(v)),
+                Err(e) => (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    Json(json!({ "ok": false, "error": format!("Parse error: {e}") })),
+                ),
+            }
+        }
+        Ok(o) => (
+            StatusCode::BAD_GATEWAY,
+            Json(json!({ "ok": false, "error": String::from_utf8_lossy(&o.stderr).to_string() })),
+        ),
+        Err(e) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            Json(json!({ "ok": false, "error": format!("Stream spawn failed: {e}") })),
+        ),
+    }
 }
 
 async fn healthz(State(st): State<Arc<AppState>>) -> (StatusCode, Json<Value>) {
@@ -744,6 +788,7 @@ async fn main() -> Result<()> {
         .route("/api/v1/events", get(api_events))
         .route("/api/v1/cycles/current", get(api_cycle_current))
         .route("/api/v1/missions", get(api_missions))
+        .route("/api/v1/stream-live", get(api_stream_live))
         .route("/.well-known/mcp.json", get(well_known_mcp))
         .route("/mcp/server-card", get(mcp_server_card))
         .route("/mcp", axum::routing::get_service(ServeFile::new(&index_html)).post(mcp_endpoint))
