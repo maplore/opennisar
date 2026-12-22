@@ -396,7 +396,6 @@
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 
-
   <!-- ANALYTICS_START -->
   <meta name="google-site-verification" content="Cz8X_6MBCO_0n7wuqaKa3QxJ8ubTA1jxy-gEgHAytU8" />
   <meta name="msvalidate.01" content="CED3538462EF40A9B9A460D411372307" />
@@ -528,7 +527,7 @@
     </div>
 
     <div class="dr-preview" id="drPreviewWrap">
-      <img id="drPreviewImg" src="" alt="Corridor editorial context map" />
+      <img id="drPreviewImg" src="" alt="Corridor editorial context map" decoding="async" />
     </div>
 
     <!-- INFOGRAPHIC 1: ORS-AR6 RADIAL GAUGE + IPCC AR6 TRIANGLE RADAR -->
@@ -568,7 +567,7 @@
     <div class="pd-bar">
       <div class="pd-left">
         <a class="pd-maplore" href="https://maplore.in" target="_blank" rel="noopener" aria-label="Powered by Maplore">
-          <img src="/assets/maplore-mark.svg" width="13" height="15" alt="" aria-hidden="true" style="display:block;flex-shrink:0;" />
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
           <span>Powered by <strong>Maplore</strong></span>
         </a>
         <span class="pd-title" id="pdTitle">Global Risk Meridian</span>
@@ -928,8 +927,19 @@
       const collapsed = dock.classList.toggle('collapsed');
       document.getElementById('btnPdCollapse').textContent = collapsed ? '+' : '−';
     });
-    window.addEventListener('resize', () => render());
-    document.getElementById('idxSearch').addEventListener('input', e => { query = e.target.value.trim(); render(); });
+    let pdResizeTimer = null;
+    window.addEventListener('resize', () => { clearTimeout(pdResizeTimer); pdResizeTimer = setTimeout(() => render(), 120); });
+    let searchTimer = null;
+    document.getElementById('idxSearch').addEventListener('input', e => {
+      clearTimeout(searchTimer);
+      const val = e.target.value.trim();
+      searchTimer = setTimeout(() => { query = val; render(); }, 70);
+    });
+    window.addEventListener('keydown', e => {
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+        e.preventDefault(); document.getElementById('idxSearch').focus();
+      }
+    });
     document.getElementById('idxSort').addEventListener('change', e => { sortBy = e.target.value; render(); });
     document.getElementById('btnCopySha').addEventListener('click', () => {
       navigator.clipboard?.writeText(SHA);

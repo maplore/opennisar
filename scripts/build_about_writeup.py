@@ -379,6 +379,7 @@ def main():
   </style>
 
 
+
   <!-- ANALYTICS_START -->
   <meta name="google-site-verification" content="Cz8X_6MBCO_0n7wuqaKa3QxJ8ubTA1jxy-gEgHAytU8" />
   <meta name="msvalidate.01" content="CED3538462EF40A9B9A460D411372307" />
@@ -455,19 +456,19 @@ def main():
 
           <div class="nisar-grid">
             <figure class="nisar-fig">
-              <img src="/assets/brand_plates/nisar_cinema_01_hero_orbit_1797593782266.jpg" alt="NASA-ISRO NISAR spacecraft in 747 km sun-synchronous orbit" loading="lazy" />
+              <img src="/assets/brand_plates/nisar_cinema_01_hero_orbit_1797593782266.jpg" alt="NASA-ISRO NISAR spacecraft in 747 km sun-synchronous orbit" loading="lazy" decoding="async" />
               <figcaption>747 km sun-synchronous orbit<span>98.4° · 12-day repeat</span></figcaption>
             </figure>
             <figure class="nisar-fig">
-              <img src="/assets/brand_plates/nisar_cinema_03_reflector_lowangle_v2_1797593808183.jpg" alt="12-meter deployable gold-mesh drum reflector on 9-meter boom" loading="lazy" />
+              <img src="/assets/brand_plates/nisar_cinema_03_reflector_lowangle_v2_1797593808183.jpg" alt="12-meter deployable gold-mesh drum reflector on 9-meter boom" loading="lazy" decoding="async" />
               <figcaption>12 m deployable drum reflector<span>9 m boom · SweepSAR</span></figcaption>
             </figure>
             <figure class="nisar-fig">
-              <img src="/assets/brand_plates/nisar_cinema_02_hardware_macro_1797593779584.jpg" alt="Dual L-band and S-band radar electronics payload" loading="lazy" />
+              <img src="/assets/brand_plates/nisar_cinema_02_hardware_macro_1797593779584.jpg" alt="Dual L-band and S-band radar electronics payload" loading="lazy" decoding="async" />
               <figcaption>Dual L-band &amp; S-band payload<span>24 cm JPL · 10 cm ISRO</span></figcaption>
             </figure>
             <figure class="nisar-fig">
-              <img src="/assets/brand_plates/nisar_cinema_04_studio_hero_1797593782552.jpg" alt="Integrated NASA-ISRO NISAR spacecraft bus and solar arrays" loading="lazy" />
+              <img src="/assets/brand_plates/nisar_cinema_04_studio_hero_1797593782552.jpg" alt="Integrated NASA-ISRO NISAR spacecraft bus and solar arrays" loading="lazy" decoding="async" />
               <figcaption>Integrated ISRO I-3K bus<span>~80 TB/day open science</span></figcaption>
             </figure>
           </div>

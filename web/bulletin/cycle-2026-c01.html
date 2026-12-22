@@ -248,7 +248,8 @@
       padding: 36px 0 48px; border-bottom: 1px solid var(--border);
     }
     @media (max-width: 860px) { .atlas-grid { grid-template-columns: 1fr; } }
-    .atlas-card { display: flex; flex-direction: column; }
+    .atlas-card {
+      content-visibility: auto; contain-intrinsic-size: 360px; display: flex; flex-direction: column; }
     .atlas-card.hidden { display: none; }
     .b-frame {
       position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
@@ -328,6 +329,7 @@
     .maplore-pill strong { color: #f5f7fb; font-weight: 600; font-size: 11.5px; }
     .maplore-pill:hover { background: rgba(16, 20, 30, 0.94); border-color: rgba(255, 255, 255, 0.22); color: #d0d7e3; }
   </style>
+
 
 
   <!-- ANALYTICS_START -->
@@ -444,18 +446,18 @@
       </div>
 
       <div class="filmstrip" id="filmstrip">
-        <button class="th-item active" data-idx="0" title="South Lhonak Moraine Dam"><img src="/assets/bulletin/briefs/south_lhonak_oblique3d.jpg" alt="South Lhonak Moraine Dam" loading="lazy" /><span class="th-num">01</span></button>
-<button class="th-item " data-idx="1" title="Joshimath–Badrinath NH-7"><img src="/assets/bulletin/briefs/joshimath_badrinath_oblique3d.jpg" alt="Joshimath–Badrinath NH-7" loading="lazy" /><span class="th-num">02</span></button>
-<button class="th-item " data-idx="2" title="Bhote Koshi / Rasuwa Valley"><img src="/assets/bulletin/briefs/bhote_koshi_oblique3d.jpg" alt="Bhote Koshi / Rasuwa Valley" loading="lazy" /><span class="th-num">03</span></button>
-<button class="th-item " data-idx="3" title="Kinnaur–Nigulsari NH-5"><img src="/assets/bulletin/briefs/kinnaur_nigulsari_oblique3d.jpg" alt="Kinnaur–Nigulsari NH-5" loading="lazy" /><span class="th-num">04</span></button>
-<button class="th-item " data-idx="4" title="Chungthang &amp; Teesta-III"><img src="/assets/bulletin/briefs/chungthang_teesta_oblique3d.jpg" alt="Chungthang &amp; Teesta-III" loading="lazy" /><span class="th-num">05</span></button>
-<button class="th-item " data-idx="5" title="Imja Tsho Moraine"><img src="/assets/bulletin/briefs/imja_tsho_oblique3d.jpg" alt="Imja Tsho Moraine" loading="lazy" /><span class="th-num">06</span></button>
-<button class="th-item " data-idx="6" title="Chorabari &amp; Kedarnath"><img src="/assets/bulletin/briefs/chorabari_kedarnath_oblique3d.jpg" alt="Chorabari &amp; Kedarnath" loading="lazy" /><span class="th-num">07</span></button>
-<button class="th-item " data-idx="7" title="Campi Flegrei Caldera"><img src="/assets/bulletin/briefs/campi_flegrei_vel48_oblique3d.jpg" alt="Campi Flegrei Caldera" loading="lazy" /><span class="th-num">08</span></button>
-<button class="th-item " data-idx="8" title="Mexico City Basin"><img src="/assets/bulletin/briefs/mexico_city_vel48_oblique3d.jpg" alt="Mexico City Basin" loading="lazy" /><span class="th-num">09</span></button>
-<button class="th-item " data-idx="9" title="Delhi NCR &amp; Yamuna Bridges"><img src="/assets/bulletin/briefs/delhi_20m_coh_oblique3d.jpg" alt="Delhi NCR &amp; Yamuna Bridges" loading="lazy" /><span class="th-num">10</span></button>
-<button class="th-item " data-idx="10" title="Mumbai &amp; Thane Creek"><img src="/assets/bulletin/briefs/mumbai_coast_oblique3d.jpg" alt="Mumbai &amp; Thane Creek" loading="lazy" /><span class="th-num">11</span></button>
-<button class="th-item " data-idx="11" title="North Jakarta Coast"><img src="/assets/bulletin/briefs/jakarta_north_oblique3d.jpg" alt="North Jakarta Coast" loading="lazy" /><span class="th-num">12</span></button>
+        <button class="th-item active" data-idx="0" title="South Lhonak Moraine Dam"><img src="/assets/bulletin/briefs/south_lhonak_oblique3d.jpg" alt="South Lhonak Moraine Dam" loading="lazy" decoding="async" /><span class="th-num">01</span></button>
+<button class="th-item " data-idx="1" title="Joshimath–Badrinath NH-7"><img src="/assets/bulletin/briefs/joshimath_badrinath_oblique3d.jpg" alt="Joshimath–Badrinath NH-7" loading="lazy" decoding="async" /><span class="th-num">02</span></button>
+<button class="th-item " data-idx="2" title="Bhote Koshi / Rasuwa Valley"><img src="/assets/bulletin/briefs/bhote_koshi_oblique3d.jpg" alt="Bhote Koshi / Rasuwa Valley" loading="lazy" decoding="async" /><span class="th-num">03</span></button>
+<button class="th-item " data-idx="3" title="Kinnaur–Nigulsari NH-5"><img src="/assets/bulletin/briefs/kinnaur_nigulsari_oblique3d.jpg" alt="Kinnaur–Nigulsari NH-5" loading="lazy" decoding="async" /><span class="th-num">04</span></button>
+<button class="th-item " data-idx="4" title="Chungthang &amp; Teesta-III"><img src="/assets/bulletin/briefs/chungthang_teesta_oblique3d.jpg" alt="Chungthang &amp; Teesta-III" loading="lazy" decoding="async" /><span class="th-num">05</span></button>
+<button class="th-item " data-idx="5" title="Imja Tsho Moraine"><img src="/assets/bulletin/briefs/imja_tsho_oblique3d.jpg" alt="Imja Tsho Moraine" loading="lazy" decoding="async" /><span class="th-num">06</span></button>
+<button class="th-item " data-idx="6" title="Chorabari &amp; Kedarnath"><img src="/assets/bulletin/briefs/chorabari_kedarnath_oblique3d.jpg" alt="Chorabari &amp; Kedarnath" loading="lazy" decoding="async" /><span class="th-num">07</span></button>
+<button class="th-item " data-idx="7" title="Campi Flegrei Caldera"><img src="/assets/bulletin/briefs/campi_flegrei_vel48_oblique3d.jpg" alt="Campi Flegrei Caldera" loading="lazy" decoding="async" /><span class="th-num">08</span></button>
+<button class="th-item " data-idx="8" title="Mexico City Basin"><img src="/assets/bulletin/briefs/mexico_city_vel48_oblique3d.jpg" alt="Mexico City Basin" loading="lazy" decoding="async" /><span class="th-num">09</span></button>
+<button class="th-item " data-idx="9" title="Delhi NCR &amp; Yamuna Bridges"><img src="/assets/bulletin/briefs/delhi_20m_coh_oblique3d.jpg" alt="Delhi NCR &amp; Yamuna Bridges" loading="lazy" decoding="async" /><span class="th-num">10</span></button>
+<button class="th-item " data-idx="10" title="Mumbai &amp; Thane Creek"><img src="/assets/bulletin/briefs/mumbai_coast_oblique3d.jpg" alt="Mumbai &amp; Thane Creek" loading="lazy" decoding="async" /><span class="th-num">11</span></button>
+<button class="th-item " data-idx="11" title="North Jakarta Coast"><img src="/assets/bulletin/briefs/jakarta_north_oblique3d.jpg" alt="North Jakarta Coast" loading="lazy" decoding="async" /><span class="th-num">12</span></button>
       </div>
     </section>
 
@@ -497,7 +499,7 @@
       
       <article class="atlas-card" data-tags="all briefs watch">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/south_lhonak_editorial.jpg" data-raw="/assets/plates/south_lhonak_20m.jpg" data-title="South Lhonak Moraine Dam" data-caption="Tracks surface movement across snow, ice, and rock walls every 12 days. Steep mountain cliffs can add radar shadow, so we verify active zones across multiple passes." data-obs="/?q=27.912,88.193&n=South%20Lhonak%20Moraine%20Dam" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/south_lhonak_editorial.jpg" alt="South Lhonak Moraine Dam — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/south_lhonak_editorial.jpg" alt="South Lhonak Moraine Dam — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -519,7 +521,7 @@
       </article>
       <article class="atlas-card" data-tags="all briefs watch">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/joshimath_badrinath_editorial.jpg" data-raw="/assets/plates/joshimath_badrinath_20m.jpg" data-title="Joshimath–Badrinath NH-7" data-caption="Tracks surface movement across snow, ice, and rock walls every 12 days. Steep mountain cliffs can add radar shadow, so we verify active zones across multiple passes." data-obs="/?q=30.556,79.566&n=Joshimath%E2%80%93Badrinath%20NH-7" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/joshimath_badrinath_editorial.jpg" alt="Joshimath–Badrinath NH-7 — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/joshimath_badrinath_editorial.jpg" alt="Joshimath–Badrinath NH-7 — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -541,7 +543,7 @@
       </article>
       <article class="atlas-card" data-tags="all briefs watch">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/bhote_koshi_editorial.jpg" data-raw="/assets/plates/bhote_koshi_20m.jpg" data-title="Bhote Koshi / Rasuwa Valley" data-caption="Tracks surface movement across snow, ice, and rock walls every 12 days. Steep mountain cliffs can add radar shadow, so we verify active zones across multiple passes." data-obs="/?q=28.271,85.377&n=Bhote%20Koshi%20/%20Rasuwa%20Valley" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/bhote_koshi_editorial.jpg" alt="Bhote Koshi / Rasuwa Valley — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/bhote_koshi_editorial.jpg" alt="Bhote Koshi / Rasuwa Valley — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -563,7 +565,7 @@
       </article>
       <article class="atlas-card" data-tags="all briefs watch">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/kinnaur_nigulsari_editorial.jpg" data-raw="/assets/plates/kinnaur_nigulsari_20m.jpg" data-title="Kinnaur–Nigulsari NH-5" data-caption="Tracks surface movement across snow, ice, and rock walls every 12 days. Steep mountain cliffs can add radar shadow, so we verify active zones across multiple passes." data-obs="/?q=31.529,78.268&n=Kinnaur%E2%80%93Nigulsari%20NH-5" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/kinnaur_nigulsari_editorial.jpg" alt="Kinnaur–Nigulsari NH-5 — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/kinnaur_nigulsari_editorial.jpg" alt="Kinnaur–Nigulsari NH-5 — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -585,7 +587,7 @@
       </article>
       <article class="atlas-card" data-tags="all briefs watch">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/chungthang_teesta_editorial.jpg" data-raw="/assets/plates/chungthang_teesta_20m.jpg" data-title="Chungthang &amp; Teesta-III" data-caption="Tracks surface movement across snow, ice, and rock walls every 12 days. Steep mountain cliffs can add radar shadow, so we verify active zones across multiple passes." data-obs="/?q=27.604,88.646&n=Chungthang%20%26%20Teesta-III" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/chungthang_teesta_editorial.jpg" alt="Chungthang &amp; Teesta-III — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/chungthang_teesta_editorial.jpg" alt="Chungthang &amp; Teesta-III — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -607,7 +609,7 @@
       </article>
       <article class="atlas-card" data-tags="all briefs watch">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/imja_tsho_editorial.jpg" data-raw="/assets/plates/imja_tsho_20m.jpg" data-title="Imja Tsho Moraine" data-caption="Tracks surface movement across snow, ice, and rock walls every 12 days. Steep mountain cliffs can add radar shadow, so we verify active zones across multiple passes." data-obs="/?q=27.899,86.927&n=Imja%20Tsho%20Moraine" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/imja_tsho_editorial.jpg" alt="Imja Tsho Moraine — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/imja_tsho_editorial.jpg" alt="Imja Tsho Moraine — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -629,7 +631,7 @@
       </article>
       <article class="atlas-card" data-tags="all briefs watch">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/chorabari_kedarnath_editorial.jpg" data-raw="/assets/plates/chorabari_kedarnath_20m.jpg" data-title="Chorabari &amp; Kedarnath" data-caption="Tracks surface movement across snow, ice, and rock walls every 12 days. Steep mountain cliffs can add radar shadow, so we verify active zones across multiple passes." data-obs="/?q=30.748,79.061&n=Chorabari%20%26%20Kedarnath" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/chorabari_kedarnath_editorial.jpg" alt="Chorabari &amp; Kedarnath — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/chorabari_kedarnath_editorial.jpg" alt="Chorabari &amp; Kedarnath — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -651,7 +653,7 @@
       </article>
       <article class="atlas-card" data-tags="all briefs global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/campi_flegrei_vel48_editorial.jpg" data-raw="/assets/plates/campi_flegrei_vel48_20m.jpg" data-title="Campi Flegrei Caldera" data-caption="Volcanic ground around Pozzuoli continues to rise steadily. Combining four satellite passes cancels out weather noise." data-obs="/?q=40.827,14.139&n=Campi%20Flegrei%20Caldera" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/campi_flegrei_vel48_editorial.jpg" alt="Campi Flegrei Caldera — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/campi_flegrei_vel48_editorial.jpg" alt="Campi Flegrei Caldera — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -673,7 +675,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/san_joaquin_vel48_editorial.jpg" data-raw="/assets/plates/san_joaquin_vel48_20m.jpg" data-title="San Joaquin Valley Aquifer" data-caption="Heavy groundwater pumping beneath farmland is causing the valley floor to sink in broad blue bowls." data-obs="/?q=36.112,-119.584&n=San%20Joaquin%20Valley%20Aquifer" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/san_joaquin_vel48_editorial.jpg" alt="San Joaquin Valley Aquifer — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/san_joaquin_vel48_editorial.jpg" alt="San Joaquin Valley Aquifer — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -695,7 +697,7 @@
       </article>
       <article class="atlas-card" data-tags="all briefs india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/delhi_20m_coh_editorial.jpg" data-raw="/assets/plates/delhi_20m_coh_20m.jpg" data-title="Delhi NCR &amp; Yamuna Bridges" data-caption="Solid buildings, highways, and Yamuna bridges glow bright silver; rivers, parks, and active construction appear dark." data-obs="/?q=28.613,77.277&n=Delhi%20NCR%20%26%20Yamuna%20Bridges" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/delhi_20m_coh_editorial.jpg" alt="Delhi NCR &amp; Yamuna Bridges — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/delhi_20m_coh_editorial.jpg" alt="Delhi NCR &amp; Yamuna Bridges — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -717,7 +719,7 @@
       </article>
       <article class="atlas-card" data-tags="all briefs global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/mexico_city_vel48_editorial.jpg" data-raw="/assets/plates/mexico_city_vel48_20m.jpg" data-title="Mexico City Basin" data-caption="Soft clay beneath Mexico City&#x27;s ancient lakebed continues to compact rapidly as groundwater is extracted." data-obs="/?q=19.391,-99.042&n=Mexico%20City%20Basin" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/mexico_city_vel48_editorial.jpg" alt="Mexico City Basin — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/mexico_city_vel48_editorial.jpg" alt="Mexico City Basin — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -739,7 +741,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/amazon_rondonia_gcov_editorial.jpg" data-raw="/assets/plates/amazon_rondonia_gcov_20m.jpg" data-title="Rondônia Amazon Forest" data-caption="L-band radar sees straight through rainforest clouds. Blue patches mark freshly cleared or thinned tree canopy." data-obs="/?q=-9.450,-63.150&n=Rond%C3%B4nia%20Amazon%20Forest" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/amazon_rondonia_gcov_editorial.jpg" alt="Rondônia Amazon Forest — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/amazon_rondonia_gcov_editorial.jpg" alt="Rondônia Amazon Forest — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -761,7 +763,7 @@
       </article>
       <article class="atlas-card" data-tags="all briefs global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/jakarta_north_editorial.jpg" data-raw="/assets/plates/jakarta_north_20m.jpg" data-title="North Jakarta Coast" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=-6.125,106.845&n=North%20Jakarta%20Coast" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/jakarta_north_editorial.jpg" alt="North Jakarta Coast — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/jakarta_north_editorial.jpg" alt="North Jakarta Coast — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -783,7 +785,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/venice_lagoon_editorial.jpg" data-raw="/assets/plates/venice_lagoon_20m.jpg" data-title="Venice &amp; Lagoon Barriers" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=45.437,12.335&n=Venice%20%26%20Lagoon%20Barriers" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/venice_lagoon_editorial.jpg" alt="Venice &amp; Lagoon Barriers — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/venice_lagoon_editorial.jpg" alt="Venice &amp; Lagoon Barriers — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -805,7 +807,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/mount_etna_editorial.jpg" data-raw="/assets/plates/mount_etna_20m.jpg" data-title="Mount Etna Flanks" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=37.751,14.993&n=Mount%20Etna%20Flanks" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/mount_etna_editorial.jpg" alt="Mount Etna Flanks — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/mount_etna_editorial.jpg" alt="Mount Etna Flanks — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -827,7 +829,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/kilauea_hawaii_editorial.jpg" data-raw="/assets/plates/kilauea_hawaii_20m.jpg" data-title="Kīlauea Summit Caldera" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=19.407,-155.283&n=K%C4%ABlauea%20Summit%20Caldera" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/kilauea_hawaii_editorial.jpg" alt="Kīlauea Summit Caldera — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/kilauea_hawaii_editorial.jpg" alt="Kīlauea Summit Caldera — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -849,7 +851,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/tehran_basin_editorial.jpg" data-raw="/assets/plates/tehran_basin_20m.jpg" data-title="Tehran Southwest Basin" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=35.612,51.285&n=Tehran%20Southwest%20Basin" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/tehran_basin_editorial.jpg" alt="Tehran Southwest Basin — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/tehran_basin_editorial.jpg" alt="Tehran Southwest Basin — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -871,7 +873,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/mekong_delta_editorial.jpg" data-raw="/assets/plates/mekong_delta_20m.jpg" data-title="Mekong Delta &amp; Can Tho" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=10.045,105.746&n=Mekong%20Delta%20%26%20Can%20Tho" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/mekong_delta_editorial.jpg" alt="Mekong Delta &amp; Can Tho — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/mekong_delta_editorial.jpg" alt="Mekong Delta &amp; Can Tho — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -893,7 +895,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/sundarbans_delta_editorial.jpg" data-raw="/assets/plates/sundarbans_delta_20m.jpg" data-title="Sundarbans Mangrove Delta" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=21.949,89.183&n=Sundarbans%20Mangrove%20Delta" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/sundarbans_delta_editorial.jpg" alt="Sundarbans Mangrove Delta — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/sundarbans_delta_editorial.jpg" alt="Sundarbans Mangrove Delta — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -915,7 +917,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/nile_delta_alex_editorial.jpg" data-raw="/assets/plates/nile_delta_alex_20m.jpg" data-title="Alexandria &amp; Nile Delta" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=31.201,29.918&n=Alexandria%20%26%20Nile%20Delta" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/nile_delta_alex_editorial.jpg" alt="Alexandria &amp; Nile Delta — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/nile_delta_alex_editorial.jpg" alt="Alexandria &amp; Nile Delta — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -937,7 +939,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/houston_gulf_editorial.jpg" data-raw="/assets/plates/houston_gulf_20m.jpg" data-title="Houston–Galveston Basin" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=29.760,-95.369&n=Houston%E2%80%93Galveston%20Basin" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/houston_gulf_editorial.jpg" alt="Houston–Galveston Basin — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/houston_gulf_editorial.jpg" alt="Houston–Galveston Basin — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -959,7 +961,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/los_angeles_basin_editorial.jpg" data-raw="/assets/plates/los_angeles_basin_20m.jpg" data-title="Los Angeles Basin" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=33.942,-118.243&n=Los%20Angeles%20Basin" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/los_angeles_basin_editorial.jpg" alt="Los Angeles Basin — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/los_angeles_basin_editorial.jpg" alt="Los Angeles Basin — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -981,7 +983,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/san_andreas_parkfield_editorial.jpg" data-raw="/assets/plates/san_andreas_parkfield_20m.jpg" data-title="San Andreas Fault (Parkfield)" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=35.899,-120.432&n=San%20Andreas%20Fault%20%28Parkfield%29" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/san_andreas_parkfield_editorial.jpg" alt="San Andreas Fault (Parkfield) — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/san_andreas_parkfield_editorial.jpg" alt="San Andreas Fault (Parkfield) — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1003,7 +1005,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/tokyo_bay_editorial.jpg" data-raw="/assets/plates/tokyo_bay_20m.jpg" data-title="Tokyo Bay &amp; Kanto Plain" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=35.652,139.839&n=Tokyo%20Bay%20%26%20Kanto%20Plain" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/tokyo_bay_editorial.jpg" alt="Tokyo Bay &amp; Kanto Plain — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/tokyo_bay_editorial.jpg" alt="Tokyo Bay &amp; Kanto Plain — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1025,7 +1027,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/shanghai_pudong_editorial.jpg" data-raw="/assets/plates/shanghai_pudong_20m.jpg" data-title="Shanghai &amp; Pudong Coast" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=31.224,121.544&n=Shanghai%20%26%20Pudong%20Coast" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/shanghai_pudong_editorial.jpg" alt="Shanghai &amp; Pudong Coast — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/shanghai_pudong_editorial.jpg" alt="Shanghai &amp; Pudong Coast — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1047,7 +1049,7 @@
       </article>
       <article class="atlas-card" data-tags="all briefs india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/mumbai_coast_editorial.jpg" data-raw="/assets/plates/mumbai_coast_20m.jpg" data-title="Mumbai &amp; Thane Creek" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=19.076,72.877&n=Mumbai%20%26%20Thane%20Creek" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/mumbai_coast_editorial.jpg" alt="Mumbai &amp; Thane Creek — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/mumbai_coast_editorial.jpg" alt="Mumbai &amp; Thane Creek — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1069,7 +1071,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/assam_brahmaputra_editorial.jpg" data-raw="/assets/plates/assam_brahmaputra_20m.jpg" data-title="Brahmaputra Floodplain" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=26.642,92.815&n=Brahmaputra%20Floodplain" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/assam_brahmaputra_editorial.jpg" alt="Brahmaputra Floodplain — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/assam_brahmaputra_editorial.jpg" alt="Brahmaputra Floodplain — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1091,7 +1093,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/kosi_megafan_editorial.jpg" data-raw="/assets/plates/kosi_megafan_20m.jpg" data-title="Kosi River Megafan" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=26.250,86.920&n=Kosi%20River%20Megafan" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/kosi_megafan_editorial.jpg" alt="Kosi River Megafan — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/kosi_megafan_editorial.jpg" alt="Kosi River Megafan — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1113,7 +1115,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/jakobshavn_greenland_editorial.jpg" data-raw="/assets/plates/jakobshavn_greenland_20m.jpg" data-title="Jakobshavn Isbræ (Sermeq)" data-caption="Tracks surface movement across snow, ice, and rock walls every 12 days. Steep mountain cliffs can add radar shadow, so we verify active zones across multiple passes." data-obs="/?q=69.167,-49.833&n=Jakobshavn%20Isbr%C3%A6%20%28Sermeq%29" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/jakobshavn_greenland_editorial.jpg" alt="Jakobshavn Isbræ (Sermeq) — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/jakobshavn_greenland_editorial.jpg" alt="Jakobshavn Isbræ (Sermeq) — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1135,7 +1137,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/atacama_salar_editorial.jpg" data-raw="/assets/plates/atacama_salar_20m.jpg" data-title="Salar de Atacama Brines" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=-23.500,-68.250&n=Salar%20de%20Atacama%20Brines" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/atacama_salar_editorial.jpg" alt="Salar de Atacama Brines — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/atacama_salar_editorial.jpg" alt="Salar de Atacama Brines — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1157,7 +1159,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/istanbul_marmara_editorial.jpg" data-raw="/assets/plates/istanbul_marmara_20m.jpg" data-title="Istanbul &amp; Marmara Coast" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=40.985,28.820&n=Istanbul%20%26%20Marmara%20Coast" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/istanbul_marmara_editorial.jpg" alt="Istanbul &amp; Marmara Coast — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/istanbul_marmara_editorial.jpg" alt="Istanbul &amp; Marmara Coast — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1179,7 +1181,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/sriharikota_shar_editorial.jpg" data-raw="/assets/plates/sriharikota_shar_20m.jpg" data-title="Sriharikota Launch Complex (SHAR)" data-caption="ISRO&#x27;s barrier-island spaceport between Pulicat Lagoon and the Bay of Bengal — where NISAR lifted off on July 30, 2025." data-obs="/?q=13.720,80.230&n=Sriharikota%20Launch%20Complex%20%28SHAR%29" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/sriharikota_shar_editorial.jpg" alt="Sriharikota Launch Complex (SHAR) — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/sriharikota_shar_editorial.jpg" alt="Sriharikota Launch Complex (SHAR) — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1201,7 +1203,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/lonar_crater_mh_editorial.jpg" data-raw="/assets/plates/lonar_crater_mh_20m.jpg" data-title="Lonar Meteorite Crater" data-caption="A 50,000-year-old hypervelocity meteorite crater rim glowing in silver around a pitch-black alkaline lake." data-obs="/?q=19.976,76.507&n=Lonar%20Meteorite%20Crater" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/lonar_crater_mh_editorial.jpg" alt="Lonar Meteorite Crater — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/lonar_crater_mh_editorial.jpg" alt="Lonar Meteorite Crater — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1223,7 +1225,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/rann_of_kutch_gj_editorial.jpg" data-raw="/assets/plates/rann_of_kutch_gj_20m.jpg" data-title="Great Rann of Kutch Salt Grids" data-caption="Geometric salt evaporation basins and tidal channels carved across Asia&#x27;s largest seasonal salt desert." data-obs="/?q=23.810,69.720&n=Great%20Rann%20of%20Kutch%20Salt%20Grids" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/rann_of_kutch_gj_editorial.jpg" alt="Great Rann of Kutch Salt Grids — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/rann_of_kutch_gj_editorial.jpg" alt="Great Rann of Kutch Salt Grids — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1245,7 +1247,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/dhanushkodi_pamban_tn_editorial.jpg" data-raw="/assets/plates/dhanushkodi_pamban_tn_20m.jpg" data-title="Pamban Island &amp; Dhanushkodi Spit" data-caption="The razor-thin land spit and Pamban sea bridge linking Rameswaram across calm dark waters of the Palk Strait." data-obs="/?q=9.210,79.350&n=Pamban%20Island%20%26%20Dhanushkodi%20Spit" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/dhanushkodi_pamban_tn_editorial.jpg" alt="Pamban Island &amp; Dhanushkodi Spit — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/dhanushkodi_pamban_tn_editorial.jpg" alt="Pamban Island &amp; Dhanushkodi Spit — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1267,7 +1269,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/chandigarh_grid_in_editorial.jpg" data-raw="/assets/plates/chandigarh_grid_in_20m.jpg" data-title="Chandigarh Modernist Grid &amp; Sukhna" data-caption="Orthogonal urban sectors, boulevards, and the Shivalik foothills bordering pitch-black Sukhna Lake." data-obs="/?q=30.733,76.779&n=Chandigarh%20Modernist%20Grid%20%26%20Sukhna" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/chandigarh_grid_in_editorial.jpg" alt="Chandigarh Modernist Grid &amp; Sukhna — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/chandigarh_grid_in_editorial.jpg" alt="Chandigarh Modernist Grid &amp; Sukhna — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1289,7 +1291,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/chilika_lagoon_od_editorial.jpg" data-raw="/assets/plates/chilika_lagoon_od_20m.jpg" data-title="Chilika Lagoon &amp; Barrier Spit" data-caption="Pitch-black lagoon water, barrier islands, and narrow tidal inlets along the Odisha coast." data-obs="/?q=19.700,85.420&n=Chilika%20Lagoon%20%26%20Barrier%20Spit" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/chilika_lagoon_od_editorial.jpg" alt="Chilika Lagoon &amp; Barrier Spit — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/chilika_lagoon_od_editorial.jpg" alt="Chilika Lagoon &amp; Barrier Spit — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1311,7 +1313,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/vembanad_kochi_kl_editorial.jpg" data-raw="/assets/plates/vembanad_kochi_kl_20m.jpg" data-title="Vembanad Backwaters &amp; Kochi Port" data-caption="Vallarpadam container terminal, shipping channels, and the intricate dark web of Vembanad Lake." data-obs="/?q=9.967,76.267&n=Vembanad%20Backwaters%20%26%20Kochi%20Port" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/vembanad_kochi_kl_editorial.jpg" alt="Vembanad Backwaters &amp; Kochi Port — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/vembanad_kochi_kl_editorial.jpg" alt="Vembanad Backwaters &amp; Kochi Port — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1333,7 +1335,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/sardar_sarovar_gj_editorial.jpg" data-raw="/assets/plates/sardar_sarovar_gj_20m.jpg" data-title="Sardar Sarovar Dam &amp; Narmada Gorge" data-caption="The towering Narmada dam wall, dark reservoir arms, and surrounding Satpura ridges in sharp relief." data-obs="/?q=21.830,73.750&n=Sardar%20Sarovar%20Dam%20%26%20Narmada%20Gorge" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/sardar_sarovar_gj_editorial.jpg" alt="Sardar Sarovar Dam &amp; Narmada Gorge — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/sardar_sarovar_gj_editorial.jpg" alt="Sardar Sarovar Dam &amp; Narmada Gorge — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1355,7 +1357,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/mundra_port_gj_editorial.jpg" data-raw="/assets/plates/mundra_port_gj_20m.jpg" data-title="Mundra Port &amp; Salt Works" data-caption="Long container piers jutting into the pitch-black Gulf of Kutch beside geometric coastal salt pans." data-obs="/?q=22.742,69.705&n=Mundra%20Port%20%26%20Salt%20Works" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/mundra_port_gj_editorial.jpg" alt="Mundra Port &amp; Salt Works — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/mundra_port_gj_editorial.jpg" alt="Mundra Port &amp; Salt Works — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1377,7 +1379,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/visakhapatnam_port_ap_editorial.jpg" data-raw="/assets/plates/visakhapatnam_port_ap_20m.jpg" data-title="Visakhapatnam Harbour &amp; Headland" data-caption="Dolphin&#x27;s Nose headland, inner harbor docks, and anchored ships glowing like sparks on dark water." data-obs="/?q=17.686,83.285&n=Visakhapatnam%20Harbour%20%26%20Headland" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/visakhapatnam_port_ap_editorial.jpg" alt="Visakhapatnam Harbour &amp; Headland — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/visakhapatnam_port_ap_editorial.jpg" alt="Visakhapatnam Harbour &amp; Headland — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1399,7 +1401,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/tehri_dam_uk_editorial.jpg" data-raw="/assets/plates/tehri_dam_uk_20m.jpg" data-title="Tehri Dam &amp; Bhagirathi Reservoir" data-caption="The branching dark obsidian reservoir of India&#x27;s tallest dam carved deep into steep Garhwal ridges." data-obs="/?q=30.378,78.480&n=Tehri%20Dam%20%26%20Bhagirathi%20Reservoir" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/tehri_dam_uk_editorial.jpg" alt="Tehri Dam &amp; Bhagirathi Reservoir — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/tehri_dam_uk_editorial.jpg" alt="Tehri Dam &amp; Bhagirathi Reservoir — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1421,7 +1423,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/hirakud_dam_od_editorial.jpg" data-raw="/assets/plates/hirakud_dam_od_20m.jpg" data-title="Hirakud Dam &amp; Mahanadi Reservoir" data-caption="A 25 km engineered embankment holding back a vast mirror-black reservoir across western Odisha." data-obs="/?q=21.530,83.870&n=Hirakud%20Dam%20%26%20Mahanadi%20Reservoir" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/hirakud_dam_od_editorial.jpg" alt="Hirakud Dam &amp; Mahanadi Reservoir — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/hirakud_dam_od_editorial.jpg" alt="Hirakud Dam &amp; Mahanadi Reservoir — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1443,7 +1445,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/sambhar_salt_rj_editorial.jpg" data-raw="/assets/plates/sambhar_salt_rj_20m.jpg" data-title="Sambhar Salt Lake Pans" data-caption="Crisp salt-harvesting dikes, railway causeways, and evaporating brine basins in high-contrast radar." data-obs="/?q=26.925,75.085&n=Sambhar%20Salt%20Lake%20Pans" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/sambhar_salt_rj_editorial.jpg" alt="Sambhar Salt Lake Pans — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/sambhar_salt_rj_editorial.jpg" alt="Sambhar Salt Lake Pans — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1465,7 +1467,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/loktak_lake_mn_editorial.jpg" data-raw="/assets/plates/loktak_lake_mn_20m.jpg" data-title="Loktak Lake &amp; Floating Phumdis" data-caption="Circular floating vegetation rings (phumdis) and Keibul Lamjao glowing against pitch-black freshwater." data-obs="/?q=24.550,93.810&n=Loktak%20Lake%20%26%20Floating%20Phumdis" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/loktak_lake_mn_editorial.jpg" alt="Loktak Lake &amp; Floating Phumdis — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/loktak_lake_mn_editorial.jpg" alt="Loktak Lake &amp; Floating Phumdis — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1487,7 +1489,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/majuli_island_as_editorial.jpg" data-raw="/assets/plates/majuli_island_as_20m.jpg" data-title="Majuli Braided River Island" data-caption="Braided dark river channels, shifting sandbars, and lush island settlements beneath cloud-free L-band." data-obs="/?q=26.950,94.170&n=Majuli%20Braided%20River%20Island" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/majuli_island_as_editorial.jpg" alt="Majuli Braided River Island — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/majuli_island_as_editorial.jpg" alt="Majuli Braided River Island — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1509,7 +1511,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/kolkata_hooghly_wb_editorial.jpg" data-raw="/assets/plates/kolkata_hooghly_wb_20m.jpg" data-title="Kolkata &amp; Hooghly River Bend" data-caption="The dark sinuous Hooghly River cutting through blazing silver dockyards, rail corridors, and dense neighborhoods." data-obs="/?q=22.572,88.342&n=Kolkata%20%26%20Hooghly%20River%20Bend" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/kolkata_hooghly_wb_editorial.jpg" alt="Kolkata &amp; Hooghly River Bend — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/kolkata_hooghly_wb_editorial.jpg" alt="Kolkata &amp; Hooghly River Bend — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1531,7 +1533,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/chennai_ennore_tn_editorial.jpg" data-raw="/assets/plates/chennai_ennore_tn_20m.jpg" data-title="Chennai &amp; Ennore Port Coast" data-caption="Harbour breakwaters, container berths, and coastal creeks etched in sharp silver along the Bay of Bengal." data-obs="/?q=13.150,80.305&n=Chennai%20%26%20Ennore%20Port%20Coast" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/chennai_ennore_tn_editorial.jpg" alt="Chennai &amp; Ennore Port Coast — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/chennai_ennore_tn_editorial.jpg" alt="Chennai &amp; Ennore Port Coast — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1553,7 +1555,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/bengaluru_airport_ka_editorial.jpg" data-raw="/assets/plates/bengaluru_airport_ka_20m.jpg" data-title="Bengaluru &amp; Kempegowda Runways" data-caption="Pitch-black airport tarmacs and Deccan tanks contrasting with bright metallic terminal roofs and urban grids." data-obs="/?q=13.198,77.706&n=Bengaluru%20%26%20Kempegowda%20Runways" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/bengaluru_airport_ka_editorial.jpg" alt="Bengaluru &amp; Kempegowda Runways — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/bengaluru_airport_ka_editorial.jpg" alt="Bengaluru &amp; Kempegowda Runways — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1575,7 +1577,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/hyderabad_orr_ts_editorial.jpg" data-raw="/assets/plates/hyderabad_orr_ts_20m.jpg" data-title="Hyderabad &amp; Hussain Sagar Basin" data-caption="Hussain Sagar, Osman Sagar, and radial expressways glowing across the Deccan plateau." data-obs="/?q=17.423,78.473&n=Hyderabad%20%26%20Hussain%20Sagar%20Basin" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/hyderabad_orr_ts_editorial.jpg" alt="Hyderabad &amp; Hussain Sagar Basin — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/hyderabad_orr_ts_editorial.jpg" alt="Hyderabad &amp; Hussain Sagar Basin — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1597,7 +1599,7 @@
       </article>
       <article class="atlas-card" data-tags="all india">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/thar_canal_rj_editorial.jpg" data-raw="/assets/plates/thar_canal_rj_20m.jpg" data-title="Indira Gandhi Canal &amp; Thar Dunes" data-caption="A ruler-straight dark canal and irrigated field grids slicing across dark wind-sculpted desert dunes." data-obs="/?q=27.650,71.950&n=Indira%20Gandhi%20Canal%20%26%20Thar%20Dunes" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/thar_canal_rj_editorial.jpg" alt="Indira Gandhi Canal &amp; Thar Dunes — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/thar_canal_rj_editorial.jpg" alt="Indira Gandhi Canal &amp; Thar Dunes — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1619,7 +1621,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/palm_jumeirah_dubai_editorial.jpg" data-raw="/assets/plates/palm_jumeirah_dubai_20m.jpg" data-title="Palm Jumeirah &amp; Dubai Coast" data-caption="Engineered palm fronds, marina piers, and reclaimed breakwaters blaze in crisp silver-platinum against the jet-black Persian Gulf at 20 m posting." data-obs="/?q=25.118,55.134&n=Palm%20Jumeirah%20%26%20Dubai%20Coast" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/palm_jumeirah_dubai_editorial.jpg" alt="Palm Jumeirah &amp; Dubai Coast — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/palm_jumeirah_dubai_editorial.jpg" alt="Palm Jumeirah &amp; Dubai Coast — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1641,7 +1643,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/wadi_sirhan_circles_editorial.jpg" data-raw="/assets/plates/wadi_sirhan_circles_20m.jpg" data-title="Wadi As-Sirhan Crop Circles" data-caption="Fossil-aquifer pivot circles stand out as luminous geometric rings against dark basalt desert plains, tracked every 12 days for crop moisture and groundwater draw." data-obs="/?q=30.230,38.230&n=Wadi%20As-Sirhan%20Crop%20Circles" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/wadi_sirhan_circles_editorial.jpg" alt="Wadi As-Sirhan Crop Circles — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/wadi_sirhan_circles_editorial.jpg" alt="Wadi As-Sirhan Crop Circles — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1663,7 +1665,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/bingham_canyon_mine_editorial.jpg" data-raw="/assets/plates/bingham_canyon_mine_20m.jpg" data-title="Bingham Canyon Open-Pit Mine" data-caption="One of the deepest human-made excavations on Earth reveals concentric haul-road benches and steep pit-wall geometry monitored for slope stability." data-obs="/?q=40.522,-112.146&n=Bingham%20Canyon%20Open-Pit%20Mine" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/bingham_canyon_mine_editorial.jpg" alt="Bingham Canyon Open-Pit Mine — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/bingham_canyon_mine_editorial.jpg" alt="Bingham Canyon Open-Pit Mine — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1685,7 +1687,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/suez_canal_egypt_editorial.jpg" data-raw="/assets/plates/suez_canal_egypt_20m.jpg" data-title="Suez Canal &amp; Great Bitter Lake" data-caption="Steel-hulled container ships waiting in Great Bitter Lake sparkle like bright stars on pitch-black water along the razor-straight canal cut." data-obs="/?q=30.340,32.350&n=Suez%20Canal%20%26%20Great%20Bitter%20Lake" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/suez_canal_egypt_editorial.jpg" alt="Suez Canal &amp; Great Bitter Lake — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/suez_canal_egypt_editorial.jpg" alt="Suez Canal &amp; Great Bitter Lake — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1707,7 +1709,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/golden_gate_sf_editorial.jpg" data-raw="/assets/plates/golden_gate_sf_20m.jpg" data-title="Golden Gate &amp; San Francisco Bay" data-caption="Sharp coastal cliffs, bridge towers, Alcatraz Island, and waterfront grids frame one of the Pacific coast&#x27;s most recognizable radar vistas." data-obs="/?q=37.810,-122.430&n=Golden%20Gate%20%26%20San%20Francisco%20Bay" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/golden_gate_sf_editorial.jpg" alt="Golden Gate &amp; San Francisco Bay — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/golden_gate_sf_editorial.jpg" alt="Golden Gate &amp; San Francisco Bay — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1729,7 +1731,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/chuquicamata_chile_editorial.jpg" data-raw="/assets/plates/chuquicamata_chile_20m.jpg" data-title="Chuquicamata Copper Crater" data-caption="Massive elliptical pit walls, tailings basins, and desert alluvial fans create dramatic high-contrast radar topography." data-obs="/?q=-22.290,-68.902&n=Chuquicamata%20Copper%20Crater" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/chuquicamata_chile_editorial.jpg" alt="Chuquicamata Copper Crater — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/chuquicamata_chile_editorial.jpg" alt="Chuquicamata Copper Crater — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -1751,7 +1753,7 @@
       </article>
       <article class="atlas-card" data-tags="all global">
         <div class="b-frame" data-ed="/assets/bulletin/briefs/manhattan_ny_editorial.jpg" data-raw="/assets/plates/manhattan_ny_20m.jpg" data-title="Manhattan &amp; New York Harbor" data-caption="Dense skyscraper double-bounce turns Manhattan&#x27;s street grid into liquid platinum framed by the jet-black Hudson and East Rivers." data-obs="/?q=40.715,-74.000&n=Manhattan%20%26%20New%20York%20Harbor" data-cog="/assets/stac/catalog.json">
-          <img src="/assets/bulletin/briefs/manhattan_ny_editorial.jpg" alt="Manhattan &amp; New York Harbor — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="/assets/bulletin/briefs/manhattan_ny_editorial.jpg" alt="Manhattan &amp; New York Harbor — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>

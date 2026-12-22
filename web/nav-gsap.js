@@ -30,6 +30,17 @@
     if (!links.length) return;
 
     var hoverInside = false;
+    var prefetched = new Set();
+
+    function prefetchHref(href) {
+      if (!href || href.charAt(0) !== '/' || href.indexOf('#') !== -1 || prefetched.has(href)) return;
+      prefetched.add(href);
+      var link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.as = 'document';
+      link.href = href;
+      document.head.appendChild(link);
+    }
 
     function metricsFor(el) {
       return { x: el.offsetLeft, w: el.offsetWidth };
@@ -70,6 +81,7 @@
 
     links.forEach(function (lnk) {
       lnk.addEventListener('mouseenter', function () {
+        if (lnk.tagName === 'A') prefetchHref(lnk.getAttribute('href'));
         var m = metricsFor(lnk);
         if (lnk.classList.contains('active')) {
           if (hasGsap) {

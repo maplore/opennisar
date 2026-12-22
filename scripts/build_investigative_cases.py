@@ -205,7 +205,7 @@ def main():
         atlas_cards.append(f"""
       <article class="atlas-card" data-tags="{' '.join(tags)}">
         <div class="b-frame" data-ed="{ed_img}" data-raw="{raw_img}" data-title="{title}" data-caption="{summary}" data-obs="{obs_url}" data-cog="{cog_url}">
-          <img src="{ed_img}" alt="{title} — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <img src="{ed_img}" alt="{title} — desaturated editorial context map with NISAR radar" loading="lazy" decoding="async" />
           <div class="b-view-toggle" onclick="event.stopPropagation()">
             <button class="vt-btn active" data-view="ed">Editorial</button>
             <button class="vt-btn" data-view="raw">Raw 20 m</button>
@@ -229,7 +229,7 @@ def main():
     total_cases = watch_count + india_count + global_count
     thumbs_html = "\n".join(
         f'<button class="th-item {"active" if i == 0 else ""}" data-idx="{i}" title="{html.escape(d["title"])}">'
-        f'<img src="{d["oblique"]}" alt="{html.escape(d["title"])}" loading="lazy" />'
+        f'<img src="{d["oblique"]}" alt="{html.escape(d["title"])}" loading="lazy" decoding="async" />'
         f'<span class="th-num">{d["num"]}</span></button>'
         for i, d in enumerate(featured_data)
     )
@@ -484,7 +484,8 @@ def main():
       padding: 36px 0 48px; border-bottom: 1px solid var(--border);
     }}
     @media (max-width: 860px) {{ .atlas-grid {{ grid-template-columns: 1fr; }} }}
-    .atlas-card {{ display: flex; flex-direction: column; }}
+    .atlas-card {{
+      content-visibility: auto; contain-intrinsic-size: 360px; display: flex; flex-direction: column; }}
     .atlas-card.hidden {{ display: none; }}
     .b-frame {{
       position: relative; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden;
@@ -564,6 +565,7 @@ def main():
     .maplore-pill strong {{ color: #f5f7fb; font-weight: 600; font-size: 11.5px; }}
     .maplore-pill:hover {{ background: rgba(16, 20, 30, 0.94); border-color: rgba(255, 255, 255, 0.22); color: #d0d7e3; }}
   </style>
+
 
 
   <!-- ANALYTICS_START -->

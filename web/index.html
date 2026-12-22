@@ -22,6 +22,11 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"OpenNISAR","url":"https://opennisar.org/","publisher":{"@type":"Organization","name":"Maplore","url":"https://maplore.in"}},{"@type":"Dataset","name":"OpenNISAR 12-Day Planetary Radar & Pulse Parametric Risk Ledger","description":"101 live monitored corridors (50 Himalayan Watch + 51 India and global basins; 56 Indian critical-infrastructure assets) with EPSG:4326 GeoTIFF COGs, STAC 1.0.0 metadata, and locked SHA-256 pre-pass forecast receipts (Cycle 2026-C01).","url":"https://opennisar.org/assets/stac/catalog.json","license":"https://creativecommons.org/licenses/by/4.0/"},{"@type":"SoftwareApplication","name":"OpenNISAR Core","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows, WebAssembly","license":"https://www.apache.org/licenses/LICENSE-2.0","codeRepository":"https://github.com/maplore/opennisar"}]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://unpkg.com" crossorigin />
+  <link rel="preconnect" href="https://gibs.earthdata.nasa.gov" crossorigin />
+  <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin />
+  <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin />
+  <link rel="preload" as="fetch" href="/assets/receipts/forecast-cycle-2026-c01.json" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/nav-gsap.css" />
@@ -602,7 +607,6 @@
     }
   </style>
 
-
   <!-- ANALYTICS_START -->
   <meta name="google-site-verification" content="Cz8X_6MBCO_0n7wuqaKa3QxJ8ubTA1jxy-gEgHAytU8" />
   <meta name="msvalidate.01" content="CED3538462EF40A9B9A460D411372307" />
@@ -651,7 +655,7 @@
   <footer class="foot-dock home-dock" id="homeTelem" aria-label="Live NISAR orbital telemetry">
     <div class="fd-left">
       <a class="fd-maplore" href="https://maplore.in" target="_blank" rel="noopener" aria-label="Powered by Maplore">
-        <img src="/assets/maplore-mark.svg" width="13" height="15" alt="" aria-hidden="true" style="display:block;flex-shrink:0;" />
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
         <span>Powered by <strong>Maplore</strong></span>
       </a>
       <span class="fd-title"><span class="live-dot"></span><span id="tmPlace">Over Indian Ocean</span></span>
@@ -761,7 +765,7 @@
     <div class="arc-bar">
       <div class="arc-title-grp">
         <a class="arc-maplore" href="https://maplore.in" target="_blank" rel="noopener" aria-label="Powered by Maplore">
-          <img src="/assets/maplore-mark.svg" width="13" height="15" alt="" aria-hidden="true" style="display:block;flex-shrink:0;" />
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
           <span>Powered by <strong>Maplore</strong></span>
         </a>
         <span class="arc-title">Himalayan Arc</span>
@@ -802,7 +806,7 @@
   </div>
 
   <a class="maplore-pill" href="https://maplore.in" target="_blank" rel="noopener" aria-label="Powered by Maplore" style="display:none;">
-    <img src="/assets/maplore-mark.svg" width="13" height="15" alt="" aria-hidden="true" style="display:block;flex-shrink:0;" />
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
     <span>Powered by</span><strong>Maplore</strong>
   </a>
 
@@ -1146,6 +1150,7 @@
 
       const ctx = c.getContext('2d');
       const renderFrame = (t) => {
+        if (document.hidden || !isHomeOrbit) { spaceRaf = null; return; }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         if (spaceBgCache) ctx.drawImage(spaceBgCache, 0, 0);
         ctx.scale(dpr, dpr);
@@ -1156,12 +1161,11 @@
           ctx.fillStyle = `rgba(186, 214, 255, ${(p.a * tw).toFixed(3)})`;
           ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
         }
-        if (isHomeOrbit) spaceRaf = requestAnimationFrame(renderFrame);
-        else spaceRaf = null;
+        spaceRaf = requestAnimationFrame(renderFrame);
       };
       if (spaceRaf) cancelAnimationFrame(spaceRaf);
       const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduced) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(spaceBgCache, 0, 0); }
+      if (reduced || !isHomeOrbit) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(spaceBgCache, 0, 0); }
       else spaceRaf = requestAnimationFrame(renderFrame);
     }
 
@@ -1466,6 +1470,7 @@
 
     function enterHomeGlobe(animate = true) {
       isHomeOrbit = true;
+      drawDeepSpaceCanvas();
       document.body.classList.add('home-orbit');
       document.body.classList.remove('cinema');
       document.querySelectorAll('button.tb-lnk').forEach(b => b.classList.remove('active'));
@@ -1590,7 +1595,17 @@
 
     async function init() {
       drawDeepSpaceCanvas();
-      window.addEventListener('resize', () => { drawDeepSpaceCanvas(); buildHimalayanArc(); if (currentScene) updateArcActive(currentScene); });
+      let resizeTimer = null;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => { drawDeepSpaceCanvas(); buildHimalayanArc(); if (currentScene) updateArcActive(currentScene); }, 120);
+      });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && isHomeOrbit) drawDeepSpaceCanvas(); });
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        if (!isHomeOrbit && e.key === 'ArrowLeft') { e.preventDefault(); stepScene(-1); }
+        if (!isHomeOrbit && e.key === 'ArrowRight') { e.preventDefault(); stepScene(1); }
+      });
 
       const [cat, fc] = await Promise.all([
         fetch('/assets/layers/catalog.json?v=' + Date.now()).then(r => r.json()),
