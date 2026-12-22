@@ -166,7 +166,15 @@
     .flow-line.slow { stroke-dasharray: 5 7; animation: flowDash 2.2s linear infinite; }
     @keyframes flowDash { to { stroke-dashoffset: -24; } }
 
-    /* CRATES & OPEN-CORE VS COMMERCIAL STRIP */
+    /* ISOMETRIC PARAMETRIC STACK INFO-MAP */
+    .iso-box {
+      border-radius: 10px; border: 1px solid var(--border); background: #070a11;
+      padding: 24px 20px 20px; overflow-x: auto; margin-bottom: 20px;
+    }
+    .iso-box svg { width: 100%; min-width: 720px; height: auto; display: block; }
+    .iso-pulse { stroke-dasharray: 4 6; animation: flowDash 1.6s linear infinite; }
+    .iso-sweep { animation: sweepX 3.4s ease-in-out infinite alternate; }
+    @keyframes sweepX { 0% { transform: translateX(-18px); opacity: 0.35; } 100% { transform: translateX(18px); opacity: 0.85; } }
     .cols-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
     .cols-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 22px; }
     @media (max-width: 760px) { .cols-3, .cols-2 { grid-template-columns: 1fr; } }
@@ -491,22 +499,119 @@ opennisar stream-scan --manifest sites_101.json --concurrency 8 --update-if-newe
             <span><span class="std-dot"></span>World Bank GFDRR Stepped Triggers</span>
           </div>
 
-          <div class="cols-3">
-            <div class="tile">
-              <div class="tile-tag">Hazard (H)</div>
-              <h3>12-Day Signal</h3>
-              <p>Displacement magnitude, spatial anomaly density, and multi-pass persistence from validated L2 granules (<code>CRID P05036</code>).</p>
-            </div>
-            <div class="tile">
-              <div class="tile-tag">Exposure (E)</div>
-              <h3>5 km Asset Buffers</h3>
-              <p>Mapped to insurable critical infrastructure: hydro dams, mountain highways, coastal ports, and urban grids.</p>
-            </div>
-            <div class="tile">
-              <div class="tile-tag">Vulnerability (V)</div>
-              <h3>Geomorphic Class</h3>
-              <p>Moraine dams, unconsolidated slide debris, soft coastal alluvium, and documented prior failure history.</p>
-            </div>
+          <div class="iso-box">
+            <svg viewBox="0 0 860 440" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Isometric 4-layer IPCC AR6 and World Bank parametric risk stack">
+              <defs>
+                <linearGradient id="isoBeam" x1="250" y1="16" x2="250" y2="112" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38a8f8" stop-opacity="0.55"/>
+                  <stop offset="100%" stop-color="#38a8f8" stop-opacity="0.02"/>
+                </linearGradient>
+                <linearGradient id="isoHaz" x1="120" y1="88" x2="380" y2="164" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#f05232" stop-opacity="0.34"/>
+                  <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#1a1216" stop-opacity="0.88"/>
+                </linearGradient>
+                <linearGradient id="isoExp" x1="120" y1="176" x2="380" y2="252" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#38a8f8" stop-opacity="0.26"/>
+                  <stop offset="100%" stop-color="#0b1524" stop-opacity="0.90"/>
+                </linearGradient>
+                <linearGradient id="isoVul" x1="120" y1="264" x2="380" y2="340" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#334155" stop-opacity="0.55"/>
+                  <stop offset="100%" stop-color="#0b0f17" stop-opacity="0.94"/>
+                </linearGradient>
+                <radialGradient id="hotspot" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#f05232" stop-opacity="0.95"/>
+                  <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.45"/>
+                  <stop offset="100%" stop-color="#f05232" stop-opacity="0"/>
+                </radialGradient>
+                <filter id="isoGlow" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+                </filter>
+              </defs>
+
+              <!-- ORBITAL NISAR RADAR BEAM AT TOP -->
+              <polygon points="250,24 172,118 328,118" fill="url(#isoBeam)" class="iso-sweep"/>
+              <circle cx="250" cy="24" r="4.5" fill="#ffffff" stroke="#38a8f8" stroke-width="2" filter="url(#isoGlow)"/>
+              <text x="266" y="28" fill="#8b95a5" font-family="JetBrains Mono,monospace" font-size="10" letter-spacing="0.08em">NASA–ISRO NISAR · 24 CM L-BAND (12-DAY REPEAT)</text>
+
+              <!-- VERTICAL ANIMATED ALIGNMENT PILLARS (H x E x V SUMMATION) -->
+              <line id="vp1" x1="250" y1="126" x2="250" y2="366" stroke="#f05232" stroke-opacity="0.55" stroke-width="1.4" class="iso-pulse"/>
+              <line x1="154" y1="126" x2="154" y2="302" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3 4" stroke-width="1"/>
+              <line x1="346" y1="126" x2="346" y2="302" stroke="rgba(255,255,255,0.12)" stroke-dasharray="3 4" stroke-width="1"/>
+              <circle r="3.5" fill="#f05232" filter="url(#isoGlow)"><animateMotion dur="2.2s" repeatCount="indefinite"><mpath href="#vp1"/></animateMotion></circle>
+
+              <!-- LAYER 3 (BOTTOM): VULNERABILITY (V) — GEOMORPHIC TERRAIN & MORAINE MESH -->
+              <g>
+                <polygon points="250,256 382,302 250,348 118,302" fill="url(#isoVul)" stroke="rgba(148,163,184,0.45)" stroke-width="1.2"/>
+                <polygon points="118,302 250,348 250,358 118,312" fill="#0e1420" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
+                <polygon points="382,302 250,348 250,358 382,312" fill="#090d16" stroke="rgba(148,163,184,0.22)" stroke-width="1"/>
+                <!-- Isometric terrain relief ridge lines -->
+                <path d="M 155,302 Q 205,274 250,286 T 345,302" stroke="rgba(203,213,225,0.45)" stroke-width="1.2" fill="none"/>
+                <path d="M 176,310 Q 222,286 266,298 T 328,312" stroke="rgba(203,213,225,0.28)" stroke-width="1" fill="none"/>
+                <path d="M 198,320 Q 238,302 282,312" stroke="#f05232" stroke-opacity="0.65" stroke-width="1.4" stroke-dasharray="4 3" fill="none"/>
+                <!-- Callout leader right -->
+                <line x1="382" y1="302" x2="462" y2="302" stroke="rgba(148,163,184,0.45)" stroke-width="1"/>
+                <circle cx="382" cy="302" r="3" fill="#94a3b8"/>
+                <text x="476" y="294" fill="#94a3b8" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em">03 · VULNERABILITY (V)</text>
+                <text x="476" y="313" fill="#ffffff" font-family="Inter,sans-serif" font-size="15" font-weight="600">Geomorphic &amp; Failure History</text>
+                <text x="476" y="331" fill="#8b95a5" font-family="Inter,sans-serif" font-size="12.5">Moraine dams, slide debris, soft coastal alluvium &amp; prior events.</text>
+              </g>
+
+              <!-- LAYER 2 (MIDDLE): EXPOSURE (E) — 5 KM CRITICAL INFRASTRUCTURE BUFFER -->
+              <g>
+                <polygon points="250,168 382,214 250,260 118,214" fill="url(#isoExp)" stroke="rgba(56,168,248,0.58)" stroke-width="1.2"/>
+                <polygon points="118,214 250,260 250,268 118,222" fill="#0c1c31" stroke="rgba(56,168,248,0.28)" stroke-width="1"/>
+                <polygon points="382,214 250,260 250,268 382,222" fill="#081322" stroke="rgba(56,168,248,0.28)" stroke-width="1"/>
+                <!-- 5 km concentric asset buffer ellipse + infra corridors -->
+                <ellipse cx="250" cy="214" rx="68" ry="24" stroke="#38a8f8" stroke-opacity="0.78" stroke-width="1.4" stroke-dasharray="5 3" fill="rgba(56,168,248,0.10)"/>
+                <ellipse cx="250" cy="214" rx="34" ry="12" stroke="#38a8f8" stroke-opacity="0.95" stroke-width="1.4" fill="rgba(56,168,248,0.18)"/>
+                <path d="M 168,222 L 222,214 L 284,208 L 336,204" stroke="#e2f2ff" stroke-opacity="0.75" stroke-width="1.5" fill="none"/>
+                <rect x="242" y="206" width="16" height="12" rx="2" fill="#38a8f8" stroke="#ffffff" stroke-width="1"/>
+                <!-- Callout leader right -->
+                <line x1="382" y1="214" x2="462" y2="214" stroke="rgba(56,168,248,0.55)" stroke-width="1"/>
+                <circle cx="382" cy="214" r="3" fill="#38a8f8"/>
+                <text x="476" y="206" fill="#38a8f8" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em">02 · EXPOSURE (E)</text>
+                <text x="476" y="225" fill="#ffffff" font-family="Inter,sans-serif" font-size="15" font-weight="600">5 km Critical-Infra Asset Buffers</text>
+                <text x="476" y="243" fill="#8b95a5" font-family="Inter,sans-serif" font-size="12.5">Hydro dams, mountain highways (NH-5/NH-7), ports &amp; power grids.</text>
+              </g>
+
+              <!-- LAYER 1 (TOP): HAZARD (H) — 12-DAY NISAR DISPLACEMENT HEATMAP -->
+              <g>
+                <polygon points="250,80 382,126 250,172 118,126" fill="url(#isoHaz)" stroke="rgba(240,82,50,0.68)" stroke-width="1.3"/>
+                <polygon points="118,126 250,172 250,180 118,134" fill="#2a1414" stroke="rgba(240,82,50,0.32)" stroke-width="1"/>
+                <polygon points="382,126 250,172 250,180 382,134" fill="#1c0d0e" stroke="rgba(240,82,50,0.32)" stroke-width="1"/>
+                <!-- Subtle isometric radar grid -->
+                <line x1="184" y1="103" x2="316" y2="149" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+                <line x1="184" y1="149" x2="316" y2="103" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+                <!-- Glowing displacement anomaly hotspot -->
+                <ellipse cx="250" cy="126" rx="58" ry="22" fill="url(#hotspot)"/>
+                <ellipse cx="250" cy="126" rx="22" ry="9" stroke="#ffffff" stroke-opacity="0.8" stroke-width="1" fill="none"/>
+                <!-- Callout leader right -->
+                <line x1="382" y1="126" x2="462" y2="126" stroke="rgba(240,82,50,0.65)" stroke-width="1"/>
+                <circle cx="382" cy="126" r="3" fill="#f05232"/>
+                <text x="476" y="118" fill="#f05232" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="600" letter-spacing="0.08em">01 · HAZARD (H) · ISO/TS 19159-3</text>
+                <text x="476" y="137" fill="#ffffff" font-family="Inter,sans-serif" font-size="15" font-weight="600">12-Day L-Band Displacement Signal</text>
+                <text x="476" y="155" fill="#8b95a5" font-family="Inter,sans-serif" font-size="12.5">Peak shift, anomaly density &amp; multi-pass persistence (CRID P05036).</text>
+              </g>
+
+              <!-- BOTTOM OUTPUT BAND: STEPPED PARAMETRIC PAYOUT + SHA-256 LOCK -->
+              <rect x="32" y="376" width="796" height="52" rx="8" fill="#0c111c" stroke="rgba(255,255,255,0.14)"/>
+              <text x="52" y="398" fill="#f05232" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" letter-spacing="0.08em">MAPLORE PARAMETRIC OUTPUT</text>
+              <text x="52" y="416" fill="#ffffff" font-family="Inter,sans-serif" font-size="13.5" font-weight="600">ORS-AR6 (0–100) + 10k-Trial Monte Carlo</text>
+
+              <!-- Stepped payout bars -->
+              <rect x="380" y="404" width="68" height="12" rx="2" fill="rgba(56,168,248,0.30)" stroke="#38a8f8" stroke-width="1"/>
+              <text x="380" y="396" fill="#8b95a5" font-family="JetBrains Mono,monospace" font-size="9.5">TIER 1 · 30%</text>
+              <rect x="458" y="396" width="68" height="20" rx="2" fill="rgba(245,158,11,0.30)" stroke="#f59e0b" stroke-width="1"/>
+              <text x="458" y="389" fill="#8b95a5" font-family="JetBrains Mono,monospace" font-size="9.5">TIER 2 · 65%</text>
+              <rect x="536" y="388" width="68" height="28" rx="2" fill="rgba(240,82,50,0.38)" stroke="#f05232" stroke-width="1"/>
+              <text x="536" y="383" fill="#f05232" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600">TIER 3 · 100%</text>
+
+              <!-- SHA-256 Lock badge -->
+              <line x1="628" y1="386" x2="628" y2="418" stroke="rgba(255,255,255,0.12)"/>
+              <text x="646" y="398" fill="#10b981" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">LOCKED PRE-PASS</text>
+              <text x="646" y="416" fill="#c5cdd9" font-family="JetBrains Mono,monospace" font-size="11">SHA-256 Forecast Receipt</text>
+            </svg>
           </div>
 
           <details class="tech-drawer" open>
