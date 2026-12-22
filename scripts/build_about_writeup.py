@@ -21,17 +21,34 @@ def main():
     mf = json.load(open(MANIFEST_PATH))
     json_f = mf["files"]["json"]
     csv_f = mf["files"]["csv"]
+    bt_f = mf["files"]["backtest"]
     tiers = mf["tier_counts"]
+    bt_sum = mf["backtest_summary"]
+
     top_rows = []
     for r in mf["top_10"][:8]:
         t_cls = "crit" if r["ors_score"] >= 80 else "elev"
         top_rows.append(
             f'<tr>'
-            f'<td><strong>{html.escape(r["title"])}</strong><br><span class="td-sub">{html.escape(r["region"])}</span></td>'
+            f'<td><strong>{html.escape(r["title"])}</strong><br><span class="td-sub">{html.escape(r["asset_class"])} · {r["buffer_km"]:.0f} km buffer</span></td>'
             f'<td class="mono"><span class="ors-num {t_cls}">{r["ors_score"]}</span></td>'
-            f'<td class="mono td-dim">{r["s_mag_35"]} + {r["s_trend_25"]} + {r["s_geo_20"]} + {r["s_exp_20"]}</td>'
-            f'<td class="mono">{html.escape(r["observed_signal"])}</td>'
+            f'<td class="mono td-dim">{r["ipcc_hazard"]:.2f} / {r["ipcc_exposure"]:.2f} / {r["ipcc_vulnerability"]:.2f}</td>'
+            f'<td class="mono">Tier {r["parametric_tier"]} ({r["parametric_payout"]})</td>'
             f'<td class="mono">{html.escape(r["forecast_target_pass"])}</td>'
+            f'</tr>'
+        )
+
+    bt_rows = []
+    for e in mf["backtest_events"]:
+        v = e["verdict"]
+        v_col = "#10b981" if v in ("HIT", "TRUE NEGATIVE") else "#f05232"
+        bt_rows.append(
+            f'<tr>'
+            f'<td><strong>{html.escape(e["title"])}</strong><br><span class="td-sub">{html.escape(e["date"])} · {html.escape(e["official_source"])}</span></td>'
+            f'<td class="mono">{e["ors_score"]}</td>'
+            f'<td class="mono">{html.escape(e["parametric_tier"])}</td>'
+            f'<td class="mono" style="color:{v_col};font-weight:600;">{html.escape(v)}</td>'
+            f'<td class="td-sub" style="line-height:1.45;">{html.escape(e["basis_risk_note"])}</td>'
             f'</tr>'
         )
 
@@ -385,9 +402,10 @@ def main():
         <div class="toc-hd">In this writeup</div>
         <nav id="tocNav">
           <a href="#mission" class="active">Reading the radar</a>
-          <a href="#scoring">ORS risk scoring</a>
+          <a href="#scoring">ORS-AR6 &amp; standards</a>
+          <a href="#backtest">India back-test ledger</a>
           <a href="#limits">What we can verify</a>
-          <a href="#receipt">SHA-256 forecast receipt</a>
+          <a href="#receipt">SHA-256 receipts</a>
           <a href="#core">Pure-Rust engine</a>
           <a href="#pulse">API &amp; AI MCP</a>
           <a href="#sources">Sources &amp; licenses</a>
@@ -417,46 +435,54 @@ def main():
           </ul>
         </section>
 
-        <!-- 02 ORS RISK SCORING METHODOLOGY -->
+        <!-- 02 ORS-AR6 PARAMETRIC RISK ENGINE & STANDARDS -->
         <section id="scoring">
-          <h2>OpenNISAR Risk Score (ORS)</h2>
+          <h2>ORS-AR6 Parametric Engine &amp; Standards</h2>
           <p class="lead">
-            Raw radar readings tell you what already moved. Early warning requires turning each 12-day pass into a transparent, auditable <strong>pre-pass risk score</strong> before the next satellite acquisition arrives.
+            Raw radar readings tell you what already moved. Parametric risk transfer requires turning each 12-day pass into a deterministic, auditable <strong>pre-pass risk score and stepped trigger</strong> aligned with international disaster-finance practice.
           </p>
           <p>
-            Every 12-day cycle, OpenNISAR computes a deterministic composite score <code>ORS ∈ [0, 100]</code> for all 101 monitored places from four explicit, inspectable physical and exposure factors—zero black-box weights:
+            OpenNISAR&apos;s open calculation engine (<code>scripts/opennisar_parametric_model.py</code>) combines three recognized frameworks—zero black-box weights:
           </p>
 
           <table class="tbl">
             <thead>
-              <tr><th>Component</th><th>Weight</th><th>Physical &amp; Exposure Input</th></tr>
+              <tr><th>Standard / Framework</th><th>Role in OpenNISAR</th><th>Implementation</th></tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Signal Magnitude</strong> (<code>S_mag</code>)</td>
-                <td class="mono">0 – 35</td>
-                <td>Normalized 12-day observed displacement or annual InSAR velocity from validated NISAR L2 (<code>CRID P05036</code>), scaled separately for high-relief cryosphere slopes vs urban/volcanic basins.</td>
+                <td><strong>IPCC AR6</strong><br><span class="td-sub">Risk = f(H, E, V)</span></td>
+                <td>Core risk decomposition</td>
+                <td>Separates physical <strong>Hazard (H)</strong> (12-day NISAR displacement, anomaly density, multi-pass persistence), <strong>Exposure (E)</strong> (5 km critical-infra asset buffer), and <strong>Vulnerability (V)</strong> (geomorphic class &amp; prior failure history) into <code>ORS-AR6 ∈ [0, 100]</code>.</td>
               </tr>
               <tr>
-                <td><strong>Concentration &amp; Trend</strong> (<code>S_trend</code>)</td>
-                <td class="mono">0 – 25</td>
-                <td>Spatial anomaly density (<code>px_ge_5m / valid_px</code>) combined with multi-pass persistence across archived 12-day cycles.</td>
+                <td><strong>ISO/TS 19159-3</strong><br><span class="td-sub">SAR / InSAR Cal/Val</span></td>
+                <td>Sensor &amp; quality traceability</td>
+                <td>Every site carries NASA–ISRO L2 <code>CRID P05036</code> provenance, valid-pixel coverage check, and explicit high-relief layover/shadow caution flags.</td>
               </tr>
               <tr>
-                <td><strong>Geomorphic Susceptibility</strong> (<code>S_geo</code>)</td>
-                <td class="mono">0 – 20</td>
-                <td>Hazard class baseline: glacial-lake moraine dams (19), Himalayan landslide scarps &amp; active calderas (18), tectonic faults &amp; glaciers (16), subsiding basins (15), structural calibration icons (7–10).</td>
-              </tr>
-              <tr>
-                <td><strong>Exposure &amp; Precedent</strong> (<code>S_exp</code>)</td>
-                <td class="mono">0 – 20</td>
-                <td>Documented prior failure history (e.g., Oct 2023 South Lhonak/Chungthang GLOF, Jan 2023 Joshimath cracking, Aug 2021 Nigulsari slide) and downstream highways, hydro dams, or urban wards.</td>
+                <td><strong>World Bank / GFDRR</strong><br><span class="td-sub">Named-Peril Parametric</span></td>
+                <td>Trigger &amp; stochastic appraisal</td>
+                <td>Defines objective stepped payout tiers (<code>Tier 1: 30%</code>, <code>Tier 2: 65%</code>, <code>Tier 3: 100%</code>) plus a 10,000-trial Monte Carlo exceedance &amp; expected-loss simulation.</td>
               </tr>
             </tbody>
           </table>
 
+          <h3>Named-Peril Stepped Parametric Triggers (5 km Asset Buffers)</h3>
+          <table class="tbl">
+            <thead>
+              <tr><th>Critical-Infra Asset Class</th><th>Tier 1 (30%)</th><th>Tier 2 (65%)</th><th>Tier 3 (100%)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Hydro &amp; Glacial Moraine</strong></td><td class="mono">≥ 0.5 m shift</td><td class="mono">≥ 0.9 m shift</td><td class="mono">≥ 1.4 m shift</td></tr>
+              <tr><td><strong>Mountain Highway &amp; Gorge</strong></td><td class="mono">≥ 0.5 m shift</td><td class="mono">≥ 0.9 m shift</td><td class="mono">≥ 1.4 m shift</td></tr>
+              <tr><td><strong>Port &amp; Coastal Industrial</strong></td><td class="mono">±1.1 cm / pass</td><td class="mono">±1.6 cm / pass</td><td class="mono">±2.2 cm / pass</td></tr>
+              <tr><td><strong>Urban / Volcanic Basin</strong></td><td class="mono">≥ 4.0 cm/yr</td><td class="mono">≥ 8.0 cm/yr</td><td class="mono">≥ 12.0 cm/yr</td></tr>
+            </tbody>
+          </table>
+
           <ul class="kv-list">
-            <li><span class="kv-k"><span class="kv-dot" style="background:var(--accent)"></span><strong>CRITICAL WATCH</strong> (80–100) · Active deformation on high-exposure/historically failed corridor</span><span class="kv-v">{tiers["CRITICAL WATCH"]} sites</span></li>
+            <li><span class="kv-k"><span class="kv-dot" style="background:var(--accent)"></span><strong>CRITICAL WATCH</strong> (80–100) · Active deformation on high-exposure/historically failed asset</span><span class="kv-v">{tiers["CRITICAL WATCH"]} sites</span></li>
             <li><span class="kv-k"><span class="kv-dot" style="background:#f59e0b"></span><strong>ELEVATED</strong> (62–79) · Persistent measurable signal above regional noise floor</span><span class="kv-v">{tiers["ELEVATED"]} sites</span></li>
             <li><span class="kv-k"><span class="kv-dot" style="background:var(--cyan)"></span><strong>ADVISORY</strong> (42–61) · Moderate seasonal or steep-relief sensitivity</span><span class="kv-v">{tiers["ADVISORY"]} sites</span></li>
             <li><span class="kv-k"><span class="kv-dot" style="background:#64748b"></span><strong>BASELINE</strong> (0–41) · Stable reference corridor or 20 m structural landmark</span><span class="kv-v">{tiers["BASELINE"]} sites</span></li>
@@ -465,12 +491,40 @@ def main():
           <h3>Cycle 2026-C01 Top Pre-Pass Forecasts</h3>
           <table class="tbl">
             <thead>
-              <tr><th>Corridor</th><th>ORS</th><th>Breakdown (M+T+G+E)</th><th>Signal</th><th>Target Pass</th></tr>
+              <tr><th>Asset Corridor</th><th>ORS</th><th>IPCC H / E / V</th><th>Trigger Tier</th><th>Target Pass</th></tr>
             </thead>
             <tbody>
               {''.join(top_rows)}
             </tbody>
           </table>
+        </section>
+
+        <!-- 03 HISTORICAL INDIAN EVENT BACK-TEST LEDGER -->
+        <section id="backtest">
+          <h2>Historical Indian event back-test ledger</h2>
+          <p class="lead">
+            To validate the exact scoring and trigger code retrospectively, we ran <code>opennisar_parametric_model.py</code> across <strong>10 documented Indian infrastructure events and control non-events (2013–2025)</strong> cross-checked against IMD, CWC, ISRO NRSC, GSI, and NDMA records.
+          </p>
+
+          <ul class="kv-list">
+            <li><span><strong>Hit Rate (Recall)</strong> — real infrastructure disasters triggering ≥ Tier 1</span><span class="kv-v">{bt_sum["hit_rate_recall"]*100:.1f}% ({bt_sum["true_positives"]}/{bt_sum["true_positives"]+bt_sum["false_negatives"]})</span></li>
+            <li><span><strong>False-Alarm Rate</strong> — control non-event passes triggering falsely</span><span class="kv-v">{bt_sum["false_alarm_rate"]*100:.1f}% ({bt_sum["false_positives"]}/{bt_sum["false_positives"]+bt_sum["true_negatives"]})</span></li>
+            <li><span><strong>Brier Score</strong> — probabilistic 12-day exceedance calibration (lower is better)</span><span class="kv-v">{bt_sum["brier_score"]:.3f}</span></li>
+            <li><span><strong>Adverse Basis Risk Disclosed</strong> — missed brittle rock-ice detachment (Rishiganga 2021)</span><span class="kv-v">1 / 8 events</span></li>
+          </ul>
+
+          <table class="tbl">
+            <thead>
+              <tr><th>Event &amp; Official Record</th><th>ORS</th><th>Trigger</th><th>Verdict</th><th>Basis-Risk Audit</th></tr>
+            </thead>
+            <tbody>
+              {''.join(bt_rows)}
+            </tbody>
+          </table>
+
+          <p class="caveat-note">
+            <strong>Why disclosing the 2021 Tapovan–Vishnugad miss matters:</strong> Sudden brittle rock-ice detachment at 5,600 m occurred inside a single 12-day revisit window with &lt;0.5 m precursor creep. Honest basis-risk disclosure shows reinsurers and disaster agencies exactly where 12-day L-band SAR excels (moraine creep, town subsidence, monsoon flood extent, chronic slopes) and where complementary seismic/rainfall triggers are required.
+          </p>
         </section>
 
         <!-- 03 WHAT WE CAN VERIFY -->
@@ -518,6 +572,17 @@ def main():
                 </div>
               </div>
               <div class="rc-hash">{csv_f["sha256"]}</div>
+            </div>
+
+            <div class="rc-card">
+              <div class="rc-top">
+                <span class="rc-lbl">Historical Indian Event Back-Test v1 · JSON ({bt_f["bytes"]:,} bytes · 10 events)</span>
+                <div class="rc-acts">
+                  <button class="rc-btn" onclick="copyText('{bt_f["sha256"]}', this)">Copy SHA-256</button>
+                  <a class="rc-btn" href="{bt_f["url"]}" download>Download JSON ↓</a>
+                </div>
+              </div>
+              <div class="rc-hash">{bt_f["sha256"]}</div>
             </div>
           </div>
 

@@ -134,6 +134,8 @@ def main():
             "next_pass": pr.get("forecast_target_pass") or "Dec 31",
             "ors_score": pr.get("ors_score", 75),
             "risk_tier": pr.get("risk_tier", "ELEVATED"),
+            "asset_class": pr.get("asset_class", "Critical Corridor"),
+            "parametric_tier": f"Tier {pr.get('parametric_tier', 0)} ({pr.get('parametric_payout', '0%')})",
             "coord": f"{abs(lat):.3f}° {'N' if lat >= 0 else 'S'}, {abs(lon):.3f}° {'E' if lon >= 0 else 'W'}",
             "crid": sc.get("crid") or "P05036",
             "opt": f"/assets/bulletin/briefs/{st['id']}_optical.jpg",
@@ -188,6 +190,8 @@ def main():
         span_stat = html.escape(sc.get("span_stat") or "Dec 2026")
         ors = pr.get("ors_score", 50)
         tier = pr.get("risk_tier", "BASELINE")
+        asset_cls = html.escape(pr.get("asset_class") or cat_lbl)
+        p_tier = f"T{pr.get('parametric_tier', 0)}"
         tier_cls = "crit" if ors >= 80 else ("elev" if ors >= 62 else "base")
         summary = html.escape((sc.get("plain_summary") or sc.get("subtitle") or sc.get("question") or "").strip())
         lat, lon = sc["lat"], sc["lon"]
@@ -208,8 +212,8 @@ def main():
           </div>
         </div>
         <div class="ac-meta">
-          <span class="ac-kicker {'watch' if is_w else ''}">{kicker_pfx} · {cat_lbl.upper()} · {region.upper()}</span>
-          <span class="ac-ors {tier_cls}" title="OpenNISAR Risk Score (Cycle 2026-C01)">ORS {ors}</span>
+          <span class="ac-kicker {'watch' if is_w else ''}">{kicker_pfx} · {asset_cls.upper()}</span>
+          <span class="ac-ors {tier_cls}" title="OpenNISAR Risk Score (IPCC AR6) & Parametric Trigger Tier">ORS {ors} · {p_tier}</span>
         </div>
         <h3 class="ac-title">{title}</h3>
         <p class="ac-sum">{summary}</p>
@@ -769,12 +773,12 @@ def main():
       document.getElementById('svOpt').src = d.opt;
       document.getElementById('svEd').src = d.ed;
       const ey = document.getElementById('dEyebrow');
-      ey.textContent = `${{d.num}} / ${{d.group_label.toUpperCase()}} · ${{d.region.toUpperCase()}}`;
+      ey.textContent = `${{d.num}} / ${{d.asset_class.toUpperCase()}} · ${{d.region.toUpperCase()}}`;
       ey.className = 'd-eyebrow' + (d.group === 'watch' ? '' : ' pulse');
       document.getElementById('dTitle').textContent = d.title;
       document.getElementById('dLead').textContent = d.headline;
       document.getElementById('dkShift').textContent = d.hero_stat;
-      document.getElementById('dkShiftLbl').textContent = d.hero_label;
+      document.getElementById('dkShiftLbl').textContent = `${{d.hero_label}} · ${{d.parametric_tier}}`;
       const orsEl = document.getElementById('dkOrs');
       orsEl.textContent = `${{d.ors_score}} / 100`;
       orsEl.style.color = d.ors_score >= 80 ? '#f05232' : (d.ors_score >= 62 ? '#f59e0b' : '#38a8f8');
