@@ -202,11 +202,10 @@
     }
 
     .std-bar {
-      display: flex; gap: 18px; flex-wrap: wrap; padding: 12px 0 18px;
-      font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--secondary);
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 0 0 18px; font-family: 'JetBrains Mono', monospace; font-size: 11px;
+      letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim);
     }
-    .std-bar span { display: inline-flex; align-items: center; gap: 6px; }
-    .std-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--cyan); }
 
     details.tech-drawer { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 12px; }
     details.tech-drawer summary { cursor: pointer; font-size: 13.5px; font-weight: 500; color: var(--secondary); }
@@ -494,13 +493,11 @@ opennisar stream-scan --manifest sites_101.json --concurrency 8 --update-if-newe
           <p class="sub">Maplore&apos;s proprietary parametric engine evaluates every 12-day NISAR pass against international catastrophe-modeling frameworks, publishing verifiable pre-pass outputs and stepped trigger tiers across India&apos;s critical infrastructure.</p>
 
           <div class="std-bar">
-            <span><span class="std-dot"></span>IPCC AR6 (Hazard × Exposure × Vulnerability)</span>
-            <span><span class="std-dot"></span>ISO/TS 19159-3 (SAR/InSAR Cal/Val)</span>
-            <span><span class="std-dot"></span>World Bank GFDRR Stepped Triggers</span>
+            <span>IPCC AR6</span><span>·</span><span>ISO/TS 19159-3</span><span>·</span><span>World Bank GFDRR</span>
           </div>
 
           <div class="iso-box">
-            <svg viewBox="0 0 920 440" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Isometric 4-layer IPCC AR6 and World Bank parametric risk stack">
+            <svg viewBox="0 0 920 468" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Isometric 4-layer IPCC AR6 and World Bank parametric risk stack">
               <defs>
                 <linearGradient id="isoBeam" x1="250" y1="16" x2="250" y2="112" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#38a8f8" stop-opacity="0.55"/>
@@ -595,22 +592,25 @@ opennisar stream-scan --manifest sites_101.json --concurrency 8 --update-if-newe
               </g>
 
               <!-- BOTTOM OUTPUT BAND: STEPPED PARAMETRIC PAYOUT + SHA-256 LOCK -->
-              <rect x="32" y="376" width="856" height="52" rx="8" fill="#0c111c" stroke="rgba(255,255,255,0.14)"/>
-              <text x="52" y="398" fill="#f05232" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" letter-spacing="0.08em">MAPLORE PARAMETRIC OUTPUT</text>
-              <text x="52" y="416" fill="#ffffff" font-family="Inter,sans-serif" font-size="13.5" font-weight="600">ORS-AR6 (0–100) + 10k-Trial Monte Carlo</text>
+              <rect x="28" y="378" width="864" height="74" rx="8" fill="#0b101b" stroke="rgba(255,255,255,0.12)"/>
+              <text x="52" y="407" fill="#f05232" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" letter-spacing="0.09em">MAPLORE PARAMETRIC OUTPUT</text>
+              <text x="52" y="429" fill="#ffffff" font-family="Inter,sans-serif" font-size="14" font-weight="600">ORS-AR6 (0–100) + 10k-Trial Monte Carlo</text>
 
-              <!-- Stepped payout bars -->
-              <rect x="380" y="404" width="68" height="12" rx="2" fill="rgba(56,168,248,0.30)" stroke="#38a8f8" stroke-width="1"/>
-              <text x="380" y="396" fill="#8b95a5" font-family="JetBrains Mono,monospace" font-size="9.5">TIER 1 · 30%</text>
-              <rect x="458" y="396" width="68" height="20" rx="2" fill="rgba(245,158,11,0.30)" stroke="#f59e0b" stroke-width="1"/>
-              <text x="458" y="389" fill="#8b95a5" font-family="JetBrains Mono,monospace" font-size="9.5">TIER 2 · 65%</text>
-              <rect x="536" y="388" width="68" height="28" rx="2" fill="rgba(240,82,50,0.38)" stroke="#f05232" stroke-width="1"/>
-              <text x="536" y="383" fill="#f05232" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600">TIER 3 · 100%</text>
+              <!-- Clean stepped payout bars with generous top/bottom margin -->
+              <line x1="386" y1="392" x2="386" y2="438" stroke="rgba(255,255,255,0.09)"/>
+              <text x="410" y="405" fill="#8b95a5" font-family="JetBrains Mono,monospace" font-size="9.5">TIER 1 · 30%</text>
+              <rect x="410" y="424" width="70" height="10" rx="2" fill="rgba(56,168,248,0.28)" stroke="#38a8f8" stroke-width="1"/>
 
-              <!-- SHA-256 Lock badge -->
-              <line x1="628" y1="386" x2="628" y2="418" stroke="rgba(255,255,255,0.12)"/>
-              <text x="646" y="398" fill="#10b981" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600">LOCKED PRE-PASS</text>
-              <text x="646" y="416" fill="#c5cdd9" font-family="JetBrains Mono,monospace" font-size="11">SHA-256 Forecast Receipt</text>
+              <text x="494" y="405" fill="#8b95a5" font-family="JetBrains Mono,monospace" font-size="9.5">TIER 2 · 65%</text>
+              <rect x="494" y="418" width="70" height="16" rx="2" fill="rgba(245,158,11,0.28)" stroke="#f59e0b" stroke-width="1"/>
+
+              <text x="578" y="405" fill="#f05232" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600">TIER 3 · 100%</text>
+              <rect x="578" y="412" width="70" height="22" rx="2" fill="rgba(240,82,50,0.36)" stroke="#f05232" stroke-width="1"/>
+
+              <!-- SHA-256 Lock column -->
+              <line x1="674" y1="392" x2="674" y2="438" stroke="rgba(255,255,255,0.09)"/>
+              <text x="696" y="407" fill="#10b981" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" letter-spacing="0.08em">LOCKED PRE-PASS</text>
+              <text x="696" y="429" fill="#c5cdd9" font-family="JetBrains Mono,monospace" font-size="11.5">SHA-256 Forecast Receipt</text>
             </svg>
           </div>
 
