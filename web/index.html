@@ -22,7 +22,7 @@
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "OpenNISAR", "url": "https://opennisar.org/", "publisher": {"@type": "Organization", "name": "Maplore", "url": "https://maplore.in"}}, {"@type": "Dataset", "name": "OpenNISAR 12-Day Planetary Radar & Himalayan Watch Catalog", "description": "101 live monitored places (50 Himalayan Watch hazard corridors + 51 India and global Earth Pulse sites) with 73 EPSG:4326 GeoTIFF COGs and STAC 1.0.0 metadata.", "url": "https://opennisar.org/assets/stac/catalog.json", "license": "https://creativecommons.org/licenses/by/4.0/"}, {"@type": "SoftwareApplication", "name": "OpenNISAR Core", "applicationCategory": "DeveloperApplication", "operatingSystem": "Linux, macOS, Windows, WebAssembly", "license": "https://www.apache.org/licenses/LICENSE-2.0", "codeRepository": "https://github.com/maplore/opennisar"}]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.js"></script>
   <style>
@@ -482,6 +482,132 @@
       .space-hero { top: 72px; }
       .dock-telem { display: none; }
     }
+
+    /* HOME INSTANT PLACE SEARCH BAR */
+    .sh-search-wrap {
+      position: relative; width: min(500px, 90vw); margin: 0 auto 16px;
+    }
+    .sh-search {
+      display: flex; align-items: center; gap: 10px;
+      height: 44px; padding: 0 8px 0 16px; border-radius: 999px;
+      background: rgba(8, 11, 18, 0.84); backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      transition: border-color 0.15s;
+    }
+    .sh-search:focus-within { border-color: rgba(255, 255, 255, 0.36); }
+    .sh-search input {
+      flex: 1; background: transparent; border: none; outline: none;
+      color: #f5f7fb; font-family: inherit; font-size: 13.5px;
+    }
+    .sh-search input::placeholder { color: #7e8899; }
+    .sh-go {
+      height: 30px; padding: 0 14px; border-radius: 999px; border: none;
+      background: #f5f7fb; color: #080a0f; font-family: inherit;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .sh-go:hover { background: #ffffff; }
+    .sh-drop {
+      display: none; position: absolute; top: 50px; left: 0; right: 0; z-index: 60;
+      background: rgba(9, 12, 19, 0.96); backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px;
+      overflow: hidden; text-align: left; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.7);
+    }
+    .sh-drop.open { display: block; }
+    .sh-opt {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; padding: 10px 15px; border: none; background: transparent;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06); color: #eef2f8;
+      font-family: inherit; font-size: 13px; cursor: pointer; text-align: left;
+    }
+    .sh-opt:last-child { border-bottom: none; }
+    .sh-opt:hover { background: rgba(255, 255, 255, 0.08); }
+    .sh-opt small { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #7e8899; }
+
+    /* WATCHED-INSPIRED RIGHT-HAND COMPREHENSIVE PLACE DOSSIER */
+    .card {
+      left: auto !important; right: 20px !important; top: 66px !important;
+      width: 376px !important; max-height: calc(100vh - 166px) !important;
+      border-radius: 12px !important; background: rgba(8, 10, 15, 0.88) !important;
+      border: 1px solid rgba(255, 255, 255, 0.11) !important;
+    }
+    .dos-kicker {
+      display: flex; align-items: center; justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      letter-spacing: 0.1em; text-transform: uppercase; color: #7e8899;
+      margin: 10px 0 8px;
+    }
+    .dos-share {
+      border: 1px solid rgba(240, 82, 50, 0.45); background: rgba(240, 82, 50, 0.12);
+      color: #ff9d86; font-family: 'JetBrains Mono', monospace; font-size: 10px;
+      font-weight: 500; padding: 3px 8px; border-radius: 5px; cursor: pointer;
+    }
+    .dos-share:hover { background: #f05232; color: #ffffff; border-color: #f05232; }
+    .dos-serif {
+      font-family: 'Instrument Serif', Georgia, serif; font-size: 27px; font-weight: 400;
+      line-height: 1.12; color: #f6f8fc; letter-spacing: -0.01em; margin-bottom: 10px;
+    }
+    .dos-serif em { font-style: italic; color: #ffffff; }
+    .dos-plate-box {
+      position: relative; border-radius: 8px; overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.11); background: #05070b;
+      margin: 10px 0 10px; aspect-ratio: 16 / 10; cursor: pointer;
+    }
+    .dos-plate-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .dos-plate-tag {
+      position: absolute; top: 8px; left: 8px;
+      font-family: 'JetBrains Mono', monospace; font-size: 9.5px; letter-spacing: 0.08em;
+      text-transform: uppercase; padding: 3px 7px; border-radius: 4px;
+      background: rgba(6, 9, 15, 0.82); border: 1px solid rgba(255, 255, 255, 0.16); color: #eef2f8;
+    }
+    .dos-compare {
+      display: none; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 12px;
+    }
+    .dos-compare.show { display: grid; }
+    .dos-thumb {
+      position: relative; border-radius: 6px; overflow: hidden; aspect-ratio: 16 / 10;
+      border: 1px solid rgba(255, 255, 255, 0.10); cursor: pointer; padding: 0; background: #05070b;
+    }
+    .dos-thumb.active { border-color: #f05232; }
+    .dos-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .dos-thumb span {
+      position: absolute; bottom: 5px; left: 5px;
+      font-family: 'JetBrains Mono', monospace; font-size: 9.5px;
+      padding: 2px 6px; border-radius: 4px; background: rgba(5, 7, 11, 0.86); color: #eef2f8;
+    }
+
+    /* BOTTOM 12-DAY ORBITAL PASS TIMELINE RULER (OBSERVATORY MODE) */
+    .pass-ruler {
+      position: fixed; bottom: 16px; left: 204px; right: 20px; z-index: 20;
+      padding: 9px 16px 10px; border-radius: 10px;
+      background: rgba(8, 10, 15, 0.86); backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      display: flex; align-items: center; gap: 18px;
+      transition: opacity 0.25s, transform 0.25s;
+    }
+    body.home-orbit .pass-ruler, body.cinema .pass-ruler { opacity: 0; pointer-events: none; transform: translateY(14px); }
+    .pr-meta { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: #7e8899; white-space: nowrap; }
+    .pr-track {
+      position: relative; flex: 1; height: 26px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 12px;
+    }
+    .pr-track::before {
+      content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px;
+      background: repeating-linear-gradient(90deg, rgba(255,255,255,0.22) 0 1px, transparent 1px 12px);
+    }
+    .pr-node {
+      position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 9px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.12);
+      background: #0b0f17; color: #a7b1c2; font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+      cursor: pointer; transition: all 0.14s;
+    }
+    .pr-node:hover { border-color: rgba(255,255,255,0.3); color: #ffffff; }
+    .pr-node.active { border-color: #f05232; color: #ffffff; background: rgba(240, 82, 50, 0.16); }
+    .pr-node.next { border-style: dashed; color: #7e8899; cursor: default; }
+    .pr-dia { width: 6px; height: 6px; transform: rotate(45deg); background: #f05232; display: inline-block; }
+    .pr-node.next .pr-dia { background: transparent; border: 1px solid #7e8899; }
+    .pill-bar { bottom: 72px !important; }
+    @media (max-width: 980px) { .pass-ruler { display: none; } .pill-bar { bottom: 18px !important; } }
   </style>
 </head>
 <body>
@@ -493,6 +619,14 @@
     <div class="sh-kicker"><span class="dock-dot"></span><span>NASA–ISRO NISAR</span><span>·</span><span id="heroPlace">OVER INDIA</span><span>·</span><span>747 KM</span></div>
     <h1 class="sh-h1">Earth, measured in millimetres.</h1>
     <p class="sh-sub">Open 12-day L-band &amp; S-band radar across 50 Himalayan hazard corridors and 101 monitored sites worldwide.</p>
+    <div class="sh-search-wrap">
+      <div class="sh-search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7e8899" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input id="heroSearchIn" type="text" placeholder="Inspect any place (Joshimath, Sriharikota, Palm Jumeirah, or any city)..." autocomplete="off" />
+        <button class="sh-go" id="btnHeroGo">Inspect</button>
+      </div>
+      <div class="sh-drop" id="heroDrop"></div>
+    </div>
     <div class="sh-links">
       <button class="sh-link lead" id="btnHeroWatch">Himalayan Watch <span class="sh-cnt">50</span></button>
       <button class="sh-link" id="btnHeroPulse">Earth Pulse <span class="sh-cnt">51</span></button>
@@ -556,7 +690,14 @@
           </div>
         </div>
 
-        <h1 class="question" id="question">Loading live satellite pass...</h1>
+        <div class="dos-kicker"><span id="dosSubTag">01 / SUMMARY · 12-DAY PASS</span><button class="dos-share" id="btnSharePlace">SHARE ↗</button></div>
+        <h1 class="dos-serif" id="dosSerif">In the last 12 days, NISAR scanned <em>this site</em>.</h1>
+        <div class="dos-plate-box" id="dosPlateBox" title="Click to toggle 20 m NASA JPL Dual-Pol overlay on 3D map">
+          <img id="dosPlateImg" src="" alt="20 m NASA JPL Dual-Pol NISAR scan" />
+          <span class="dos-plate-tag" id="dosPlateTag">20M NASA JPL DUAL-POL</span>
+        </div>
+        <div class="dos-compare" id="dosCompare"></div>
+        <div class="question" id="question" style="font-size:13.5px;color:#b8c2d2;font-weight:500;margin-bottom:10px;">Loading live satellite pass...</div>
 
         <div class="stats-row">
           <div class="stat-card">
@@ -621,6 +762,12 @@
       <div class="picker-pills" id="pickerPills"></div>
       <div class="picker-grid" id="pickerGrid"></div>
     </div>
+  </div>
+
+  <!-- BOTTOM 12-DAY ORBITAL PASS TIMELINE RULER (OBSERVATORY MODE) -->
+  <div class="pass-ruler" id="passRuler">
+    <div class="pr-meta" id="prMeta">04 / TIMELINE · 12-DAY CYCLE</div>
+    <div class="pr-track" id="prTrack"></div>
   </div>
 
   <!-- MINIMAL FLOATING BOTTOM-CENTER PILL -->
@@ -1003,10 +1150,14 @@
     const mapStyle = {
       version: 8,
       sources: {
-        esri: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 18, attribution: 'Esri, Maxar · NASA–ISRO NISAR · OpenNISAR' },
+        esri: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 18, attribution: 'Esri, Maxar · NASA Black Marble · NASA–ISRO NISAR · OpenNISAR' },
+        blackmarble: { type: 'raster', tiles: ['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png'], tileSize: 256, maxzoom: 8 },
         terrain: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14 }
       },
-      layers: [{ id: 'esri-basemap', type: 'raster', source: 'esri', paint: { 'raster-saturation': -0.05, 'raster-contrast': 0.04 } }],
+      layers: [
+        { id: 'esri-basemap', type: 'raster', source: 'esri', paint: { 'raster-saturation': -0.08, 'raster-contrast': 0.06 } },
+        { id: 'night-lights', type: 'raster', source: 'blackmarble', paint: { 'raster-opacity': ['interpolate', ['linear'], ['zoom'], 0, 0.96, 5.2, 0.92, 7.2, 0.0], 'raster-contrast': 0.14, 'raster-brightness-max': 1.0 } }
+      ],
       projection: { type: 'globe' },
       sky: {
         'sky-color': '#02040a',
@@ -1057,6 +1208,62 @@
       document.getElementById('btnLayerSilver').classList.toggle('active', layerMode === 'silver');
     }
 
+
+    function updateDossierVisuals(scene, selPass) {
+      const serif = document.getElementById('dosSerif');
+      if (serif) serif.innerHTML = `In the last 12 days, NISAR scanned <em>${scene.title}</em>.`;
+      const pImg = document.getElementById('dosPlateImg');
+      const pTag = document.getElementById('dosPlateTag');
+      const activePlate = (activePassIdx > 0 && selPass && selPass.plate) ? selPass.plate : (scene.plate || scene.image);
+      if (pImg && activePlate) pImg.src = activePlate;
+      if (pTag) pTag.textContent = (activePassIdx > 0 && selPass) ? `ARCHIVED PASS · ${selPass.label.toUpperCase()}` : 'LATEST 20M NASA JPL DUAL-POL';
+
+      // Side-by-side pass comparison (oldest vs latest) when 2+ archived passes exist
+      const cmp = document.getElementById('dosCompare');
+      const passes = scene.passes || [];
+      if (cmp) {
+        if (passes.length >= 2) {
+          cmp.classList.add('show');
+          const oldest = passes[passes.length - 1];
+          const newest = passes[0];
+          cmp.innerHTML = `
+            <button class="dos-thumb ${activePassIdx === passes.length - 1 ? 'active' : ''}" data-pidx="${passes.length - 1}">
+              <img src="${oldest.plate}" alt="${oldest.label}" loading="lazy" /><span>${oldest.label}</span>
+            </button>
+            <button class="dos-thumb ${activePassIdx === 0 ? 'active' : ''}" data-pidx="0">
+              <img src="${scene.plate || newest.plate}" alt="${newest.label}" loading="lazy" /><span>${newest.label} (Latest)</span>
+            </button>`;
+          cmp.querySelectorAll('.dos-thumb').forEach(b => b.addEventListener('click', () => {
+            activePassIdx = Number(b.dataset.pidx);
+            layerMode = 'silver';
+            loadScene(currentScene, false, true);
+          }));
+        } else {
+          cmp.classList.remove('show');
+          cmp.innerHTML = '';
+        }
+      }
+
+      // Bottom 12-day pass timeline ruler
+      const track = document.getElementById('prTrack');
+      const meta = document.getElementById('prMeta');
+      if (track) {
+        const list = passes.length ? [...passes].reverse() : [{ label: (scene.span_stat || 'Dec 2026').slice(0, 6), date: '', crid: 'P05036' }];
+        const parsed = Date.parse(scene.span_stat || '');
+        const nextLbl = !isNaN(parsed) ? new Date(parsed + 12 * 86400 * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '+12d';
+        if (meta) meta.textContent = `04 / TIMELINE · ${list.length} ARCHIVED PASS${list.length > 1 ? 'ES' : ''} · ${scene.title.toUpperCase()}`;
+        track.innerHTML = list.map((p, revIdx) => {
+          const origIdx = (passes.length ? passes.length - 1 - revIdx : 0);
+          return `<button class="pr-node ${origIdx === activePassIdx ? 'active' : ''}" data-pidx="${origIdx}"><span class="pr-dia"></span>${p.label}</button>`;
+        }).join('') + `<span class="pr-node next"><span class="pr-dia"></span>Next: ${nextLbl}</span>`;
+        track.querySelectorAll('button.pr-node').forEach(b => b.addEventListener('click', () => {
+          activePassIdx = Number(b.dataset.pidx);
+          if (activePassIdx > 0) layerMode = 'silver';
+          loadScene(currentScene, false, true);
+        }));
+      }
+    }
+
     function renderPassStrip(scene) {
       const strip = document.getElementById('passStrip');
       const pills = document.getElementById('passPills');
@@ -1095,6 +1302,7 @@
         document.getElementById('statLbl2').textContent = scene.span_label || 'Latest pass';
       }
       renderPassStrip(scene);
+      updateDossierVisuals(scene, selPass);
       document.getElementById('legend').innerHTML = (scene.legend || []).map(([col, lbl]) => `<div class="legend-item"><span class="dot-swatch" style="background:${col}"></span><span>${lbl}</span></div>`).join('');
       document.getElementById('summary').textContent = scene.plain_summary || scene.caveat;
       document.getElementById('techNote').textContent = scene.tech_note || scene.metric;
@@ -1128,7 +1336,7 @@
           zoom: usePlate ? Math.max(9.8, scene.zoom - 1.3) : scene.zoom,
           pitch: is3D ? scene.pitch : 0,
           bearing: is3D ? scene.bearing : 0,
-          padding: { left: 300, bottom: 60, top: 20, right: 30 },
+          padding: { left: 30, bottom: 88, top: 20, right: 396 },
           speed: 1.5, curve: 1.25, essential: true
         });
       }
@@ -1241,8 +1449,11 @@
       window.addEventListener('resize', drawDeepSpaceCanvas);
 
       // Bare `/` launches the cinematic Live NISAR 3D Space Globe Hero!
+      const urlParams = new URLSearchParams(window.location.search);
+      const qParam = urlParams.get('q');
+      const nParam = urlParams.get('n') || '';
       const hashId = (window.location.hash || '').replace('#', '').trim();
-      const startInSpace = (!hashId || hashId === 'orbit' || hashId === 'home');
+      const startInSpace = (!hashId && !qParam) || hashId === 'orbit' || hashId === 'home';
       if (startInSpace) {
         document.body.classList.add('home-orbit');
         document.querySelectorAll('button.tb-lnk').forEach(b => b.classList.remove('active'));
@@ -1275,6 +1486,23 @@
         if (startInSpace) {
           map.setPadding({ left: 0, right: 0, top: 340, bottom: 0 });
           enterHomeOrbit(false);
+        } else if (qParam && qParam.includes(',')) {
+          const [qlat, qlon] = qParam.split(',').map(Number);
+          let nearest = null, bestD = 0.45;
+          for (const sc of SCENES) {
+            const d = Math.hypot(sc.lat - qlat, sc.lon - qlon);
+            if (d < bestD) { bestD = d; nearest = sc; }
+          }
+          if (nearest) {
+            try { map.setProjection({ type: 'mercator' }); } catch (_) {}
+            loadScene(nearest, false);
+            setMode(nearest.product, false);
+          } else if (isFinite(qlat) && isFinite(qlon)) {
+            enterHomeOrbit(false);
+            liveCameraMode = true;
+            document.body.classList.add('home-orbit', 'live-cam');
+            streamLiveRadarAt(qlat, qlon, nParam || describeGeoLocation(qlat, qlon));
+          }
         } else {
           try { map.setProjection({ type: 'mercator' }); } catch (_) {}
           loadScene(initial, false);
@@ -1285,6 +1513,63 @@
 
       document.querySelectorAll('button.tb-lnk').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode, true)));
       document.getElementById('brandHome').addEventListener('click', (e) => { e.preventDefault(); enterHomeOrbit(true); });
+      // Home Instant Search (all 101 monitored places + any city on Earth via Nominatim + live stream)
+      const hIn = document.getElementById('heroSearchIn');
+      const hDrop = document.getElementById('heroDrop');
+      function renderHeroDrop(q) {
+        const ql = q.trim().toLowerCase();
+        if (!ql) { hDrop.classList.remove('open'); hDrop.innerHTML = ''; return; }
+        const hits = SCENES.filter(sc => `${sc.title} ${sc.region} ${sc.category}`.toLowerCase().includes(ql)).slice(0, 6);
+        let html = hits.map(sc => `<button class="sh-opt" data-sid="${sc.id}"><span>${sc.title}</span><small>${sc.product === 'Watch' ? 'Himalayan Watch' : 'Pulse'} · ${sc.region}</small></button>`).join('');
+        html += `<button class="sh-opt" data-geo="${ql}"><span>Stream live 20 m NISAR radar for "${q.trim()}"</span><small>Any place on Earth →</small></button>`;
+        hDrop.innerHTML = html;
+        hDrop.classList.add('open');
+        hDrop.querySelectorAll('.sh-opt').forEach(b => b.addEventListener('click', () => {
+          hDrop.classList.remove('open');
+          if (b.dataset.sid) {
+            const sc = SCENES.find(x => x.id === b.dataset.sid);
+            if (sc) { setMode(sc.product, false); loadScene(sc, true); }
+          } else {
+            runHeroSearch(q);
+          }
+        }));
+      }
+      async function runHeroSearch(q) {
+        const ql = q.trim().toLowerCase();
+        if (!ql) return;
+        hDrop.classList.remove('open');
+        const exact = SCENES.find(sc => `${sc.title} ${sc.region}`.toLowerCase().includes(ql));
+        if (exact) { setMode(exact.product, false); loadScene(exact, true); return; }
+        // Geocode any arbitrary city on Earth and stream real 20 m NISAR radar live!
+        try {
+          const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q.trim())}`);
+          const arr = await r.json();
+          if (arr && arr[0]) {
+            const lat = parseFloat(arr[0].lat), lon = parseFloat(arr[0].lon);
+            const nm = (arr[0].display_name || q).split(',').slice(0, 2).join(', ');
+            followNisar = false; liveCameraMode = true; isHomeOrbit = true;
+            document.body.classList.add('home-orbit', 'live-cam');
+            syncDockButtons('btnLiveCam');
+            streamLiveRadarAt(lat, lon, nm);
+          }
+        } catch (_) {}
+      }
+      if (hIn) {
+        hIn.addEventListener('input', (e) => renderHeroDrop(e.target.value));
+        hIn.addEventListener('keydown', (e) => { if (e.key === 'Enter') runHeroSearch(hIn.value); });
+      }
+      document.getElementById('btnHeroGo')?.addEventListener('click', () => runHeroSearch(hIn?.value || ''));
+      document.getElementById('dosPlateBox')?.addEventListener('click', () => {
+        layerMode = (layerMode === 'silver') ? 'motion' : 'silver';
+        if (currentScene) loadScene(currentScene, false, true);
+      });
+      document.getElementById('btnSharePlace')?.addEventListener('click', () => {
+        if (!currentScene) return;
+        const shareUrl = `https://opennisar.org/?q=${currentScene.lat.toFixed(3)},${currentScene.lon.toFixed(3)}&n=${encodeURIComponent(currentScene.title)}`;
+        navigator.clipboard?.writeText(shareUrl);
+        const btn = document.getElementById('btnSharePlace');
+        if (btn) { btn.textContent = 'COPIED ✓'; setTimeout(() => btn.textContent = 'SHARE ↗', 1800); }
+      });
       document.getElementById('btnHeroWatch').addEventListener('click', () => { const sc = SCENES.find(s => s.id === 'south_lhonak') || SCENES[0]; setMode('Watch', false); loadScene(sc, true); });
       document.getElementById('btnHeroPulse').addEventListener('click', () => { setMode('Archive', true); });
       function syncDockButtons(activeId) {
