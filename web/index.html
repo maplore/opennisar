@@ -844,8 +844,8 @@
       try {
         userInteractedGlobe = true;
         map.stop();
-        try { map.setProjection({ type: 'mercator' }); } catch (_) {}
-        map.jumpTo({ center: [lon, lat], zoom: 11.35, pitch: 34, bearing: -8, padding: { left: 0, right: 0, top: 0, bottom: 0 } });
+        try { map.setTerrain(null); map.setProjection({ type: 'mercator' }); } catch (_) {}
+        map.jumpTo({ center: [lon, lat], zoom: 11.4, pitch: 0, bearing: 0, padding: { left: 0, right: 0, top: 0, bottom: 0 } });
         const resp = await fetch(`/api/v1/stream-live?lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}`);
         const d = await resp.json();
         clearInterval(timer);
@@ -858,7 +858,7 @@
         if (map.getSource('live-stream-src')) map.removeSource('live-stream-src');
         map.addSource('live-stream-src', { type: 'image', url: d.image_data_url, coordinates: d.coordinates });
         map.addLayer({ id: 'live-stream-layer', type: 'raster', source: 'live-stream-src', paint: { 'raster-opacity': 0.98, 'raster-fade-duration': 250 } });
-        map.easeTo({ center: [lon, lat], zoom: 11.45, pitch: 34, bearing: -8, padding: { left: 0, right: 0, top: 0, bottom: 0 }, duration: 600 });
+        map.jumpTo({ center: [lon, lat], zoom: 11.55, pitch: 0, bearing: 0, padding: { left: 0, right: 0, top: 0, bottom: 0 } });
         const sec = ((performance.now() - t0) / 1000).toFixed(1);
         const day = (d.acquired_utc || '').slice(0, 10);
         if (stEl) stEl.textContent = `REAL 20M NISAR STREAM · ${sec}s · 0 GB DOWNLOAD · ${d.crid || 'P05036'} (${day})`;
@@ -913,7 +913,7 @@
       document.getElementById('btnLiveCam')?.classList.remove('active');
       document.body.classList.remove('home-orbit');
       document.getElementById('btnTrackNisar')?.classList.remove('active');
-      try { map.setProjection({ type: 'mercator' }); } catch (_) {}
+      try { map.setProjection({ type: 'mercator' }); if (is3D) map.setTerrain({ source: 'terrain', exaggeration: 1.4 }); } catch (_) {}
       if (map.getLayer('live-stream-layer')) map.removeLayer('live-stream-layer');
       if (map.getSource('live-stream-src')) map.removeSource('live-stream-src');
       if (map.getLayer('radar-layer')) map.setPaintProperty('radar-layer', 'raster-opacity', 0.92);
