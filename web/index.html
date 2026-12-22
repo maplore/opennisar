@@ -364,12 +364,19 @@
       flex: 1; background: transparent; border: none; outline: none;
       color: #ffffff; font-family: inherit; font-size: 14.5px;
     }
-    .picker-pills { display: flex; gap: 6px; padding: 10px 18px; border-bottom: 1px solid var(--border); overflow-x: auto; }
-    .p-cat {
-      padding: 5px 12px; border-radius: 999px; border: 1px solid var(--border);
-      background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap;
+    .picker-pills {
+      display: flex; align-items: center; gap: 20px; padding: 0 18px;
+      border-bottom: 1px solid var(--border); overflow-x: auto; flex-shrink: 0;
     }
-    .p-cat.active { background: #ffffff; color: #090c12; border-color: #ffffff; font-weight: 600; }
+    .p-cat {
+      display: inline-flex; align-items: center; flex-shrink: 0; white-space: nowrap;
+      padding: 11px 2px 10px; margin-bottom: -1px;
+      border: none; border-bottom: 2px solid transparent;
+      background: transparent; color: var(--muted); font-family: inherit;
+      font-size: 13px; font-weight: 500; line-height: 1.2; cursor: pointer;
+    }
+    .p-cat:hover { color: #e2e8f2; }
+    .p-cat.active { color: #ffffff; border-bottom-color: #ffffff; font-weight: 600; }
     .picker-grid {
       padding: 14px 18px 18px; overflow-y: auto;
       display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px;
@@ -418,7 +425,7 @@
     </a>
     <nav class="tb-nav">
       <button class="tb-lnk" data-mode="Watch">Himalayan Watch</button>
-      <button class="tb-lnk" data-mode="Archive">Pulse</button>
+      <a class="tb-lnk" href="/assets/pulse/index.html">Pulse</a>
       <a class="tb-lnk" href="/assets/bulletin/cycle-2026-c01.html">Cases</a>
       <a class="tb-lnk" href="/assets/about/index.html">About</a>
     </nav>
@@ -443,7 +450,7 @@
     </div>
     <div class="sh-links">
       <button class="sh-link lead" id="btnHeroWatch">Himalayan Watch <span class="sh-cnt">50</span></button>
-      <button class="sh-link" id="btnHeroPulse">Earth Pulse <span class="sh-cnt">51</span></button>
+      <a class="sh-link" href="/assets/pulse/index.html">Pulse Index <span class="sh-cnt">101</span></a>
       <a class="sh-link" href="/assets/about/index.html#core">OpenNISAR Core &amp; MCP</a>
     </div>
   </section>
@@ -1135,7 +1142,7 @@
         if (target) openObservatoryScene(target, true);
       }));
       document.getElementById('btnHeroWatch').addEventListener('click', () => openObservatoryScene(SCENES.find(s => s.id === 'south_lhonak') || SCENES[0], true));
-      document.getElementById('btnHeroPulse').addEventListener('click', () => openObservatoryScene(SCENES.find(s => s.product === 'Archive') || SCENES[0], true));
+      document.getElementById('btnHeroPulse')?.addEventListener('click', () => openObservatoryScene(SCENES.find(s => s.product === 'Archive') || SCENES[0], true));
       document.getElementById('btnTopPicker').addEventListener('click', openPicker);
       document.getElementById('btnOpenPicker').addEventListener('click', openPicker);
       document.getElementById('pickerInput').addEventListener('input', (e) => { pickerQuery = e.target.value.trim(); renderPicker(); });

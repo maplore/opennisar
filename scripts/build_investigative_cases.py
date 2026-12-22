@@ -570,7 +570,7 @@ def main():
     </a>
     <nav class="top-nav">
       <a href="/#watch">Himalayan Watch</a>
-      <a href="/#pulse">Pulse</a>
+      <a href="/assets/pulse/index.html">Pulse</a>
       <a href="/assets/bulletin/cycle-2026-c01.html" class="active">Cases</a>
       <a href="/assets/about/index.html">About</a>
     </nav>
