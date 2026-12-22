@@ -819,6 +819,17 @@
     }
 
 
+
+    function findNearestOrbitLandSite(cur) {
+      let best = SCENES[0], bestD = 1e9;
+      for (const sc of SCENES) {
+        const dLon = Math.min(Math.abs(sc.lon - cur.lon), 360 - Math.abs(sc.lon - cur.lon));
+        const d = Math.hypot(dLon, (sc.lat - cur.lat) * 0.5);
+        if (d < bestD) { bestD = d; best = sc; }
+      }
+      return best;
+    }
+
     let liveStreamBusy = false;
     async function streamLiveRadarAt(lat, lon, label = '') {
       if (liveStreamBusy) return;
@@ -831,27 +842,32 @@
         if (stEl) stEl.textContent = `STREAMING 512×512 HDF5 CHUNKS FROM NASA ASF · ${s}s...`;
       }, 100);
       try {
+        userInteractedGlobe = true;
+        map.stop();
         try { map.setProjection({ type: 'mercator' }); } catch (_) {}
-        map.flyTo({ center: [lon, lat], zoom: 11.4, pitch: 38, bearing: -10, padding: { left: 0, right: 0, top: 0, bottom: 0 }, speed: 1.5, essential: true });
+        map.jumpTo({ center: [lon, lat], zoom: 11.35, pitch: 34, bearing: -8, padding: { left: 0, right: 0, top: 0, bottom: 0 } });
         const resp = await fetch(`/api/v1/stream-live?lat=${lat.toFixed(3)}&lon=${lon.toFixed(3)}`);
         const d = await resp.json();
         clearInterval(timer);
         if (!d.ok || !d.image_data_url) {
           if (stEl) stEl.textContent = d.error || 'NO RECENT LAND PASS HERE · CLICK ANOTHER SPOT';
-          if (swEl) swEl.textContent = 'TRY ANY LAND REGION · CLICK ANYWHERE ON THE MAP';
-          return;
+          if (swEl) swEl.textContent = 'OPEN OCEAN · CLICK ANY LAND POINT TO STREAM 20M NISAR RADAR';
+          return false;
         }
         if (map.getLayer('live-stream-layer')) map.removeLayer('live-stream-layer');
         if (map.getSource('live-stream-src')) map.removeSource('live-stream-src');
         map.addSource('live-stream-src', { type: 'image', url: d.image_data_url, coordinates: d.coordinates });
-        map.addLayer({ id: 'live-stream-layer', type: 'raster', source: 'live-stream-src', paint: { 'raster-opacity': 0.96, 'raster-fade-duration': 250 } });
+        map.addLayer({ id: 'live-stream-layer', type: 'raster', source: 'live-stream-src', paint: { 'raster-opacity': 0.98, 'raster-fade-duration': 250 } });
+        map.easeTo({ center: [lon, lat], zoom: 11.45, pitch: 34, bearing: -8, padding: { left: 0, right: 0, top: 0, bottom: 0 }, duration: 600 });
         const sec = ((performance.now() - t0) / 1000).toFixed(1);
         const day = (d.acquired_utc || '').slice(0, 10);
         if (stEl) stEl.textContent = `REAL 20M NISAR STREAM · ${sec}s · 0 GB DOWNLOAD · ${d.crid || 'P05036'} (${day})`;
         if (swEl) swEl.textContent = `${label ? label + ' · ' : ''}${lat.toFixed(2)}°, ${lon.toFixed(2)}° · ${(d.valid_pixels || 0).toLocaleString()} VALID PX · CLICK ANYWHERE TO STREAM AGAIN`;
+        return true;
       } catch (e) {
         clearInterval(timer);
         if (stEl) stEl.textContent = 'STREAM ERROR · CLICK ANOTHER LAND POINT TO RETRY';
+        return false;
       } finally {
         liveStreamBusy = false;
       }
@@ -878,7 +894,7 @@
       // Subtle slow orbital spin when user hasn't dragged
       if (!orbitSpinRaf) {
         const spin = () => {
-          if (isHomeOrbit && !followNisar && !userInteractedGlobe && map && !map.isMoving()) {
+          if (isHomeOrbit && !followNisar && !liveCameraMode && !userInteractedGlobe && map && !map.isMoving()) {
             const c = map.getCenter();
             map.setCenter([c.lng + 0.018, c.lat]);
           }
@@ -1212,15 +1228,21 @@
         if (!liveCameraMode) return;
         streamLiveRadarAt(e.lngLat.lat, e.lngLat.lng);
       });
-      document.getElementById('btnLiveCam').addEventListener('click', () => {
+      document.getElementById('btnLiveCam').addEventListener('click', async () => {
         liveCameraMode = !liveCameraMode;
         document.body.classList.toggle('live-cam', liveCameraMode);
         document.getElementById('btnLiveCam').classList.toggle('active', liveCameraMode);
         if (liveCameraMode) {
           followNisar = false;
           document.getElementById('btnTrackNisar').classList.remove('active');
-          // Stream real 20 m NASA-ISRO NISAR radar on demand via opennisar-core!
-          streamLiveRadarAt(30.044, 31.236, 'Cairo & Nile Delta');
+          const cur = computeNisarState(Date.now());
+          const ok = await streamLiveRadarAt(cur.lat, cur.lon, 'NISAR Sub-Satellite');
+          if (!ok && liveCameraMode) {
+            const near = findNearestOrbitLandSite(cur);
+            const stEl = document.getElementById('camStatus');
+            if (stEl) stEl.textContent = `NISAR OVER OPEN OCEAN (${cur.lat.toFixed(1)}°, ${cur.lon.toFixed(1)}°) · STREAMING NEAREST LAND PASS (${near.title.toUpperCase()})...`;
+            await streamLiveRadarAt(near.lat, near.lon, near.title);
+          }
         } else {
           enterHomeOrbit(true);
         }
