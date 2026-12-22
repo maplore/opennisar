@@ -109,7 +109,7 @@
     }
 
     /* CLEAN MINIMAL LEFT CARD (SITS 16PX BELOW UNIFIED TOP BAR) */
-    .card {
+    .card { scrollbar-width: none; } .card::-webkit-scrollbar { display: none; } .card {
       position: fixed; top: 68px; left: 20px; z-index: 20;
       width: 348px; max-height: calc(100vh - 88px);
       border-radius: 16px; display: flex; flex-direction: column; overflow: hidden;
