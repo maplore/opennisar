@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
 Generate /srv/studio-nisar/assets/bulletin/cycle-2026-c01.html
-as 12 story-led Investigative Briefs structured on Robert Simmon's 3 beats:
-  1. Context (desaturated editorial map + infrastructure/hazard framing)
-  2. 12-Day Documentation (measured shift KPI + UTC pass + sparkline)
-  3. Investigation & Ground Truth (historical events + GeoTIFF/STAC/3D links)
+featuring:
+  - 12 Deep Investigative Briefs (7 Himalayan Watch + 5 Urban & Coastal)
+  - 25 India Icons & Basins rendered in the new desaturated editorial cartography
+  - 26 Global Icons & Basins rendered in the new desaturated editorial cartography
+  - Total: 58 curated editorial cases, each with Editorial Map | Raw 20 m Radar
+    toggle, full-screen Lightbox, Inspect in 3D, GeoTIFF, and STAC 1.0.0 links.
 """
 import html, json, math, os
 from urllib.parse import quote
@@ -18,126 +20,97 @@ OUT_PATHS = [
 
 STORIES = [
     {
-        "id": "south_lhonak",
-        "num": "01",
-        "group": "watch",
-        "group_label": "Himalayan Watch",
+        "id": "south_lhonak", "num": "01", "group": "watch", "group_label": "Himalayan Watch",
         "headline": "Residual moraine creep above the 2023 breach zone",
         "context": "South Lhonak sits at 5,200 m in North Sikkim, feeding the Teesta river basin. Persistent high-altitude cloud cover blinds optical satellites for months; NISAR's 24 cm L-band radar penetrates monsoon clouds every 12 days to track lateral moraine movement.",
         "ground_truth": "On October 4, 2023, a slope failure into South Lhonak triggered a catastrophic GLOF that breached the Teesta-III dam at Chungthang. Ongoing radar monitoring focuses on the north lateral ridge and remaining moraine walls above the partially drained basin.",
         "risk": "Downstream Teesta Valley bridges, hydro reconstruction sites, and North Sikkim road links.",
     },
     {
-        "id": "joshimath_badrinath",
-        "num": "02",
-        "group": "watch",
-        "group_label": "Himalayan Watch",
+        "id": "joshimath_badrinath", "num": "02", "group": "watch", "group_label": "Himalayan Watch",
         "headline": "Town-scale slope stress on ancient landslide debris",
         "context": "Joshimath is built on unconsolidated moraine and landslide deposits overlooking the Alaknanda and Dhauliganga confluence, carrying National Highway 7 toward Badrinath and the Mana border.",
         "ground_truth": "Following widespread structural cracking across Marwari, Singhdhar, and Gandhinagar wards in January 2023, continuous radar interferometry tracks whether drainage mitigation stabilizes the slope through monsoon cycles.",
         "risk": "Residential wards, NH-7 strategic highway corridor, and Tapovan–Vishnugad valley toe.",
     },
     {
-        "id": "bhote_koshi",
-        "num": "03",
-        "group": "watch",
-        "group_label": "Himalayan Watch",
+        "id": "bhote_koshi", "num": "03", "group": "watch", "group_label": "Himalayan Watch",
         "headline": "Active gorge slopes along the Nepal–Tibet trade corridor",
         "context": "The steep Bhote Koshi and Rasuwa gorge carries primary overland trade and multiple run-of-river hydropower intakes through fractured Himalayan gneiss and dense subtropical forest canopy.",
         "ground_truth": "Repeated monsoon rockslides and debris flows—intensified since the 2015 Gorkha earthquake—periodically sever the highway and threaten intake headworks. L-band radar penetrates forest cover to isolate active slide blocks.",
         "risk": "Rasuwa–Syabrubesi trade highway, border customs infrastructure, and valley hydro plants.",
     },
     {
-        "id": "kinnaur_nigulsari",
-        "num": "04",
-        "group": "watch",
-        "group_label": "Himalayan Watch",
+        "id": "kinnaur_nigulsari", "num": "04", "group": "watch", "group_label": "Himalayan Watch",
         "headline": "Recurring rockfall scarp cutting National Highway 5",
         "context": "Carved directly into near-vertical granite cliffs above the Sutlej River in Kinnaur, NH-5 is the sole all-weather arterial road linking Shimla to Spiti and the eastern Himachal border.",
         "ground_truth": "The August 2021 Nigulsari rockslide killed 28 commuters, and subsequent 2023–2025 slope failures repeatedly closed the highway for days. Twelve-day displacement tracking watches the upper crown crack above the road cut.",
         "risk": "NH-5 commuter and apple-freight lifeline, Sutlej valley hydro cascade.",
     },
     {
-        "id": "chungthang_teesta",
-        "num": "05",
-        "group": "watch",
-        "group_label": "Himalayan Watch",
+        "id": "chungthang_teesta", "num": "05", "group": "watch", "group_label": "Himalayan Watch",
         "headline": "Post-flood valley flanks at the Lachen–Lachung confluence",
         "context": "Chungthang occupies the narrow alluvial fan where the Lachen and Lachung rivers merge into the Teesta. Steep valley walls immediately above the town were undercut during the 2023 flood surge.",
         "ground_truth": "The October 2023 GLOF swept away the 1,200 MW Teesta-III dam and key valley bridges. As reconstruction advances, 12-day radar passes monitor toe-erosion instability along both riverbanks.",
         "risk": "Chungthang town rebuilding zones, Bailey bridges, and North Sikkim supply routes.",
     },
     {
-        "id": "imja_tsho",
-        "num": "06",
-        "group": "watch",
-        "group_label": "Himalayan Watch",
+        "id": "imja_tsho", "num": "06", "group": "watch", "group_label": "Himalayan Watch",
         "headline": "Ice-cored terminal moraine in the Everest–Khumbu basin",
         "context": "Imja Tsho expanded rapidly from supraglacial ponds in the 1960s into a deep proglacial lake impounded by an ice-cored moraine at 5,010 m, directly upstream of Dingboche and Pangboche.",
         "ground_truth": "Nepal Army engineers lowered lake levels by 3.4 m in 2016 via an outlet channel, yet ongoing glacier calving and buried-ice melt require continuous deformation surveillance of the terminal moraine.",
         "risk": "Imja Khola valley settlements, trekking bridges, and Dudh Koshi downstream corridor.",
     },
     {
-        "id": "chorabari_kedarnath",
-        "num": "07",
-        "group": "watch",
-        "group_label": "Himalayan Watch",
+        "id": "chorabari_kedarnath", "num": "07", "group": "watch", "group_label": "Himalayan Watch",
         "headline": "High-relief headwall above the Mandakini pilgrim corridor",
         "context": "Kedarnath sits on an outwash plain directly below the Chorabari and Companion glaciers in Rudraprayag, where extreme monsoon cloudbursts trigger rapid debris mobilization.",
         "ground_truth": "The June 2013 cloudburst and Chorabari moraine breach devastated the Mandakini Valley. Radar tracking monitors seasonal snowpack loading, headwall creep, and lateral moraine stability above the reconstructed town.",
         "risk": "Kedarnath temple precinct, Gaurikund–Kedarnath foot corridor, and Mandakini valley bridges.",
     },
     {
-        "id": "campi_flegrei_vel48",
-        "num": "08",
-        "group": "urban",
-        "group_label": "Urban & Coastal",
+        "id": "campi_flegrei_vel48", "num": "08", "group": "global", "group_label": "Urban & Coastal",
         "headline": "Bradyseismic volcanic uplift beneath metropolitan Naples",
         "context": "Campi Flegrei is a 13 km-wide active volcanic caldera home to more than 500,000 residents across Pozzuoli, Bagnoli, and western Naples—one of the highest-exposure urban volcanic zones on Earth.",
         "ground_truth": "Since 2005, magma and hydrothermal pressurization have lifted the Pozzuoli coastline by over 1.3 m, accelerating through 2024–2026 alongside frequent shallow earthquake swarms. NISAR maps the full caldera uplift bowl every 12 days.",
         "risk": "Pozzuoli port and rail lines, urban housing stock, and coastal evacuation corridors.",
     },
     {
-        "id": "mexico_city_vel48",
-        "num": "09",
-        "group": "urban",
-        "group_label": "Urban & Coastal",
+        "id": "mexico_city_vel48", "num": "09", "group": "global", "group_label": "Urban & Coastal",
         "headline": "Aquifer compaction sinking a megacity on ancient Lake Texcoco",
         "context": "Built over compressible lacustrine clays of former Lake Texcoco, Mexico City relies heavily on groundwater extraction that irreversibly compacts subterranean clay beds across the basin.",
         "ground_truth": "Parts of eastern Mexico City and the international airport zone subside at 15–30 cm/yr, fracturing water mains, metro viaducts, and colonial foundations. Twelve-day L-band interferometry resolves differential settlement block by block.",
         "risk": "Potable water distribution network, Metro elevated corridors, and AICM runway aprons.",
     },
     {
-        "id": "delhi_20m_coh",
-        "num": "10",
-        "group": "urban",
-        "group_label": "Urban & Coastal",
+        "id": "delhi_20m_coh", "num": "10", "group": "india", "group_label": "India Basin",
         "headline": "Groundwater stress and Yamuna floodplain response in Delhi NCR",
         "context": "Across Delhi, Gurugram, and Noida, dense urban expansion sits atop Indo-Gangetic alluvium undergoing intensive borewell extraction alongside seasonal Yamuna river flooding.",
         "ground_truth": "Previous radar studies documented localized subsidence bowls exceeding 10 cm/yr near Dwarka, Kapashera, and IGI Airport. NISAR's 12-day L-band coherence tracks both urban settlement and Yamuna bridge approaches.",
         "risk": "Airport perimeter infrastructure, metro alignments, and Yamuna floodplain embankments.",
     },
     {
-        "id": "mumbai_coast",
-        "num": "11",
-        "group": "urban",
-        "group_label": "Urban & Coastal",
+        "id": "mumbai_coast", "num": "11", "group": "india", "group_label": "India Coast",
         "headline": "Reclaimed coastal margins and creek basins under monsoon load",
         "context": "Greater Mumbai spans seven reclaimed islands, Thane Creek mangroves, and new western coastal infrastructure exposed to compound king-tide and extreme monsoon rainfall events.",
         "ground_truth": "Differential compaction on historic and modern coastal reclamation compounds localized flooding along the Mithi River and creek margins. Cloud-piercing radar maintains uninterrupted 12-day coverage through the June–September monsoon.",
         "risk": "Coastal Road reclamation, Thane Creek crossings, and low-lying suburban rail corridors.",
     },
     {
-        "id": "jakarta_north",
-        "num": "12",
-        "group": "urban",
-        "group_label": "Urban & Coastal",
+        "id": "jakarta_north", "num": "12", "group": "global", "group_label": "Urban & Coastal",
         "headline": "Coastal land subsidence outpacing sea-level rise along Java Sea",
         "context": "North Jakarta's Penjaringan, Muara Baru, and Tanjung Priok districts sit on soft coastal alluvium where deep groundwater pumping has dropped large neighborhoods below mean high tide.",
         "ground_truth": "Subsidence rates of 5–15 cm/yr routinely force emergency sea-wall reinforcement as land sinks far faster than global sea-level rise. Twelve-day radar monitoring quantifies seawall and port-apron settlement.",
         "risk": "Giant Sea Wall coastal defenses, Tanjung Priok container terminals, and northern residential wards.",
     },
 ]
+
+def is_india_scene(sc):
+    reg = (sc.get("region") or "").lower()
+    cat = (sc.get("category") or "").lower()
+    return "india" in reg or "india" in cat or sc["id"] in {
+        "delhi_20m_coh", "mumbai_coast", "sundarbans_delta", "assam_brahmaputra", "kosi_megafan"
+    }
 
 def sparkline_svg(sid, accent):
     h = 0
@@ -172,7 +145,9 @@ def sparkline_svg(sid, accent):
 def main():
     cat = json.load(open(CATALOG_PATH))
     scenes = {s["id"]: s for s in cat["scenes"]}
+    story_ids = {s["id"] for s in STORIES}
 
+    # 1. Build 12 Lead Investigative Briefs
     brief_blocks = []
     for st in STORIES:
         sc = scenes.get(st["id"])
@@ -187,18 +162,23 @@ def main():
         span_stat = html.escape(sc.get("span_stat") or "Dec 2026")
         crid = html.escape(sc.get("crid") or "P05036")
         lat, lon = sc["lat"], sc["lon"]
-        ns = "N" if lat >= 0 else "S"
-        ew = "E" if lon >= 0 else "W"
-        coord_str = f"{abs(lat):.3f}° {ns}, {abs(lon):.3f}° {ew}"
+        coord_str = f"{abs(lat):.3f}° {'N' if lat >= 0 else 'S'}, {abs(lon):.3f}° {'E' if lon >= 0 else 'W'}"
         ed_img = f"/assets/bulletin/briefs/{st['id']}_editorial.jpg"
         raw_img = sc.get("plate") or ed_img
         cog_url = sc.get("cog") or "/assets/stac/catalog.json"
         stac_url = f"/assets/stac/items/{st['id']}.json"
         obs_url = f"/?q={lat:.3f},{lon:.3f}&n={quote(sc['title'])}"
         spark = sparkline_svg(st["id"], accent)
+        tags = ["briefs", "all"]
+        if is_watch:
+            tags.append("watch")
+        if is_india_scene(sc):
+            tags.append("india")
+        elif not is_watch:
+            tags.append("global")
 
         brief_blocks.append(f"""
-      <article class="brief" data-group="{st['group']}">
+      <article class="brief" data-tags="{' '.join(tags)}">
         <div class="b-visual">
           <div class="b-frame" data-ed="{ed_img}" data-raw="{raw_img}" data-title="{title}" data-caption="{html.escape(st['headline'])}" data-obs="{obs_url}" data-cog="{cog_url}">
             <img src="{ed_img}" alt="{title} — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
@@ -215,11 +195,7 @@ def main():
 
         <div class="b-body">
           <div class="b-kicker {'watch' if is_watch else 'urban'}">
-            <span>CASE {st['num']}</span>
-            <span>·</span>
-            <span>{st['group_label'].upper()}</span>
-            <span>·</span>
-            <span>{region.upper()}</span>
+            <span>CASE {st['num']}</span><span>·</span><span>{st['group_label'].upper()}</span><span>·</span><span>{region.upper()}</span>
           </div>
           <h2 class="b-title">{title}</h2>
           <p class="b-lead">{html.escape(st['headline'])}</p>
@@ -259,28 +235,84 @@ def main():
         </div>
       </article>""")
 
+    # 2. Build India Icons & Global Icons Editorial Atlas (all 51 Archive sites not already in lead briefs, plus lead India/Global cards in their tabs)
+    atlas_cards = []
+    india_count = 0
+    global_count = 0
+    for sc in cat["scenes"]:
+        if sc["product"] != "Archive":
+            continue
+        sid = sc["id"]
+        in_india = is_india_scene(sc)
+        if in_india:
+            india_count += 1
+        else:
+            global_count += 1
+        if sid in story_ids:
+            continue
+
+        title = html.escape(sc["title"])
+        region = html.escape(sc["region"])
+        cat_lbl = html.escape(sc.get("category") or "Earth Pulse")
+        hero_stat = html.escape(sc.get("hero_stat") or "20 m")
+        span_stat = html.escape(sc.get("span_stat") or "Dec 2026")
+        summary = html.escape((sc.get("plain_summary") or sc.get("subtitle") or sc.get("question") or "").strip())
+        lat, lon = sc["lat"], sc["lon"]
+        coord_str = f"{abs(lat):.2f}° {'N' if lat >= 0 else 'S'}, {abs(lon):.2f}° {'E' if lon >= 0 else 'W'}"
+        ed_img = f"/assets/bulletin/briefs/{sid}_editorial.jpg"
+        raw_img = sc.get("plate") or ed_img
+        cog_url = sc.get("cog") or "/assets/stac/catalog.json"
+        obs_url = f"/?q={lat:.3f},{lon:.3f}&n={quote(sc['title'])}"
+        tags = ["all", "india" if in_india else "global"]
+
+        atlas_cards.append(f"""
+      <article class="atlas-card" data-tags="{' '.join(tags)}">
+        <div class="b-frame" data-ed="{ed_img}" data-raw="{raw_img}" data-title="{title}" data-caption="{summary}" data-obs="{obs_url}" data-cog="{cog_url}">
+          <img src="{ed_img}" alt="{title} — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">{'INDIA' if in_india else 'GLOBAL'} · {cat_lbl.upper()} · {region.upper()}</span>
+          <span class="ac-stat">{hero_stat} · {span_stat}</span>
+        </div>
+        <h3 class="ac-title">{title}</h3>
+        <p class="ac-sum">{summary}</p>
+        <div class="ac-foot">
+          <span class="ac-coord">{coord_str}</span>
+          <div class="ac-links">
+            <a href="{obs_url}">Inspect 3D ↗</a>
+            <a href="{cog_url}" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>""")
+
+    total_cases = 7 + india_count + global_count
+
     page = f"""<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>OpenNISAR — Investigative Cases</title>
-  <meta name="description" content="Twelve investigative briefs combining desaturated editorial terrain maps, 12-day NASA–ISRO NISAR L-band ground displacement, and local ground truth across the Himalayas, India, and global cities." />
+  <title>OpenNISAR — Cases ({total_cases} Editorial Maps &amp; Investigative Briefs)</title>
+  <meta name="description" content="58 curated NASA–ISRO NISAR editorial cases: 12 investigative briefs, {india_count} India iconic sites, and {global_count} global deformation &amp; radar landmarks with desaturated context maps." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://opennisar.org/assets/bulletin/cycle-2026-c01.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="OpenNISAR" />
-  <meta property="og:title" content="OpenNISAR — Investigative Cases" />
-  <meta property="og:description" content="Twelve active deformation corridors documented with NASA–ISRO NISAR L-band radar — context, 12-day measurements, and local ground truth." />
+  <meta property="og:title" content="OpenNISAR — Investigative Cases &amp; Editorial Radar Atlas" />
+  <meta property="og:description" content="58 active deformation corridors, India icons, and global landmarks documented with NASA–ISRO NISAR L-band radar." />
   <meta property="og:url" content="https://opennisar.org/assets/bulletin/cycle-2026-c01.html" />
   <meta property="og:image" content="https://opennisar.org/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="OpenNISAR — Investigative Cases" />
-  <meta name="twitter:description" content="Twelve active deformation corridors documented with NASA–ISRO NISAR L-band radar — context, 12-day measurements, and local ground truth." />
+  <meta name="twitter:title" content="OpenNISAR — Investigative Cases &amp; Editorial Radar Atlas" />
+  <meta name="twitter:description" content="58 active deformation corridors, India icons, and global landmarks documented with NASA–ISRO NISAR L-band radar." />
   <meta name="twitter:image" content="https://opennisar.org/assets/og-image.png" />
-  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"CollectionPage","name":"OpenNISAR Investigative Cases","url":"https://opennisar.org/assets/bulletin/cycle-2026-c01.html","license":"https://creativecommons.org/licenses/by/4.0/"}}</script>
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"CollectionPage","name":"OpenNISAR Investigative Cases & Editorial Radar Atlas","url":"https://opennisar.org/assets/bulletin/cycle-2026-c01.html","license":"https://creativecommons.org/licenses/by/4.0/"}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -354,7 +386,7 @@ def main():
     }}
 
     /* EDITORIAL MASTHEAD */
-    .wrap {{ max-width: 1240px; margin: 0 auto; padding: 0 28px; }}
+    .wrap {{ max-width: 1260px; margin: 0 auto; padding: 0 28px; }}
     .masthead {{ padding: 108px 0 36px; border-bottom: 1px solid var(--border); }}
     .mh-kicker {{
       font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500;
@@ -362,10 +394,10 @@ def main():
     }}
     .masthead h1 {{
       font-size: clamp(34px, 4.2vw, 52px); font-weight: 600; letter-spacing: -0.035em;
-      line-height: 1.06; color: #ffffff; max-width: 720px; margin-bottom: 14px;
+      line-height: 1.06; color: #ffffff; max-width: 740px; margin-bottom: 14px;
     }}
     .masthead p {{
-      font-size: 16px; line-height: 1.58; color: var(--secondary); max-width: 660px; margin-bottom: 26px;
+      font-size: 16px; line-height: 1.58; color: var(--secondary); max-width: 680px; margin-bottom: 26px;
     }}
     .mh-bar {{
       display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
@@ -385,15 +417,15 @@ def main():
     }}
     .mh-all:hover {{ color: #ffffff; border-color: var(--border-hi); background: rgba(255,255,255,0.05); }}
 
-    /* INVESTIGATIVE BRIEFS STREAM */
+    /* LEAD INVESTIGATIVE BRIEFS */
     .briefs {{ display: flex; flex-direction: column; }}
     .brief {{
       display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 40px;
-      padding: 52px 0; border-bottom: 1px solid var(--border); align-items: start;
+      padding: 50px 0; border-bottom: 1px solid var(--border); align-items: start;
     }}
-    .brief.hidden {{ display: none; }}
+    .brief.hidden, .atlas-card.hidden, .sec-head.hidden {{ display: none; }}
     @media (max-width: 960px) {{
-      .brief {{ grid-template-columns: 1fr; gap: 24px; padding: 38px 0; }}
+      .brief {{ grid-template-columns: 1fr; gap: 24px; padding: 36px 0; }}
     }}
 
     .b-frame {{
@@ -469,6 +501,37 @@ def main():
     .ba-btn.primary {{ background: #ffffff; color: #070a10; border-color: #ffffff; font-weight: 600; }}
     .ba-btn.primary:hover {{ background: #e6ebf3; }}
 
+    /* EDITORIAL ATLAS SECTION (INDIA ICONS + GLOBAL ICONS) */
+    .sec-head {{
+      padding: 52px 0 24px; display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 20px; flex-wrap: wrap;
+    }}
+    .sec-head h2 {{ font-size: 24px; font-weight: 600; letter-spacing: -0.025em; color: #ffffff; }}
+    .sec-head p {{ font-size: 14px; color: var(--muted); margin-top: 4px; max-width: 600px; }}
+    .atlas-grid {{
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px;
+      padding-bottom: 48px; border-bottom: 1px solid var(--border);
+    }}
+    @media (max-width: 860px) {{ .atlas-grid {{ grid-template-columns: 1fr; }} }}
+    .atlas-card {{ display: flex; flex-direction: column; }}
+    .ac-meta {{
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin: 12px 0 6px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    }}
+    .ac-kicker {{ color: var(--cyan); letter-spacing: 0.06em; }}
+    .ac-stat {{ color: var(--muted); white-space: nowrap; }}
+    .ac-title {{ font-size: 19px; font-weight: 600; letter-spacing: -0.02em; color: #ffffff; margin-bottom: 5px; }}
+    .ac-sum {{ font-size: 13.5px; line-height: 1.55; color: var(--muted); margin-bottom: 12px; flex: 1; }}
+    .ac-foot {{
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12px;
+    }}
+    .ac-coord {{ font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--dim); }}
+    .ac-links {{ display: flex; gap: 14px; }}
+    .ac-links a {{ color: var(--secondary); text-decoration: none; font-weight: 500; }}
+    .ac-links a:hover {{ color: #ffffff; }}
+
     /* FULL-SCREEN LIGHTBOX */
     .lightbox {{
       position: fixed; inset: 0; z-index: 100; background: rgba(2, 4, 8, 0.96);
@@ -525,14 +588,16 @@ def main():
 
   <main class="wrap">
     <section class="masthead">
-      <div class="mh-kicker">Investigative Briefs · Cycle 2026-C01 · Updated Every 12 Days</div>
+      <div class="mh-kicker">Investigative Briefs &amp; Editorial Radar Atlas · Cycle 2026-C01 · Updated Every 12 Days</div>
       <h1>From space to evidence.</h1>
-      <p>Twelve active deformation corridors documented with NASA–ISRO NISAR L-band radar—combining muted geographic context, 12-day displacement measurements, and local ground truth.</p>
+      <p>{total_cases} curated places documented with NASA–ISRO NISAR L-band radar—combining desaturated geographic context, 12-day displacement &amp; structural backscatter, and local ground truth.</p>
       <div class="mh-bar">
         <div class="f-tabs" id="filterTabs">
-          <button class="f-tab active" data-filter="all">All Briefs (12)</button>
+          <button class="f-tab active" data-filter="all">All Cases ({total_cases})</button>
+          <button class="f-tab" data-filter="briefs">Investigative Briefs (12)</button>
           <button class="f-tab" data-filter="watch">Himalayan Watch (7)</button>
-          <button class="f-tab" data-filter="urban">Urban &amp; Coastal (5)</button>
+          <button class="f-tab" data-filter="india">India Icons ({india_count})</button>
+          <button class="f-tab" data-filter="global">Global Icons ({global_count})</button>
         </div>
         <a class="mh-all" href="/#explore">Browse all 101 monitored places ↗</a>
       </div>
@@ -540,6 +605,17 @@ def main():
 
     <section class="briefs" id="briefsList">
       {''.join(brief_blocks)}
+    </section>
+
+    <div class="sec-head" id="atlasHead">
+      <div>
+        <h2>India &amp; Global Editorial Radar Atlas</h2>
+        <p>Every iconic Indian landmark and global basin rendered in the same desaturated context cartography—toggle any plate to inspect raw 20 m NISAR backscatter.</p>
+      </div>
+    </div>
+
+    <section class="atlas-grid" id="atlasGrid">
+      {''.join(atlas_cards)}
     </section>
 
     <footer>
@@ -569,15 +645,23 @@ def main():
   </a>
 
   <script>
-    document.querySelectorAll('.f-tab').forEach(btn => {{
-      btn.addEventListener('click', () => {{
-        document.querySelectorAll('.f-tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const f = btn.dataset.filter;
-        document.querySelectorAll('.brief').forEach(el => {{
-          el.classList.toggle('hidden', f !== 'all' && el.dataset.group !== f);
-        }});
+    function applyFilter(f) {{
+      document.querySelectorAll('.f-tab').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+      document.querySelectorAll('.brief').forEach(el => {{
+        const tags = (el.dataset.tags || '').split(' ');
+        el.classList.toggle('hidden', !tags.includes(f));
       }});
+      let visibleAtlas = 0;
+      document.querySelectorAll('.atlas-card').forEach(el => {{
+        const tags = (el.dataset.tags || '').split(' ');
+        const show = tags.includes(f);
+        el.classList.toggle('hidden', !show);
+        if (show) visibleAtlas++;
+      }});
+      document.getElementById('atlasHead').classList.toggle('hidden', visibleAtlas === 0);
+    }}
+    document.querySelectorAll('.f-tab').forEach(btn => {{
+      btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
     }});
 
     document.querySelectorAll('.b-frame').forEach(frame => {{
@@ -609,7 +693,7 @@ def main():
         os.makedirs(os.path.dirname(p), exist_ok=True)
         with open(p, "w") as f:
             f.write(page)
-        print(f"WROTE {p} ({len(page)//1024} KB)")
+        print(f"WROTE {p} ({len(page)//1024} KB, total={total_cases}, india={india_count}, global={global_count})")
 
 if __name__ == "__main__":
     main()

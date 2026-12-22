@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>OpenNISAR — Investigative Cases</title>
-  <meta name="description" content="Twelve investigative briefs combining desaturated editorial terrain maps, 12-day NASA–ISRO NISAR L-band ground displacement, and local ground truth across the Himalayas, India, and global cities." />
+  <title>OpenNISAR — Cases (58 Editorial Maps &amp; Investigative Briefs)</title>
+  <meta name="description" content="58 curated NASA–ISRO NISAR editorial cases: 12 investigative briefs, 25 India iconic sites, and 26 global deformation &amp; radar landmarks with desaturated context maps." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://opennisar.org/assets/bulletin/cycle-2026-c01.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="OpenNISAR" />
-  <meta property="og:title" content="OpenNISAR — Investigative Cases" />
-  <meta property="og:description" content="Twelve active deformation corridors documented with NASA–ISRO NISAR L-band radar — context, 12-day measurements, and local ground truth." />
+  <meta property="og:title" content="OpenNISAR — Investigative Cases &amp; Editorial Radar Atlas" />
+  <meta property="og:description" content="58 active deformation corridors, India icons, and global landmarks documented with NASA–ISRO NISAR L-band radar." />
   <meta property="og:url" content="https://opennisar.org/assets/bulletin/cycle-2026-c01.html" />
   <meta property="og:image" content="https://opennisar.org/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="OpenNISAR — Investigative Cases" />
-  <meta name="twitter:description" content="Twelve active deformation corridors documented with NASA–ISRO NISAR L-band radar — context, 12-day measurements, and local ground truth." />
+  <meta name="twitter:title" content="OpenNISAR — Investigative Cases &amp; Editorial Radar Atlas" />
+  <meta name="twitter:description" content="58 active deformation corridors, India icons, and global landmarks documented with NASA–ISRO NISAR L-band radar." />
   <meta name="twitter:image" content="https://opennisar.org/assets/og-image.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"OpenNISAR Investigative Cases","url":"https://opennisar.org/assets/bulletin/cycle-2026-c01.html","license":"https://creativecommons.org/licenses/by/4.0/"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"OpenNISAR Investigative Cases & Editorial Radar Atlas","url":"https://opennisar.org/assets/bulletin/cycle-2026-c01.html","license":"https://creativecommons.org/licenses/by/4.0/"}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -93,7 +93,7 @@
     }
 
     /* EDITORIAL MASTHEAD */
-    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+    .wrap { max-width: 1260px; margin: 0 auto; padding: 0 28px; }
     .masthead { padding: 108px 0 36px; border-bottom: 1px solid var(--border); }
     .mh-kicker {
       font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500;
@@ -101,10 +101,10 @@
     }
     .masthead h1 {
       font-size: clamp(34px, 4.2vw, 52px); font-weight: 600; letter-spacing: -0.035em;
-      line-height: 1.06; color: #ffffff; max-width: 720px; margin-bottom: 14px;
+      line-height: 1.06; color: #ffffff; max-width: 740px; margin-bottom: 14px;
     }
     .masthead p {
-      font-size: 16px; line-height: 1.58; color: var(--secondary); max-width: 660px; margin-bottom: 26px;
+      font-size: 16px; line-height: 1.58; color: var(--secondary); max-width: 680px; margin-bottom: 26px;
     }
     .mh-bar {
       display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
@@ -124,15 +124,15 @@
     }
     .mh-all:hover { color: #ffffff; border-color: var(--border-hi); background: rgba(255,255,255,0.05); }
 
-    /* INVESTIGATIVE BRIEFS STREAM */
+    /* LEAD INVESTIGATIVE BRIEFS */
     .briefs { display: flex; flex-direction: column; }
     .brief {
       display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 40px;
-      padding: 52px 0; border-bottom: 1px solid var(--border); align-items: start;
+      padding: 50px 0; border-bottom: 1px solid var(--border); align-items: start;
     }
-    .brief.hidden { display: none; }
+    .brief.hidden, .atlas-card.hidden, .sec-head.hidden { display: none; }
     @media (max-width: 960px) {
-      .brief { grid-template-columns: 1fr; gap: 24px; padding: 38px 0; }
+      .brief { grid-template-columns: 1fr; gap: 24px; padding: 36px 0; }
     }
 
     .b-frame {
@@ -208,6 +208,37 @@
     .ba-btn.primary { background: #ffffff; color: #070a10; border-color: #ffffff; font-weight: 600; }
     .ba-btn.primary:hover { background: #e6ebf3; }
 
+    /* EDITORIAL ATLAS SECTION (INDIA ICONS + GLOBAL ICONS) */
+    .sec-head {
+      padding: 52px 0 24px; display: flex; justify-content: space-between; align-items: flex-end;
+      gap: 20px; flex-wrap: wrap;
+    }
+    .sec-head h2 { font-size: 24px; font-weight: 600; letter-spacing: -0.025em; color: #ffffff; }
+    .sec-head p { font-size: 14px; color: var(--muted); margin-top: 4px; max-width: 600px; }
+    .atlas-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px;
+      padding-bottom: 48px; border-bottom: 1px solid var(--border);
+    }
+    @media (max-width: 860px) { .atlas-grid { grid-template-columns: 1fr; } }
+    .atlas-card { display: flex; flex-direction: column; }
+    .ac-meta {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      margin: 12px 0 6px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px;
+    }
+    .ac-kicker { color: var(--cyan); letter-spacing: 0.06em; }
+    .ac-stat { color: var(--muted); white-space: nowrap; }
+    .ac-title { font-size: 19px; font-weight: 600; letter-spacing: -0.02em; color: #ffffff; margin-bottom: 5px; }
+    .ac-sum { font-size: 13.5px; line-height: 1.55; color: var(--muted); margin-bottom: 12px; flex: 1; }
+    .ac-foot {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 12px;
+    }
+    .ac-coord { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--dim); }
+    .ac-links { display: flex; gap: 14px; }
+    .ac-links a { color: var(--secondary); text-decoration: none; font-weight: 500; }
+    .ac-links a:hover { color: #ffffff; }
+
     /* FULL-SCREEN LIGHTBOX */
     .lightbox {
       position: fixed; inset: 0; z-index: 100; background: rgba(2, 4, 8, 0.96);
@@ -264,14 +295,16 @@
 
   <main class="wrap">
     <section class="masthead">
-      <div class="mh-kicker">Investigative Briefs · Cycle 2026-C01 · Updated Every 12 Days</div>
+      <div class="mh-kicker">Investigative Briefs &amp; Editorial Radar Atlas · Cycle 2026-C01 · Updated Every 12 Days</div>
       <h1>From space to evidence.</h1>
-      <p>Twelve active deformation corridors documented with NASA–ISRO NISAR L-band radar—combining muted geographic context, 12-day displacement measurements, and local ground truth.</p>
+      <p>58 curated places documented with NASA–ISRO NISAR L-band radar—combining desaturated geographic context, 12-day displacement &amp; structural backscatter, and local ground truth.</p>
       <div class="mh-bar">
         <div class="f-tabs" id="filterTabs">
-          <button class="f-tab active" data-filter="all">All Briefs (12)</button>
+          <button class="f-tab active" data-filter="all">All Cases (58)</button>
+          <button class="f-tab" data-filter="briefs">Investigative Briefs (12)</button>
           <button class="f-tab" data-filter="watch">Himalayan Watch (7)</button>
-          <button class="f-tab" data-filter="urban">Urban &amp; Coastal (5)</button>
+          <button class="f-tab" data-filter="india">India Icons (25)</button>
+          <button class="f-tab" data-filter="global">Global Icons (26)</button>
         </div>
         <a class="mh-all" href="/#explore">Browse all 101 monitored places ↗</a>
       </div>
@@ -279,7 +312,7 @@
 
     <section class="briefs" id="briefsList">
       
-      <article class="brief" data-group="watch">
+      <article class="brief" data-tags="briefs all watch">
         <div class="b-visual">
           <div class="b-frame" data-ed="/assets/bulletin/briefs/south_lhonak_editorial.jpg" data-raw="/assets/plates/south_lhonak_20m.jpg" data-title="South Lhonak Moraine Dam" data-caption="Residual moraine creep above the 2023 breach zone" data-obs="/?q=27.912,88.193&n=South%20Lhonak%20Moraine%20Dam" data-cog="/assets/cogs/south_lhonak.tif">
             <img src="/assets/bulletin/briefs/south_lhonak_editorial.jpg" alt="South Lhonak Moraine Dam — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
@@ -296,11 +329,7 @@
 
         <div class="b-body">
           <div class="b-kicker watch">
-            <span>CASE 01</span>
-            <span>·</span>
-            <span>HIMALAYAN WATCH</span>
-            <span>·</span>
-            <span>SIKKIM HIMALAYAS</span>
+            <span>CASE 01</span><span>·</span><span>HIMALAYAN WATCH</span><span>·</span><span>SIKKIM HIMALAYAS</span>
           </div>
           <h2 class="b-title">South Lhonak Moraine Dam</h2>
           <p class="b-lead">Residual moraine creep above the 2023 breach zone</p>
@@ -339,7 +368,7 @@
           </div>
         </div>
       </article>
-      <article class="brief" data-group="watch">
+      <article class="brief" data-tags="briefs all watch">
         <div class="b-visual">
           <div class="b-frame" data-ed="/assets/bulletin/briefs/joshimath_badrinath_editorial.jpg" data-raw="/assets/plates/joshimath_badrinath_20m.jpg" data-title="Joshimath–Badrinath NH-7" data-caption="Town-scale slope stress on ancient landslide debris" data-obs="/?q=30.556,79.566&n=Joshimath%E2%80%93Badrinath%20NH-7" data-cog="/assets/cogs/joshimath_badrinath.tif">
             <img src="/assets/bulletin/briefs/joshimath_badrinath_editorial.jpg" alt="Joshimath–Badrinath NH-7 — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
@@ -356,11 +385,7 @@
 
         <div class="b-body">
           <div class="b-kicker watch">
-            <span>CASE 02</span>
-            <span>·</span>
-            <span>HIMALAYAN WATCH</span>
-            <span>·</span>
-            <span>CHAMOLI, UTTARAKHAND</span>
+            <span>CASE 02</span><span>·</span><span>HIMALAYAN WATCH</span><span>·</span><span>CHAMOLI, UTTARAKHAND</span>
           </div>
           <h2 class="b-title">Joshimath–Badrinath NH-7</h2>
           <p class="b-lead">Town-scale slope stress on ancient landslide debris</p>
@@ -399,7 +424,7 @@
           </div>
         </div>
       </article>
-      <article class="brief" data-group="watch">
+      <article class="brief" data-tags="briefs all watch">
         <div class="b-visual">
           <div class="b-frame" data-ed="/assets/bulletin/briefs/bhote_koshi_editorial.jpg" data-raw="/assets/plates/bhote_koshi_20m.jpg" data-title="Bhote Koshi / Rasuwa Valley" data-caption="Active gorge slopes along the Nepal–Tibet trade corridor" data-obs="/?q=28.271,85.377&n=Bhote%20Koshi%20/%20Rasuwa%20Valley" data-cog="/assets/cogs/bhote_koshi.tif">
             <img src="/assets/bulletin/briefs/bhote_koshi_editorial.jpg" alt="Bhote Koshi / Rasuwa Valley — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
@@ -416,11 +441,7 @@
 
         <div class="b-body">
           <div class="b-kicker watch">
-            <span>CASE 03</span>
-            <span>·</span>
-            <span>HIMALAYAN WATCH</span>
-            <span>·</span>
-            <span>RASUWA, NEPAL</span>
+            <span>CASE 03</span><span>·</span><span>HIMALAYAN WATCH</span><span>·</span><span>RASUWA, NEPAL</span>
           </div>
           <h2 class="b-title">Bhote Koshi / Rasuwa Valley</h2>
           <p class="b-lead">Active gorge slopes along the Nepal–Tibet trade corridor</p>
@@ -459,7 +480,7 @@
           </div>
         </div>
       </article>
-      <article class="brief" data-group="watch">
+      <article class="brief" data-tags="briefs all watch">
         <div class="b-visual">
           <div class="b-frame" data-ed="/assets/bulletin/briefs/kinnaur_nigulsari_editorial.jpg" data-raw="/assets/plates/kinnaur_nigulsari_20m.jpg" data-title="Kinnaur–Nigulsari NH-5" data-caption="Recurring rockfall scarp cutting National Highway 5" data-obs="/?q=31.529,78.268&n=Kinnaur%E2%80%93Nigulsari%20NH-5" data-cog="/assets/cogs/kinnaur_nigulsari.tif">
             <img src="/assets/bulletin/briefs/kinnaur_nigulsari_editorial.jpg" alt="Kinnaur–Nigulsari NH-5 — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
@@ -476,11 +497,7 @@
 
         <div class="b-body">
           <div class="b-kicker watch">
-            <span>CASE 04</span>
-            <span>·</span>
-            <span>HIMALAYAN WATCH</span>
-            <span>·</span>
-            <span>HIMACHAL PRADESH</span>
+            <span>CASE 04</span><span>·</span><span>HIMALAYAN WATCH</span><span>·</span><span>HIMACHAL PRADESH</span>
           </div>
           <h2 class="b-title">Kinnaur–Nigulsari NH-5</h2>
           <p class="b-lead">Recurring rockfall scarp cutting National Highway 5</p>
@@ -519,7 +536,7 @@
           </div>
         </div>
       </article>
-      <article class="brief" data-group="watch">
+      <article class="brief" data-tags="briefs all watch">
         <div class="b-visual">
           <div class="b-frame" data-ed="/assets/bulletin/briefs/chungthang_teesta_editorial.jpg" data-raw="/assets/plates/chungthang_teesta_20m.jpg" data-title="Chungthang &amp; Teesta-III" data-caption="Post-flood valley flanks at the Lachen–Lachung confluence" data-obs="/?q=27.604,88.646&n=Chungthang%20%26%20Teesta-III" data-cog="/assets/cogs/chungthang_teesta.tif">
             <img src="/assets/bulletin/briefs/chungthang_teesta_editorial.jpg" alt="Chungthang &amp; Teesta-III — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
@@ -536,11 +553,7 @@
 
         <div class="b-body">
           <div class="b-kicker watch">
-            <span>CASE 05</span>
-            <span>·</span>
-            <span>HIMALAYAN WATCH</span>
-            <span>·</span>
-            <span>MANGAN, SIKKIM</span>
+            <span>CASE 05</span><span>·</span><span>HIMALAYAN WATCH</span><span>·</span><span>MANGAN, SIKKIM</span>
           </div>
           <h2 class="b-title">Chungthang &amp; Teesta-III</h2>
           <p class="b-lead">Post-flood valley flanks at the Lachen–Lachung confluence</p>
@@ -579,7 +592,7 @@
           </div>
         </div>
       </article>
-      <article class="brief" data-group="watch">
+      <article class="brief" data-tags="briefs all watch">
         <div class="b-visual">
           <div class="b-frame" data-ed="/assets/bulletin/briefs/imja_tsho_editorial.jpg" data-raw="/assets/plates/imja_tsho_20m.jpg" data-title="Imja Tsho Moraine" data-caption="Ice-cored terminal moraine in the Everest–Khumbu basin" data-obs="/?q=27.899,86.927&n=Imja%20Tsho%20Moraine" data-cog="/assets/cogs/imja_tsho.tif">
             <img src="/assets/bulletin/briefs/imja_tsho_editorial.jpg" alt="Imja Tsho Moraine — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
@@ -596,11 +609,7 @@
 
         <div class="b-body">
           <div class="b-kicker watch">
-            <span>CASE 06</span>
-            <span>·</span>
-            <span>HIMALAYAN WATCH</span>
-            <span>·</span>
-            <span>KHUMBU, NEPAL</span>
+            <span>CASE 06</span><span>·</span><span>HIMALAYAN WATCH</span><span>·</span><span>KHUMBU, NEPAL</span>
           </div>
           <h2 class="b-title">Imja Tsho Moraine</h2>
           <p class="b-lead">Ice-cored terminal moraine in the Everest–Khumbu basin</p>
@@ -639,7 +648,7 @@
           </div>
         </div>
       </article>
-      <article class="brief" data-group="watch">
+      <article class="brief" data-tags="briefs all watch">
         <div class="b-visual">
           <div class="b-frame" data-ed="/assets/bulletin/briefs/chorabari_kedarnath_editorial.jpg" data-raw="/assets/plates/chorabari_kedarnath_20m.jpg" data-title="Chorabari &amp; Kedarnath" data-caption="High-relief headwall above the Mandakini pilgrim corridor" data-obs="/?q=30.748,79.061&n=Chorabari%20%26%20Kedarnath" data-cog="/assets/cogs/chorabari_kedarnath.tif">
             <img src="/assets/bulletin/briefs/chorabari_kedarnath_editorial.jpg" alt="Chorabari &amp; Kedarnath — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
@@ -656,11 +665,7 @@
 
         <div class="b-body">
           <div class="b-kicker watch">
-            <span>CASE 07</span>
-            <span>·</span>
-            <span>HIMALAYAN WATCH</span>
-            <span>·</span>
-            <span>RUDRAPRAYAG, UTTARAKHAND</span>
+            <span>CASE 07</span><span>·</span><span>HIMALAYAN WATCH</span><span>·</span><span>RUDRAPRAYAG, UTTARAKHAND</span>
           </div>
           <h2 class="b-title">Chorabari &amp; Kedarnath</h2>
           <p class="b-lead">High-relief headwall above the Mandakini pilgrim corridor</p>
@@ -699,7 +704,7 @@
           </div>
         </div>
       </article>
-      <article class="brief" data-group="urban">
+      <article class="brief" data-tags="briefs all global">
         <div class="b-visual">
           <div class="b-frame" data-ed="/assets/bulletin/briefs/campi_flegrei_vel48_editorial.jpg" data-raw="/assets/plates/campi_flegrei_vel48_20m.jpg" data-title="Campi Flegrei Caldera" data-caption="Bradyseismic volcanic uplift beneath metropolitan Naples" data-obs="/?q=40.827,14.139&n=Campi%20Flegrei%20Caldera" data-cog="/assets/cogs/campi_flegrei_vel48.tif">
             <img src="/assets/bulletin/briefs/campi_flegrei_vel48_editorial.jpg" alt="Campi Flegrei Caldera — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
@@ -716,11 +721,7 @@
 
         <div class="b-body">
           <div class="b-kicker urban">
-            <span>CASE 08</span>
-            <span>·</span>
-            <span>URBAN & COASTAL</span>
-            <span>·</span>
-            <span>NAPLES, ITALY</span>
+            <span>CASE 08</span><span>·</span><span>URBAN & COASTAL</span><span>·</span><span>NAPLES, ITALY</span>
           </div>
           <h2 class="b-title">Campi Flegrei Caldera</h2>
           <p class="b-lead">Bradyseismic volcanic uplift beneath metropolitan Naples</p>
@@ -759,7 +760,7 @@
           </div>
         </div>
       </article>
-      <article class="brief" data-group="urban">
+      <article class="brief" data-tags="briefs all global">
         <div class="b-visual">
           <div class="b-frame" data-ed="/assets/bulletin/briefs/mexico_city_vel48_editorial.jpg" data-raw="/assets/plates/mexico_city_vel48_20m.jpg" data-title="Mexico City Basin" data-caption="Aquifer compaction sinking a megacity on ancient Lake Texcoco" data-obs="/?q=19.391,-99.042&n=Mexico%20City%20Basin" data-cog="/assets/cogs/mexico_city_vel48.tif">
             <img src="/assets/bulletin/briefs/mexico_city_vel48_editorial.jpg" alt="Mexico City Basin — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
@@ -776,11 +777,7 @@
 
         <div class="b-body">
           <div class="b-kicker urban">
-            <span>CASE 09</span>
-            <span>·</span>
-            <span>URBAN & COASTAL</span>
-            <span>·</span>
-            <span>MEXICO</span>
+            <span>CASE 09</span><span>·</span><span>URBAN & COASTAL</span><span>·</span><span>MEXICO</span>
           </div>
           <h2 class="b-title">Mexico City Basin</h2>
           <p class="b-lead">Aquifer compaction sinking a megacity on ancient Lake Texcoco</p>
@@ -819,7 +816,7 @@
           </div>
         </div>
       </article>
-      <article class="brief" data-group="urban">
+      <article class="brief" data-tags="briefs all india">
         <div class="b-visual">
           <div class="b-frame" data-ed="/assets/bulletin/briefs/delhi_20m_coh_editorial.jpg" data-raw="/assets/plates/delhi_20m_coh_20m.jpg" data-title="Delhi NCR &amp; Yamuna Bridges" data-caption="Groundwater stress and Yamuna floodplain response in Delhi NCR" data-obs="/?q=28.613,77.277&n=Delhi%20NCR%20%26%20Yamuna%20Bridges" data-cog="/assets/cogs/delhi_20m_coh.tif">
             <img src="/assets/bulletin/briefs/delhi_20m_coh_editorial.jpg" alt="Delhi NCR &amp; Yamuna Bridges — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
@@ -836,11 +833,7 @@
 
         <div class="b-body">
           <div class="b-kicker urban">
-            <span>CASE 10</span>
-            <span>·</span>
-            <span>URBAN & COASTAL</span>
-            <span>·</span>
-            <span>INDIA</span>
+            <span>CASE 10</span><span>·</span><span>INDIA BASIN</span><span>·</span><span>INDIA</span>
           </div>
           <h2 class="b-title">Delhi NCR &amp; Yamuna Bridges</h2>
           <p class="b-lead">Groundwater stress and Yamuna floodplain response in Delhi NCR</p>
@@ -879,7 +872,7 @@
           </div>
         </div>
       </article>
-      <article class="brief" data-group="urban">
+      <article class="brief" data-tags="briefs all india">
         <div class="b-visual">
           <div class="b-frame" data-ed="/assets/bulletin/briefs/mumbai_coast_editorial.jpg" data-raw="/assets/plates/mumbai_coast_20m.jpg" data-title="Mumbai &amp; Thane Creek" data-caption="Reclaimed coastal margins and creek basins under monsoon load" data-obs="/?q=19.076,72.877&n=Mumbai%20%26%20Thane%20Creek" data-cog="/assets/cogs/mumbai_coast.tif">
             <img src="/assets/bulletin/briefs/mumbai_coast_editorial.jpg" alt="Mumbai &amp; Thane Creek — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
@@ -896,11 +889,7 @@
 
         <div class="b-body">
           <div class="b-kicker urban">
-            <span>CASE 11</span>
-            <span>·</span>
-            <span>URBAN & COASTAL</span>
-            <span>·</span>
-            <span>MAHARASHTRA, INDIA</span>
+            <span>CASE 11</span><span>·</span><span>INDIA COAST</span><span>·</span><span>MAHARASHTRA, INDIA</span>
           </div>
           <h2 class="b-title">Mumbai &amp; Thane Creek</h2>
           <p class="b-lead">Reclaimed coastal margins and creek basins under monsoon load</p>
@@ -939,7 +928,7 @@
           </div>
         </div>
       </article>
-      <article class="brief" data-group="urban">
+      <article class="brief" data-tags="briefs all global">
         <div class="b-visual">
           <div class="b-frame" data-ed="/assets/bulletin/briefs/jakarta_north_editorial.jpg" data-raw="/assets/plates/jakarta_north_20m.jpg" data-title="North Jakarta Coast" data-caption="Coastal land subsidence outpacing sea-level rise along Java Sea" data-obs="/?q=-6.125,106.845&n=North%20Jakarta%20Coast" data-cog="/assets/cogs/jakarta_north.tif">
             <img src="/assets/bulletin/briefs/jakarta_north_editorial.jpg" alt="North Jakarta Coast — desaturated editorial context map with NISAR 12-day ground shift" loading="lazy" />
@@ -956,11 +945,7 @@
 
         <div class="b-body">
           <div class="b-kicker urban">
-            <span>CASE 12</span>
-            <span>·</span>
-            <span>URBAN & COASTAL</span>
-            <span>·</span>
-            <span>JAVA, INDONESIA</span>
+            <span>CASE 12</span><span>·</span><span>URBAN & COASTAL</span><span>·</span><span>JAVA, INDONESIA</span>
           </div>
           <h2 class="b-title">North Jakarta Coast</h2>
           <p class="b-lead">Coastal land subsidence outpacing sea-level rise along Java Sea</p>
@@ -1001,6 +986,1029 @@
       </article>
     </section>
 
+    <div class="sec-head" id="atlasHead">
+      <div>
+        <h2>India &amp; Global Editorial Radar Atlas</h2>
+        <p>Every iconic Indian landmark and global basin rendered in the same desaturated context cartography—toggle any plate to inspect raw 20 m NISAR backscatter.</p>
+      </div>
+    </div>
+
+    <section class="atlas-grid" id="atlasGrid">
+      
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/san_joaquin_vel48_editorial.jpg" data-raw="/assets/plates/san_joaquin_vel48_20m.jpg" data-title="San Joaquin Valley Aquifer" data-caption="Heavy groundwater pumping beneath farmland is causing the valley floor to sink in broad blue bowls." data-obs="/?q=36.112,-119.584&n=San%20Joaquin%20Valley%20Aquifer" data-cog="/assets/cogs/san_joaquin_vel48.tif">
+          <img src="/assets/bulletin/briefs/san_joaquin_vel48_editorial.jpg" alt="San Joaquin Valley Aquifer — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · SUBSIDENCE · CALIFORNIA, USA</span>
+          <span class="ac-stat">-15.9 cm/yr · Dec 9, 2026</span>
+        </div>
+        <h3 class="ac-title">San Joaquin Valley Aquifer</h3>
+        <p class="ac-sum">Heavy groundwater pumping beneath farmland is causing the valley floor to sink in broad blue bowls.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">36.11° N, 119.58° W</span>
+          <div class="ac-links">
+            <a href="/?q=36.112,-119.584&n=San%20Joaquin%20Valley%20Aquifer">Inspect 3D ↗</a>
+            <a href="/assets/cogs/san_joaquin_vel48.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/amazon_rondonia_gcov_editorial.jpg" data-raw="/assets/plates/amazon_rondonia_gcov_20m.jpg" data-title="Rondônia Amazon Forest" data-caption="L-band radar sees straight through rainforest clouds. Blue patches mark freshly cleared or thinned tree canopy." data-obs="/?q=-9.450,-63.150&n=Rond%C3%B4nia%20Amazon%20Forest" data-cog="/assets/cogs/amazon_rondonia_gcov.tif">
+          <img src="/assets/bulletin/briefs/amazon_rondonia_gcov_editorial.jpg" alt="Rondônia Amazon Forest — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · FORESTS · BRAZIL</span>
+          <span class="ac-stat">4.5% · Dec 15, 2026</span>
+        </div>
+        <h3 class="ac-title">Rondônia Amazon Forest</h3>
+        <p class="ac-sum">L-band radar sees straight through rainforest clouds. Blue patches mark freshly cleared or thinned tree canopy.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">9.45° S, 63.15° W</span>
+          <div class="ac-links">
+            <a href="/?q=-9.450,-63.150&n=Rond%C3%B4nia%20Amazon%20Forest">Inspect 3D ↗</a>
+            <a href="/assets/cogs/amazon_rondonia_gcov.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/venice_lagoon_editorial.jpg" data-raw="/assets/plates/venice_lagoon_20m.jpg" data-title="Venice &amp; Lagoon Barriers" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=45.437,12.335&n=Venice%20%26%20Lagoon%20Barriers" data-cog="/assets/cogs/venice_lagoon.tif">
+          <img src="/assets/bulletin/briefs/venice_lagoon_editorial.jpg" alt="Venice &amp; Lagoon Barriers — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · COASTS · VENETO, ITALY</span>
+          <span class="ac-stat">±2.7 cm · Dec 16, 2026</span>
+        </div>
+        <h3 class="ac-title">Venice &amp; Lagoon Barriers</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">45.44° N, 12.34° E</span>
+          <div class="ac-links">
+            <a href="/?q=45.437,12.335&n=Venice%20%26%20Lagoon%20Barriers">Inspect 3D ↗</a>
+            <a href="/assets/cogs/venice_lagoon.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/mount_etna_editorial.jpg" data-raw="/assets/plates/mount_etna_20m.jpg" data-title="Mount Etna Flanks" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=37.751,14.993&n=Mount%20Etna%20Flanks" data-cog="/assets/cogs/mount_etna.tif">
+          <img src="/assets/bulletin/briefs/mount_etna_editorial.jpg" alt="Mount Etna Flanks — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · VOLCANOES · SICILY, ITALY</span>
+          <span class="ac-stat">±1.9 cm · Dec 14, 2026</span>
+        </div>
+        <h3 class="ac-title">Mount Etna Flanks</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">37.75° N, 14.99° E</span>
+          <div class="ac-links">
+            <a href="/?q=37.751,14.993&n=Mount%20Etna%20Flanks">Inspect 3D ↗</a>
+            <a href="/assets/cogs/mount_etna.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/kilauea_hawaii_editorial.jpg" data-raw="/assets/plates/kilauea_hawaii_20m.jpg" data-title="Kīlauea Summit Caldera" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=19.407,-155.283&n=K%C4%ABlauea%20Summit%20Caldera" data-cog="/assets/cogs/kilauea_hawaii.tif">
+          <img src="/assets/bulletin/briefs/kilauea_hawaii_editorial.jpg" alt="Kīlauea Summit Caldera — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · VOLCANOES · HAWAII, USA</span>
+          <span class="ac-stat">±2.1 cm · Dec 16, 2026</span>
+        </div>
+        <h3 class="ac-title">Kīlauea Summit Caldera</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">19.41° N, 155.28° W</span>
+          <div class="ac-links">
+            <a href="/?q=19.407,-155.283&n=K%C4%ABlauea%20Summit%20Caldera">Inspect 3D ↗</a>
+            <a href="/assets/cogs/kilauea_hawaii.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/tehran_basin_editorial.jpg" data-raw="/assets/plates/tehran_basin_20m.jpg" data-title="Tehran Southwest Basin" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=35.612,51.285&n=Tehran%20Southwest%20Basin" data-cog="/assets/cogs/tehran_basin.tif">
+          <img src="/assets/bulletin/briefs/tehran_basin_editorial.jpg" alt="Tehran Southwest Basin — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · SUBSIDENCE · IRAN</span>
+          <span class="ac-stat">±0.9 cm · Dec 15, 2026</span>
+        </div>
+        <h3 class="ac-title">Tehran Southwest Basin</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">35.61° N, 51.28° E</span>
+          <div class="ac-links">
+            <a href="/?q=35.612,51.285&n=Tehran%20Southwest%20Basin">Inspect 3D ↗</a>
+            <a href="/assets/cogs/tehran_basin.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/mekong_delta_editorial.jpg" data-raw="/assets/plates/mekong_delta_20m.jpg" data-title="Mekong Delta &amp; Can Tho" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=10.045,105.746&n=Mekong%20Delta%20%26%20Can%20Tho" data-cog="/assets/cogs/mekong_delta.tif">
+          <img src="/assets/bulletin/briefs/mekong_delta_editorial.jpg" alt="Mekong Delta &amp; Can Tho — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · COASTS · VIETNAM</span>
+          <span class="ac-stat">±1.0 cm · Dec 16, 2026</span>
+        </div>
+        <h3 class="ac-title">Mekong Delta &amp; Can Tho</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">10.04° N, 105.75° E</span>
+          <div class="ac-links">
+            <a href="/?q=10.045,105.746&n=Mekong%20Delta%20%26%20Can%20Tho">Inspect 3D ↗</a>
+            <a href="/assets/cogs/mekong_delta.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/sundarbans_delta_editorial.jpg" data-raw="/assets/plates/sundarbans_delta_20m.jpg" data-title="Sundarbans Mangrove Delta" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=21.949,89.183&n=Sundarbans%20Mangrove%20Delta" data-cog="/assets/cogs/sundarbans_delta.tif">
+          <img src="/assets/bulletin/briefs/sundarbans_delta_editorial.jpg" alt="Sundarbans Mangrove Delta — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · COASTS · INDIA / BANGLADESH</span>
+          <span class="ac-stat">±1.6 cm · Dec 12, 2026</span>
+        </div>
+        <h3 class="ac-title">Sundarbans Mangrove Delta</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">21.95° N, 89.18° E</span>
+          <div class="ac-links">
+            <a href="/?q=21.949,89.183&n=Sundarbans%20Mangrove%20Delta">Inspect 3D ↗</a>
+            <a href="/assets/cogs/sundarbans_delta.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/nile_delta_alex_editorial.jpg" data-raw="/assets/plates/nile_delta_alex_20m.jpg" data-title="Alexandria &amp; Nile Delta" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=31.201,29.918&n=Alexandria%20%26%20Nile%20Delta" data-cog="/assets/cogs/nile_delta_alex.tif">
+          <img src="/assets/bulletin/briefs/nile_delta_alex_editorial.jpg" alt="Alexandria &amp; Nile Delta — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · COASTS · EGYPT</span>
+          <span class="ac-stat">±1.0 cm · Dec 11, 2026</span>
+        </div>
+        <h3 class="ac-title">Alexandria &amp; Nile Delta</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">31.20° N, 29.92° E</span>
+          <div class="ac-links">
+            <a href="/?q=31.201,29.918&n=Alexandria%20%26%20Nile%20Delta">Inspect 3D ↗</a>
+            <a href="/assets/cogs/nile_delta_alex.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/houston_gulf_editorial.jpg" data-raw="/assets/plates/houston_gulf_20m.jpg" data-title="Houston–Galveston Basin" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=29.760,-95.369&n=Houston%E2%80%93Galveston%20Basin" data-cog="/assets/cogs/houston_gulf.tif">
+          <img src="/assets/bulletin/briefs/houston_gulf_editorial.jpg" alt="Houston–Galveston Basin — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · SUBSIDENCE · TEXAS, USA</span>
+          <span class="ac-stat">±1.3 cm · Dec 15, 2026</span>
+        </div>
+        <h3 class="ac-title">Houston–Galveston Basin</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">29.76° N, 95.37° W</span>
+          <div class="ac-links">
+            <a href="/?q=29.760,-95.369&n=Houston%E2%80%93Galveston%20Basin">Inspect 3D ↗</a>
+            <a href="/assets/cogs/houston_gulf.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/los_angeles_basin_editorial.jpg" data-raw="/assets/plates/los_angeles_basin_20m.jpg" data-title="Los Angeles Basin" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=33.942,-118.243&n=Los%20Angeles%20Basin" data-cog="/assets/cogs/los_angeles_basin.tif">
+          <img src="/assets/bulletin/briefs/los_angeles_basin_editorial.jpg" alt="Los Angeles Basin — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · MEGACITIES · CALIFORNIA, USA</span>
+          <span class="ac-stat">±1.9 cm · Dec 13, 2026</span>
+        </div>
+        <h3 class="ac-title">Los Angeles Basin</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">33.94° N, 118.24° W</span>
+          <div class="ac-links">
+            <a href="/?q=33.942,-118.243&n=Los%20Angeles%20Basin">Inspect 3D ↗</a>
+            <a href="/assets/cogs/los_angeles_basin.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/san_andreas_parkfield_editorial.jpg" data-raw="/assets/plates/san_andreas_parkfield_20m.jpg" data-title="San Andreas Fault (Parkfield)" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=35.899,-120.432&n=San%20Andreas%20Fault%20%28Parkfield%29" data-cog="/assets/cogs/san_andreas_parkfield.tif">
+          <img src="/assets/bulletin/briefs/san_andreas_parkfield_editorial.jpg" alt="San Andreas Fault (Parkfield) — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · TECTONICS · CALIFORNIA, USA</span>
+          <span class="ac-stat">±1.3 cm · Dec 14, 2026</span>
+        </div>
+        <h3 class="ac-title">San Andreas Fault (Parkfield)</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">35.90° N, 120.43° W</span>
+          <div class="ac-links">
+            <a href="/?q=35.899,-120.432&n=San%20Andreas%20Fault%20%28Parkfield%29">Inspect 3D ↗</a>
+            <a href="/assets/cogs/san_andreas_parkfield.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/tokyo_bay_editorial.jpg" data-raw="/assets/plates/tokyo_bay_20m.jpg" data-title="Tokyo Bay &amp; Kanto Plain" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=35.652,139.839&n=Tokyo%20Bay%20%26%20Kanto%20Plain" data-cog="/assets/cogs/tokyo_bay.tif">
+          <img src="/assets/bulletin/briefs/tokyo_bay_editorial.jpg" alt="Tokyo Bay &amp; Kanto Plain — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · MEGACITIES · JAPAN</span>
+          <span class="ac-stat">±1.3 cm · Dec 14, 2026</span>
+        </div>
+        <h3 class="ac-title">Tokyo Bay &amp; Kanto Plain</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">35.65° N, 139.84° E</span>
+          <div class="ac-links">
+            <a href="/?q=35.652,139.839&n=Tokyo%20Bay%20%26%20Kanto%20Plain">Inspect 3D ↗</a>
+            <a href="/assets/cogs/tokyo_bay.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/shanghai_pudong_editorial.jpg" data-raw="/assets/plates/shanghai_pudong_20m.jpg" data-title="Shanghai &amp; Pudong Coast" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=31.224,121.544&n=Shanghai%20%26%20Pudong%20Coast" data-cog="/assets/cogs/shanghai_pudong.tif">
+          <img src="/assets/bulletin/briefs/shanghai_pudong_editorial.jpg" alt="Shanghai &amp; Pudong Coast — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · MEGACITIES · CHINA</span>
+          <span class="ac-stat">±1.0 cm · Dec 15, 2026</span>
+        </div>
+        <h3 class="ac-title">Shanghai &amp; Pudong Coast</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">31.22° N, 121.54° E</span>
+          <div class="ac-links">
+            <a href="/?q=31.224,121.544&n=Shanghai%20%26%20Pudong%20Coast">Inspect 3D ↗</a>
+            <a href="/assets/cogs/shanghai_pudong.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/assam_brahmaputra_editorial.jpg" data-raw="/assets/plates/assam_brahmaputra_20m.jpg" data-title="Brahmaputra Floodplain" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=26.642,92.815&n=Brahmaputra%20Floodplain" data-cog="/assets/cogs/assam_brahmaputra.tif">
+          <img src="/assets/bulletin/briefs/assam_brahmaputra_editorial.jpg" alt="Brahmaputra Floodplain — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · COASTS · ASSAM, INDIA</span>
+          <span class="ac-stat">±1.8 cm · Dec 13, 2026</span>
+        </div>
+        <h3 class="ac-title">Brahmaputra Floodplain</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">26.64° N, 92.81° E</span>
+          <div class="ac-links">
+            <a href="/?q=26.642,92.815&n=Brahmaputra%20Floodplain">Inspect 3D ↗</a>
+            <a href="/assets/cogs/assam_brahmaputra.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/kosi_megafan_editorial.jpg" data-raw="/assets/plates/kosi_megafan_20m.jpg" data-title="Kosi River Megafan" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=26.250,86.920&n=Kosi%20River%20Megafan" data-cog="/assets/cogs/kosi_megafan.tif">
+          <img src="/assets/bulletin/briefs/kosi_megafan_editorial.jpg" alt="Kosi River Megafan — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · COASTS · BIHAR, INDIA</span>
+          <span class="ac-stat">±1.6 cm · Dec 19, 2026</span>
+        </div>
+        <h3 class="ac-title">Kosi River Megafan</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">26.25° N, 86.92° E</span>
+          <div class="ac-links">
+            <a href="/?q=26.250,86.920&n=Kosi%20River%20Megafan">Inspect 3D ↗</a>
+            <a href="/assets/cogs/kosi_megafan.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/jakobshavn_greenland_editorial.jpg" data-raw="/assets/plates/jakobshavn_greenland_20m.jpg" data-title="Jakobshavn Isbræ (Sermeq)" data-caption="Tracks surface movement across snow, ice, and rock walls every 12 days. Steep mountain cliffs can add radar shadow, so we verify active zones across multiple passes." data-obs="/?q=69.167,-49.833&n=Jakobshavn%20Isbr%C3%A6%20%28Sermeq%29" data-cog="/assets/cogs/jakobshavn_greenland.tif">
+          <img src="/assets/bulletin/briefs/jakobshavn_greenland_editorial.jpg" alt="Jakobshavn Isbræ (Sermeq) — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · GLACIERS · GREENLAND</span>
+          <span class="ac-stat">3.8 m · Dec 15, 2026</span>
+        </div>
+        <h3 class="ac-title">Jakobshavn Isbræ (Sermeq)</h3>
+        <p class="ac-sum">Tracks surface movement across snow, ice, and rock walls every 12 days. Steep mountain cliffs can add radar shadow, so we verify active zones across multiple passes.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">69.17° N, 49.83° W</span>
+          <div class="ac-links">
+            <a href="/?q=69.167,-49.833&n=Jakobshavn%20Isbr%C3%A6%20%28Sermeq%29">Inspect 3D ↗</a>
+            <a href="/assets/cogs/jakobshavn_greenland.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/atacama_salar_editorial.jpg" data-raw="/assets/plates/atacama_salar_20m.jpg" data-title="Salar de Atacama Brines" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=-23.500,-68.250&n=Salar%20de%20Atacama%20Brines" data-cog="/assets/cogs/atacama_salar.tif">
+          <img src="/assets/bulletin/briefs/atacama_salar_editorial.jpg" alt="Salar de Atacama Brines — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · SUBSIDENCE · CHILE</span>
+          <span class="ac-stat">±0.8 cm · Dec 14, 2026</span>
+        </div>
+        <h3 class="ac-title">Salar de Atacama Brines</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">23.50° S, 68.25° W</span>
+          <div class="ac-links">
+            <a href="/?q=-23.500,-68.250&n=Salar%20de%20Atacama%20Brines">Inspect 3D ↗</a>
+            <a href="/assets/cogs/atacama_salar.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/istanbul_marmara_editorial.jpg" data-raw="/assets/plates/istanbul_marmara_20m.jpg" data-title="Istanbul &amp; Marmara Coast" data-caption="Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled." data-obs="/?q=40.985,28.820&n=Istanbul%20%26%20Marmara%20Coast" data-cog="/assets/cogs/istanbul_marmara.tif">
+          <img src="/assets/bulletin/briefs/istanbul_marmara_editorial.jpg" alt="Istanbul &amp; Marmara Coast — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · TECTONICS · TURKEY</span>
+          <span class="ac-stat">±0.9 cm · Dec 13, 2026</span>
+        </div>
+        <h3 class="ac-title">Istanbul &amp; Marmara Coast</h3>
+        <p class="ac-sum">Measures centimetre-scale ground motion through clouds and weather. Orange areas rose slightly relative to surrounding land while blue areas settled.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">40.98° N, 28.82° E</span>
+          <div class="ac-links">
+            <a href="/?q=40.985,28.820&n=Istanbul%20%26%20Marmara%20Coast">Inspect 3D ↗</a>
+            <a href="/assets/cogs/istanbul_marmara.tif" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/palm_jumeirah_dubai_editorial.jpg" data-raw="/assets/plates/palm_jumeirah_dubai_20m.jpg" data-title="Palm Jumeirah &amp; Dubai Coast" data-caption="Engineered palm fronds, marina piers, and reclaimed breakwaters blaze in crisp silver-platinum against the jet-black Persian Gulf at 20 m posting." data-obs="/?q=25.118,55.134&n=Palm%20Jumeirah%20%26%20Dubai%20Coast" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/palm_jumeirah_dubai_editorial.jpg" alt="Palm Jumeirah &amp; Dubai Coast — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · COASTAL ENGINEERING · UAE</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Palm Jumeirah &amp; Dubai Coast</h3>
+        <p class="ac-sum">Engineered palm fronds, marina piers, and reclaimed breakwaters blaze in crisp silver-platinum against the jet-black Persian Gulf at 20 m posting.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">25.12° N, 55.13° E</span>
+          <div class="ac-links">
+            <a href="/?q=25.118,55.134&n=Palm%20Jumeirah%20%26%20Dubai%20Coast">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/wadi_sirhan_circles_editorial.jpg" data-raw="/assets/plates/wadi_sirhan_circles_20m.jpg" data-title="Wadi As-Sirhan Crop Circles" data-caption="Fossil-aquifer pivot circles stand out as luminous geometric rings against dark basalt desert plains, tracked every 12 days for crop moisture and groundwater draw." data-obs="/?q=30.230,38.230&n=Wadi%20As-Sirhan%20Crop%20Circles" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/wadi_sirhan_circles_editorial.jpg" alt="Wadi As-Sirhan Crop Circles — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · DESERT AGRICULTURE · SAUDI ARABIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Wadi As-Sirhan Crop Circles</h3>
+        <p class="ac-sum">Fossil-aquifer pivot circles stand out as luminous geometric rings against dark basalt desert plains, tracked every 12 days for crop moisture and groundwater draw.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">30.23° N, 38.23° E</span>
+          <div class="ac-links">
+            <a href="/?q=30.230,38.230&n=Wadi%20As-Sirhan%20Crop%20Circles">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/bingham_canyon_mine_editorial.jpg" data-raw="/assets/plates/bingham_canyon_mine_20m.jpg" data-title="Bingham Canyon Open-Pit Mine" data-caption="One of the deepest human-made excavations on Earth reveals concentric haul-road benches and steep pit-wall geometry monitored for slope stability." data-obs="/?q=40.522,-112.146&n=Bingham%20Canyon%20Open-Pit%20Mine" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/bingham_canyon_mine_editorial.jpg" alt="Bingham Canyon Open-Pit Mine — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · SURFACE MINING · UTAH, USA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Bingham Canyon Open-Pit Mine</h3>
+        <p class="ac-sum">One of the deepest human-made excavations on Earth reveals concentric haul-road benches and steep pit-wall geometry monitored for slope stability.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">40.52° N, 112.15° W</span>
+          <div class="ac-links">
+            <a href="/?q=40.522,-112.146&n=Bingham%20Canyon%20Open-Pit%20Mine">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/suez_canal_egypt_editorial.jpg" data-raw="/assets/plates/suez_canal_egypt_20m.jpg" data-title="Suez Canal &amp; Great Bitter Lake" data-caption="Steel-hulled container ships waiting in Great Bitter Lake sparkle like bright stars on pitch-black water along the razor-straight canal cut." data-obs="/?q=30.340,32.350&n=Suez%20Canal%20%26%20Great%20Bitter%20Lake" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/suez_canal_egypt_editorial.jpg" alt="Suez Canal &amp; Great Bitter Lake — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · MARITIME CORRIDOR · EGYPT</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Suez Canal &amp; Great Bitter Lake</h3>
+        <p class="ac-sum">Steel-hulled container ships waiting in Great Bitter Lake sparkle like bright stars on pitch-black water along the razor-straight canal cut.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">30.34° N, 32.35° E</span>
+          <div class="ac-links">
+            <a href="/?q=30.340,32.350&n=Suez%20Canal%20%26%20Great%20Bitter%20Lake">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/golden_gate_sf_editorial.jpg" data-raw="/assets/plates/golden_gate_sf_20m.jpg" data-title="Golden Gate &amp; San Francisco Bay" data-caption="Sharp coastal cliffs, bridge towers, Alcatraz Island, and waterfront grids frame one of the Pacific coast&#x27;s most recognizable radar vistas." data-obs="/?q=37.810,-122.430&n=Golden%20Gate%20%26%20San%20Francisco%20Bay" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/golden_gate_sf_editorial.jpg" alt="Golden Gate &amp; San Francisco Bay — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · COASTAL STRAIT · CALIFORNIA, USA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Golden Gate &amp; San Francisco Bay</h3>
+        <p class="ac-sum">Sharp coastal cliffs, bridge towers, Alcatraz Island, and waterfront grids frame one of the Pacific coast&#x27;s most recognizable radar vistas.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">37.81° N, 122.43° W</span>
+          <div class="ac-links">
+            <a href="/?q=37.810,-122.430&n=Golden%20Gate%20%26%20San%20Francisco%20Bay">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/chuquicamata_chile_editorial.jpg" data-raw="/assets/plates/chuquicamata_chile_20m.jpg" data-title="Chuquicamata Copper Crater" data-caption="Massive elliptical pit walls, tailings basins, and desert alluvial fans create dramatic high-contrast radar topography." data-obs="/?q=-22.290,-68.902&n=Chuquicamata%20Copper%20Crater" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/chuquicamata_chile_editorial.jpg" alt="Chuquicamata Copper Crater — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · SURFACE MINING · ATACAMA, CHILE</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Chuquicamata Copper Crater</h3>
+        <p class="ac-sum">Massive elliptical pit walls, tailings basins, and desert alluvial fans create dramatic high-contrast radar topography.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">22.29° S, 68.90° W</span>
+          <div class="ac-links">
+            <a href="/?q=-22.290,-68.902&n=Chuquicamata%20Copper%20Crater">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all global">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/manhattan_ny_editorial.jpg" data-raw="/assets/plates/manhattan_ny_20m.jpg" data-title="Manhattan &amp; New York Harbor" data-caption="Dense skyscraper double-bounce turns Manhattan&#x27;s street grid into liquid platinum framed by the jet-black Hudson and East Rivers." data-obs="/?q=40.715,-74.000&n=Manhattan%20%26%20New%20York%20Harbor" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/manhattan_ny_editorial.jpg" alt="Manhattan &amp; New York Harbor — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">GLOBAL · MEGACITY · NEW YORK, USA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Manhattan &amp; New York Harbor</h3>
+        <p class="ac-sum">Dense skyscraper double-bounce turns Manhattan&#x27;s street grid into liquid platinum framed by the jet-black Hudson and East Rivers.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">40.72° N, 74.00° W</span>
+          <div class="ac-links">
+            <a href="/?q=40.715,-74.000&n=Manhattan%20%26%20New%20York%20Harbor">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/sriharikota_shar_editorial.jpg" data-raw="/assets/plates/sriharikota_shar_20m.jpg" data-title="Sriharikota Launch Complex (SHAR)" data-caption="ISRO&#x27;s barrier-island spaceport between Pulicat Lagoon and the Bay of Bengal — where NISAR lifted off on July 30, 2025." data-obs="/?q=13.720,80.230&n=Sriharikota%20Launch%20Complex%20%28SHAR%29" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/sriharikota_shar_editorial.jpg" alt="Sriharikota Launch Complex (SHAR) — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · ANDHRA PRADESH, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Sriharikota Launch Complex (SHAR)</h3>
+        <p class="ac-sum">ISRO&#x27;s barrier-island spaceport between Pulicat Lagoon and the Bay of Bengal — where NISAR lifted off on July 30, 2025.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">13.72° N, 80.23° E</span>
+          <div class="ac-links">
+            <a href="/?q=13.720,80.230&n=Sriharikota%20Launch%20Complex%20%28SHAR%29">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/lonar_crater_mh_editorial.jpg" data-raw="/assets/plates/lonar_crater_mh_20m.jpg" data-title="Lonar Meteorite Crater" data-caption="A 50,000-year-old hypervelocity meteorite crater rim glowing in silver around a pitch-black alkaline lake." data-obs="/?q=19.976,76.507&n=Lonar%20Meteorite%20Crater" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/lonar_crater_mh_editorial.jpg" alt="Lonar Meteorite Crater — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · MAHARASHTRA, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Lonar Meteorite Crater</h3>
+        <p class="ac-sum">A 50,000-year-old hypervelocity meteorite crater rim glowing in silver around a pitch-black alkaline lake.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">19.98° N, 76.51° E</span>
+          <div class="ac-links">
+            <a href="/?q=19.976,76.507&n=Lonar%20Meteorite%20Crater">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/rann_of_kutch_gj_editorial.jpg" data-raw="/assets/plates/rann_of_kutch_gj_20m.jpg" data-title="Great Rann of Kutch Salt Grids" data-caption="Geometric salt evaporation basins and tidal channels carved across Asia&#x27;s largest seasonal salt desert." data-obs="/?q=23.810,69.720&n=Great%20Rann%20of%20Kutch%20Salt%20Grids" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/rann_of_kutch_gj_editorial.jpg" alt="Great Rann of Kutch Salt Grids — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · GUJARAT, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Great Rann of Kutch Salt Grids</h3>
+        <p class="ac-sum">Geometric salt evaporation basins and tidal channels carved across Asia&#x27;s largest seasonal salt desert.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">23.81° N, 69.72° E</span>
+          <div class="ac-links">
+            <a href="/?q=23.810,69.720&n=Great%20Rann%20of%20Kutch%20Salt%20Grids">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/dhanushkodi_pamban_tn_editorial.jpg" data-raw="/assets/plates/dhanushkodi_pamban_tn_20m.jpg" data-title="Pamban Island &amp; Dhanushkodi Spit" data-caption="The razor-thin land spit and Pamban sea bridge linking Rameswaram across calm dark waters of the Palk Strait." data-obs="/?q=9.210,79.350&n=Pamban%20Island%20%26%20Dhanushkodi%20Spit" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/dhanushkodi_pamban_tn_editorial.jpg" alt="Pamban Island &amp; Dhanushkodi Spit — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · TAMIL NADU, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Pamban Island &amp; Dhanushkodi Spit</h3>
+        <p class="ac-sum">The razor-thin land spit and Pamban sea bridge linking Rameswaram across calm dark waters of the Palk Strait.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">9.21° N, 79.35° E</span>
+          <div class="ac-links">
+            <a href="/?q=9.210,79.350&n=Pamban%20Island%20%26%20Dhanushkodi%20Spit">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/chandigarh_grid_in_editorial.jpg" data-raw="/assets/plates/chandigarh_grid_in_20m.jpg" data-title="Chandigarh Modernist Grid &amp; Sukhna" data-caption="Orthogonal urban sectors, boulevards, and the Shivalik foothills bordering pitch-black Sukhna Lake." data-obs="/?q=30.733,76.779&n=Chandigarh%20Modernist%20Grid%20%26%20Sukhna" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/chandigarh_grid_in_editorial.jpg" alt="Chandigarh Modernist Grid &amp; Sukhna — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · CHANDIGARH, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Chandigarh Modernist Grid &amp; Sukhna</h3>
+        <p class="ac-sum">Orthogonal urban sectors, boulevards, and the Shivalik foothills bordering pitch-black Sukhna Lake.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">30.73° N, 76.78° E</span>
+          <div class="ac-links">
+            <a href="/?q=30.733,76.779&n=Chandigarh%20Modernist%20Grid%20%26%20Sukhna">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/chilika_lagoon_od_editorial.jpg" data-raw="/assets/plates/chilika_lagoon_od_20m.jpg" data-title="Chilika Lagoon &amp; Barrier Spit" data-caption="Pitch-black lagoon water, barrier islands, and narrow tidal inlets along the Odisha coast." data-obs="/?q=19.700,85.420&n=Chilika%20Lagoon%20%26%20Barrier%20Spit" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/chilika_lagoon_od_editorial.jpg" alt="Chilika Lagoon &amp; Barrier Spit — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · ODISHA, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Chilika Lagoon &amp; Barrier Spit</h3>
+        <p class="ac-sum">Pitch-black lagoon water, barrier islands, and narrow tidal inlets along the Odisha coast.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">19.70° N, 85.42° E</span>
+          <div class="ac-links">
+            <a href="/?q=19.700,85.420&n=Chilika%20Lagoon%20%26%20Barrier%20Spit">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/vembanad_kochi_kl_editorial.jpg" data-raw="/assets/plates/vembanad_kochi_kl_20m.jpg" data-title="Vembanad Backwaters &amp; Kochi Port" data-caption="Vallarpadam container terminal, shipping channels, and the intricate dark web of Vembanad Lake." data-obs="/?q=9.967,76.267&n=Vembanad%20Backwaters%20%26%20Kochi%20Port" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/vembanad_kochi_kl_editorial.jpg" alt="Vembanad Backwaters &amp; Kochi Port — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · KERALA, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Vembanad Backwaters &amp; Kochi Port</h3>
+        <p class="ac-sum">Vallarpadam container terminal, shipping channels, and the intricate dark web of Vembanad Lake.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">9.97° N, 76.27° E</span>
+          <div class="ac-links">
+            <a href="/?q=9.967,76.267&n=Vembanad%20Backwaters%20%26%20Kochi%20Port">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/sardar_sarovar_gj_editorial.jpg" data-raw="/assets/plates/sardar_sarovar_gj_20m.jpg" data-title="Sardar Sarovar Dam &amp; Narmada Gorge" data-caption="The towering Narmada dam wall, dark reservoir arms, and surrounding Satpura ridges in sharp relief." data-obs="/?q=21.830,73.750&n=Sardar%20Sarovar%20Dam%20%26%20Narmada%20Gorge" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/sardar_sarovar_gj_editorial.jpg" alt="Sardar Sarovar Dam &amp; Narmada Gorge — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · GUJARAT, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Sardar Sarovar Dam &amp; Narmada Gorge</h3>
+        <p class="ac-sum">The towering Narmada dam wall, dark reservoir arms, and surrounding Satpura ridges in sharp relief.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">21.83° N, 73.75° E</span>
+          <div class="ac-links">
+            <a href="/?q=21.830,73.750&n=Sardar%20Sarovar%20Dam%20%26%20Narmada%20Gorge">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/mundra_port_gj_editorial.jpg" data-raw="/assets/plates/mundra_port_gj_20m.jpg" data-title="Mundra Port &amp; Salt Works" data-caption="Long container piers jutting into the pitch-black Gulf of Kutch beside geometric coastal salt pans." data-obs="/?q=22.742,69.705&n=Mundra%20Port%20%26%20Salt%20Works" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/mundra_port_gj_editorial.jpg" alt="Mundra Port &amp; Salt Works — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · GUJARAT, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Mundra Port &amp; Salt Works</h3>
+        <p class="ac-sum">Long container piers jutting into the pitch-black Gulf of Kutch beside geometric coastal salt pans.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">22.74° N, 69.70° E</span>
+          <div class="ac-links">
+            <a href="/?q=22.742,69.705&n=Mundra%20Port%20%26%20Salt%20Works">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/visakhapatnam_port_ap_editorial.jpg" data-raw="/assets/plates/visakhapatnam_port_ap_20m.jpg" data-title="Visakhapatnam Harbour &amp; Headland" data-caption="Dolphin&#x27;s Nose headland, inner harbor docks, and anchored ships glowing like sparks on dark water." data-obs="/?q=17.686,83.285&n=Visakhapatnam%20Harbour%20%26%20Headland" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/visakhapatnam_port_ap_editorial.jpg" alt="Visakhapatnam Harbour &amp; Headland — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · ANDHRA PRADESH, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Visakhapatnam Harbour &amp; Headland</h3>
+        <p class="ac-sum">Dolphin&#x27;s Nose headland, inner harbor docks, and anchored ships glowing like sparks on dark water.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">17.69° N, 83.28° E</span>
+          <div class="ac-links">
+            <a href="/?q=17.686,83.285&n=Visakhapatnam%20Harbour%20%26%20Headland">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/tehri_dam_uk_editorial.jpg" data-raw="/assets/plates/tehri_dam_uk_20m.jpg" data-title="Tehri Dam &amp; Bhagirathi Reservoir" data-caption="The branching dark obsidian reservoir of India&#x27;s tallest dam carved deep into steep Garhwal ridges." data-obs="/?q=30.378,78.480&n=Tehri%20Dam%20%26%20Bhagirathi%20Reservoir" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/tehri_dam_uk_editorial.jpg" alt="Tehri Dam &amp; Bhagirathi Reservoir — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · UTTARAKHAND, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Tehri Dam &amp; Bhagirathi Reservoir</h3>
+        <p class="ac-sum">The branching dark obsidian reservoir of India&#x27;s tallest dam carved deep into steep Garhwal ridges.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">30.38° N, 78.48° E</span>
+          <div class="ac-links">
+            <a href="/?q=30.378,78.480&n=Tehri%20Dam%20%26%20Bhagirathi%20Reservoir">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/hirakud_dam_od_editorial.jpg" data-raw="/assets/plates/hirakud_dam_od_20m.jpg" data-title="Hirakud Dam &amp; Mahanadi Reservoir" data-caption="A 25 km engineered embankment holding back a vast mirror-black reservoir across western Odisha." data-obs="/?q=21.530,83.870&n=Hirakud%20Dam%20%26%20Mahanadi%20Reservoir" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/hirakud_dam_od_editorial.jpg" alt="Hirakud Dam &amp; Mahanadi Reservoir — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · ODISHA, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Hirakud Dam &amp; Mahanadi Reservoir</h3>
+        <p class="ac-sum">A 25 km engineered embankment holding back a vast mirror-black reservoir across western Odisha.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">21.53° N, 83.87° E</span>
+          <div class="ac-links">
+            <a href="/?q=21.530,83.870&n=Hirakud%20Dam%20%26%20Mahanadi%20Reservoir">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/sambhar_salt_rj_editorial.jpg" data-raw="/assets/plates/sambhar_salt_rj_20m.jpg" data-title="Sambhar Salt Lake Pans" data-caption="Crisp salt-harvesting dikes, railway causeways, and evaporating brine basins in high-contrast radar." data-obs="/?q=26.925,75.085&n=Sambhar%20Salt%20Lake%20Pans" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/sambhar_salt_rj_editorial.jpg" alt="Sambhar Salt Lake Pans — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · RAJASTHAN, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Sambhar Salt Lake Pans</h3>
+        <p class="ac-sum">Crisp salt-harvesting dikes, railway causeways, and evaporating brine basins in high-contrast radar.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">26.93° N, 75.08° E</span>
+          <div class="ac-links">
+            <a href="/?q=26.925,75.085&n=Sambhar%20Salt%20Lake%20Pans">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/loktak_lake_mn_editorial.jpg" data-raw="/assets/plates/loktak_lake_mn_20m.jpg" data-title="Loktak Lake &amp; Floating Phumdis" data-caption="Circular floating vegetation rings (phumdis) and Keibul Lamjao glowing against pitch-black freshwater." data-obs="/?q=24.550,93.810&n=Loktak%20Lake%20%26%20Floating%20Phumdis" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/loktak_lake_mn_editorial.jpg" alt="Loktak Lake &amp; Floating Phumdis — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · MANIPUR, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Loktak Lake &amp; Floating Phumdis</h3>
+        <p class="ac-sum">Circular floating vegetation rings (phumdis) and Keibul Lamjao glowing against pitch-black freshwater.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">24.55° N, 93.81° E</span>
+          <div class="ac-links">
+            <a href="/?q=24.550,93.810&n=Loktak%20Lake%20%26%20Floating%20Phumdis">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/majuli_island_as_editorial.jpg" data-raw="/assets/plates/majuli_island_as_20m.jpg" data-title="Majuli Braided River Island" data-caption="Braided dark river channels, shifting sandbars, and lush island settlements beneath cloud-free L-band." data-obs="/?q=26.950,94.170&n=Majuli%20Braided%20River%20Island" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/majuli_island_as_editorial.jpg" alt="Majuli Braided River Island — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · ASSAM, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Majuli Braided River Island</h3>
+        <p class="ac-sum">Braided dark river channels, shifting sandbars, and lush island settlements beneath cloud-free L-band.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">26.95° N, 94.17° E</span>
+          <div class="ac-links">
+            <a href="/?q=26.950,94.170&n=Majuli%20Braided%20River%20Island">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/kolkata_hooghly_wb_editorial.jpg" data-raw="/assets/plates/kolkata_hooghly_wb_20m.jpg" data-title="Kolkata &amp; Hooghly River Bend" data-caption="The dark sinuous Hooghly River cutting through blazing silver dockyards, rail corridors, and dense neighborhoods." data-obs="/?q=22.572,88.342&n=Kolkata%20%26%20Hooghly%20River%20Bend" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/kolkata_hooghly_wb_editorial.jpg" alt="Kolkata &amp; Hooghly River Bend — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · WEST BENGAL, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Kolkata &amp; Hooghly River Bend</h3>
+        <p class="ac-sum">The dark sinuous Hooghly River cutting through blazing silver dockyards, rail corridors, and dense neighborhoods.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">22.57° N, 88.34° E</span>
+          <div class="ac-links">
+            <a href="/?q=22.572,88.342&n=Kolkata%20%26%20Hooghly%20River%20Bend">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/chennai_ennore_tn_editorial.jpg" data-raw="/assets/plates/chennai_ennore_tn_20m.jpg" data-title="Chennai &amp; Ennore Port Coast" data-caption="Harbour breakwaters, container berths, and coastal creeks etched in sharp silver along the Bay of Bengal." data-obs="/?q=13.150,80.305&n=Chennai%20%26%20Ennore%20Port%20Coast" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/chennai_ennore_tn_editorial.jpg" alt="Chennai &amp; Ennore Port Coast — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · TAMIL NADU, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Chennai &amp; Ennore Port Coast</h3>
+        <p class="ac-sum">Harbour breakwaters, container berths, and coastal creeks etched in sharp silver along the Bay of Bengal.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">13.15° N, 80.31° E</span>
+          <div class="ac-links">
+            <a href="/?q=13.150,80.305&n=Chennai%20%26%20Ennore%20Port%20Coast">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/bengaluru_airport_ka_editorial.jpg" data-raw="/assets/plates/bengaluru_airport_ka_20m.jpg" data-title="Bengaluru &amp; Kempegowda Runways" data-caption="Pitch-black airport tarmacs and Deccan tanks contrasting with bright metallic terminal roofs and urban grids." data-obs="/?q=13.198,77.706&n=Bengaluru%20%26%20Kempegowda%20Runways" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/bengaluru_airport_ka_editorial.jpg" alt="Bengaluru &amp; Kempegowda Runways — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · KARNATAKA, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Bengaluru &amp; Kempegowda Runways</h3>
+        <p class="ac-sum">Pitch-black airport tarmacs and Deccan tanks contrasting with bright metallic terminal roofs and urban grids.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">13.20° N, 77.71° E</span>
+          <div class="ac-links">
+            <a href="/?q=13.198,77.706&n=Bengaluru%20%26%20Kempegowda%20Runways">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/hyderabad_orr_ts_editorial.jpg" data-raw="/assets/plates/hyderabad_orr_ts_20m.jpg" data-title="Hyderabad &amp; Hussain Sagar Basin" data-caption="Hussain Sagar, Osman Sagar, and radial expressways glowing across the Deccan plateau." data-obs="/?q=17.423,78.473&n=Hyderabad%20%26%20Hussain%20Sagar%20Basin" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/hyderabad_orr_ts_editorial.jpg" alt="Hyderabad &amp; Hussain Sagar Basin — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · TELANGANA, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Hyderabad &amp; Hussain Sagar Basin</h3>
+        <p class="ac-sum">Hussain Sagar, Osman Sagar, and radial expressways glowing across the Deccan plateau.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">17.42° N, 78.47° E</span>
+          <div class="ac-links">
+            <a href="/?q=17.423,78.473&n=Hyderabad%20%26%20Hussain%20Sagar%20Basin">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+      <article class="atlas-card" data-tags="all india">
+        <div class="b-frame" data-ed="/assets/bulletin/briefs/thar_canal_rj_editorial.jpg" data-raw="/assets/plates/thar_canal_rj_20m.jpg" data-title="Indira Gandhi Canal &amp; Thar Dunes" data-caption="A ruler-straight dark canal and irrigated field grids slicing across dark wind-sculpted desert dunes." data-obs="/?q=27.650,71.950&n=Indira%20Gandhi%20Canal%20%26%20Thar%20Dunes" data-cog="/assets/stac/catalog.json">
+          <img src="/assets/bulletin/briefs/thar_canal_rj_editorial.jpg" alt="Indira Gandhi Canal &amp; Thar Dunes — desaturated editorial context map with NISAR radar" loading="lazy" />
+          <div class="b-view-toggle" onclick="event.stopPropagation()">
+            <button class="vt-btn active" data-view="ed">Editorial Map</button>
+            <button class="vt-btn" data-view="raw">Raw 20 m Radar</button>
+          </div>
+        </div>
+        <div class="ac-meta">
+          <span class="ac-kicker">INDIA · INDIA ICONS · RAJASTHAN, INDIA</span>
+          <span class="ac-stat">20 m · Dec 2026</span>
+        </div>
+        <h3 class="ac-title">Indira Gandhi Canal &amp; Thar Dunes</h3>
+        <p class="ac-sum">A ruler-straight dark canal and irrigated field grids slicing across dark wind-sculpted desert dunes.</p>
+        <div class="ac-foot">
+          <span class="ac-coord">27.65° N, 71.95° E</span>
+          <div class="ac-links">
+            <a href="/?q=27.650,71.950&n=Indira%20Gandhi%20Canal%20%26%20Thar%20Dunes">Inspect 3D ↗</a>
+            <a href="/assets/stac/catalog.json" download>GeoTIFF ↓</a>
+          </div>
+        </div>
+      </article>
+    </section>
+
     <footer>
       <span>Data &amp; GeoTIFFs licensed under CC BY 4.0 · OpenNISAR Core under Apache-2.0</span>
       <span><a href="/assets/stac/catalog.json">STAC 1.0.0 Catalog</a> · <a href="/assets/about/index.html">Methodology &amp; Engine</a></span>
@@ -1028,15 +2036,23 @@
   </a>
 
   <script>
-    document.querySelectorAll('.f-tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.f-tab').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const f = btn.dataset.filter;
-        document.querySelectorAll('.brief').forEach(el => {
-          el.classList.toggle('hidden', f !== 'all' && el.dataset.group !== f);
-        });
+    function applyFilter(f) {
+      document.querySelectorAll('.f-tab').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
+      document.querySelectorAll('.brief').forEach(el => {
+        const tags = (el.dataset.tags || '').split(' ');
+        el.classList.toggle('hidden', !tags.includes(f));
       });
+      let visibleAtlas = 0;
+      document.querySelectorAll('.atlas-card').forEach(el => {
+        const tags = (el.dataset.tags || '').split(' ');
+        const show = tags.includes(f);
+        el.classList.toggle('hidden', !show);
+        if (show) visibleAtlas++;
+      });
+      document.getElementById('atlasHead').classList.toggle('hidden', visibleAtlas === 0);
+    }
+    document.querySelectorAll('.f-tab').forEach(btn => {
+      btn.addEventListener('click', () => applyFilter(btn.dataset.filter));
     });
 
     document.querySelectorAll('.b-frame').forEach(frame => {
