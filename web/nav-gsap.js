@@ -1,5 +1,6 @@
-/* OpenNISAR — Shared GSAP Floating Capsule Navigation Micro-Animations
- * Respects prefers-reduced-motion; degrades gracefully if GSAP CDN is unavailable.
+/* OpenNISAR — Smooth, Anchored GSAP Floating Capsule Navigation
+ * Zero page-load drop, zero magnetic text jitter, zero fly-in from x=0.
+ * Respects prefers-reduced-motion; degrades gracefully without GSAP.
  */
 (function () {
   function initNav() {
@@ -28,18 +29,17 @@
     var links = Array.prototype.slice.call(nav.querySelectorAll('.tb-lnk'));
     if (!links.length) return;
 
+    var hoverInside = false;
+
     function metricsFor(el) {
-      return {
-        x: el.offsetLeft,
-        w: el.offsetWidth
-      };
+      return { x: el.offsetLeft, w: el.offsetWidth };
     }
 
     function syncActive(immediate) {
       var active = nav.querySelector('.tb-lnk.active');
       if (!active) {
         if (hasGsap && !immediate) {
-          gsap.to(glider, { opacity: 0, scale: 0.92, duration: 0.25, ease: 'power2.out', overwrite: 'auto' });
+          gsap.to(glider, { opacity: 0, duration: 0.2, ease: 'power2.out', overwrite: 'auto' });
         } else {
           glider.style.opacity = '0';
         }
@@ -51,11 +51,12 @@
           x: m.x,
           width: m.w,
           opacity: 1,
-          scale: 1,
-          duration: 0.44,
-          ease: 'expo.out',
+          duration: 0.32,
+          ease: 'power3.out',
           overwrite: 'auto'
         });
+      } else if (hasGsap) {
+        gsap.set(glider, { x: m.x, width: m.w, opacity: 1 });
       } else {
         glider.style.transform = 'translate3d(' + m.x + 'px, 0, 0)';
         glider.style.width = m.w + 'px';
@@ -63,103 +64,72 @@
       }
     }
 
-    // Expose hook so SPA views (Home <-> Himalayan Watch) animate the glider cleanly
     window.syncOpenNisarNav = function (immediate) {
       syncActive(!!immediate);
     };
 
-    // Hover magnetic glass highlight pill
     links.forEach(function (lnk) {
       lnk.addEventListener('mouseenter', function () {
         var m = metricsFor(lnk);
-        var isActive = lnk.classList.contains('active');
-        if (isActive) {
+        if (lnk.classList.contains('active')) {
           if (hasGsap) {
-            gsap.to(hoverPill, { opacity: 0, duration: 0.18, ease: 'power2.out', overwrite: 'auto' });
+            gsap.to(hoverPill, { opacity: 0, duration: 0.16, ease: 'power2.out', overwrite: 'auto' });
           } else {
             hoverPill.style.opacity = '0';
           }
           return;
         }
         if (hasGsap) {
-          gsap.to(hoverPill, {
-            x: m.x,
-            width: m.w,
-            opacity: 1,
-            duration: 0.32,
-            ease: 'power3.out',
-            overwrite: 'auto'
-          });
+          if (!hoverInside) {
+            // Snap silently to first hovered item before fading in (prevents fly-in from x=0)
+            gsap.set(hoverPill, { x: m.x, width: m.w });
+            gsap.to(hoverPill, { opacity: 1, duration: 0.18, ease: 'power2.out', overwrite: 'auto' });
+            hoverInside = true;
+          } else {
+            gsap.to(hoverPill, {
+              x: m.x,
+              width: m.w,
+              opacity: 1,
+              duration: 0.26,
+              ease: 'power3.out',
+              overwrite: 'auto'
+            });
+          }
         } else {
           hoverPill.style.transform = 'translate3d(' + m.x + 'px, 0, 0)';
           hoverPill.style.width = m.w + 'px';
           hoverPill.style.opacity = '1';
         }
       });
-
-      // Subtle magnetic pull on pointer move
-      if (hasGsap) {
-        lnk.addEventListener('mousemove', function (e) {
-          var rect = lnk.getBoundingClientRect();
-          var dx = ((e.clientX - rect.left) / rect.width - 0.5) * 4;
-          var dy = ((e.clientY - rect.top) / rect.height - 0.5) * 2.5;
-          gsap.to(lnk, { x: dx, y: dy, duration: 0.28, ease: 'power2.out', overwrite: 'auto' });
-        });
-        lnk.addEventListener('mouseleave', function () {
-          gsap.to(lnk, { x: 0, y: 0, duration: 0.42, ease: 'elastic.out(1, 0.55)', overwrite: 'auto' });
-        });
-      }
     });
 
     nav.addEventListener('mouseleave', function () {
+      hoverInside = false;
       if (hasGsap) {
-        gsap.to(hoverPill, { opacity: 0, duration: 0.22, ease: 'power2.out', overwrite: 'auto' });
+        gsap.to(hoverPill, { opacity: 0, duration: 0.18, ease: 'power2.out', overwrite: 'auto' });
       } else {
         hoverPill.style.opacity = '0';
       }
     });
 
-    // Brand orbital radar sweep micro-animation
+    // Subtle, smooth orbital arc rotation on brand hover (zero bounce)
     var brand = document.querySelector('.tb-brand');
     var brandIcon = brand ? brand.querySelector('svg') : null;
     if (brand && brandIcon && hasGsap) {
       brand.addEventListener('mouseenter', function () {
-        gsap.to(brandIcon, { rotation: 90, scale: 1.08, duration: 0.52, ease: 'power3.out', overwrite: 'auto' });
+        gsap.to(brandIcon, { rotation: 90, duration: 0.42, ease: 'power2.out', overwrite: 'auto' });
       });
       brand.addEventListener('mouseleave', function () {
-        gsap.to(brandIcon, { rotation: 0, scale: 1, duration: 0.58, ease: 'elastic.out(1, 0.6)', overwrite: 'auto' });
+        gsap.to(brandIcon, { rotation: 0, duration: 0.42, ease: 'power2.out', overwrite: 'auto' });
       });
     }
 
-    // Subtle magnetic hover on right-side capsule actions
-    if (hasGsap) {
-      var actions = document.querySelectorAll('.tb-pill, .tb-icon');
-      Array.prototype.forEach.call(actions, function (el) {
-        el.addEventListener('mousemove', function (e) {
-          var r = el.getBoundingClientRect();
-          var dx = ((e.clientX - r.left) / r.width - 0.5) * 4;
-          var dy = ((e.clientY - r.top) / r.height - 0.5) * 3;
-          gsap.to(el, { x: dx, y: dy, duration: 0.26, ease: 'power2.out', overwrite: 'auto' });
-        });
-        el.addEventListener('mouseleave', function () {
-          gsap.to(el, { x: 0, y: 0, duration: 0.45, ease: 'elastic.out(1, 0.55)', overwrite: 'auto' });
-        });
-      });
-    }
-
-    // Initial position (immediate, no flash) + subtle entrance motion
+    // Immediate rock-solid initial placement (no jump, no drop-in)
     syncActive(true);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(function () { syncActive(true); });
     }
     window.addEventListener('resize', function () { syncActive(true); });
-
-    if (hasGsap) {
-      gsap.fromTo(nav,
-        { y: -8, opacity: 0, scale: 0.97 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.52, ease: 'power3.out', clearProps: 'transform' }
-      );
-    }
   }
 
   if (document.readyState === 'loading') {
