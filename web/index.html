@@ -366,32 +366,41 @@
     }
     .esc-btn:hover { color: #ffffff; border-color: var(--border-hi); }
 
-    /* HIMALAYAN ARC ELEVATION & RISK TIMELINE DOCK (IBM PLEX SANS · SWISS CARTOGRAPHIC) */
+    /* FULL-BLEED EDGE-TO-EDGE HIMALAYAN ARC ELEVATION & RISK TIMELINE DOCK (IBM PLEX SANS) */
     .arc-dock {
-      position: fixed; bottom: 16px; left: 212px; right: 20px; z-index: 25;
-      max-width: 1120px; margin: 0 auto;
+      position: fixed; bottom: 0; left: 0; right: 0; width: 100vw; z-index: 30;
       font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      border-radius: 10px;
-      background: rgba(8, 11, 18, 0.88);
-      backdrop-filter: blur(22px) saturate(145%);
-      -webkit-backdrop-filter: blur(22px) saturate(145%);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.60), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      background: rgba(7, 10, 16, 0.90);
+      backdrop-filter: blur(24px) saturate(145%);
+      -webkit-backdrop-filter: blur(24px) saturate(145%);
+      border-top: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 -14px 40px rgba(0, 0, 0, 0.50);
       transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     }
     body.home-orbit .arc-dock, body.cinema .arc-dock {
-      opacity: 0; pointer-events: none; transform: translateY(16px);
+      opacity: 0; pointer-events: none; transform: translateY(100%);
     }
+    /* In Observatory mode, Powered by Maplore lives inside the full-bleed dock instead of hanging separately */
+    body:not(.home-orbit):not(.cinema) .maplore-pill { display: none; }
     .arc-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 14px;
-      height: 36px; padding: 0 14px;
+      height: 36px; padding: 0 20px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
     .arc-dock.collapsed .arc-bar { border-bottom: none; }
     .arc-dock.collapsed .arc-body { display: none; }
     .arc-title-grp {
-      display: flex; align-items: baseline; gap: 9px; min-width: 0; white-space: nowrap; overflow: hidden;
+      display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; overflow: hidden;
     }
+    .arc-maplore {
+      display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none; color: #9ea8b8; font-size: 11.5px; font-weight: 500;
+      padding-right: 12px; border-right: 1px solid rgba(255, 255, 255, 0.11);
+      flex-shrink: 0; transition: color 0.15s ease;
+    }
+    .arc-maplore:hover { color: #ffffff; }
+    .arc-maplore svg { color: #f05232; flex-shrink: 0; }
+    .arc-maplore strong { color: #f5f7fb; font-weight: 600; }
     .arc-title { font-size: 12.5px; font-weight: 600; letter-spacing: -0.01em; color: #f5f7fb; }
     .arc-meta {
       font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #7e8899;
@@ -434,14 +443,14 @@
     }
     .arc-toggle:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
 
-    .arc-body { position: relative; padding: 4px 10px 6px; }
-    .arc-svg { width: 100%; height: auto; max-height: 118px; display: block; overflow: visible; }
+    .arc-body { position: relative; padding: 4px 20px 6px; }
+    .arc-svg { width: 100%; height: auto; max-height: 112px; display: block; overflow: visible; }
     .arc-node { cursor: pointer; }
     .arc-node .arc-dot { transition: r 0.15s ease, fill 0.15s ease; }
     .arc-node:hover .arc-dot { fill: #ffffff; }
     .arc-tip {
-      position: absolute; bottom: 122px; left: 0; transform: translateX(-50%);
-      pointer-events: none; opacity: 0; z-index: 30;
+      position: absolute; bottom: 118px; left: 0; transform: translateX(-50%);
+      pointer-events: none; opacity: 0; z-index: 35;
       padding: 7px 11px; border-radius: 7px; white-space: nowrap;
       background: rgba(6, 9, 15, 0.96); backdrop-filter: blur(16px);
       border: 1px solid rgba(255, 255, 255, 0.16);
@@ -456,9 +465,11 @@
     }
     .arc-tip-meta strong { color: #f05232; font-weight: 500; }
     .arc-tip-meta strong.elev { color: #e2e8f2; }
-    .maplibregl-ctrl-bottom-right { bottom: 0 !important; right: 6px !important; opacity: 0.45; }
+    .maplibregl-ctrl-bottom-right { bottom: 158px !important; right: 12px !important; opacity: 0.42; }
+    body.home-orbit .maplibregl-ctrl-bottom-right { bottom: 4px !important; }
     @media (max-width: 960px) {
-      .arc-dock { left: 12px; right: 12px; bottom: 56px; }
+      .arc-bar { padding: 0 12px; }
+      .arc-body { padding: 4px 10px 6px; }
       .arc-meta, .arc-active-read { display: none; }
     }
 
@@ -672,6 +683,10 @@
   <section class="arc-dock" id="arcDock" aria-label="Himalayan Arc elevation and risk timeline">
     <div class="arc-bar">
       <div class="arc-title-grp">
+        <a class="arc-maplore" href="https://maplore.in" target="_blank" rel="noopener" aria-label="Powered by Maplore">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
+          <span>Powered by <strong>Maplore</strong></span>
+        </a>
         <span class="arc-title">Himalayan Arc</span>
         <span class="arc-meta">2,400 km · 74°E–96°E · 50 corridors</span>
         <span class="arc-active-read" id="arcActiveRead"></span>
@@ -690,7 +705,7 @@
         <div class="arc-tip-name" id="arcTipName"></div>
         <div class="arc-tip-meta" id="arcTipMeta"></div>
       </div>
-      <svg class="arc-svg" id="arcSvg" viewBox="0 0 1040 116" role="img" aria-label="West-to-East Himalayan elevation silhouette with 50 ORS-AR6 risk corridors"></svg>
+      <svg class="arc-svg" id="arcSvg" viewBox="0 0 1400 108" role="img" aria-label="West-to-East Himalayan elevation silhouette with 50 ORS-AR6 risk corridors"></svg>
     </div>
   </section>
 
@@ -1102,11 +1117,11 @@
     function buildHimalayanArc() {
       const svg = document.getElementById('arcSvg');
       if (!svg) return;
-      const W = 1040, L = 34, R = 1024, Y_TOP = 16, Y_BASE = 92;
+      const W = 1400, L = 34, R = 1388, Y_TOP = 15, Y_BASE = 86;
       const LON_MIN = 74.0, LON_MAX = 95.6;
       const xOf = (lon) => L + ((Math.max(LON_MIN, Math.min(LON_MAX, lon)) - LON_MIN) / (LON_MAX - LON_MIN)) * (R - L);
       const yElev = (m) => Y_BASE - ((Math.max(2500, Math.min(9200, m)) - 2500) / (9200 - 2500)) * (Y_BASE - Y_TOP);
-      const yRisk = (ors) => Y_BASE - 4 - (Math.max(0, Math.min(100, ors)) / 100) * 56;
+      const yRisk = (ors) => Y_BASE - 4 - (Math.max(0, Math.min(100, ors)) / 100) * 52;
 
       // Real Himalayan crest silhouette (longitude, elevation in meters)
       const ridgePts = [
@@ -1177,7 +1192,7 @@
         { lon: 84.4, lbl: 'Nepal Himalaya' },
         { lon: 89.2, lbl: 'Sikkim & Bhutan' },
         { lon: 93.6, lbl: 'Arunachal' }
-      ].map(rg => `<text x="${xOf(rg.lon).toFixed(1)}" y="108" text-anchor="middle" fill="#6d7788" font-family="IBM Plex Sans,sans-serif" font-size="9" font-weight="500">${rg.lbl}</text>`).join('');
+      ].map(rg => `<text x="${xOf(rg.lon).toFixed(1)}" y="102" text-anchor="middle" fill="#6d7788" font-family="IBM Plex Sans,sans-serif" font-size="9.5" font-weight="500">${rg.lbl}</text>`).join('');
 
       const lonTicks = [75, 80, 85, 90, 95].map(lo => {
         const tx = xOf(lo).toFixed(1);
