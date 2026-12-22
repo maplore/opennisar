@@ -4,6 +4,22 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>OpenNISAR — Orbital Radar Observatory</title>
+  <meta name="description" content="Live orbital tracking, 50 Himalayan hazard corridors, 101 monitored places, 20 m NASA JPL Dual-Pol radar streaming, STAC 1.0.0 GeoTIFFs, and a zero-FFI Pure-Rust NISAR engine." />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <link rel="canonical" href="https://opennisar.org/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="OpenNISAR" />
+  <meta property="og:title" content="OpenNISAR — Live NASA–ISRO NISAR Orbital Radar Observatory" />
+  <meta property="og:description" content="Live orbital tracking, 50 Himalayan hazard corridors, 101 monitored places, 20 m NASA JPL Dual-Pol radar streaming, STAC 1.0.0 GeoTIFFs, and a zero-FFI Pure-Rust NISAR engine." />
+  <meta property="og:url" content="https://opennisar.org/" />
+  <meta property="og:image" content="https://opennisar.org/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="OpenNISAR — Live NASA–ISRO NISAR Orbital Radar Observatory" />
+  <meta name="twitter:description" content="Live orbital tracking, 50 Himalayan hazard corridors, 101 monitored places, 20 m NASA JPL Dual-Pol radar streaming, STAC 1.0.0 GeoTIFFs, and a zero-FFI Pure-Rust NISAR engine." />
+  <meta name="twitter:image" content="https://opennisar.org/assets/og-image.png" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "OpenNISAR", "url": "https://opennisar.org/", "publisher": {"@type": "Organization", "name": "Maplore", "url": "https://maplore.in"}}, {"@type": "Dataset", "name": "OpenNISAR 12-Day Planetary Radar & Himalayan Watch Catalog", "description": "101 live monitored places (50 Himalayan Watch hazard corridors + 51 India and global Earth Pulse sites) with 73 EPSG:4326 GeoTIFF COGs and STAC 1.0.0 metadata.", "url": "https://opennisar.org/assets/stac/catalog.json", "license": "https://creativecommons.org/licenses/by/4.0/"}, {"@type": "SoftwareApplication", "name": "OpenNISAR Core", "applicationCategory": "DeveloperApplication", "operatingSystem": "Linux, macOS, Windows, WebAssembly", "license": "https://www.apache.org/licenses/LICENSE-2.0", "codeRepository": "https://github.com/maplore/opennisar"}]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -793,13 +809,15 @@
         if (srcSat) srcSat.setData({ type: 'Feature', geometry: { type: 'Point', coordinates: [cur.lon, cur.lat] } });
         const ns = cur.lat >= 0 ? 'N' : 'S';
         const ew = cur.lon >= 0 ? 'E' : 'W';
-        const cEl = document.getElementById('tmCoord');
-        if (cEl) cEl.textContent = `${Math.abs(cur.lat).toFixed(1)}° ${ns}, ${Math.abs(cur.lon).toFixed(1)}° ${ew}`;
-        const pEl = document.getElementById('tmPass');
-        if (pEl) pEl.textContent = cur.asc ? 'ASC' : 'DESC';
         const placeName = describeGeoLocation(cur.lat, cur.lon);
-        const plEl = document.getElementById('tmPlace');
-        if (plEl) plEl.textContent = `Over ${placeName}`;
+        if (!liveCameraMode) {
+          const cEl = document.getElementById('tmCoord');
+          if (cEl) cEl.textContent = `${Math.abs(cur.lat).toFixed(1)}° ${ns}, ${Math.abs(cur.lon).toFixed(1)}° ${ew}`;
+          const pEl = document.getElementById('tmPass');
+          if (pEl) pEl.textContent = cur.asc ? 'ASC' : 'DESC';
+          const plEl = document.getElementById('tmPlace');
+          if (plEl) plEl.textContent = `Over ${placeName}`;
+        }
         const hpEl = document.getElementById('heroPlace');
         if (hpEl) hpEl.textContent = `OVER ${placeName.toUpperCase()}`;
         const utcEl = document.getElementById('camUtc');
@@ -911,7 +929,15 @@
         }
         const sec = ((performance.now() - t0) / 1000).toFixed(1);
         const day = (d.acquired_utc || '').slice(0, 10);
-        if (stEl) stEl.textContent = `${label ? label + ' · ' : ''}${lat.toFixed(2)}°, ${lon.toFixed(2)}° · 20 m NISAR (${day}, ${d.crid || 'P05036'}) · ${sec}s · Click anywhere to stream`;
+        const nsS = lat >= 0 ? 'N' : 'S', ewS = lon >= 0 ? 'E' : 'W';
+        const locLbl = label || describeGeoLocation(lat, lon);
+        const plEl = document.getElementById('tmPlace');
+        if (plEl) plEl.textContent = locLbl;
+        const cEl = document.getElementById('tmCoord');
+        if (cEl) cEl.textContent = `${Math.abs(lat).toFixed(2)}° ${nsS}, ${Math.abs(lon).toFixed(2)}° ${ewS}`;
+        const pEl = document.getElementById('tmPass');
+        if (pEl) pEl.textContent = d.crid || 'P05036';
+        if (stEl) stEl.textContent = `${locLbl} · 20 m NISAR (${day}, ${d.crid || 'P05036'}) · ${sec}s · Click any land point to stream`;
         return true;
       } catch (e) {
         clearInterval(timer);

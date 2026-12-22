@@ -1,0 +1,18 @@
+# OpenNISAR
+
+> Open planetary radar observatory, zero-FFI Pure-Rust HDF5 streaming engine, STAC 1.0.0 catalog, and keyless MCP server for NASA–ISRO NISAR (L-band 24 cm & S-band 10 cm). Powered by Maplore (https://maplore.in).
+
+## Primary Pages
+- [Live Orbital Observatory](https://opennisar.org/): Interactive 3D Space Globe, real-time NISAR orbital tracking (747 km sun-synchronous), on-demand 20 m Live Stream, 50 Himalayan Watch corridors, and 51 India & global Earth Pulse sites.
+- [20 m Radar Cases Gallery](https://opennisar.org/assets/bulletin/cycle-2026-c01.html): 40 full-bleed official NASA JPL Dual-Pol (R=HH, G=HV, B=HH) & 5x5 Lee-despeckled 20 m radar plates across India (24+), the Himalayas, and global landmarks.
+- [About, Benchmarks & MCP Docs](https://opennisar.org/assets/about/index.html): Architecture, NASA–ISRO NISAR mission reference, zero-FFI Rust benchmarks, live 47.1 KB WebAssembly check, and 1-click MCP setup.
+
+## Machine-Readable Data & AI Connectors
+- [STAC 1.0.0 Catalog](https://opennisar.org/assets/stac/catalog.json): 73 EPSG:4326 float32 Cloud-Optimized GeoTIFFs (CC BY 4.0) across Himalayan Watch & Earth Pulse.
+- [Keyless Streamable HTTP MCP Endpoint](https://api.opennisar.org/mcp): JSON-RPC 2.0 server with 6 live PostGIS tools (`list_aois`, `get_catalog_summary`, `get_zonal_stats`, `get_granule_provenance`, `get_rapid_events`, `get_evidence_card`).
+- [Agent Skill Manifest](https://opennisar.org/assets/agent/SKILL.md): Self-onboarding skill file for Claude Code, Cursor, ChatGPT/Codex, VS Code, and autonomous agents.
+- [Full Site & 101-Place Catalog Reference](https://opennisar.org/llms-full.txt): Complete coordinate, pass-date, COG, and benchmark reference.
+
+## Open-Source Core (Apache-2.0)
+- Repository: https://github.com/maplore/opennisar
+- Crates: `opennisar-edge` (`#![no_std]`, 0 B heap, 25.35 GB/s unshuffle, 1.35 Gpx/s dB), `opennisar-core` (`#![forbid(unsafe_code)]`, zero C `libhdf5`/GDAL, HTTPS Byte-Range streaming, ISRO V1.2.1 S-band, `cargo-kani` proofs), `opennisar-wasm` (47.1 KB WebAssembly).

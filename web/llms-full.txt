@@ -1,0 +1,121 @@
+# OpenNISAR — Full Technical & 101-Site Catalog Reference
+
+Canonical domain: https://opennisar.org
+API & Keyless MCP: https://api.opennisar.org/mcp
+Code license: Apache-2.0 (https://github.com/maplore/opennisar)
+Data license: CC BY 4.0 (credits NASA, ISRO, ASF DAAC & Maplore)
+
+## Key Verified Benchmarks (Pure Rust vs. C libhdf5 / GDAL)
+- 4-byte HDF5 unshuffle (`opennisar-edge`): 25.35 GB/s (9.86x vs scalar, 0 B heap)
+- Branchless backscatter dB (`fast_linear_to_db`): 1.35 Gpx/s (11.2x vs std::log10, < 0.0005 dB err)
+- Zero-FFI HDF5 tile throughput (`zlib-rs`): 171-179 tiles/sec (3.8x vs C libhdf5)
+- Single-site NASA ASF HTTPS Byte-Range stream (Bhote Koshi GOFF): 6.82 s (0 GB full download)
+- 75-site concurrent NASA ASF batch scan: 91 s (--concurrency 8)
+- Static CLI binary / Startup RSS / Peak RSS: 3.3 MB / 4.4 MB / < 50 MB
+- Browser WebAssembly (`opennisar-wasm`): 47.1 KB (2.9 ms compile)
+- Embedded `#![no_std]` (ESP32-S3 / Cortex-M): 0 B heap, < 2 KB stack
+
+## All 101 Monitored Places (12-Day Auto-Refreshed)
+| ID | Place | Program | Region | Coordinates | Latest Pass |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| south_lhonak | South Lhonak Moraine Dam | Watch | Sikkim Himalayas | 27.912, 88.193 | Dec 19, 2026 |
+| imja_tsho | Imja Tsho Moraine | Watch | Khumbu, Nepal | 27.899, 86.927 | Dec 14, 2026 |
+| tsho_rolpa | Tsho Rolpa Glacial Lake | Watch | Dolakha, Nepal | 27.861, 86.476 | Dec 14, 2026 |
+| thulagi_lake | Thulagi (Dona) Glacial Lake | Watch | Manang, Nepal | 28.488, 84.487 | Dec 9, 2026 |
+| lower_barun | Lower Barun Glacial Lake | Watch | Sankhuwasabha, Nepal | 27.798, 87.092 | Dec 14, 2026 |
+| lumding_tsho | Lumding Tsho Basin | Watch | Solukhumbu, Nepal | 27.778, 86.613 | Dec 14, 2026 |
+| shako_cho | Shako Cho Glacial Lake | Watch | North Sikkim, India | 27.959, 88.625 | Dec 19, 2026 |
+| gurudongmar_basin | Gurudongmar Tso Basin | Watch | North Sikkim, India | 28.025, 88.709 | Dec 19, 2026 |
+| gepang_gath | Gepang Gath Glacial Lake | Watch | Lahaul, Himachal | 32.517, 77.221 | Dec 15, 2026 |
+| samudra_tapu | Samudra Tapu Lake | Watch | Lahaul-Spiti, Himachal | 32.495, 77.542 | Dec 15, 2026 |
+| chorabari_kedarnath | Chorabari & Kedarnath | Watch | Rudraprayag, Uttarakhand | 30.748, 79.061 | Dec 15, 2026 |
+| vasudhara_tal | Vasudhara Tal Basin | Watch | Chamoli, Uttarakhand | 30.805, 79.805 | Dec 7, 2026 |
+| satopanth_tal | Satopanth Glacier & Tal | Watch | Chamoli, Uttarakhand | 30.744, 79.366 | Dec 15, 2026 |
+| raphstreng_tsho | Raphstreng Tsho | Watch | Lunana, Bhutan | 28.109, 90.233 | Dec 15, 2026 |
+| thorthormi_tsho | Thorthormi Glacial Lake | Watch | Lunana, Bhutan | 28.105, 90.258 | Dec 15, 2026 |
+| luggye_tsho | Luggye Tsho Basin | Watch | Lunana, Bhutan | 28.088, 90.301 | Dec 15, 2026 |
+| chamlang_south | Chamlang South Tsho | Watch | Khumbu, Nepal | 27.752, 86.958 | Dec 14, 2026 |
+| dig_tsho | Dig Tsho Moraine | Watch | Khumbu, Nepal | 27.874, 86.586 | Dec 14, 2026 |
+| bhote_koshi | Bhote Koshi / Rasuwa Valley | Watch | Rasuwa, Nepal | 28.271, 85.377 | Dec 17, 2026 |
+| kinnaur_nigulsari | Kinnaur–Nigulsari NH-5 | Watch | Himachal Pradesh | 31.529, 78.268 | Dec 18, 2026 |
+| joshimath_badrinath | Joshimath–Badrinath NH-7 | Watch | Chamoli, Uttarakhand | 30.556, 79.566 | Dec 15, 2026 |
+| chungthang_teesta | Chungthang & Teesta-III | Watch | Mangan, Sikkim | 27.604, 88.646 | Dec 19, 2026 |
+| tapovan_vishnugad | Tapovan–Vishnugad Gorge | Watch | Chamoli, Uttarakhand | 30.493, 79.627 | Dec 7, 2026 |
+| ramban_nh44 | Ramban–Banihal NH-44 | Watch | Jammu & Kashmir | 33.246, 75.239 | Dec 10, 2026 |
+| mandi_pandoh_nh3 | Mandi–Pandoh Gorge NH-3 | Watch | Himachal Pradesh | 31.671, 77.058 | Dec 15, 2026 |
+| karnaprayag_nh7 | Karnaprayag–Nandaprayag | Watch | Chamoli, Uttarakhand | 30.258, 79.218 | Dec 15, 2026 |
+| silkyara_uttarkashi | Silkyara–Barkot Corridor | Watch | Uttarkashi, Uttarakhand | 30.793, 78.293 | Dec 15, 2026 |
+| kalimpong_nh10 | Teesta Bazaar–Kalimpong NH-10 | Watch | West Bengal / Sikkim | 27.062, 88.431 | Dec 15, 2026 |
+| subansiri_lower | Lower Subansiri Gorge | Watch | Arunachal / Assam | 27.553, 94.259 | Dec 13, 2026 |
+| mugling_narayangadh | Mugling–Narayangadh Corridor | Watch | Chitwan, Nepal | 27.855, 84.557 | Dec 12, 2026 |
+| nathpa_jhakri | Nathpa–Jhakri Sutlej Gorge | Watch | Shimla / Kinnaur, HP | 31.564, 77.979 | Dec 15, 2026 |
+| raunthi_rishiganga | Raunthi Peak / Rishiganga | Watch | Chamoli, Uttarakhand | 30.378, 79.731 | Dec 7, 2026 |
+| langtang_lirung | Langtang Lirung Headwall | Watch | Rasuwa, Nepal | 28.215, 85.556 | Dec 14, 2026 |
+| seti_annapurna | Seti Gorge / Annapurna IV | Watch | Kaski, Nepal | 28.532, 84.085 | Dec 12, 2026 |
+| melamchi_headwaters | Melamchi Valley Headwaters | Watch | Sindhupalchok, Nepal | 28.081, 85.534 | Dec 14, 2026 |
+| jure_sunkoshi | Jure / Sunkoshi Slide | Watch | Sindhupalchok, Nepal | 27.768, 85.869 | Dec 14, 2026 |
+| pithoragarh_dharchula | Dharchula–Kali Gorge | Watch | Pithoragarh, Uttarakhand | 29.847, 80.545 | Dec 7, 2026 |
+| gangotri_gomukh | Gangotri Glacier / Gomukh | Watch | Uttarkashi, Uttarakhand | 30.926, 79.081 | Dec 15, 2026 |
+| siachen_nubra | Nubra–Siachen Snout | Watch | Ladakh, India | 35.164, 77.211 | Dec 15, 2026 |
+| zemu_kanchenjunga | Zemu Glacier Valley | Watch | North Sikkim, India | 27.721, 88.368 | Dec 19, 2026 |
+| tawang_sela | Sela Pass–Tawang Slopes | Watch | Arunachal Pradesh | 27.503, 92.104 | Dec 8, 2026 |
+| chamba_ravi | Chamba–Bharmour Ravi Gorge | Watch | Himachal Pradesh | 32.553, 76.126 | Dec 15, 2026 |
+| doda_chenab | Doda–Kishtwar Chenab Gorge | Watch | Jammu & Kashmir | 33.149, 75.547 | Dec 10, 2026 |
+| kathmandu_basin | Kathmandu Valley Basin | Watch | Nepal | 27.701, 85.324 | Dec 14, 2026 |
+| dehradun_doon | Dehradun Intermontane Basin | Watch | Uttarakhand, India | 30.316, 78.032 | Dec 15, 2026 |
+| shimla_ridge | Shimla Ridge & Slopes | Watch | Himachal Pradesh | 31.105, 77.173 | Dec 15, 2026 |
+| gangtok_slopes | Gangtok Urban Slopes | Watch | Sikkim, India | 27.331, 88.614 | Dec 19, 2026 |
+| srinagar_jhelum | Srinagar & Jhelum Basin | Watch | Jammu & Kashmir | 34.084, 74.797 | Dec 15, 2026 |
+| pokhara_karst | Pokhara Sinkhole Basin | Watch | Kaski, Nepal | 28.209, 83.986 | Dec 12, 2026 |
+| campi_flegrei_vel48 | Campi Flegrei Caldera | Archive | Naples, Italy | 40.827, 14.139 | Dec 9, 2026 |
+| san_joaquin_vel48 | San Joaquin Valley Aquifer | Archive | California, USA | 36.112, -119.584 | Dec 9, 2026 |
+| delhi_20m_coh | Delhi NCR & Yamuna Bridges | Archive | India | 28.613, 77.277 | Dec 10, 2026 |
+| mexico_city_vel48 | Mexico City Basin | Archive | Mexico | 19.391, -99.042 | Dec 7, 2026 |
+| amazon_rondonia_gcov | Rondônia Amazon Forest | Archive | Brazil | -9.450, -63.150 | Dec 15, 2026 |
+| jakarta_north | North Jakarta Coast | Archive | Java, Indonesia | -6.125, 106.845 | Dec 12, 2026 |
+| venice_lagoon | Venice & Lagoon Barriers | Archive | Veneto, Italy | 45.437, 12.335 | Dec 16, 2026 |
+| mount_etna | Mount Etna Flanks | Archive | Sicily, Italy | 37.751, 14.993 | Dec 14, 2026 |
+| kilauea_hawaii | Kīlauea Summit Caldera | Archive | Hawaii, USA | 19.407, -155.283 | Dec 16, 2026 |
+| tehran_basin | Tehran Southwest Basin | Archive | Iran | 35.612, 51.285 | Dec 15, 2026 |
+| mekong_delta | Mekong Delta & Can Tho | Archive | Vietnam | 10.045, 105.746 | Dec 16, 2026 |
+| sundarbans_delta | Sundarbans Mangrove Delta | Archive | India / Bangladesh | 21.949, 89.183 | Dec 12, 2026 |
+| nile_delta_alex | Alexandria & Nile Delta | Archive | Egypt | 31.201, 29.918 | Dec 11, 2026 |
+| houston_gulf | Houston–Galveston Basin | Archive | Texas, USA | 29.760, -95.369 | Dec 15, 2026 |
+| los_angeles_basin | Los Angeles Basin | Archive | California, USA | 33.942, -118.243 | Dec 13, 2026 |
+| san_andreas_parkfield | San Andreas Fault (Parkfield) | Archive | California, USA | 35.899, -120.432 | Dec 14, 2026 |
+| tokyo_bay | Tokyo Bay & Kanto Plain | Archive | Japan | 35.652, 139.839 | Dec 14, 2026 |
+| shanghai_pudong | Shanghai & Pudong Coast | Archive | China | 31.224, 121.544 | Dec 15, 2026 |
+| mumbai_coast | Mumbai & Thane Creek | Archive | Maharashtra, India | 19.076, 72.877 | Dec 13, 2026 |
+| assam_brahmaputra | Brahmaputra Floodplain | Archive | Assam, India | 26.642, 92.815 | Dec 13, 2026 |
+| kosi_megafan | Kosi River Megafan | Archive | Bihar, India | 26.250, 86.920 | Dec 19, 2026 |
+| jakobshavn_greenland | Jakobshavn Isbræ (Sermeq) | Archive | Greenland | 69.167, -49.833 | Dec 15, 2026 |
+| atacama_salar | Salar de Atacama Brines | Archive | Chile | -23.500, -68.250 | Dec 14, 2026 |
+| istanbul_marmara | Istanbul & Marmara Coast | Archive | Turkey | 40.985, 28.820 | Dec 13, 2026 |
+| palm_jumeirah_dubai | Palm Jumeirah & Dubai Coast | Archive | UAE | 25.118, 55.134 | Dec 2026 |
+| wadi_sirhan_circles | Wadi As-Sirhan Crop Circles | Archive | Saudi Arabia | 30.230, 38.230 | Dec 2026 |
+| bingham_canyon_mine | Bingham Canyon Open-Pit Mine | Archive | Utah, USA | 40.522, -112.146 | Dec 2026 |
+| suez_canal_egypt | Suez Canal & Great Bitter Lake | Archive | Egypt | 30.340, 32.350 | Dec 2026 |
+| golden_gate_sf | Golden Gate & San Francisco Bay | Archive | California, USA | 37.810, -122.430 | Dec 2026 |
+| pangong_tso_ladakh | Pangong Tso & Karakoram Ridges | Watch | Ladakh, India | 33.759, 78.665 | Dec 2026 |
+| chuquicamata_chile | Chuquicamata Copper Crater | Archive | Atacama, Chile | -22.290, -68.902 | Dec 2026 |
+| manhattan_ny | Manhattan & New York Harbor | Archive | New York, USA | 40.715, -74.000 | Dec 2026 |
+| sriharikota_shar | Sriharikota Launch Complex (SHAR) | Archive | Andhra Pradesh, India | 13.720, 80.230 | Dec 2026 |
+| lonar_crater_mh | Lonar Meteorite Crater | Archive | Maharashtra, India | 19.976, 76.507 | Dec 2026 |
+| rann_of_kutch_gj | Great Rann of Kutch Salt Grids | Archive | Gujarat, India | 23.810, 69.720 | Dec 2026 |
+| dhanushkodi_pamban_tn | Pamban Island & Dhanushkodi Spit | Archive | Tamil Nadu, India | 9.210, 79.350 | Dec 2026 |
+| chandigarh_grid_in | Chandigarh Modernist Grid & Sukhna | Archive | Chandigarh, India | 30.733, 76.779 | Dec 2026 |
+| chilika_lagoon_od | Chilika Lagoon & Barrier Spit | Archive | Odisha, India | 19.700, 85.420 | Dec 2026 |
+| vembanad_kochi_kl | Vembanad Backwaters & Kochi Port | Archive | Kerala, India | 9.967, 76.267 | Dec 2026 |
+| sardar_sarovar_gj | Sardar Sarovar Dam & Narmada Gorge | Archive | Gujarat, India | 21.830, 73.750 | Dec 2026 |
+| mundra_port_gj | Mundra Port & Salt Works | Archive | Gujarat, India | 22.742, 69.705 | Dec 2026 |
+| visakhapatnam_port_ap | Visakhapatnam Harbour & Headland | Archive | Andhra Pradesh, India | 17.686, 83.285 | Dec 2026 |
+| tehri_dam_uk | Tehri Dam & Bhagirathi Reservoir | Archive | Uttarakhand, India | 30.378, 78.480 | Dec 2026 |
+| hirakud_dam_od | Hirakud Dam & Mahanadi Reservoir | Archive | Odisha, India | 21.530, 83.870 | Dec 2026 |
+| sambhar_salt_rj | Sambhar Salt Lake Pans | Archive | Rajasthan, India | 26.925, 75.085 | Dec 2026 |
+| loktak_lake_mn | Loktak Lake & Floating Phumdis | Archive | Manipur, India | 24.550, 93.810 | Dec 2026 |
+| majuli_island_as | Majuli Braided River Island | Archive | Assam, India | 26.950, 94.170 | Dec 2026 |
+| kolkata_hooghly_wb | Kolkata & Hooghly River Bend | Archive | West Bengal, India | 22.572, 88.342 | Dec 2026 |
+| chennai_ennore_tn | Chennai & Ennore Port Coast | Archive | Tamil Nadu, India | 13.150, 80.305 | Dec 2026 |
+| bengaluru_airport_ka | Bengaluru & Kempegowda Runways | Archive | Karnataka, India | 13.198, 77.706 | Dec 2026 |
+| hyderabad_orr_ts | Hyderabad & Hussain Sagar Basin | Archive | Telangana, India | 17.423, 78.473 | Dec 2026 |
+| thar_canal_rj | Indira Gandhi Canal & Thar Dunes | Archive | Rajasthan, India | 27.650, 71.950 | Dec 2026 |

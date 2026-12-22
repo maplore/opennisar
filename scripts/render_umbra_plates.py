@@ -15,6 +15,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 PLATE_RAW_DIR = pathlib.Path("/scratch/gcov_plates")
+DP_RAW_DIR = pathlib.Path("/scratch/dualpol_plates")
 CASES_PATH = pathlib.Path("/scratch/cases_18.json")
 ICONS_PATH = pathlib.Path("/scratch/cases_icons_8.json")
 INDIA_ICONS_PATH = pathlib.Path("/scratch/india_icons_20.json")
@@ -39,45 +40,85 @@ def plate_coords_20m(lat: float, lon: float, rows: int, cols: int):
     ]
 
 
-def render_umbra_obsidian_silver(db: np.ndarray) -> Image.Image:
-    """
-    Umbra dark-key photographic SAR tone curve:
-      - Deep velvety obsidian blacks (floor at 10th percentile / -19 dB so 55%+ is rich dark charcoal)
-      - Dark-key power curve (gamma = 1.62) so only real structure, ridges, roads & bridges glow silver
-      - Whisper-subtle warm champagne/cool steel glint ONLY on the brightest 3% specular reflections
-    """
-    valid = np.isfinite(db)
-    if not np.any(valid):
-        return Image.new("RGB", (db.shape[1], db.shape[0]), (5, 6, 8))
 
-    vals = db[valid]
-    # Dark-key black floor: push background noise & calm water into deep velvety obsidian
-    lo = max(float(np.percentile(vals, 8.0)), -20.0)
-    hi = max(float(np.percentile(vals, 99.4)), lo + 17.0)
-    filled = np.where(valid, db, lo)
+def box_mean(a: np.ndarray, k: int = 5) -> np.ndarray:
+    r = k // 2
+    p = np.pad(a, ((r, r), (r, r)), mode="edge")
+    cs = np.pad(p, ((1, 0), (1, 0)), mode="constant").cumsum(axis=0).cumsum(axis=1)
+    return (cs[k:, k:] - cs[:-k, k:] - cs[k:, :-k] + cs[:-k, :-k]) / (k * k)
 
-    raw = np.clip((filled - lo) / (hi - lo), 0.0, 1.0)
 
-    # Gentle edge-preserving speckle reduction (keeps roads, runways, bridges razor-sharp)
-    u8 = (raw * 255.0).astype(np.uint8)
-    med = np.asarray(Image.fromarray(u8, mode="L").filter(ImageFilter.MedianFilter(size=3)), dtype=np.float32) / 255.0
-    clean = np.clip(0.68 * raw + 0.32 * med, 0.0, 1.0)
+def lee_filter(img: np.ndarray, size: int = 5) -> np.ndarray:
+    f = img.astype(np.float64)
+    m = box_mean(f, size)
+    v = np.maximum(box_mean(f * f, size) - m * m, 0.0)
+    ov = float(np.var(f))
+    w = v / (v + ov * 0.45 + 1e-8)
+    return (m + w * (f - m)).astype(np.float32)
 
-    # Umbra dark-key curve: velvety obsidian shadows + luminous silver highlights
-    lum = np.power(clean, 1.58)
-    # Subtle micro-lift on very top highlights so bridges/ports/ridges sparkle like platinum
-    sparkle = np.clip((clean - 0.78) / 0.22, 0.0, 1.0) ** 1.4
-    lum = np.clip(lum * 0.92 + sparkle * 0.24, 0.0, 1.0)
-    lum = np.where(valid, lum, 0.015)
 
-    # 95% pure obsidian-silver monochrome + whisper-thin warm champagne/cool steel glint on top reflections
-    r = np.clip(lum * 246.0 + sparkle * 10.0, 0, 255).astype(np.uint8)
-    g = np.clip(lum * 244.0 + sparkle * 4.0, 0, 255).astype(np.uint8)
-    b = np.clip(lum * 248.0 - sparkle * 2.0 + (1.0 - lum) * 3.0, 0, 255).astype(np.uint8)
+def render_jpl_earth_radar(db: np.ndarray) -> Image.Image:
+    """Style 2: 5x5 Lee-Despeckled JPL Muted Earth-Radar (single-pol fallback)."""
+    valid = np.isfinite(db) & (db > -40.0) & (db < 20.0)
+    if valid.sum() < 200:
+        return Image.fromarray(np.full((db.shape[0], db.shape[1], 3), 8, dtype=np.uint8), mode="RGB")
+    lin = np.where(valid, np.power(10.0, db / 10.0), 0.0)
+    lin_c = lee_filter(lin, 5)
+    db_c = np.where(valid & (lin_c > 1e-6), 10.0 * np.log10(np.maximum(lin_c, 1e-6)), -30.0)
+    vals = db_c[valid]
+    lo = max(float(np.percentile(vals, 6.0)), -21.0)
+    hi = min(float(np.percentile(vals, 99.5)), 4.0)
+    norm = np.where(valid, np.clip((db_c - lo) / max(hi - lo, 1.0), 0.0, 1.0), 0.0)
+    stops = np.array([0.0, 0.16, 0.36, 0.62, 0.84, 1.0])
+    cols = np.array([
+        [4, 8, 18], [15, 29, 44], [44, 76, 84],
+        [136, 158, 148], [236, 218, 188], [255, 252, 246],
+    ], dtype=np.float32)
+    t = np.power(norm, 1.15)
+    rgb = np.zeros((*norm.shape, 3), dtype=np.uint8)
+    for ch in range(3):
+        rgb[..., ch] = np.clip(np.interp(t, stops, cols[:, ch]), 0, 255).astype(np.uint8)
+    return Image.fromarray(rgb, mode="RGB")
 
-    img = Image.fromarray(np.stack([r, g, b], axis=-1), mode="RGB")
-    return img.filter(ImageFilter.UnsharpMask(radius=1.0, percent=105, threshold=2))
 
+def render_nasa_jpl_dualpol(hh_db: np.ndarray, hv_db: np.ndarray) -> Image.Image:
+    """Official NASA JPL NISAR Dual-Pol Composite (5x5 Lee-despeckled, R=HH, G=HV, B=HH)."""
+    valid = np.isfinite(hh_db) & np.isfinite(hv_db) & (hh_db > -40.0) & (hv_db > -45.0)
+    if valid.sum() < 200:
+        return render_jpl_earth_radar(hh_db)
+    # If HV is identical to HH (single-pol granule), fall back cleanly to Style 2 JPL Earth-Radar
+    if float(np.nanmean(np.abs(hh_db[valid] - hv_db[valid]))) < 0.25:
+        return render_jpl_earth_radar(hh_db)
+    hh_c = np.where(valid, 10.0 * np.log10(np.maximum(lee_filter(np.where(valid, np.power(10.0, hh_db / 10.0), 0.0), 5), 1e-6)), -30.0)
+    hv_c = np.where(valid, 10.0 * np.log10(np.maximum(lee_filter(np.where(valid, np.power(10.0, hv_db / 10.0), 0.0), 5), 1e-6)), -35.0)
+    hh_lo, hh_hi = max(float(np.percentile(hh_c[valid], 5.0)), -22.0), min(float(np.percentile(hh_c[valid], 99.4)), 3.0)
+    hv_lo, hv_hi = max(float(np.percentile(hv_c[valid], 5.0)), -28.0), min(float(np.percentile(hv_c[valid], 99.4)), -4.0)
+    hh_n = np.where(valid, np.clip((hh_c - hh_lo) / max(hh_hi - hh_lo, 1.0), 0.0, 1.0), 0.0)
+    hv_n = np.where(valid, np.clip((hv_c - hv_lo) / max(hv_hi - hv_lo, 1.0), 0.0, 1.0), 0.0)
+    r = np.power(hh_n, 1.12)
+    g = np.power(hv_n, 1.08) * 0.90
+    b = np.power(np.clip(hh_n * 0.88 + np.maximum(hh_n - hv_n, 0.0) * 0.22, 0.0, 1.0), 1.18)
+    luma = 0.299 * r + 0.587 * g + 0.114 * b
+    sat = 0.72
+    r = np.clip(luma + (r - luma) * sat, 0.0, 1.0)
+    g = np.clip(luma + (g - luma) * sat, 0.0, 1.0)
+    b = np.clip(luma + (b - luma) * sat, 0.0, 1.0)
+    rgb = np.stack([np.clip(4 + r * 250, 0, 255), np.clip(6 + g * 246, 0, 255), np.clip(10 + b * 244, 0, 255)], axis=-1).astype(np.uint8)
+    return Image.fromarray(rgb, mode="RGB")
+
+def render_umbra_obsidian_silver(db: np.ndarray, sid: str = "") -> Image.Image:
+    if sid:
+        dp_meta = DP_RAW_DIR / f"{sid}.meta.json"
+        dp_hh = DP_RAW_DIR / f"{sid}_hh.f32"
+        dp_hv = DP_RAW_DIR / f"{sid}_hv.f32"
+        if dp_meta.exists() and dp_hh.exists() and dp_hv.exists():
+            m = json.loads(dp_meta.read_text())
+            r, c = int(m["rows"]), int(m["cols"])
+            hh = np.fromfile(dp_hh, dtype=np.float32)
+            hv = np.fromfile(dp_hv, dtype=np.float32)
+            if hh.size == r * c and hv.size == r * c:
+                return render_nasa_jpl_dualpol(hh.reshape(r, c), hv.reshape(r, c))
+    return render_jpl_earth_radar(db)
 
 def main():
     cases = json.loads(CASES_PATH.read_text())
@@ -102,7 +143,7 @@ def main():
         if arr.size != rows * cols:
             continue
 
-        img = render_umbra_obsidian_silver(arr.reshape((rows, cols)))
+        img = render_umbra_obsidian_silver(arr.reshape((rows, cols)), sid)
         jpg_name = f"{sid}_20m.jpg"
         out_p = OUT_PLATES / jpg_name
         img.save(out_p, quality=94, optimize=True)
@@ -149,7 +190,7 @@ def main():
             sc = new_sc
 
         c_out = dict(c)
-        c_out["plate_url"] = f"/assets/plates/{jpg_name}?v=u2"
+        c_out["plate_url"] = f"/assets/plates/{jpg_name}?v=jpl1"
         c_out["overlay_url"] = (sc or {}).get("image", f"/assets/plates/{jpg_name}")
         c_out["has_overlay"] = (sc or {}).get("default_layer") != "silver"
         c_out["acquired"] = str(meta.get("acquired_utc", "2026-12"))[:10]
@@ -172,9 +213,9 @@ def main():
         jpg_name = f"{sid}_20m.jpg"
         meta = json.loads(meta_path.read_text())
         rows, cols = meta["rows"], meta["cols"]
-        if not (OUT_PLATES / jpg_name).exists():
+        if True:
             db = np.fromfile(bin_path, dtype=np.float32).reshape(rows, cols)
-            img = render_umbra_obsidian_silver(db)
+            img = render_umbra_obsidian_silver(db, sid)
             img.save(OUT_PLATES / jpg_name, "JPEG", quality=92, optimize=True, progressive=True)
         if not sc.get("plate"):
             sc["plate"] = f"/assets/plates/{jpg_name}"
@@ -252,6 +293,22 @@ def main():
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>OpenNISAR — Cases</title>
+  <meta name="description" content="40 curated full-bleed 20 m NASA–ISRO NISAR L-band polarimetric radar plates across India (24+), the Himalayas, and global landmarks — free to inspect in 3D or download under CC BY 4.0." />
+  <meta name="robots" content="index,follow,max-image-preview:large" />
+  <link rel="canonical" href="https://opennisar.org/assets/bulletin/cycle-2026-c01.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="OpenNISAR" />
+  <meta property="og:title" content="OpenNISAR Cases — 40 Full-Bleed 20 m NASA–ISRO NISAR Radar Plates" />
+  <meta property="og:description" content="40 curated full-bleed 20 m NASA–ISRO NISAR L-band polarimetric radar plates across India (24+), the Himalayas, and global landmarks — free to inspect in 3D or download under CC BY 4.0." />
+  <meta property="og:url" content="https://opennisar.org/assets/bulletin/cycle-2026-c01.html" />
+  <meta property="og:image" content="https://opennisar.org/assets/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="OpenNISAR Cases — 40 Full-Bleed 20 m NASA–ISRO NISAR Radar Plates" />
+  <meta name="twitter:description" content="40 curated full-bleed 20 m NASA–ISRO NISAR L-band polarimetric radar plates across India (24+), the Himalayas, and global landmarks — free to inspect in 3D or download under CC BY 4.0." />
+  <meta name="twitter:image" content="https://opennisar.org/assets/og-image.png" />
+  <script type="application/ld+json">{{"@context": "https://schema.org", "@type": "ImageGallery", "name": "OpenNISAR 20 m Radar Cases Gallery", "url": "https://opennisar.org/assets/bulletin/cycle-2026-c01.html", "license": "https://creativecommons.org/licenses/by/4.0/"}}</script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {{
@@ -498,7 +555,7 @@ def main():
     <div class="hero-copy" onclick="event.stopPropagation()">
       <div>
         <h1>All-weather clarity in every 12-day pass.</h1>
-        <p>Real NASA–ISRO NISAR 20 m L-band radar photography — obsidian water, luminous terrain and infrastructure, open under CC BY 4.0.</p>
+        <p>Official NASA–ISRO NISAR L-band polarimetric radar — dark water, pine-green vegetation (HV), rose-magenta infrastructure & terrain (HH), open under CC BY 4.0.</p>
       </div>
       <div class="hero-meta">
         <div>{hero['name'].upper()} | 20M</div>

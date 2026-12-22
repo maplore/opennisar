@@ -772,6 +772,10 @@ async fn main() -> Result<()> {
 
     let state = Arc::new(AppState { store });
     let index_html = args.web_dir.join("index.html");
+    let robots_txt = args.web_dir.join("robots.txt");
+    let sitemap_xml = args.web_dir.join("sitemap.xml");
+    let llms_txt = args.web_dir.join("llms.txt");
+    let llms_full_txt = args.web_dir.join("llms-full.txt");
 
     let cors = CorsLayer::new()
         .allow_origin(Any)
@@ -789,6 +793,10 @@ async fn main() -> Result<()> {
         .route("/api/v1/cycles/current", get(api_cycle_current))
         .route("/api/v1/missions", get(api_missions))
         .route("/api/v1/stream-live", get(api_stream_live))
+        .route("/robots.txt", axum::routing::get_service(ServeFile::new(&robots_txt)))
+        .route("/sitemap.xml", axum::routing::get_service(ServeFile::new(&sitemap_xml)))
+        .route("/llms.txt", axum::routing::get_service(ServeFile::new(&llms_txt)))
+        .route("/llms-full.txt", axum::routing::get_service(ServeFile::new(&llms_full_txt)))
         .route("/.well-known/mcp.json", get(well_known_mcp))
         .route("/mcp/server-card", get(mcp_server_card))
         .route("/mcp", axum::routing::get_service(ServeFile::new(&index_html)).post(mcp_endpoint))
