@@ -257,7 +257,7 @@ def main():
   <meta name="twitter:image" content="https://opennisar.org/assets/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/nav-gsap.css" />
   <script src="/assets/vendor/gsap.min.js" defer></script>
   <script src="/assets/nav-gsap.js" defer></script>
@@ -735,10 +735,22 @@ def main():
     </div>
   </div>
 
-  <a class="maplore-pill" href="https://maplore.in" target="_blank" rel="noopener" aria-label="Powered by Maplore">
-    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
-    <span>Powered by</span><strong>Maplore</strong>
-  </a>
+  <footer class="foot-dock" aria-label="OpenNISAR Cases status bar">
+    <div class="fd-left">
+      <a class="fd-maplore" href="https://maplore.in" target="_blank" rel="noopener" aria-label="Powered by Maplore">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
+        <span>Powered by <strong>Maplore</strong></span>
+      </a>
+      <span class="fd-title">Cases</span>
+      <span class="fd-meta">Cycle 2026-C01 · 12 featured briefs · 58 verified scenes</span>
+    </div>
+    <div class="fd-right">
+      <a class="fd-lnk" href="/#watch">Himalayan Watch</a>
+      <a class="fd-lnk" href="/assets/pulse/index.html">Pulse Index</a>
+      <span class="fd-sep"></span>
+      <a class="fd-lnk" href="/assets/stac/catalog.json" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
+    </div>
+  </footer>
 
   <script>
     const FEATURED = {json.dumps(featured_data, ensure_ascii=False)};

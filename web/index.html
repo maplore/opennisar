@@ -24,8 +24,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/nav-gsap.css" />
   <script src="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="/assets/vendor/gsap.min.js" defer></script>
   <script src="/assets/nav-gsap.js" defer></script>
   <style>
     :root {
@@ -215,19 +216,36 @@
     .sh-opt:hover { background: rgba(255, 255, 255, 0.08); }
     .sh-opt small { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #7e8899; }
 
-    /* QUIET READ-ONLY LIVE TELEMETRY PILL ON HOME (ZERO BUGGY MODE SWITCHES) */
-    .home-telem {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 25;
-      display: inline-flex; align-items: center; gap: 10px;
-      height: 34px; padding: 0 16px; border-radius: 999px;
-      background: rgba(10, 13, 20, 0.84); backdrop-filter: blur(18px);
-      border: 1px solid rgba(255, 255, 255, 0.10);
-      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #9ea8b8;
-      opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    /* HOME TRIMMED 36PX FULL-BLEED TELEMETRY FOOTER DOCK */
+    .home-dock { opacity: 0; pointer-events: none; transform: translateY(100%); }
+    body.home-orbit .home-dock { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    body.home-orbit .maplibregl-ctrl-bottom-right { bottom: 40px !important; }
+
+    /* LIVE MOVING NISAR SATELLITE CALLOUT TAG ON HOME GLOBE */
+    .nisar-tag {
+      display: inline-flex; align-items: center; pointer-events: none;
+      transform: translate(8px, -50%);
+      font-family: 'IBM Plex Sans', -apple-system, sans-serif;
+    }
+    body:not(.home-orbit) .nisar-tag { display: none; }
+    .nt-stem { width: 16px; height: 1px; background: rgba(240, 82, 50, 0.78); flex-shrink: 0; }
+    .nt-box {
+      padding: 4px 9px; border-radius: 5px;
+      background: rgba(7, 10, 17, 0.88); backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
       white-space: nowrap;
     }
-    body.home-orbit .home-telem { opacity: 1; pointer-events: auto; }
-    .home-telem b { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500; color: #f4f6fa; }
+    .nt-top {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 600; color: #f5f7fb; letter-spacing: 0.01em; line-height: 1.2;
+    }
+    .nt-top span { font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; font-weight: 500; color: #7ad0ff; }
+    .nt-sub {
+      font-family: 'IBM Plex Mono', monospace; font-size: 9.5px; color: #8b95a5;
+      margin-top: 1px; line-height: 1.2;
+    }
 
     /* OBSERVATORY MODE: SWISS HAIRLINE PLACE SCORECARD (ZERO NESTED CARDS, ZERO BUTTON WALLS) */
     .card {
@@ -443,8 +461,8 @@
     }
     .arc-toggle:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
 
-    .arc-body { position: relative; padding: 4px 20px 6px; }
-    .arc-svg { width: 100%; height: auto; max-height: 112px; display: block; overflow: visible; }
+    .arc-body { position: relative; padding: 4px 16px 6px; }
+    .arc-svg { width: 100%; height: 112px; display: block; overflow: visible; }
     .arc-node { cursor: pointer; }
     .arc-node .arc-dot { transition: r 0.15s ease, fill 0.15s ease; }
     .arc-node:hover .arc-dot { fill: #ffffff; }
@@ -586,15 +604,27 @@
     </div>
   </section>
 
-  <!-- HOME: QUIET LIVE ORBITAL TELEMETRY PILL -->
-  <div class="home-telem" id="homeTelem">
-    <span class="live-dot"></span>
-    <b id="tmPlace">Over Indian Ocean</b>
-    <span id="tmCoord">28.4° N, 84.1° E</span>
-    <span>747 km</span>
-    <span>7.48 km/s</span>
-    <span id="tmPass">ASC</span>
-  </div>
+  <!-- HOME: TRIMMED 36PX FULL-BLEED LIVE TELEMETRY FOOTER DOCK -->
+  <footer class="foot-dock home-dock" id="homeTelem" aria-label="Live NISAR orbital telemetry">
+    <div class="fd-left">
+      <a class="fd-maplore" href="https://maplore.in" target="_blank" rel="noopener" aria-label="Powered by Maplore">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
+        <span>Powered by <strong>Maplore</strong></span>
+      </a>
+      <span class="fd-title"><span class="live-dot"></span><span id="tmPlace">Over Indian Ocean</span></span>
+      <span class="fd-meta">NASA–ISRO NISAR · L-Band SAR</span>
+    </div>
+    <div class="fd-right">
+      <div class="fd-telem">
+        <span id="tmCoord">28.4° N, 84.1° E</span>
+        <span>747 km</span>
+        <span>7.48 km/s</span>
+        <span id="tmPass">ASC</span>
+      </div>
+      <span class="fd-sep"></span>
+      <a class="fd-lnk" href="/assets/about/index.html#mcp">API &amp; MCP ↗</a>
+    </div>
+  </footer>
 
   <!-- OBSERVATORY: CLEAN PLACE SCORECARD -->
   <aside class="card frosted" id="rail">
@@ -724,7 +754,7 @@
     </div>
   </div>
 
-  <a class="maplore-pill" href="https://maplore.in" target="_blank" rel="noopener" aria-label="Powered by Maplore">
+  <a class="maplore-pill" href="https://maplore.in" target="_blank" rel="noopener" aria-label="Powered by Maplore" style="display:none;">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
     <span>Powered by</span><strong>Maplore</strong>
   </a>
@@ -1002,24 +1032,105 @@
       }
     }
 
+    let spaceDust = [], spaceBgCache = null, spaceRaf = null;
     function drawDeepSpaceCanvas() {
       const c = document.getElementById('spaceBg');
       if (!c) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = window.innerWidth, h = window.innerHeight;
       c.width = w * dpr; c.height = h * dpr;
-      const ctx = c.getContext('2d');
-      ctx.scale(dpr, dpr);
-      const bg = ctx.createRadialGradient(w * 0.5, h * 0.65, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.85);
-      bg.addColorStop(0, '#0a1326'); bg.addColorStop(0.5, '#040710'); bg.addColorStop(1, '#010205');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+
+      // Build static high-detail starfield + Milky Way cosmic dust veil on offscreen canvas
+      const off = document.createElement('canvas');
+      off.width = w * dpr; off.height = h * dpr;
+      const octx = off.getContext('2d');
+      octx.scale(dpr, dpr);
+
+      const bg = octx.createRadialGradient(w * 0.5, h * 0.72, 30, w * 0.5, h * 0.55, Math.max(w, h) * 0.88);
+      bg.addColorStop(0, '#0d1a33'); bg.addColorStop(0.45, '#050914'); bg.addColorStop(1, '#010205');
+      octx.fillStyle = bg; octx.fillRect(0, 0, w, h);
+
+      // Subtle diagonal Milky Way dust band & nebulosity wisps
+      octx.save();
+      octx.translate(w * 0.5, h * 0.38);
+      octx.rotate(-0.32);
+      const mw = octx.createLinearGradient(0, -h * 0.34, 0, h * 0.34);
+      mw.addColorStop(0, 'rgba(20, 36, 68, 0)');
+      mw.addColorStop(0.35, 'rgba(34, 58, 102, 0.12)');
+      mw.addColorStop(0.5, 'rgba(66, 98, 152, 0.16)');
+      mw.addColorStop(0.65, 'rgba(34, 58, 102, 0.10)');
+      mw.addColorStop(1, 'rgba(20, 36, 68, 0)');
+      octx.fillStyle = mw;
+      octx.fillRect(-w, -h * 0.36, w * 2, h * 0.72);
+      octx.restore();
+
+      // Soft indigo & warm cosmic dust clouds
+      const clouds = [
+        [w * 0.18, h * 0.24, Math.min(w, h) * 0.42, 'rgba(48, 86, 156, 0.10)'],
+        [w * 0.82, h * 0.28, Math.min(w, h) * 0.38, 'rgba(130, 82, 64, 0.06)'],
+        [w * 0.50, h * 0.74, Math.min(w, h) * 0.54, 'rgba(56, 128, 214, 0.11)']
+      ];
+      for (const [cx, cy, r, col] of clouds) {
+        const g = octx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+        octx.fillStyle = g; octx.fillRect(0, 0, w, h);
+      }
+
+      // Spectral-tinted crisp starfield (1,100 stars)
       let seed = 42197;
       const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-      for (let i = 0; i < 850; i++) {
+      const tints = [[224,236,255], [190,218,255], [255,236,210], [210,224,242]];
+      for (let i = 0; i < 1100; i++) {
         const x = rand() * w, y = rand() * h, m = rand();
-        ctx.fillStyle = `rgba(225,236,255,${m > 0.98 ? 0.88 : m > 0.9 ? 0.5 : 0.14 + rand() * 0.24})`;
-        ctx.beginPath(); ctx.arc(x, y, m > 0.98 ? 1.5 : 0.75, 0, Math.PI * 2); ctx.fill();
+        const [r, g, b] = tints[Math.floor(rand() * tints.length)];
+        const alpha = m > 0.985 ? 0.92 : m > 0.92 ? 0.55 : 0.12 + rand() * 0.26;
+        const rad = m > 0.985 ? 1.55 : m > 0.92 ? 1.0 : 0.68;
+        octx.fillStyle = `rgba(${r},${g},${b},${alpha.toFixed(2)})`;
+        octx.beginPath(); octx.arc(x, y, rad, 0, Math.PI * 2); octx.fill();
       }
+      spaceBgCache = off;
+
+      // Seed delicate drifting orbital dust motes
+      spaceDust = Array.from({ length: 65 }, () => ({
+        x: rand() * w, y: rand() * h,
+        vx: (rand() - 0.5) * 0.14, vy: -0.04 - rand() * 0.10,
+        r: 0.7 + rand() * 1.1, a: 0.12 + rand() * 0.24, ph: rand() * Math.PI * 2
+      }));
+
+      const ctx = c.getContext('2d');
+      const renderFrame = (t) => {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        if (spaceBgCache) ctx.drawImage(spaceBgCache, 0, 0);
+        ctx.scale(dpr, dpr);
+        for (const p of spaceDust) {
+          p.x = (p.x + p.vx + w) % w;
+          p.y = (p.y + p.vy + h) % h;
+          const tw = 0.65 + 0.35 * Math.sin(t * 0.0014 + p.ph);
+          ctx.fillStyle = `rgba(186, 214, 255, ${(p.a * tw).toFixed(3)})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+        if (isHomeOrbit) spaceRaf = requestAnimationFrame(renderFrame);
+        else spaceRaf = null;
+      };
+      if (spaceRaf) cancelAnimationFrame(spaceRaf);
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(spaceBgCache, 0, 0); }
+      else spaceRaf = requestAnimationFrame(renderFrame);
+    }
+
+    function buildGraticuleGeoJSON() {
+      const lines = [];
+      for (let lat = -60; lat <= 60; lat += 30) {
+        const seg = [];
+        for (let lon = -180; lon <= 180; lon += 6) seg.push([lon, lat]);
+        lines.push({ type: 'Feature', properties: { eq: lat === 0 }, geometry: { type: 'LineString', coordinates: seg } });
+      }
+      for (let lon = -180; lon < 180; lon += 30) {
+        const seg = [];
+        for (let lat = -84; lat <= 84; lat += 6) seg.push([lon, lat]);
+        lines.push({ type: 'Feature', properties: { eq: false }, geometry: { type: 'LineString', coordinates: seg } });
+      }
+      return { type: 'FeatureCollection', features: lines };
     }
 
     function computeNisarState(tsMs) {
@@ -1116,12 +1227,15 @@
     let ARC_NODES = {};
     function buildHimalayanArc() {
       const svg = document.getElementById('arcSvg');
-      if (!svg) return;
-      const W = 1400, L = 34, R = 1388, Y_TOP = 15, Y_BASE = 86;
+      const body = document.getElementById('arcBody');
+      if (!svg || !body) return;
+      const W = Math.max(960, Math.round(body.clientWidth - 32) || window.innerWidth - 32);
+      const H = 112, L = 32, R = W - 10, Y_TOP = 16, Y_BASE = 88;
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
       const LON_MIN = 74.0, LON_MAX = 95.6;
       const xOf = (lon) => L + ((Math.max(LON_MIN, Math.min(LON_MAX, lon)) - LON_MIN) / (LON_MAX - LON_MIN)) * (R - L);
       const yElev = (m) => Y_BASE - ((Math.max(2500, Math.min(9200, m)) - 2500) / (9200 - 2500)) * (Y_BASE - Y_TOP);
-      const yRisk = (ors) => Y_BASE - 4 - (Math.max(0, Math.min(100, ors)) / 100) * 52;
+      const yRisk = (ors) => Y_BASE - 4 - (Math.max(0, Math.min(100, ors)) / 100) * 54;
 
       // Real Himalayan crest silhouette (longitude, elevation in meters)
       const ridgePts = [
@@ -1179,10 +1293,10 @@
 
       const peakEls = peaks.map(p => {
         const px = xOf(p.lon), py = yElev(p.el);
-        const ly = Math.max(10, py + (p.dy || -5));
+        const ly = Math.max(11, py + (p.dy || -5));
         return `<g pointer-events="none">
-          <polygon points="${px.toFixed(1)},${(py - 2.5).toFixed(1)} ${(px - 2.5).toFixed(1)},${(py + 2).toFixed(1)} ${(px + 2.5).toFixed(1)},${(py + 2).toFixed(1)}" fill="rgba(255,255,255,0.65)"/>
-          <text x="${(px + p.dx).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${p.align}" fill="#c6cfdd" font-family="IBM Plex Sans,sans-serif" font-size="9" font-weight="500">${p.name} <tspan fill="#6c7789" font-family="IBM Plex Mono,monospace" font-size="8">${p.m}</tspan></text>
+          <polygon points="${px.toFixed(1)},${(py - 2.8).toFixed(1)} ${(px - 2.8).toFixed(1)},${(py + 2).toFixed(1)} ${(px + 2.8).toFixed(1)},${(py + 2).toFixed(1)}" fill="rgba(255,255,255,0.78)"/>
+          <text x="${(px + p.dx).toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="${p.align}" fill="#e2e8f2" font-family="IBM Plex Sans,sans-serif" font-size="10" font-weight="500">${p.name} <tspan fill="#8b95a5" font-family="IBM Plex Mono,monospace" font-size="9">${p.m}</tspan></text>
         </g>`;
       }).join('');
 
@@ -1192,7 +1306,7 @@
         { lon: 84.4, lbl: 'Nepal Himalaya' },
         { lon: 89.2, lbl: 'Sikkim & Bhutan' },
         { lon: 93.6, lbl: 'Arunachal' }
-      ].map(rg => `<text x="${xOf(rg.lon).toFixed(1)}" y="102" text-anchor="middle" fill="#6d7788" font-family="IBM Plex Sans,sans-serif" font-size="9.5" font-weight="500">${rg.lbl}</text>`).join('');
+      ].map(rg => `<text x="${xOf(rg.lon).toFixed(1)}" y="105" text-anchor="middle" fill="#7e8899" font-family="IBM Plex Sans,sans-serif" font-size="10" font-weight="500">${rg.lbl}</text>`).join('');
 
       const lonTicks = [75, 80, 85, 90, 95].map(lo => {
         const tx = xOf(lo).toFixed(1);
@@ -1223,7 +1337,6 @@
       const tip = document.getElementById('arcTip');
       const tipName = document.getElementById('arcTipName');
       const tipMeta = document.getElementById('arcTipMeta');
-      const body = document.getElementById('arcBody');
 
       svg.querySelectorAll('.arc-node').forEach(node => {
         const sid = node.getAttribute('data-sid');
@@ -1231,7 +1344,7 @@
         if (!item) return;
         node.addEventListener('mouseenter', () => {
           const rect = svg.getBoundingClientRect();
-          const px = (item.x / W) * rect.width + 10;
+          const px = (item.x / W) * rect.width + 16;
           const clampedX = Math.max(105, Math.min(body.clientWidth - 105, px));
           tip.style.left = `${clampedX}px`;
           tipName.textContent = item.sc.title;
@@ -1395,7 +1508,7 @@
 
     async function init() {
       drawDeepSpaceCanvas();
-      window.addEventListener('resize', drawDeepSpaceCanvas);
+      window.addEventListener('resize', () => { drawDeepSpaceCanvas(); buildHimalayanArc(); if (currentScene) updateArcActive(currentScene); });
 
       const [cat, fc] = await Promise.all([
         fetch('/assets/layers/catalog.json?v=' + Date.now()).then(r => r.json()),
@@ -1451,6 +1564,7 @@
       const startPitch = initialScene ? (initialScene.pitch || 44) : 24;
       const startProj = initialScene ? 'mercator' : 'globe';
 
+      const startPadding = initialScene ? { left: 376, right: 24, top: 20, bottom: 160 } : { left: 0, right: 0, top: 340, bottom: 0 };
       map = new maplibregl.Map({
         container: 'map',
         style: {
@@ -1468,18 +1582,28 @@
           projection: { type: startProj },
           sky: { 'sky-color': '#02040a', 'horizon-color': '#183768', 'fog-color': '#081224', 'sky-horizon-blend': 0.55, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.92, 4, 0.65, 7, 0.0] }
         },
-        center: startCenter, zoom: startZoom, pitch: startPitch, bearing: initialScene ? (initialScene.bearing || -12) : 0, maxPitch: 75, canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true }
+        center: startCenter, zoom: startZoom, pitch: startPitch, bearing: initialScene ? (initialScene.bearing || -12) : 0, padding: startPadding, maxPitch: 75, canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true }
       });
       window.__ONR_MAP = map; window.__ONR_SCENES = SCENES;
 
       map.on('load', () => {
+        map.addSource('graticule', { type: 'geojson', data: buildGraticuleGeoJSON() });
+        map.addLayer({
+          id: 'graticule-lines', type: 'line', source: 'graticule',
+          paint: {
+            'line-color': ['case', ['get', 'eq'], 'rgba(130, 186, 255, 0.20)', 'rgba(130, 186, 255, 0.09)'],
+            'line-width': ['case', ['get', 'eq'], 1.0, 0.7],
+            'line-opacity': ['interpolate', ['linear'], ['zoom'], 1, 1.0, 4.8, 0.5, 6.2, 0.0]
+          }
+        });
+
         map.addSource('constellation', {
           type: 'geojson',
           data: { type: 'FeatureCollection', features: SCENES.map(s => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [s.lon, s.lat] }, properties: { id: s.id, title: s.title, product: s.product } })) }
         });
         map.addLayer({
           id: 'constellation-dots', type: 'circle', source: 'constellation',
-          paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.6, 6, 5.5, 11, 6.5], 'circle-color': ['match', ['get', 'product'], 'Watch', '#f05232', '#38a8f8'], 'circle-stroke-width': 1.4, 'circle-stroke-color': '#ffffff' }
+          paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.4, 6, 5.2, 11, 6.5], 'circle-color': ['match', ['get', 'product'], 'Watch', '#f05232', '#38a8f8'], 'circle-stroke-width': 1.3, 'circle-stroke-color': '#ffffff' }
         });
         map.on('mouseenter', 'constellation-dots', () => map.getCanvas().style.cursor = 'pointer');
         map.on('mouseleave', 'constellation-dots', () => map.getCanvas().style.cursor = '');
@@ -1490,13 +1614,24 @@
 
         const now = Date.now(), st = computeNisarState(now);
         map.addSource('nisar-orbit', { type: 'geojson', data: buildOrbitGeoJSON(now) });
-        map.addLayer({ id: 'nisar-track', type: 'line', source: 'nisar-orbit', paint: { 'line-color': '#7ad0ff', 'line-width': 1.4, 'line-opacity': 0.62, 'line-dasharray': [2, 2] } });
+        map.addLayer({ id: 'nisar-track-glow', type: 'line', source: 'nisar-orbit', paint: { 'line-color': '#38a8f8', 'line-width': 5.5, 'line-opacity': 0.18, 'line-blur': 3 } });
+        map.addLayer({ id: 'nisar-track', type: 'line', source: 'nisar-orbit', paint: { 'line-color': '#7ad0ff', 'line-width': 1.4, 'line-opacity': 0.72, 'line-dasharray': [2, 2] } });
         map.addSource('nisar-sat', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Point', coordinates: [st.lon, st.lat] } } });
-        map.addLayer({ id: 'nisar-sat-core', type: 'circle', source: 'nisar-sat', paint: { 'circle-radius': 5, 'circle-color': '#ffffff', 'circle-stroke-width': 2.2, 'circle-stroke-color': '#f05232' } });
+        map.addLayer({ id: 'nisar-sat-halo', type: 'circle', source: 'nisar-sat', paint: { 'circle-radius': 15, 'circle-color': 'rgba(240, 82, 50, 0.16)', 'circle-stroke-width': 1, 'circle-stroke-color': 'rgba(240, 82, 50, 0.48)' } });
+        map.addLayer({ id: 'nisar-sat-core', type: 'circle', source: 'nisar-sat', paint: { 'circle-radius': 4.8, 'circle-color': '#ffffff', 'circle-stroke-width': 2.2, 'circle-stroke-color': '#f05232' } });
+
+        // Live moving label attached right next to the NISAR dot
+        const tagEl = document.createElement('div');
+        tagEl.className = 'nisar-tag';
+        tagEl.innerHTML = `<span class="nt-stem"></span><div class="nt-box"><div class="nt-top">NISAR <span>747 km</span></div><div class="nt-sub" id="ntSub">Over ${describeGeoLocation(st.lat, st.lon)} · 240 km swath</div></div>`;
+        const nisarMarker = new maplibregl.Marker({ element: tagEl, anchor: 'left' }).setLngLat([st.lon, st.lat]).addTo(map);
 
         const tick = () => {
           const cur = computeNisarState(Date.now());
           map.getSource('nisar-sat')?.setData({ type: 'Feature', geometry: { type: 'Point', coordinates: [cur.lon, cur.lat] } });
+          nisarMarker.setLngLat([cur.lon, cur.lat]);
+          const ntSub = document.getElementById('ntSub');
+          if (ntSub) ntSub.textContent = `Over ${describeGeoLocation(cur.lat, cur.lon)} · ${cur.asc ? 'ASC' : 'DESC'} · 240 km`;
           updateTelemetryUI(cur);
         };
         tick(); setInterval(tick, 1000);
@@ -1504,9 +1639,7 @@
         if (initialScene) {
           openObservatoryScene(initialScene, false);
         } else if (hashId === 'explore') {
-          enterHomeGlobe(false); openPicker();
-        } else {
-          enterHomeGlobe(false);
+          openPicker();
         }
       });
 

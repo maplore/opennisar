@@ -104,3 +104,52 @@ body.cinema .topbar { transform: translateY(-72px); opacity: 0; pointer-events: 
 @media (prefers-reduced-motion: reduce) {
   .tb-glider, .tb-hover, .tb-lnk, .tb-brand, .tb-pill, .tb-icon { transition: none !important; }
 }
+
+/* UNIFIED TRIMMED 36PX FULL-BLEED FOOTER DOCK (HOME, CASES, ABOUT — MATCHES WATCH & PULSE BAR) */
+.foot-dock {
+  position: fixed; bottom: 0; left: 0; right: 0; width: 100vw; z-index: 45;
+  height: 36px; padding: 0 20px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: rgba(7, 10, 16, 0.90);
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fd-left {
+  display: flex; align-items: center; gap: 10px; min-width: 0; white-space: nowrap; overflow: hidden;
+}
+.fd-maplore {
+  display: inline-flex; align-items: center; gap: 6px;
+  text-decoration: none; color: #9ea8b8; font-size: 11.5px; font-weight: 500;
+  padding-right: 12px; border-right: 1px solid rgba(255, 255, 255, 0.11);
+  flex-shrink: 0; transition: color 0.15s ease;
+}
+.fd-maplore:hover { color: #ffffff; }
+.fd-maplore svg { color: #f05232; flex-shrink: 0; }
+.fd-maplore strong { color: #f5f7fb; font-weight: 600; }
+.fd-title { font-size: 12px; font-weight: 600; letter-spacing: -0.01em; color: #f5f7fb; display: inline-flex; align-items: center; gap: 7px; }
+.fd-meta {
+  font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #7e8899;
+  font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis;
+}
+.fd-right {
+  display: inline-flex; align-items: center; gap: 14px; flex-shrink: 0; white-space: nowrap;
+}
+.fd-telem {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #9ea8b8;
+  font-variant-numeric: tabular-nums;
+}
+.fd-lnk {
+  font-size: 11.5px; font-weight: 500; color: #8b95a5; text-decoration: none;
+  transition: color 0.14s ease;
+}
+.fd-lnk:hover { color: #ffffff; }
+.fd-sep { width: 1px; height: 13px; background: rgba(255, 255, 255, 0.10); }
+@media (max-width: 860px) {
+  .foot-dock { padding: 0 12px; }
+  .fd-meta, .fd-right { display: none; }
+}

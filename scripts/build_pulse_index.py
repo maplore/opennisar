@@ -255,8 +255,8 @@ def main():
       transition: color 0.14s ease, background-color 0.14s ease;
     }}
     .pd-toggle:hover {{ color: #ffffff; background: rgba(255, 255, 255, 0.08); }}
-    .pd-body {{ position: relative; padding: 4px 20px 6px; }}
-    .pd-svg {{ width: 100%; height: auto; max-height: 112px; display: block; overflow: visible; }}
+    .pd-body {{ position: relative; padding: 4px 16px 6px; }}
+    .pd-svg {{ width: 100%; height: 112px; display: block; overflow: visible; }}
     .pd-node {{ cursor: pointer; }}
     .pd-node .pd-ndot {{ transition: fill 0.14s ease; }}
     .pd-node:hover .pd-ndot {{ fill: #ffffff; }}
@@ -745,8 +745,11 @@ def main():
     let PD_NODES = {{}};
     function renderPulseMeridian(list) {{
       const svg = document.getElementById('pdSvg');
-      if (!svg) return;
-      const W = 1400, L = 34, R = 1388, Y_TOP = 16, Y_BASE = 86;
+      const body = document.getElementById('pdBody');
+      if (!svg || !body) return;
+      const W = Math.max(960, Math.round(body.clientWidth - 32) || window.innerWidth - 32);
+      const H = 112, L = 32, R = W - 10, Y_TOP = 16, Y_BASE = 88;
+      svg.setAttribute('viewBox', `0 0 ${{W}} ${{H}}`);
       const isIndiaZoom = (scope === 'india' || scope === 'watch');
       const LON_MIN = isIndiaZoom ? 68.0 : -125.0;
       const LON_MAX = isIndiaZoom ? 97.5 : 145.0;
@@ -861,13 +864,12 @@ def main():
       const tip = document.getElementById('pdTip');
       const tipName = document.getElementById('pdTipName');
       const tipMeta = document.getElementById('pdTipMeta');
-      const body = document.getElementById('pdBody');
       svg.querySelectorAll('.pd-node').forEach(node => {{
         const item = PD_NODES[node.dataset.id];
         if (!item) return;
         node.addEventListener('mouseenter', () => {{
           const rect = svg.getBoundingClientRect();
-          const px = (item.x / W) * rect.width + 20;
+          const px = (item.x / W) * rect.width + 16;
           tip.style.left = `${{Math.max(120, Math.min(body.clientWidth - 120, px))}}px`;
           tipName.textContent = item.d.title;
           const critCls = item.d.ors_score >= 80 ? '' : ' class="elev"';
@@ -963,6 +965,7 @@ def main():
       const collapsed = dock.classList.toggle('collapsed');
       document.getElementById('btnPdCollapse').textContent = collapsed ? '+' : '−';
     }});
+    window.addEventListener('resize', () => render());
     document.getElementById('idxSearch').addEventListener('input', e => {{ query = e.target.value.trim(); render(); }});
     document.getElementById('idxSort').addEventListener('change', e => {{ sortBy = e.target.value; render(); }});
     document.getElementById('btnCopySha').addEventListener('click', () => {{
