@@ -1,6 +1,10 @@
 <div align="center">
 
-<img src="web/brand/zenith-symbol.svg" alt="OpenNISAR Dynamic O" width="72" />
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="web/brand/zenith-symbol.svg">
+  <source media="(prefers-color-scheme: light)" srcset="web/brand/zenith-symbol-dark.svg">
+  <img src="web/brand/zenith-symbol-dark.svg" alt="OpenNISAR Dynamic O" width="84" />
+</picture>
 
 # OpenNISAR
 
