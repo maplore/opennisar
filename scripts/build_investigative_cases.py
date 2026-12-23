@@ -238,7 +238,7 @@ def main():
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <link rel="icon" type="image/svg+xml" href="/assets/brand/zenith-mark-sm.svg" />
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>OpenNISAR — Cases ({total_cases} Editorial Maps, 3D Relief Slabs &amp; Forecast Scores)</title>
   <meta name="description" content="12 featured investigative briefs with pixel-aligned optical-vs-NISAR 12-day shift split sliders and oblique 3D terrain relief slabs, plus a 58-corridor editorial radar atlas across India, the Himalayas, and global basins." />
