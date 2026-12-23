@@ -3,6 +3,9 @@ name = "opennisar-web"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
 description = "Unified opennisar.org web gateway: 7-route site, 3D/brand assets, ONR-PULSE/NODE APIs, and ONR-MCP Streamable-HTTP endpoint."
 
 [dependencies]

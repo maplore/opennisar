@@ -3,6 +3,9 @@ name = "opennisar-mcp"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
 
 [[bin]]
 name = "opennisar-mcp"

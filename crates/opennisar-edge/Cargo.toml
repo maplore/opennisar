@@ -3,6 +3,9 @@ name = "opennisar-edge"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
 description = "Zero-allocation #![no_std] ESP32-S3 / SIMD-vectorized NISAR radar physics & HDF5 unshuffle kernels"
 
 [features]
