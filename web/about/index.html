@@ -192,6 +192,23 @@
     }
     .spec-k { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
     .spec-v { font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 500; color: #ffffff; }
+    .brand-reel {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px;
+    }
+    @media (max-width: 780px) { .brand-reel { grid-template-columns: 1fr; } }
+    .br-card {
+      border: 1px solid var(--border); background: #070a11; overflow: hidden;
+    }
+    .br-card video {
+      width: 100%; aspect-ratio: 1 / 1; object-fit: cover; display: block; background: #03050a;
+    }
+    .br-cap {
+      padding: 10px 12px; border-top: 1px solid var(--border);
+      font-family: "IBM Plex Sans", sans-serif;
+    }
+    .br-cap strong { font-size: 12.5px; font-weight: 600; color: #f5f7fb; }
+    .br-cap span { font-family: "IBM Plex Mono", monospace; font-size: 10px; color: var(--muted); float: right; margin-top: 2px; }
+    .br-cap p { font-size: 11.5px; color: var(--dim); margin-top: 4px; line-height: 1.45; }
     .spec-s { font-size: 11.5px; color: var(--dim); margin-top: 2px; line-height: 1.4; }
 
     /* OPENING PHYSICS VISUAL */
@@ -375,6 +392,7 @@
         <nav id="tocNav">
           <a href="#physics" class="active">Why L-band radar</a>
           <a href="#mission">NISAR spacecraft</a>
+          <a href="#identity">Dynamic O identity</a>
           <a href="#architecture">Live architecture</a>
           <a href="#core">OpenNISAR Core</a>
           <a href="#scoring">Pulse &amp; methodology</a>
@@ -455,6 +473,30 @@
               <div class="spec-v">~80 TB/day · Free &amp; open</div>
               <div class="spec-s">Distributed publicly through NASA ASF DAAC and ISRO Bhoonidhi; ingested automatically every 6 hours by OpenNISAR.</div>
             </div>
+          </div>
+        </section>
+
+        <!-- 01C DYNAMIC O BRAND IDENTITY -->
+        <section class="band" id="identity">
+          <h2>Dynamic O identity</h2>
+          <p class="sub">OpenNISAR&apos;s mark begins with the 30-bay tension cables of NISAR&apos;s 12-meter deployable reflector seen from zenith. Across the observatory, the same circle dynamically morphs into the measured radar profile of each monitored corridor.</p>
+          <div class="brand-reel">
+            <article class="br-card">
+              <video autoplay muted loop playsinline preload="metadata" poster="/assets/brand/transit.jpg" src="/assets/brand/transit.mp4"></video>
+              <div class="br-cap"><strong>Transit</strong><span>10 s</span><p>One sun-synchronous orbit through the O as night crosses India.</p></div>
+            </article>
+            <article class="br-card">
+              <video autoplay muted loop playsinline preload="metadata" poster="/assets/brand/tension.jpg" src="/assets/brand/tension.mp4"></video>
+              <div class="br-cap"><strong>Tension</strong><span>6 s</span><p>A travelling wave twists the Zenith reflector net inside a fixed rim.</p></div>
+            </article>
+            <article class="br-card">
+              <video autoplay muted loop playsinline preload="metadata" poster="/assets/brand/strata.jpg" src="/assets/brand/strata.mp4"></video>
+              <div class="br-cap"><strong>Strata</strong><span>7 s</span><p>San Andreas Parkfield radar rings lift into relief, then settle into print.</p></div>
+            </article>
+          </div>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;font-family:IBM Plex Mono,monospace;font-size:11px;">
+            <a href="/assets/brand/zenith-symbol.svg" download style="color:#c5cdd9;text-decoration:none;">Zenith Symbol SVG ↓</a>
+            <a href="/assets/brand/zenith-signature.svg" download style="color:#c5cdd9;text-decoration:none;">Horizontal Signature SVG ↓</a>
           </div>
         </section>
 
