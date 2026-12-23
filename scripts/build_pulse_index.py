@@ -617,7 +617,7 @@ def main():
     <div class="pd-bar">
       <div class="pd-left">
         <a class="pd-maplore" href="https://maplore.in" target="_blank" rel="noopener" aria-label="Powered by Maplore">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>
+          <img src="/assets/maplore-mark.svg" width="13" height="15" alt="" aria-hidden="true" style="display:block;flex-shrink:0;" />
           <span>Powered by <strong>Maplore</strong></span>
         </a>
         <span class="pd-title" id="pdTitle">Global Risk Meridian</span>
