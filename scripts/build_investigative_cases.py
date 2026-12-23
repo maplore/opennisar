@@ -238,6 +238,7 @@ def main():
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/zenith-symbol.svg" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>OpenNISAR — Cases ({total_cases} Editorial Maps, 3D Relief Slabs &amp; Forecast Scores)</title>
   <meta name="description" content="12 featured investigative briefs with pixel-aligned optical-vs-NISAR 12-day shift split sliders and oblique 3D terrain relief slabs, plus a 58-corridor editorial radar atlas across India, the Himalayas, and global basins." />
@@ -579,8 +580,7 @@ def main():
 <body>
   <header class="topbar">
     <a class="tb-brand" href="/">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-opacity="0.4"/><path d="M12 3a9 9 0 0 1 9 9"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg>
-      <span>OpenNISAR</span>
+      <img class="tb-mark" id="brandMark" src="/assets/brand/zenith-symbol.svg" width="22" height="22" alt="" aria-hidden="true" /><img class="tb-word" src="/assets/brand/word.svg" height="13" alt="OpenNISAR" />
     </a>
     <nav class="tb-nav" aria-label="Primary">
       <a class="tb-lnk" href="/#watch">Himalayan Watch <span class="tb-cnt">50</span></a>

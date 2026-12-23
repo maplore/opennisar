@@ -52,6 +52,7 @@ def main():
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/zenith-symbol.svg" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>OpenNISAR — Architecture, Open-Source Core &amp; Parametric Methodology</title>
   <meta name="description" content="OpenNISAR architecture: open-source zero-FFI Pure-Rust streaming core (Apache-2.0, 47.1 KB WASM), ORS-AR6 parametric risk methodology (IPCC AR6, ISO/TS 19159-3, World Bank GFDRR), 10-event India Back-Test Ledger (87.5% recall, 0% false alarms), locked SHA-256 receipts, and keyless MCP." />
@@ -391,8 +392,7 @@ def main():
 <body>
   <header class="topbar">
     <a class="tb-brand" href="/">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-opacity="0.4"/><path d="M12 3a9 9 0 0 1 9 9"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg>
-      <span>OpenNISAR</span>
+      <img class="tb-mark" id="brandMark" src="/assets/brand/zenith-symbol.svg" width="22" height="22" alt="" aria-hidden="true" /><img class="tb-word" src="/assets/brand/word.svg" height="13" alt="OpenNISAR" />
     </a>
     <nav class="tb-nav" aria-label="Primary">
       <a class="tb-lnk" href="/#watch">Himalayan Watch <span class="tb-cnt">50</span></a>

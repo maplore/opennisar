@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/zenith-symbol.svg" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>OpenNISAR — Live NASA–ISRO NISAR Orbital Observatory &amp; Himalayan Watch</title>
   <meta name="description" content="Live NASA–ISRO NISAR orbital tracking, 2,400 km Himalayan Arc elevation &amp; ORS-AR6 risk timeline, 101 monitored critical-infrastructure corridors, STAC 1.0.0 GeoTIFFs, keyless MCP, and a zero-FFI Pure-Rust streaming engine (Apache-2.0)." />
@@ -621,8 +622,7 @@
   <!-- STUDIO 52PX TOP BAR -->
   <header class="topbar">
     <a class="tb-brand" id="brandHome" href="/">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-opacity="0.4"/><path d="M12 3a9 9 0 0 1 9 9"/><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg>
-      <span>OpenNISAR</span>
+      <img class="tb-mark" id="brandMark" src="/assets/brand/zenith-symbol.svg" width="22" height="22" alt="" aria-hidden="true" /><img class="tb-word" src="/assets/brand/word.svg" height="13" alt="OpenNISAR" />
     </a>
     <nav class="tb-nav" aria-label="Primary">
       <button class="tb-lnk" data-mode="Watch">Himalayan Watch <span class="tb-cnt">50</span></button>
@@ -1468,8 +1468,28 @@
       }
     }
 
+    const DYNAMIC_O_PLACES = new Set([
+      'assam_brahmaputra','atacama_salar','dehradun_doon','houston_gulf','istanbul_marmara',
+      'jakarta_north','kathmandu_basin','kilauea_hawaii','los_angeles_basin','mekong_delta',
+      'mount_etna','mumbai_coast','nile_delta_alex','pokhara_karst','san_andreas_parkfield',
+      'shanghai_pudong','shimla_ridge','srinagar_jhelum','sundarbans_delta','tehran_basin',
+      'tokyo_bay','venice_lagoon'
+    ]);
+    function syncDynamicO(siteId) {
+      const m = document.getElementById('brandMark');
+      if (!m) return;
+      const next = (siteId && DYNAMIC_O_PLACES.has(siteId)) ? ("/assets/brand/" + siteId + "-rings-symbol.svg") : "/assets/brand/zenith-symbol.svg";
+      if (m.getAttribute('src') !== next) {
+        m.setAttribute('src', next);
+        if (typeof window.gsap !== 'undefined' && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+          gsap.fromTo(m, { rotation: -24, scale: 0.9 }, { rotation: 0, scale: 1, duration: 0.45, ease: 'power2.out' });
+        }
+      }
+    }
+
     function enterHomeGlobe(animate = true) {
       isHomeOrbit = true;
+      syncDynamicO(null);
       drawDeepSpaceCanvas();
       document.body.classList.add('home-orbit');
       document.body.classList.remove('cinema');
@@ -1518,6 +1538,7 @@
         : 'Auto-updates every 12 days';
       renderObservatoryInfographic(scene);
       updateArcActive(scene);
+      syncDynamicO(scene.id);
 
       map.stop();
       try {

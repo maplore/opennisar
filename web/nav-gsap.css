@@ -25,6 +25,8 @@ body.cinema .topbar { transform: translateY(-72px); opacity: 0; pointer-events: 
 }
 .tb-brand:hover { border-color: rgba(255, 255, 255, 0.22); background: rgba(15, 20, 31, 0.88); }
 .tb-brand svg { color: #e2e8f2; transform-origin: center; }
+.tb-mark { width: 22px; height: 22px; display: block; flex-shrink: 0; transform-origin: center; }
+.tb-word { height: 13px; width: auto; display: block; flex-shrink: 0; }
 
 .tb-nav {
   position: relative; display: inline-flex; align-items: center; gap: 2px;

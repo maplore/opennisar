@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="web/maplore-mark.svg" alt="OpenNISAR powered by Maplore" width="46" />
+<img src="web/brand/zenith-symbol.svg" alt="OpenNISAR Dynamic O" width="72" />
 
 # OpenNISAR
 

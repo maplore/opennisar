@@ -126,7 +126,7 @@
 
     // Subtle, smooth orbital arc rotation on brand hover (zero bounce)
     var brand = document.querySelector('.tb-brand');
-    var brandIcon = brand ? brand.querySelector('svg') : null;
+    var brandIcon = brand ? (brand.querySelector('.tb-mark') || brand.querySelector('svg')) : null;
     if (brand && brandIcon && hasGsap) {
       brand.addEventListener('mouseenter', function () {
         gsap.to(brandIcon, { rotation: 90, duration: 0.42, ease: 'power2.out', overwrite: 'auto' });
