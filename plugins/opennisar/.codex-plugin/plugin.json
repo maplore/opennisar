@@ -1,12 +1,12 @@
 {
   "name": "opennisar",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Live NASA-ISRO NISAR 12-day L-band & S-band radar intelligence: 50 Himalayan Watch hazard corridors, 101 monitored basins, zonal displacement stats, STAC 1.0.0 GeoTIFFs, and granule provenance.",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "OpenNISAR",
-    "shortDescription": "Live NASA-ISRO NISAR radar observatory",
+    "shortDescription": "Live NISAR radar & Watch",
     "longDescription": "OpenNISAR connects ChatGPT and Codex directly to live NASA-ISRO NISAR L-band (24 cm) and ISRO S-band (10 cm) synthetic aperture radar intelligence backed by PostGIS. Six keyless, strictly read-only tools provide live corridor inventories across 50 Himalayan Watch hazard corridors and 51 India/global basins, neighbourhood-scale zonal displacement statistics, exact NASA ASF / ISRO Bhoonidhi granule provenance (CRID P05036), rapid earthquake triggers, and structured evidence cards with STAC 1.0.0 GeoTIFF links and 3D Observatory URLs.",
     "welcomeMessage": "Welcome to OpenNISAR \u2014 live NASA-ISRO NISAR 12-day L-band & S-band orbital radar intelligence across 101 monitored corridors (50 Himalayan Watch + 51 India & global basins). All 6 tools are keyless, read-only, and backed by live PostGIS provenance and STAC 1.0.0 GeoTIFFs.",
     "developerName": "Maplore",
@@ -14,10 +14,10 @@
     "capabilities": [
       "Read"
     ],
-    "websiteURL": "https://opennisar.org/",
-    "privacyPolicyURL": "https://opennisar.org/assets/about/index.html#sources",
-    "termsOfServiceURL": "https://opennisar.org/assets/about/index.html#sources",
-    "supportURL": "https://github.com/maplore/opennisar/issues",
+    "websiteURL": "https://opennisar.org/mcp/",
+    "privacyPolicyURL": "https://opennisar.org/privacy/",
+    "termsOfServiceURL": "https://opennisar.org/terms/",
+    "supportURL": "https://opennisar.org/mcp/",
     "defaultPrompt": [
       "List all monitored OpenNISAR corridors and show live granule totals across the Himalayas and India.",
       "Inspect South Lhonak Moraine Dam: pull its evidence card, zonal displacement stats, and NASA granule provenance.",
@@ -31,7 +31,7 @@
     "email": "hello@maplore.in",
     "url": "https://maplore.in"
   },
-  "homepage": "https://opennisar.org/",
+  "homepage": "https://opennisar.org/mcp/",
   "license": "Apache-2.0",
   "keywords": [
     "nisar",

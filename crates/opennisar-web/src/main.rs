@@ -500,12 +500,42 @@ async fn mcp_endpoint(
             "id": id,
             "result": {
                 "tools": [
-                    { "name": "list_aois", "description": "List configured OpenNISAR pilot AOIs with live granule totals.", "inputSchema": { "type": "object", "properties": {} } },
-                    { "name": "get_catalog_summary", "description": "Summarize indexed NASA/ISRO NISAR granules by AOI, band, and product.", "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" } } } },
-                    { "name": "get_zonal_stats", "description": "Retrieve neighbourhood-scale zonal statistics with full CRID/maturity provenance.", "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" } } } },
-                    { "name": "get_granule_provenance", "description": "Inspect exact NASA/ISRO granule metadata, CRID, track, direction, and maturity.", "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" }, "limit": { "type": "integer" } } } },
-                    { "name": "get_rapid_events", "description": "List active USGS PAGER orange/red ONR-RAPID earthquake event triggers.", "inputSchema": { "type": "object", "properties": {} } },
-                    { "name": "get_evidence_card", "description": "Return a coherent cross-client Evidence Card artifact (structured JSON + Markdown + verified radar map URL + NASA/ISRO provenance) for Claude, ChatGPT, Grok, Hermes, or Cursor.", "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" } }, "required": ["aoi_id"] } }
+                    {
+                        "name": "list_aois",
+                        "description": "List configured OpenNISAR pilot AOIs with live granule totals.",
+                        "inputSchema": { "type": "object", "properties": {} },
+                        "annotations": { "title": "List Monitored Corridors", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
+                    },
+                    {
+                        "name": "get_catalog_summary",
+                        "description": "Summarize indexed NASA/ISRO NISAR granules by AOI, band, and product.",
+                        "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" } } },
+                        "annotations": { "title": "Get Corridor Catalog Summary", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
+                    },
+                    {
+                        "name": "get_zonal_stats",
+                        "description": "Retrieve neighbourhood-scale zonal statistics with full CRID/maturity provenance.",
+                        "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" } } },
+                        "annotations": { "title": "Get Zonal Radar Statistics", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
+                    },
+                    {
+                        "name": "get_granule_provenance",
+                        "description": "Inspect exact NASA/ISRO granule metadata, CRID, track, direction, and maturity.",
+                        "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" }, "limit": { "type": "integer" } } },
+                        "annotations": { "title": "Get NASA ASF Granule Provenance", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
+                    },
+                    {
+                        "name": "get_rapid_events",
+                        "description": "List active USGS PAGER orange/red ONR-RAPID earthquake event triggers.",
+                        "inputSchema": { "type": "object", "properties": {} },
+                        "annotations": { "title": "List Rapid Earthquake Events", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
+                    },
+                    {
+                        "name": "get_evidence_card",
+                        "description": "Return a coherent cross-client Evidence Card artifact (structured JSON + Markdown + verified radar map URL + NASA/ISRO provenance) for Claude, ChatGPT, Grok, Hermes, or Cursor.",
+                        "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" } }, "required": ["aoi_id"] },
+                        "annotations": { "title": "Get Verification Evidence Card", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
+                    }
                 ]
             }
         })),
