@@ -140,8 +140,8 @@ def main():
       padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.06);
     }}
 
-    .wrap {{ max-width: 1280px; margin: 0 auto; padding: 80px 28px 0; }}
-    @media (max-width: 720px) {{ .wrap {{ padding: 68px 16px 0; }} }}
+    .wrap {{ max-width: 1240px; margin: 0 auto; padding: 88px 28px 0; }}
+    @media (max-width: 720px) {{ .wrap {{ padding: 76px 16px 0; }} }}
 
     /* SWISS-GRID STANDARDIZED MASTHEAD TABLE */
     .swiss-box {{

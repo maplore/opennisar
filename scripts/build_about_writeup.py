@@ -141,12 +141,13 @@ def main():
       padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.06);
     }}
 
-    .wrap {{ max-width: 1140px; margin: 0 auto; padding: 0 28px; }}
+    .wrap {{ max-width: 1240px; margin: 0 auto; padding: 0 28px; }}
+    @media (max-width: 720px) {{ .wrap {{ padding: 0 16px; }} }}
     .mono {{ font-family: 'JetBrains Mono', monospace; font-size: 12px; }}
     .dim {{ color: var(--muted); }}
 
     /* HERO */
-    .hero {{ padding: 104px 0 36px; }}
+    .hero {{ padding: 88px 0 36px; }}
     .kicker {{
       font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.11em;
       text-transform: uppercase; color: var(--muted); margin-bottom: 14px;
