@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>OpenNISAR — Architecture, Open-Source Core &amp; Parametric Methodology</title>
-  <meta name="description" content="OpenNISAR architecture: open-source zero-FFI Pure-Rust streaming core (Apache-2.0, 47.1 KB WASM), Maplore proprietary ORS-AR6 parametric scoring (IPCC AR6, ISO/TS 19159-3, World Bank GFDRR), 10-event India Back-Test Ledger (87.5% recall, 0% false alarms), locked SHA-256 receipts, and keyless MCP." />
+  <meta name="description" content="OpenNISAR architecture: open-source zero-FFI Pure-Rust streaming core (Apache-2.0, 47.1 KB WASM), ORS-AR6 parametric risk methodology (IPCC AR6, ISO/TS 19159-3, World Bank GFDRR), 10-event India Back-Test Ledger (87.5% recall, 0% false alarms), locked SHA-256 receipts, and keyless MCP." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://opennisar.org/assets/about/index.html" />
   <meta property="og:type" content="article" />
@@ -461,7 +461,7 @@
         <!-- 02 ANIMATED LIVE ARCHITECTURE INFODIAGRAM -->
         <section class="band" id="architecture">
           <h2>System architecture</h2>
-          <p class="sub">OpenNISAR separates the open-source radar streaming &amp; rendering core from Maplore&apos;s proprietary parametric risk &amp; underwriting layer.</p>
+          <p class="sub">End-to-end dataflow from NASA ASF DAAC and ISRO Bhoonidhi granules through the zero-FFI Pure-Rust core into open STAC 1.0.0 COGs, keyless MCP, and locked 12-day risk receipts.</p>
 
           <div class="diagram-box">
             <svg viewBox="0 0 820 300" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated OpenNISAR dataflow diagram">
@@ -513,7 +513,7 @@
               <rect x="284" y="200" width="202" height="34" rx="6" fill="#121928" stroke="rgba(255,255,255,0.09)"/>
               <text x="296" y="221" fill="#eef2f8" font-family="JetBrains Mono,monospace" font-size="11">opennisar-wasm · 47.1 KB</text>
 
-              <!-- Column 3: Open Public Outputs vs Maplore Commercial Risk -->
+              <!-- Column 3: Public Outputs & Risk Ledger -->
               <rect x="584" y="28" width="224" height="62" rx="8" fill="#0d1320" stroke="rgba(56,168,248,0.35)"/>
               <text x="600" y="52" fill="#f5f7fb" font-family="Inter,sans-serif" font-size="12.5" font-weight="600">Observatory &amp; STAC 1.0.0</text>
               <text x="600" y="71" fill="#8b95a5" font-family="JetBrains Mono,monospace" font-size="10">101 Places · COGs · CC BY 4.0</text>
@@ -523,10 +523,10 @@
               <text x="600" y="145" fill="#8b95a5" font-family="JetBrains Mono,monospace" font-size="10">api.opennisar.org/mcp</text>
 
               <rect x="584" y="174" width="224" height="92" rx="8" fill="#160d0d" stroke="rgba(240,82,50,0.55)"/>
-              <text x="600" y="196" fill="#f05232" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600">PROPRIETARY · MAPLORE</text>
+              <text x="600" y="196" fill="#f05232" font-family="JetBrains Mono,monospace" font-size="9.5" font-weight="600">12-DAY LEDGER · PULSE</text>
               <text x="600" y="218" fill="#ffffff" font-family="Inter,sans-serif" font-size="13" font-weight="600">Parametric Risk Engine</text>
               <text x="600" y="237" fill="#c5cdd9" font-family="JetBrains Mono,monospace" font-size="10">ORS-AR6 · Stepped Triggers</text>
-              <text x="600" y="253" fill="#8b95a5" font-family="JetBrains Mono,monospace" font-size="10">SHA-256 Receipts · ILS / Infra</text>
+              <text x="600" y="253" fill="#8b95a5" font-family="JetBrains Mono,monospace" font-size="10">SHA-256 Receipts · Back-Test</text>
             </svg>
           </div>
 
@@ -537,9 +537,9 @@
               <p>The zero-FFI Pure-Rust HDF5 streaming &amp; rendering crates, 47.1 KB WASM module, GeoTIFF COGs, STAC 1.0.0 catalog, and public SHA-256 pre-pass receipts are free and open.</p>
             </div>
             <div class="tile">
-              <div class="tile-tag prop">Commercial Licensing · Maplore</div>
-              <h3>Parametric Risk &amp; Calculation Engine</h3>
-              <p>The proprietary ORS-AR6 risk scoring model, asset-portfolio buffer calibration, multi-sensor fusion, and parametric structuring API for insurers, reinsurers, and infrastructure operators are licensed via <a href="https://maplore.in" target="_blank" rel="noopener" style="color:#ffffff;">Maplore</a>.</p>
+              <div class="tile-tag prop">Verifiable Provenance · SHA-256</div>
+              <h3>Pre-Pass Risk Ledger &amp; Back-Test</h3>
+              <p>Every 12-day cycle locks corridor scores, IPCC AR6 decompositions, and retrospective validation statistics into verifiable SHA-256 CSV and JSON receipts. Maintained by <a href="https://maplore.in" target="_blank" rel="noopener" style="color:#ffffff;">Maplore</a> (<a href="mailto:hello@maplore.in" style="color:#ffffff;">hello@maplore.in</a>).</p>
             </div>
           </div>
         </section>
@@ -601,7 +601,7 @@ opennisar stream-scan --manifest sites_101.json --concurrency 8 --update-if-newe
         <!-- 04 PULSE & PARAMETRIC METHODOLOGY -->
         <section class="band" id="scoring">
           <h2>Pulse &amp; parametric methodology</h2>
-          <p class="sub">Pulse is OpenNISAR&apos;s 12-day parametric risk index for critical infrastructure. Every cycle, each monitored dam, highway, port, and basin is scored before the next satellite pass arrives and locked with a verifiable SHA-256 receipt. Maplore&apos;s proprietary calculation engine evaluates each pass against IPCC AR6, ISO/TS 19159-3, and World Bank GFDRR stepped triggers.</p>
+          <p class="sub">Pulse is OpenNISAR&apos;s 12-day parametric risk index for critical infrastructure. Every cycle, each monitored dam, highway, port, and basin is scored before the next satellite pass arrives and locked with a verifiable SHA-256 receipt. Each pass is evaluated against IPCC AR6, ISO/TS 19159-3, and World Bank GFDRR stepped triggers.</p>
 
           <div class="std-bar">
             <span>IPCC AR6</span><span>·</span><span>ISO/TS 19159-3</span><span>·</span><span>World Bank GFDRR</span>
@@ -825,7 +825,7 @@ opennisar stream-scan --manifest sites_101.json --concurrency 8 --update-if-newe
             <tbody>
               <tr><td>OpenNISAR Core (streaming &amp; rendering crates)</td><td class="mono">Apache-2.0</td></tr>
               <tr><td>Public Observatory GeoTIFFs, STAC 1.0.0 &amp; Receipts</td><td class="mono">CC BY 4.0</td></tr>
-              <tr><td>Parametric Risk Engine &amp; Institutional Structuring</td><td class="mono">Proprietary · Maplore</td></tr>
+              <tr><td>Maintainer &amp; Contact</td><td class="mono"><a href="mailto:hello@maplore.in" style="color:#eef2f8;">hello@maplore.in</a></td></tr>
               <tr><td>Satellite Data Feeds</td><td class="mono">NASA ASF DAAC · ISRO Bhoonidhi</td></tr>
               <tr><td>Elevation &amp; Optical Context</td><td class="mono">AWS Terrarium · Esri · NASA Black Marble</td></tr>
             </tbody>

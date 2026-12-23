@@ -6,13 +6,12 @@ Maintained by [Maplore](https://maplore.in) · Live Index: [opennisar.org/assets
 
 ---
 
-## 1. Purpose & Open-Core Boundary
+## 1. Purpose & Public Specification
 
 OpenNISAR publishes an open, auditable, cryptographically locked **12-day parametric risk ledger** across **101 critical-infrastructure and hazard corridors** (50 Himalayan Watch corridors + 51 India & global Earth Pulse corridors; 56 Indian infrastructure assets).
 
-- **What is public (`CC BY 4.0`):** Every input NISAR granule ID, pass timestamp, ISO/TS 19159-3 quality flag, EPSG:4326 GeoTIFF COG, STAC 1.0.0 item, `ORS-AR6` score, IPCC AR6 (`H / E / V`) decomposition, 10,000-trial Monte Carlo expected loss, trigger tier, retrospective back-test ledger, and SHA-256 pre-pass receipt.
-- **What is open-source (`Apache-2.0`):** `OpenNISAR Core` (`crates/opennisar-edge`, `crates/opennisar-core`, `crates/opennisar-wasm`) — the zero-FFI Pure-Rust HDF5 streaming, decoding, and rendering engine.
-- **What is proprietary (`Maplore`):** The commercial parametric calibration weights, 5 km infrastructure asset-buffer valuation curves, and catastrophe-bond / GIFT City SPI structuring engine.
+- **Open Data & Receipts (`CC BY 4.0`):** Every input NISAR granule ID, pass timestamp, ISO/TS 19159-3 quality flag, EPSG:4326 GeoTIFF COG, STAC 1.0.0 item, `ORS-AR6` score, IPCC AR6 (`H / E / V`) decomposition, 10,000-trial Monte Carlo expected loss, trigger tier, retrospective back-test ledger, and SHA-256 pre-pass receipt.
+- **Open-Source Engine (`Apache-2.0`):** `OpenNISAR Core` (`crates/opennisar-edge`, `crates/opennisar-core`, `crates/opennisar-wasm`) — the zero-FFI Pure-Rust HDF5 streaming, decoding, and rendering engine.
 
 ---
 

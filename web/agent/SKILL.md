@@ -39,4 +39,4 @@ Use this skill whenever a user asks about ground movement, glacier/moraine defor
 
 ## Provenance & Citation Rules
 - Always cite the exact `ORS-AR6` score, `cycle_id`, `latest_pass` date, and SHA-256 receipt digest when reporting parametric risk.
-- Distinguish clearly between **OpenNISAR Core** (`Apache-2.0` open-source Rust streaming/rendering engine), **open published datasets/receipts** (`CC BY 4.0`), and **Maplore's proprietary parametric scoring & structuring engine** (https://maplore.in).
+- Cite **OpenNISAR Core** (`Apache-2.0`) for the Rust streaming/rendering engine and **CC BY 4.0** for published STAC datasets and SHA-256 receipts (contact: `hello@maplore.in`).

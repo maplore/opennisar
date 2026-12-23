@@ -6,7 +6,7 @@
 - [Home Globe & Himalayan Watch 3D Observatory](https://opennisar.org/): Live NASA–ISRO NISAR orbital tracking (747 km sun-synchronous, 240 km L-band swath), 2,400 km Himalayan Arc elevation & risk timeline (`74°E–96°E`, 50 corridors, 9 named 7k–8k m peaks), precision `ORS-AR6` vernier risk instrument, IPCC AR6 (`H × E × V`) radar decomposition, and 1600×900 editorial PNG snapshot export.
 - [Pulse — Parametric Infrastructure Risk Index](https://opennisar.org/assets/pulse/index.html): Cycle 2026-C01 pre-pass `ORS-AR6` risk ledger across 101 monitored corridors (56 Indian critical-infrastructure assets, `47.9/100` India composite, 8 critical watch sites), full-bleed Global Risk Meridian (`125°W–145°E` with dynamic India zoom), slide-over audit drawers, and CSV/JSON receipt exports.
 - [Cases — 12 Featured Briefs & 58-Case Editorial Atlas](https://opennisar.org/assets/bulletin/cycle-2026-c01.html): Interactive optical-vs-NISAR 12-day shift split slider, 12 pre-rendered oblique 3D terrain relief slabs, and a 58-corridor desaturated cartographic radar atlas across India, the Himalayas, and global basins.
-- [About — Architecture, OpenNISAR Core & Parametric Methodology](https://opennisar.org/assets/about/index.html): Live architecture diagram separating open-source `OpenNISAR Core` (`Apache-2.0`) from Maplore's proprietary parametric scoring engine, 9-row zero-FFI Rust benchmarks, live 47.1 KB WebAssembly verification, 4-layer isometric parametric stack, 10-event India Back-Test Ledger (`7/8 = 87.5%` recall, `0.0%` false alarms, Brier `0.240`), locked SHA-256 receipts, and keyless MCP setup.
+- [About — Architecture, OpenNISAR Core & Parametric Methodology](https://opennisar.org/assets/about/index.html): Live architecture diagram, 9-row zero-FFI Rust benchmarks, live 47.1 KB WebAssembly verification, 4-layer isometric parametric stack, 10-event India Back-Test Ledger (`7/8 = 87.5%` recall, `0.0%` false alarms, Brier `0.240`), locked SHA-256 receipts, and keyless MCP setup.
 
 ## Machine-Readable Data, Receipts & AI Connectors
 - [Cycle 2026-C01 Locked Forecast Receipt (JSON)](https://opennisar.org/assets/receipts/forecast-cycle-2026-c01.json): `SHA-256: 1b47595783bae8254aff9cd73d0c59e5d7e5a95b1d3df4231533832eb9461358` (CC BY 4.0).
@@ -16,7 +16,7 @@
 - [Keyless Streamable HTTP MCP Endpoint](https://api.opennisar.org/mcp): JSON-RPC 2.0 server with 6 live PostGIS tools (`list_aois`, `get_catalog_summary`, `get_zonal_stats`, `get_granule_provenance`, `get_rapid_events`, `get_evidence_card`).
 - [Agent Skill Manifest](https://opennisar.org/assets/agent/SKILL.md): Self-onboarding skill for Claude Code, Cursor, Codex, VS Code, and autonomous agents.
 
-## Licensing & Open-Core Boundary
+## Licensing & Contact
 - **OpenNISAR Core (`Apache-2.0`):** `crates/opennisar-edge` (`#![no_std]`, 0 B heap, 25.35 GB/s unshuffle, 1.35 Gpx/s dB), `crates/opennisar-core` (`#![forbid(unsafe_code)]`, zero C `libhdf5`/GDAL, HTTPS Byte-Range streaming, ISRO V1.2.1 S-band, `cargo-kani` proofs), `crates/opennisar-wasm` (47.1 KB WebAssembly). Repository: https://github.com/maplore/opennisar.
 - **Published Datasets, GeoTIFF COGs & SHA-256 Receipts (`CC BY 4.0`):** Openly verifiable and downloadable.
-- **Parametric Scoring & Structuring Engine (`Proprietary — Maplore`):** The `ORS-AR6` parametric calibration, 5 km infrastructure asset-buffer weights, 10k-trial Monte Carlo simulator, and catastrophe-bond structuring layer are proprietary commercial IP owned by Maplore (https://maplore.in).
+- **Contact:** hello@maplore.in (https://maplore.in)

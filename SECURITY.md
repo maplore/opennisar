@@ -1,7 +1,7 @@
 # Security & Data Provenance Policy
 
 ## Reporting a Vulnerability
-If you discover a security issue in `OpenNISAR Core`, the MCP server (`https://api.opennisar.org/mcp`), or `opennisar.org`, please report it privately to **security@maplore.in** rather than opening a public GitHub issue.
+If you discover a security issue in `OpenNISAR Core`, the MCP server (`https://api.opennisar.org/mcp`), or `opennisar.org`, please report it privately to **hello@maplore.in** rather than opening a public GitHub issue.
 
 We aim to acknowledge reports within 48 hours and publish coordinated fixes promptly.
 

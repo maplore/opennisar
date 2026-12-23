@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# OpenNISAR Autonomous 6-Hourly Orbital Refresh & Parametric Moat Pipeline
-# Runs every 6 hours via systemd timer on studio-01:
+# OpenNISAR Autonomous 6-Hourly Orbital Refresh Pipeline
+# Runs every 6 hours via systemd timer:
 #   1. Delta-only NASA ASF CMR scan & Rust stream-scan (--update-if-newer)
 #   2. WebGL layers, COGs, pass history archive, and STAC 1.0.0 export
 #   3. Private Pure-Rust Maplore parametric scorer -> fresh SHA-256 forecast receipts

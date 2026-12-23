@@ -7,6 +7,9 @@ resolver = "2"
 version = "0.1.0"
 edition = "2021"
 license = "Apache-2.0"
+repository = "https://github.com/maplore/opennisar"
+homepage = "https://opennisar.org"
+authors = ["Maplore <hello@maplore.in>"]
 
 [workspace.dependencies]
 anyhow = "1.0"

@@ -56,15 +56,12 @@ The joint **NASA–ISRO NISAR** satellite solves this with a 24 cm L-band and 10
 
 ---
 
-## Open-Core Architecture & Licensing
-
-OpenNISAR is built on a clear, transparent open-core model:
+## License
 
 | Layer | What's Included | License |
 | :--- | :--- | :--- |
 | **⚙️ OpenNISAR Core** | Pure-Rust HDF5 Byte-Range streaming, zero-FFI SAR decoding, ISRO S-band V1.2.1 reader, WebAssembly (`47.1 KB`), CLI, and STAC/COG exporters (`crates/`). | **[Apache-2.0](LICENSE)** |
 | **📦 Published Open Data & Receipts** | EPSG:4326 GeoTIFF COGs, STAC 1.0.0 catalog, 20 m radar plates, retrospective India back-test ledger, and locked Cycle `2026-C01` CSV/JSON SHA-256 receipts. | **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)** |
-| **🏛️ Parametric Risk & Structuring** | Maplore's proprietary `ORS-AR6` calibration engine, 5 km critical-infrastructure asset-buffer curves, Monte Carlo covariance model, and catastrophe-bond / GIFT City SPI structuring. | **Proprietary — [Maplore](https://maplore.in)** |
 
 ---
 
@@ -89,7 +86,7 @@ Connect **Claude Code**, **Cursor**, **ChatGPT / Codex**, or any MCP-compatible 
 
 ## Parametric Verification & Open Receipts
 
-To keep our pre-pass risk index independently auditable without exposing proprietary underwriting weights, OpenNISAR publishes aligned framework documentation, retrospective validation statistics, and locked SHA-256 receipts:
+To keep our pre-pass risk index independently auditable, OpenNISAR publishes aligned framework documentation, retrospective validation statistics, and locked SHA-256 receipts:
 
 - **Aligned Frameworks:** **IPCC AR6** (`Risk = Hazard × Exposure × Vulnerability`), **ISO/TS 19159-3** (SAR/InSAR calibration provenance), and **World Bank GFDRR** 4-step parametric payout tiers (`T0: 0%` · `T1: 30%` · `T2: 65%` · `T3: 100%`).
 - **India Retrospective Back-Test (2013–2025):** `7/8` historical disasters caught (**87.5% recall**), `0/2` false alarms (**0.0% FAR**), **Brier score `0.240`**, including an explicit basis-risk disclosure on the Feb 2021 Tapovan–Vishnugad / Rishiganga event.

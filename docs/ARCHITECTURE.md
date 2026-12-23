@@ -1,98 +1,68 @@
-# OpenNISAR — Master Architecture, Product & Execution Blueprint
+# OpenNISAR — Technical System Architecture
 
-## 1. Setup & Phase 0 Recon Status (All on `studio-01` — Zero Files on Mac)
+## 1. Design Principle
 
-- **Private GitHub Repo:** `https://github.com/maplore/opennisar` (`isPrivate: true`), cloned to `/srv/studio-nisar/repo` on `studio-01`. Zero project or `.h5` files on Mac; zero NISAR storage/compute on BB (parent `maplore.in` linkage only).
-- **Isolated Container Stack (`studio-nisar`):**
-  - `studio-nisar` (Debian 13 + Rust `1.100.1` + `libhdf5-310` + `libgdal 3.10.3` + `gdal-bin` + Python plotting tools), capped at `8 vCPU / 20 GiB RAM`.
-  - `studio-nisar-db` (`postgis/postgis:17-3.5`), capped at `4 vCPU / 8 GiB RAM`, private bridge `studio-nisar-net`, zero exposed host ports.
-  - Host capacity on `studio-01`: `16 vCPU` AMD EPYC-Rome, `62 GiB` RAM, `956 GiB` free NVMe.
-- **Credentials:** `EARTHDATA_TOKEN` stored at `/srv/studio-nisar/.env` (`chmod 600`, outside repo). Verified JWT: `uid=spxlabs`, `valid=True` (59.0 days remaining). Startup checks fail loudly on missing/expired tokens and never log or commit secrets.
-- **Live Auth & Egress Recon (18 Dec 2026):**
-  - NASA CMR authenticated search: `HTTP 200`.
-  - ASF CloudFront `HEAD` with Bearer token: `HTTP 303 -> d1mv8zhcvry6x4.cloudfront.net -> HTTP 200` (`SME2` = `148.9 MB`, `GOFF` = `1,113.6 MB`, `GUNW` = `2,340.4 MB`).
-  - ASF `GET` egress (`nisar.asf.earthdatacloud.nasa.gov`): returned transient `HTTP 502` on `GET /NISAR/...` and `GET /s3credentials` -> Phase 1 ingest implements exponential-backoff retry on `502/503/504`, loud `401/403` token failure, `Authorization` stripping across `303` CDN redirects, and automatic `GOFF`/`SME2` layout verification on first `GET` recovery.
-- **Locked Pilot AOIs (6 total, pure config in `aois/*.toml`):**
-  1. **Mexico City** (`GUNW`: 109, `GCOV`: 116, `SME2`: 115) — subsidence > 2 cm/month check.
-  2. **Delhi NCR** (`GUNW`: 123, `GOFF`: 33, `GCOV`: 145, `SME2`: 183) — urban subsidence + L/S cross-band test.
-  3. **Joshimath–Badrinath** (`GUNW`: 100, `GOFF`: 104, `GCOV`: 113, `SME2`: 143) — steep-terrain stress test.
-  4. **Aravalli Belt (HR–RJ)** (`GUNW`: 124, `GCOV`: 145, `SME2`: 173) — quarrying coherence + backscatter confirmation.
-  5. **Northern Venezuela (24 Jun 2026 quakes)** (`GUNW`: 203 incl. pre-event + coseismic Asc & Desc pairs; `GOFF`: 0 -> uses `GUNW` blended offsets).
-  6. **Assam / Brahmaputra Monsoon Floods (Jun–Aug 2026)** (`GCOV`: 74, `GUNW`: 66, `GOFF`: 54, `SME2`: 135) — open-water darkening + L-band flooded-vegetation brightening + S-band overlap.
+One deterministic, zero-FFI Pure-Rust physics engine (`opennisar-core` + `opennisar-edge`) powers cloud byte-range streaming, WebAssembly browser decoding, PostGIS zonal indexing, STAC 1.0.0 COG publishing, and the keyless Streamable HTTP MCP server.
 
 ---
 
-## 2. Product, Distributed Network, Planetary Pulse Index, MCP & Business Architecture
+## 2. Five Scientific NISAR Layers
 
-### Core Principle: Scientific Spine + Distributed Compute + Public/Private Gradient
-> **One deterministic Rust physics engine (`opennisar-core`) powers the server pipeline, the distributed idle-compute desktop screensaver, the open Planetary Pulse Index, and the public MCP. Open-source the engine and publish verified neighbourhood/H3-scale facts; monetize custom AOIs, 6-hour Urgent Response disaster feeds, polygon dossiers, and sovereign agency deployments.**
+OpenNISAR processes L-band (`24 cm`, NASA JPL) and S-band (`10 cm`, ISRO SAC) NASA–ISRO NISAR Level-2 validated products (`CRID P05036`) into five analysis-ready layers:
 
-### Five Unified Product Surfaces (Zero Physics Drift)
-
-| Surface | Distribution | Target Users | What It Solves |
-|---|---|---|---|
-| **1. `opennisar` Engine & CLI** *(Apache-2.0 Rust)* | Single binary (`opennisar`), Cargo crate (`opennisar-core`), Docker image | Developers, GIS engineers, researchers | Reproducible 5-layer L-band + S-band pipeline (`displacement`, `coherence`, `offsets`, `backscatter`, `soil_moisture`), native-grid COG/Zarr subsets, PostGIS + H3 stats, full CRID/maturity/uncertainty provenance at <100 MB RSS. |
-| **2. `opennisar-node` Screensaver & Verification Loop** *(Tauri + Rust / WebGPU)* | Cross-platform desktop screensaver + mobile/web companion | Citizens, university/space clubs, climate contributors | Turns idle machines into a distributed radar network processing ~5 km H3 Work Units (instead of 2–6 GB full granules). Renders NISAR's live orbital swath zooming into the active H3 tile, validates anomalies via **3-node quorum consensus (2/3 agreement)**, and pushes 5-second visual verification cards to filter seasonal false positives. |
-| **3. Planetary Pulse Index** *(Open Public Index)* | Live H3 global/regional index + public API | Citizens, conservation NGOs, educators, journalists | Aggregates quorum-verified H3 Work Units into four measurable sub-indices mapped 1:1 to the 5 scientific layers, with **Biome Guilds** (Adopt a Biome: Western Ghats, Himalayan Glaciers, Sundarbans, home district) and permanent **Co-Discovery Citations** when datasets are exported. |
-| **4. OpenNISAR Public MCP** *(Streamable HTTP + `/.well-known/mcp.json`)* | Free, rate-limited (`https://opennisar.org/mcp`) | Citizens, students, researchers, AI agents (Claude/ChatGPT/Cursor) | Read-only tools over published pilot & Planetary Pulse H3/polygon aggregates (`get_ground_motion`, `get_flood_extent`, `get_surface_change`, `get_soil_moisture` [PROVISIONAL], `get_granule_provenance`). Neighbourhood-scale only — never building-level claims. |
-| **5. OpenNISAR Pro, B2B & Sovereign Gov** *(Paid SaaS + Authenticated MCP + On-Prem)* | Monthly/annual plans + Enterprise SLA | Journalists, newsrooms, insurers, infra/agri B2B, NDMA/SDMA & disaster agencies | Custom AOIs & monitored corridors, **6-hour Urgent Response (UR)** earthquake/flood feeds (archived & auto-superseded by PR), publication-ready evidence dossiers (GeoJSON/Parquet/COG + audit trail), dual-band L+S cross-checks, webhooks, and air-gapped on-prem single-binary Rust + PostGIS deployments. |
-
-### How the 5 Scientific Layers Map 1:1 to the 4 Planetary Pulse Sub-Indices
-
-| Planetary Pulse Sub-Index | Underlying OpenNISAR Layers | Distributed Node Compute Task | Human Verification Filter |
-|---|---|---|---|
-| **Geohazard & Crust** | **L1 Displacement** (`GUNW` phase + iono/tropo/tide + chain sum + V/EW) + **L3 Pixel Offsets** (`GOFF` + `GUNW`) + **Event Mode (UR)** | Millimeter slope creep, fault motion, coseismic shifts (6-hour UR -> PR supersede) | Atmospheric streaks vs. real landslide/fault scarps |
-| **Cryosphere & Water** | **L4 Backscatter Change** (`GCOV` darkening + flooded-veg brightening) + **L5 Soil Moisture** (`SME2`, `PROVISIONAL`) + **L3 Offsets** | Flood extent, glacial lake expansion, glacier velocity, regional soil moisture | Seasonal monsoon baseline vs. anomalous inundation / GLOF precursors |
-| **Biosphere & Canopy** | **L4 Backscatter Change** (`GCOV` HV/HH cross-pol ratio) + **L2 Coherence Change** (`20 m` persistence) | Mangrove loss, forest canopy disturbance, biomass recovery | Crop harvesting vs. illegal logging / permanent clearing |
-| **Humanity & Infrastructure** | **L1 Displacement** (urban subsidence) + **L2 Coherence Change** (`20 m` baseline + GCOV confirm) | Sinking urban basins, dam/corridor deformation, illegal quarrying (Aravalli) | Normal construction/rain vs. persistent quarrying or basin subsidence |
-
-### Pricing Tiers & Go-to-Market Wedge
-- **Open / Community (`$0`):** Open-source Rust CLI + `opennisar-core`, desktop screensaver (`opennisar-node`), Planetary Pulse Index, Free Public MCP (pilot AOIs, neighbourhood/H3 aggregates, 100 req/day).
-- **Researcher & Journalist (`$49–$99/mo` or academic grant):** Hosted Pro MCP + API, up to 10 custom AOIs, Parquet/GeoJSON/COG time-series exports, citation packs, 6-hour UR disaster briefings.
-- **B2B — Insurance, Infrastructure & Agri (`$499–$1,500/mo`):** Up to 100 monitored corridors/polygons, automated webhook/email alerts (subsidence thresholds, persistence-verified surface disturbance, flood extent), dual-band L+S verification, commercial redistribution rights.
-- **Government & Disaster Agencies (Custom Annual SLA):** Unlimited national/state AOIs, dedicated Event Mode (USGS PAGER orange/red -> 6-hour UR archive -> PR supersession), Bhoonidhi S-band integration, sovereign on-prem Rust + PostGIS deployment.
-- **GTM Wedge (First 1,000 Nodes):** University & space-tech campus Biome Guild leaderboards + open-source/MCP developer community plugging verified Planetary Pulse alerts into civic-tech and newsroom tools.
+| Layer | Input Product | Method & Quality Controls |
+| :--- | :--- | :--- |
+| **L1 · Ground Displacement** | `GUNW` (unwrapped phase) | Ionosphere/troposphere/solid-Earth tide corrections, reference-point anchoring, sequential chain summation with explicit cycle-jump & gap flags, ascending/descending vertical and east–west decomposition. |
+| **L2 · Coherence Change** | `GUNW` (`20 m` coherence) | Temporal coherence baseline with seasonal modeling and multi-pass persistence checks to distinguish structural disturbance from rain or crops. |
+| **L3 · Pixel Offsets** | `GOFF` + `GUNW` | Blended sub-pixel azimuth/range offsets with SNR filtering and median despiking for steep alpine glaciers and rapid coseismic ruptures where phase unwrapping saturates. |
+| **L4 · Backscatter Change** | `GCOV` (radiometric `γ⁰`) | Like-for-like dB log-ratio (matched band, track, frame, polarization), open-water darkening and flooded-vegetation brightening, plus `HV/HH` cross-pol canopy index. |
+| **L5 · Soil Moisture** | `SME2` (`EASE-Grid 2.0`) | Strict quality-flag filtering and corridor-scale polygon aggregation marked explicitly as provisional. |
 
 ---
 
-## 3. Technical Architecture & Strict 3-Stage Build Sequence (`/srv/studio-nisar/` on `studio-01`)
+## 3. Workspace Layout (`Apache-2.0`)
 
 ```text
-/srv/studio-nisar/
-├── .env                          # chmod 600, outside repo (EARTHDATA_TOKEN, POSTGRES_*, DATABASE_URL)
-├── data/                         # Native-grid AOI subsets (COG/Zarr) + H3 Work Units
-├── scratch/                      # Ephemeral download -> subset -> immediate delete
-├── target/                       # Cargo build artifacts (never on Mac)
-├── pgdata/                       # PostgreSQL 17 + PostGIS 3.5 persistent store
-└── repo/                         # Git clone of private maplore/opennisar
-    ├── Dockerfile                # studio-nisar container (Debian 13 + Rust + GDAL + HDF5)
-    ├── docker-compose.yml        # Isolated studio-nisar + studio-nisar-db stack
-    ├── Cargo.toml                # Workspace: opennisar-core, opennisar-cli, opennisar-coordinator, opennisar-mcp
-    ├── migrations/               # PostgreSQL 17 + PostGIS + H3 schema
-    ├── aois/                     # Pure config (TOML): 6 pilot AOIs
-    ├── crates/
-    │   ├── opennisar-core/       # SourceAdapter (ASF + Bhoonidhi/drop-folder), catalog, subsetter,
-    │   │                         #   5 scientific layer modules, USGS event mode, PostGIS + H3 zonal stats
-    │   ├── opennisar-cli/        # `opennisar catalog|run|event|stats` (1 command rebuilds any AOI/layer/band)
-    │   ├── opennisar-coordinator/# Stage C: H3 5 km Work-Unit slicer, 3-node quorum consensus, verification queue
-    │   └── opennisar-mcp/        # Stage B: Streamable-HTTP MCP server (Counterfoil pattern, Axum + PostGIS)
-    ├── apps/
-    │   └── opennisar-node/       # Stage C: Tauri + Rust/WebGPU idle screensaver + verification companion
-    └── scripts/                  # Validation report figures (reads COGs + PostGIS)
+opennisar/
+├── Cargo.toml                       # Rust workspace manifest (Apache-2.0)
+├── crates/
+│   ├── opennisar-edge/              # #![no_std] zero-heap DSP & SAR kernels (25.35 GB/s unshuffle, 1.35 Gpx/s dB)
+│   ├── opennisar-core/              # #![forbid(unsafe_code)] pure-Rust HDF5 HTTPS Byte-Range reader & ISRO S-band V1.2.1
+│   ├── opennisar-wasm/              # 47.1 KB WebAssembly build for in-browser SAR chunk decoding
+│   ├── opennisar-cli/               # Streaming CLI (`stream-scan`, `gcov-plates`, catalog & subset tools)
+│   ├── opennisar-mcp/               # Keyless Streamable HTTP MCP server (Axum + PostGIS JSON-RPC 2.0)
+│   ├── opennisar-web/               # Observatory HTTP/API server
+│   ├── opennisar-coordinator/       # Distributed H3 work-unit coordination & quorum verification
+│   ├── opennisar-node/              # Desktop/CLI worker node
+│   └── opennisar-scout/             # Rapid event anomaly scout
+├── aois/                            # Declarative TOML AOI manifests (6 pilot corridors + 101 monitored sites)
+├── migrations/                      # PostgreSQL 17 + PostGIS 3.5 schema (`corridor_timeseries`, `receipt_ledger`, etc.)
+├── plugins/                         # Claude Code, Cursor, Codex, and MCP integration manifests
+├── web/                             # Observatory surfaces (Home Globe, Himalayan Watch, Pulse, Cases, About)
+└── docs/                            # Mission reference, hindcasts, and validation reports
 ```
 
-### Disciplined 3-Stage Build Sequence (Science Gates Before Network/UI)
-1. **Stage A — Scientific Pipeline Core & 5 Layers (Phases 1–8, NO frontend):**
-   - **Phase 1 (Core):** PG17 + PostGIS + H3 schema, `SourceAdapter` trait + ASF/CMR implementation, filename/maturity/CRID parser, token expiry check, windowed HTTPS / download-subset-delete engine, native-grid COG/Zarr storage, 6 pilot AOI configs, PostGIS zonal stats, full provenance.
-   - **Phase 2 (Displacement):** `GUNW` iono/tropo/tide corrections (toggleable), masks, fixed reference region, sequential chain sum with whole-cycle jump & gap flags (never silent interpolation), Asc/Desc V/E-W decomposition, velocity + uncertainty with min-pair gate.
-   - **Phase 3 (Coherence Change):** 20 m coherence history, baseline + seasonal term, 2-pair persistence or backscatter confirmation, confidence score.
-   - **Phase 4 (Pixel Offsets):** `GOFF` + `GUNW` blended offsets, SNR/outlier/median filter, metadata spacing conversion, phase cross-check.
-   - **Phase 5 (Backscatter Change):** `GCOV` like-for-like dB log-ratio (same band/track/frame/dir/bw/pol), `numberOfLooks` + `mask`, darkening + brightening + HV/HH ratio.
-   - **Phase 6 (Soil Moisture):** `SME2` EASE-Grid 2.0 ingest, every quality flag honoured, polygon aggregation, `PROVISIONAL` label.
-   - **Phase 7 (Event Mode):** USGS PAGER orange/red poller -> 6-hour UR ingest/archive (LOS, wrapped fringes, offsets, coherence) -> automatic PR supersession.
-   - **Phase 8 (S-Band):** Bhoonidhi API status check + recon -> manual drop-folder + Bhoonidhi adapter -> S-band readers -> cross-band L vs. S ionosphere test.
-   - **Stage A Gate:** All unit tests + validation report with figures passing all 6 pilot AOI acceptance criteria.
-2. **Stage B — MCP & Public/Pro API (`opennisar-mcp`):**
-   - Streamable-HTTP MCP (`/.well-known/mcp.json`) over verified PostGIS/H3 tables with free public tier + authenticated Pro/Newsroom/B2B keys.
-3. **Stage C — Distributed Network, Planetary Pulse Index & Tauri Screensaver (`opennisar-coordinator` + `opennisar-node`):**
-   - Package the validated `opennisar-core` into the Tauri desktop screensaver, H3 Work-Unit slicer, 3-node quorum consensus, visual verification cards, Biome Guilds, and Co-Discovery Citations.
+---
+
+## 4. End-to-End Refresh Pipeline
+
+1. **Delta Discovery (`NASA ASF CMR`):** Queries rolling 60-day NISAR granules across all monitored corridors and skips sites with no newer 12-day pass.
+2. **Zero-Disk Cloud Streaming (`opennisar-core`):** Reads exact HDF5 superblocks, B-trees, and tile chunks via HTTPS `Range` requests with zero local full-granule downloads and zero C `libhdf5`/`GDAL` dependencies.
+3. **Cartographic & Open Data Publishing (`CC BY 4.0`):** Writes EPSG:4326 float32 Cloud-Optimized GeoTIFFs (COGs), STAC 1.0.0 catalog items, WebGL layers, and oblique 3D terrain plates atomically.
+4. **Immutable PostGIS Time-Series & Receipts:** Appends verified corridor metrics into `corridor_timeseries` (`UNIQUE (site_id, cycle_id, granule_id)`) and locks pre-pass cycle digests (`SHA-256`) into `receipt_ledger`.
+5. **Keyless AI & Web Delivery:** Serves the 3D observatory (`opennisar.org`), `llms.txt`, and the 6-tool Streamable HTTP MCP endpoint (`https://api.opennisar.org/mcp`).
+
+---
+
+## 5. Pilot Validation Corridors
+
+Six reference AOIs (`aois/*.toml`) validate every layer across diverse physical regimes:
+
+1. **Mexico City** — Urban basin subsidence (`GUNW`, `GCOV`, `SME2`).
+2. **Delhi NCR** — Urban deformation and dual-band L/S cross-checks.
+3. **Joshimath–Badrinath** — Steep Himalayan terrain stress test (`GUNW`, `GOFF`).
+4. **Aravalli Belt (HR–RJ)** — Surface quarrying coherence and backscatter persistence.
+5. **Northern Venezuela (Jun 2026 quakes)** — Pre-event + coseismic ascending/descending rupture pairs.
+6. **Assam / Brahmaputra Monsoon** — Open-water darkening and L-band flooded-vegetation brightening.
+
+For questions or security reports, contact **hello@maplore.in**.

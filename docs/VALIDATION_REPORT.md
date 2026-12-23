@@ -1,6 +1,6 @@
 # OpenNISAR — Live L-Band Pilot Validation Report
 
-All subsets below were streamed directly over HTTPS via **windowed `rasterio` + GDAL `/vsicurl/`** (signed CloudFront redirect, zero full-granule mirroring), written as **native-grid GeoTIFFs** under `/srv/studio-nisar/data/subsets/`, and recorded with full provenance in PostgreSQL/PostGIS (`runs` + `zonal_stats`).
+All subsets below were streamed directly over HTTPS via **windowed `rasterio` + GDAL `/vsicurl/`** (signed CloudFront redirect, zero full-granule mirroring), written as **native-grid GeoTIFFs** as local native-grid subsets, and recorded with full provenance in PostgreSQL/PostGIS (`runs` + `zonal_stats`).
 
 | AOI | Layer | Product | Native CRS | Track | CRID | Maturity | Shape | COG Size | `/vsicurl/` | Valid % | P10 / Median / P90 | Flags |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | ---: | ---: | ---: | :--- | :--- |
