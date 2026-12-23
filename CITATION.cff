@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "OpenNISAR: Zero-FFI Pure-Rust Streaming Engine and Orbital Observatory for NASA-ISRO NISAR"
+message: "If you use OpenNISAR Core, its STAC 1.0.0 datasets, or locked SHA-256 receipts in your research or operational workflows, please cite this repository."
+type: software
+authors:
+  - name: "Maplore"
+    email: "hello@maplore.in"
+    website: "https://maplore.in"
+repository-code: "https://github.com/maplore/opennisar"
+url: "https://opennisar.org/"
+license: Apache-2.0
+version: "1.0.0"
+date-released: "2026-12-23"
+keywords:
+  - NISAR
+  - SAR
+  - InSAR
+  - Rust
+  - WebAssembly
+  - HDF5
+  - STAC
+  - Himalayas
+  - Earth Observation
+  - MCP
