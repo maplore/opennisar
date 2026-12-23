@@ -524,8 +524,36 @@
     }
     .arc-tip-meta strong { color: #f05232; font-weight: 500; }
     .arc-tip-meta strong.elev { color: #e2e8f2; }
-    .maplibregl-ctrl-bottom-right { bottom: 158px !important; right: 12px !important; opacity: 0.42; }
-    body.home-orbit .maplibregl-ctrl-bottom-right { bottom: 4px !important; }
+    /* SLEEK FROSTED HOVER-EXPAND ATTRIBUTION PILL (ZERO MAP CLUTTER, ZERO FOCUS RING) */
+    .attr-pill {
+      position: fixed; bottom: 164px; right: 20px; z-index: 26;
+      display: inline-flex; align-items: center; gap: 0;
+      height: 24px; padding: 0 7px; border-radius: 999px;
+      background: rgba(7, 10, 16, 0.72); backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #8b95a5; font-family: "IBM Plex Mono", monospace; font-size: 9.5px;
+      cursor: default; outline: none;
+      transition: background-color 0.16s ease, border-color 0.16s ease, bottom 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    body.home-orbit .attr-pill { bottom: 46px; }
+    body.cinema .attr-pill { opacity: 0; pointer-events: none; }
+    .attr-pill .attr-i {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 10px; font-style: normal; font-weight: 600; color: #9ea8b8;
+    }
+    .attr-pill .attr-txt {
+      max-width: 0; overflow: hidden; white-space: nowrap; opacity: 0;
+      transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, margin-left 0.2s ease;
+    }
+    .attr-pill:hover, .attr-pill:focus-within {
+      background: rgba(7, 10, 16, 0.92); border-color: rgba(255, 255, 255, 0.20); color: #c5cdd9;
+    }
+    .attr-pill:hover .attr-txt, .attr-pill:focus-within .attr-txt {
+      max-width: 420px; opacity: 1; margin-left: 7px; padding-right: 3px;
+    }
+    .attr-pill a { color: #d5dce8; text-decoration: none; }
+    .attr-pill a:hover { color: #ffffff; text-decoration: underline; }
     @media (max-width: 960px) {
       .arc-bar { padding: 0 12px; }
       .arc-body { padding: 4px 10px 6px; }
@@ -789,6 +817,11 @@
       <svg class="arc-svg" id="arcSvg" viewBox="0 0 1400 108" role="img" aria-label="West-to-East Himalayan elevation silhouette with 50 ORS-AR6 risk corridors"></svg>
     </div>
   </section>
+
+  <div class="attr-pill" tabindex="0" aria-label="Map data attribution">
+    <i class="attr-i">i</i>
+    <span class="attr-txt"><a href="https://maplibre.org" target="_blank" rel="noopener">MapLibre</a> · Esri, Maxar · NASA Black Marble · NASA–ISRO NISAR · OpenNISAR</span>
+  </div>
 
   <button class="cinema-exit frosted" id="btnExitCinema">Show Controls (H)</button>
 
@@ -1700,7 +1733,7 @@
           projection: { type: startProj },
           sky: { 'sky-color': '#02040a', 'horizon-color': '#183768', 'fog-color': '#081224', 'sky-horizon-blend': 0.55, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 0.92, 4, 0.65, 7, 0.0] }
         },
-        center: startCenter, zoom: startZoom, pitch: startPitch, bearing: initialScene ? (initialScene.bearing || -12) : 0, padding: startPadding, maxPitch: 75, canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true }
+        center: startCenter, zoom: startZoom, pitch: startPitch, bearing: initialScene ? (initialScene.bearing || -12) : 0, padding: startPadding, maxPitch: 75, attributionControl: false, canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true }
       });
       window.__ONR_MAP = map; window.__ONR_SCENES = SCENES;
 
