@@ -52,7 +52,7 @@ def main():
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <link rel="icon" type="image/svg+xml" href="/assets/brand/zenith-symbol.svg" />
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/zenith-mark-sm.svg" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Pulse — OpenNISAR Parametric Infrastructure Risk Index</title>
   <meta name="description" content="Pulse is OpenNISAR's 12-day parametric risk index (ORS-AR6) across 101 critical-infrastructure corridors (56 Indian assets, 47.9/100 India composite), with IPCC AR6 decomposition, World Bank stepped triggers, Global Risk Meridian, and locked SHA-256 receipts." />
@@ -457,7 +457,7 @@ def main():
 <body>
   <header class="topbar">
     <a class="tb-brand" href="/">
-      <img class="tb-mark" id="brandMark" src="/assets/brand/zenith-symbol.svg" width="22" height="22" alt="" aria-hidden="true" /><img class="tb-word" src="/assets/brand/word.svg" height="13" alt="OpenNISAR" />
+      <img class="tb-mark" id="brandMark" src="/assets/brand/zenith-mark-sm.svg" width="22" height="22" alt="" aria-hidden="true" /><img class="tb-word" src="/assets/brand/word.svg" height="13" alt="OpenNISAR" />
     </a>
     <nav class="tb-nav" aria-label="Primary">
       <a class="tb-lnk" href="/#watch">Himalayan Watch <span class="tb-cnt">50</span></a>

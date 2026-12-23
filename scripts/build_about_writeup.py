@@ -52,7 +52,7 @@ def main():
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <link rel="icon" type="image/svg+xml" href="/assets/brand/zenith-symbol.svg" />
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/zenith-mark-sm.svg" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>OpenNISAR — Architecture, Open-Source Core &amp; Parametric Methodology</title>
   <meta name="description" content="OpenNISAR architecture: open-source zero-FFI Pure-Rust streaming core (Apache-2.0, 47.1 KB WASM), ORS-AR6 parametric risk methodology (IPCC AR6, ISO/TS 19159-3, World Bank GFDRR), 10-event India Back-Test Ledger (87.5% recall, 0% false alarms), locked SHA-256 receipts, and keyless MCP." />
@@ -409,7 +409,7 @@ def main():
 <body>
   <header class="topbar">
     <a class="tb-brand" href="/">
-      <img class="tb-mark" id="brandMark" src="/assets/brand/zenith-symbol.svg" width="22" height="22" alt="" aria-hidden="true" /><img class="tb-word" src="/assets/brand/word.svg" height="13" alt="OpenNISAR" />
+      <img class="tb-mark" id="brandMark" src="/assets/brand/zenith-mark-sm.svg" width="22" height="22" alt="" aria-hidden="true" /><img class="tb-word" src="/assets/brand/word.svg" height="13" alt="OpenNISAR" />
     </a>
     <nav class="tb-nav" aria-label="Primary">
       <a class="tb-lnk" href="/#watch">Himalayan Watch <span class="tb-cnt">50</span></a>
@@ -545,7 +545,7 @@ def main():
             </article>
           </div>
           <div style="display:flex;gap:14px;flex-wrap:wrap;font-family:IBM Plex Mono,monospace;font-size:11px;">
-            <a href="/assets/brand/zenith-symbol.svg" download style="color:#c5cdd9;text-decoration:none;">Zenith Symbol SVG ↓</a>
+            <a href="/assets/brand/zenith-mark-sm.svg" download style="color:#c5cdd9;text-decoration:none;">Zenith Symbol SVG ↓</a>
             <a href="/assets/brand/zenith-signature.svg" download style="color:#c5cdd9;text-decoration:none;">Horizontal Signature SVG ↓</a>
           </div>
         </section>

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <link rel="icon" type="image/svg+xml" href="/assets/brand/zenith-symbol.svg" />
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/zenith-mark-sm.svg" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>OpenNISAR — Live NASA–ISRO NISAR Orbital Observatory &amp; Himalayan Watch</title>
   <meta name="description" content="Live NASA–ISRO NISAR orbital tracking, 2,400 km Himalayan Arc elevation &amp; ORS-AR6 risk timeline, 101 monitored critical-infrastructure corridors, STAC 1.0.0 GeoTIFFs, keyless MCP, and a zero-FFI Pure-Rust streaming engine (Apache-2.0)." />
@@ -650,7 +650,7 @@
   <!-- STUDIO 52PX TOP BAR -->
   <header class="topbar">
     <a class="tb-brand" id="brandHome" href="/">
-      <img class="tb-mark" id="brandMark" src="/assets/brand/zenith-symbol.svg" width="22" height="22" alt="" aria-hidden="true" /><img class="tb-word" src="/assets/brand/word.svg" height="13" alt="OpenNISAR" />
+      <img class="tb-mark" id="brandMark" src="/assets/brand/zenith-mark-sm.svg" width="22" height="22" alt="" aria-hidden="true" /><img class="tb-word" src="/assets/brand/word.svg" height="13" alt="OpenNISAR" />
     </a>
     <nav class="tb-nav" aria-label="Primary">
       <button class="tb-lnk" data-mode="Watch">Himalayan Watch <span class="tb-cnt">50</span></button>
@@ -1511,7 +1511,7 @@
     function syncDynamicO(siteId) {
       const m = document.getElementById('brandMark');
       if (!m) return;
-      const next = (siteId && DYNAMIC_O_PLACES.has(siteId)) ? ("/assets/brand/" + siteId + "-rings-symbol.svg") : "/assets/brand/zenith-symbol.svg";
+      const next = (siteId && DYNAMIC_O_PLACES.has(siteId)) ? ("/assets/brand/" + siteId + "-rings-symbol.svg") : "/assets/brand/zenith-mark-sm.svg";
       if (m.getAttribute('src') !== next) {
         m.setAttribute('src', next);
         if (typeof window.gsap !== 'undefined' && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
