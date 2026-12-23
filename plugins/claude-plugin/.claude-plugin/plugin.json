@@ -1,7 +1,21 @@
 {
   "name": "opennisar",
-  "version": "0.1.0",
-  "description": "Live NASA-ISRO NISAR 12-day radar ground motion, Himalayan Watch corridors, STAC 1.0.0 items & GeoTIFFs via MCP.",
-  "author": { "name": "OpenNISAR / Maplore" },
-  "license": "MIT"
+  "version": "1.0.0",
+  "description": "Live NASA-ISRO NISAR 12-day L-band & S-band radar intelligence: 50 Himalayan Watch hazard corridors, 101 monitored basins, zonal displacement stats, STAC 1.0.0 GeoTIFFs, and granule provenance.",
+  "welcomeMessage": "Welcome to OpenNISAR \u2014 live NASA-ISRO NISAR 12-day L-band & S-band orbital radar intelligence across 101 monitored corridors (50 Himalayan Watch + 51 India & global basins). All 6 tools are keyless, read-only, and backed by live PostGIS provenance and STAC 1.0.0 GeoTIFFs.",
+  "starterPrompts": [
+    "List all monitored OpenNISAR corridors and show live granule totals across the Himalayas and India.",
+    "Inspect South Lhonak Moraine Dam: pull its evidence card, zonal displacement stats, and NASA granule provenance.",
+    "Summarize indexed NASA-ISRO NISAR L-band and S-band granules for Joshimath-Badrinath and active rapid events."
+  ],
+  "mcpServers": "./.mcp.json",
+  "icon": "./assets/icon.svg",
+  "homepage": "https://opennisar.org/",
+  "repository": "https://github.com/maplore/opennisar",
+  "author": {
+    "name": "Maplore",
+    "email": "hello@maplore.in",
+    "url": "https://maplore.in"
+  },
+  "license": "Apache-2.0"
 }

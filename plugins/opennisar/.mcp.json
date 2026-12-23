@@ -2,7 +2,7 @@
   "mcpServers": {
     "opennisar": {
       "type": "streamable-http",
-      "url": "https://opennisar.org/mcp",
+      "url": "https://api.opennisar.org/mcp",
       "extensions": {
         "com.openai": {
           "auth": {

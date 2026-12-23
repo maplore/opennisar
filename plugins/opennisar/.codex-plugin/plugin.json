@@ -1,12 +1,107 @@
 {
   "name": "opennisar",
-  "version": "0.1.0",
-  "description": "Open NASA-ISRO NISAR dual-band L+S planetary radar intelligence: neighbourhood-scale ground motion, flood extent, surface change, soil moisture, and 6-hour disaster provenance.",
+  "version": "1.0.0",
+  "description": "Live NASA-ISRO NISAR 12-day L-band & S-band radar intelligence: 50 Himalayan Watch hazard corridors, 101 monitored basins, zonal displacement stats, STAC 1.0.0 GeoTIFFs, and granule provenance.",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
-  "homepage": "https://opennisar.org/mcp",
+  "interface": {
+    "displayName": "OpenNISAR",
+    "shortDescription": "Live NASA-ISRO NISAR radar observatory",
+    "longDescription": "OpenNISAR connects ChatGPT and Codex directly to live NASA-ISRO NISAR L-band (24 cm) and ISRO S-band (10 cm) synthetic aperture radar intelligence backed by PostGIS. Six keyless, strictly read-only tools provide live corridor inventories across 50 Himalayan Watch hazard corridors and 51 India/global basins, neighbourhood-scale zonal displacement statistics, exact NASA ASF / ISRO Bhoonidhi granule provenance (CRID P05036), rapid earthquake triggers, and structured evidence cards with STAC 1.0.0 GeoTIFF links and 3D Observatory URLs.",
+    "welcomeMessage": "Welcome to OpenNISAR \u2014 live NASA-ISRO NISAR 12-day L-band & S-band orbital radar intelligence across 101 monitored corridors (50 Himalayan Watch + 51 India & global basins). All 6 tools are keyless, read-only, and backed by live PostGIS provenance and STAC 1.0.0 GeoTIFFs.",
+    "developerName": "Maplore",
+    "category": "Data & Analytics",
+    "capabilities": [
+      "Read"
+    ],
+    "websiteURL": "https://opennisar.org/",
+    "privacyPolicyURL": "https://opennisar.org/assets/about/index.html#sources",
+    "termsOfServiceURL": "https://opennisar.org/assets/about/index.html#sources",
+    "supportURL": "https://github.com/maplore/opennisar/issues",
+    "defaultPrompt": [
+      "List all monitored OpenNISAR corridors and show live granule totals across the Himalayas and India.",
+      "Inspect South Lhonak Moraine Dam: pull its evidence card, zonal displacement stats, and NASA granule provenance.",
+      "Summarize indexed NASA-ISRO NISAR L-band and S-band granules for Joshimath-Badrinath and active rapid events."
+    ],
+    "logo": "./assets/icon.svg",
+    "composerIcon": "./assets/icon.svg"
+  },
   "author": {
-    "name": "OpenNISAR (Independent Open Planetary Radar Initiative)",
-    "url": "https://opennisar.org"
+    "name": "Maplore",
+    "email": "hello@maplore.in",
+    "url": "https://maplore.in"
+  },
+  "homepage": "https://opennisar.org/",
+  "license": "Apache-2.0",
+  "keywords": [
+    "nisar",
+    "nasa",
+    "isro",
+    "sar",
+    "insar",
+    "himalayas",
+    "geospatial",
+    "radar",
+    "stac",
+    "earth-observation"
+  ],
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List monitored OpenNISAR corridors with live granule totals",
+              "prompt": "List all monitored OpenNISAR corridors and show their live granule totals.",
+              "tools_triggered": "list_aois",
+              "expected_behavior": "Return configured OpenNISAR AOIs with live indexed NASA-ISRO NISAR granule counts.",
+              "expected_output_url": "https://opennisar.org/"
+            },
+            {
+              "description": "Retrieve evidence card for South Lhonak Moraine Dam",
+              "prompt": "Pull the OpenNISAR evidence card for South Lhonak Moraine Dam.",
+              "tools_triggered": "get_evidence_card",
+              "expected_behavior": "Return structured evidence summary, STAC/GeoTIFF links, and 3D Observatory reference for south_lhonak.",
+              "expected_output_url": "https://opennisar.org/?q=27.911,88.198&n=South%20Lhonak%20Moraine%20Dam"
+            },
+            {
+              "description": "Inspect zonal displacement stats for a corridor",
+              "prompt": "Get neighbourhood-scale zonal statistics and CRID provenance for south_lhonak.",
+              "tools_triggered": "get_zonal_stats",
+              "expected_behavior": "Return zonal stats rows with CRID maturity provenance and neighbourhood-scale notice."
+            },
+            {
+              "description": "Summarize indexed NASA/ISRO NISAR granules",
+              "prompt": "Summarize indexed NASA-ISRO NISAR granules by AOI, band, and product.",
+              "tools_triggered": "get_catalog_summary",
+              "expected_behavior": "Return catalog summary grouped by AOI, L/S band, and product type."
+            },
+            {
+              "description": "Check rapid earthquake event triggers and granule provenance",
+              "prompt": "Check active rapid earthquake triggers and inspect recent granule provenance for joshimath_badrinath.",
+              "tools_triggered": "get_rapid_events, get_granule_provenance",
+              "expected_behavior": "Return active PAGER orange/red rapid event triggers and exact NASA/ISRO granule metadata."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unrelated consumer finance query",
+              "prompt": "What is the current share price of Reliance Industries?"
+            },
+            {
+              "description": "Unsupported write or tasking request",
+              "prompt": "Task the NISAR satellite to change its orbit and overwrite the PostGIS database."
+            },
+            {
+              "description": "Unrelated recipe request",
+              "prompt": "Give me a recipe for masala dosa."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "Initial public submission of OpenNISAR MCP v1.0.0: 6 keyless, strictly read-only tools backed by PostGIS for NASA-ISRO NISAR L/S-band radar monitoring across 101 corridors."
+      }
+    }
   }
 }

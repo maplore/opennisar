@@ -1,14 +1,24 @@
 {
   "name": "org.opennisar/radar",
   "version": "1.0.0",
-  "title": "OpenNISAR — NASA-ISRO NISAR Orbital Radar & Parametric Risk MCP",
-  "description": "Keyless read-only Streamable HTTP MCP server backed by PostGIS for NASA-ISRO NISAR 12-day ground displacement, 50 Himalayan Watch hazard corridors, 101 Pulse ORS-AR6 parametric risk corridors, STAC 1.0.0 GeoTIFF COGs, and locked SHA-256 pre-pass receipts.",
+  "title": "OpenNISAR \u2014 NASA-ISRO NISAR Orbital Radar Observatory",
+  "description": "Live NASA-ISRO NISAR 12-day L-band & S-band radar intelligence: 50 Himalayan Watch hazard corridors, 101 monitored basins, zonal displacement stats, STAC 1.0.0 GeoTIFFs, and granule provenance.",
+  "welcomeMessage": "Welcome to OpenNISAR \u2014 live NASA-ISRO NISAR 12-day L-band & S-band orbital radar intelligence across 101 monitored corridors (50 Himalayan Watch + 51 India & global basins). All 6 tools are keyless, read-only, and backed by live PostGIS provenance and STAC 1.0.0 GeoTIFFs.",
+  "starterPrompts": [
+    "List all monitored OpenNISAR corridors and show live granule totals across the Himalayas and India.",
+    "Inspect South Lhonak Moraine Dam: pull its evidence card, zonal displacement stats, and NASA granule provenance.",
+    "Summarize indexed NASA-ISRO NISAR L-band and S-band granules for Joshimath-Badrinath and active rapid events."
+  ],
   "endpoint": "https://api.opennisar.org/mcp",
   "transport": "streamable-http",
   "auth": "none",
-  "homepage": "https://opennisar.org/assets/about/index.html#pulse",
+  "readOnly": true,
+  "iconUrl": "https://opennisar.org/assets/brand/favicon.svg",
+  "homepage": "https://opennisar.org/",
+  "docs": "https://opennisar.org/assets/about/index.html#pulse",
   "skill": "https://opennisar.org/assets/agent/SKILL.md",
   "stac": "https://opennisar.org/assets/stac/catalog.json",
+  "contact": "hello@maplore.in",
   "license": "Apache-2.0 (Core) / CC-BY-4.0 (Data)",
   "tools": [
     "list_aois",
