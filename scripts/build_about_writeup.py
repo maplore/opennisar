@@ -455,7 +455,7 @@ def main():
         <nav id="tocNav">
           <a href="#physics" class="active">Why L-band radar</a>
           <a href="#mission">NISAR spacecraft</a>
-          <a href="#identity">Dynamic O identity</a>
+          <a href="#identity">The Mark</a>
           <a href="#architecture">Live architecture</a>
           <a href="#core">OpenNISAR Core</a>
           <a href="#scoring">Pulse &amp; methodology</a>
@@ -541,24 +541,61 @@ def main():
 
         <!-- 01C DYNAMIC O BRAND IDENTITY -->
         <section class="band" id="identity">
-          <h2>Dynamic O identity</h2>
-          <p class="sub">OpenNISAR&apos;s mark begins with the 30-bay tension cables of NISAR&apos;s 12-meter deployable reflector seen from zenith. Across the observatory, the same circle dynamically morphs into the measured radar profile of each monitored corridor.</p>
-          <div class="brand-reel">
+          <h2>The Mark</h2>
+          <p class="sub">OpenNISAR&apos;s visual identity is derived directly from the geometry of NISAR&apos;s 12-metre deployable gold-mesh drum reflector. Viewed from nadir, the circular rim and tensioned geodesic net form the <strong>O</strong> — an instrument aperture whose interior rings respond to real L-band interferometric fringes as you move from place to place.</p>
+
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0 22px;" class="brand-grid">
+            <figure style="margin:0;border:1px solid rgba(255,255,255,0.09);border-radius:12px;overflow:hidden;background:#090c12;">
+              <img src="/assets/brand_plates/nisar_cinema_03_reflector_lowangle_v2_1797593808183.jpg" alt="NISAR 12-metre deployable drum reflector" style="width:100%;aspect-ratio:16/10;object-fit:cover;display:block;" loading="lazy" />
+              <figcaption style="padding:12px 14px;">
+                <div style="font-family:IBM Plex Mono,monospace;font-size:10px;letter-spacing:0.08em;color:#f05232;text-transform:uppercase;margin-bottom:4px;">01 · Flight Hardware</div>
+                <div style="font-size:13px;font-weight:600;color:#f5f7fb;margin-bottom:4px;">12-metre drum reflector</div>
+                <p style="margin:0;font-size:12px;line-height:1.5;color:#9ea8b8;">A radial wire-mesh parabola unfurled on a 9-metre boom, focusing 24 cm L-band and 10 cm S-band radar across a 240 km swath.</p>
+              </figcaption>
+            </figure>
+
+            <figure style="margin:0;border:1px solid rgba(255,255,255,0.09);border-radius:12px;overflow:hidden;background:#090c12;">
+              <div style="width:100%;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at center,#121722 0%,#07090e 75%);padding:18px;">
+                <img src="/assets/brand/zenith-symbol.svg" alt="OpenNISAR Zenith mark derived from the reflector" style="height:108px;width:108px;display:block;" />
+              </div>
+              <figcaption style="padding:12px 14px;">
+                <div style="font-family:IBM Plex Mono,monospace;font-size:10px;letter-spacing:0.08em;color:#f05232;text-transform:uppercase;margin-bottom:4px;">02 · Geometry</div>
+                <div style="font-size:13px;font-weight:600;color:#f5f7fb;margin-bottom:4px;">The Zenith aperture</div>
+                <p style="margin:0;font-size:12px;line-height:1.5;color:#9ea8b8;">Projected head-on, the outer truss and concentric reflector net distill into a single geometric <strong>O</strong> — the anchor of the wordmark.</p>
+              </figcaption>
+            </figure>
+
+            <figure style="margin:0;border:1px solid rgba(255,255,255,0.09);border-radius:12px;overflow:hidden;background:#090c12;">
+              <div style="width:100%;aspect-ratio:16/10;display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:12px;background:#07090e;align-items:center;justify-items:center;">
+                <div style="text-align:center;"><img src="/assets/brand/kathmandu_basin-rings-symbol.svg" alt="Kathmandu radar ring mark" style="width:48px;height:48px;display:block;margin:0 auto 2px;" /><span style="font-family:IBM Plex Mono,monospace;font-size:9px;color:#7e8899;">Kathmandu</span></div>
+                <div style="text-align:center;"><img src="/assets/brand/mumbai_coast-rings-symbol.svg" alt="Mumbai Coast radar ring mark" style="width:48px;height:48px;display:block;margin:0 auto 2px;" /><span style="font-family:IBM Plex Mono,monospace;font-size:9px;color:#7e8899;">Mumbai</span></div>
+                <div style="text-align:center;"><img src="/assets/brand/san_andreas_parkfield-rings-symbol.svg" alt="San Andreas radar ring mark" style="width:48px;height:48px;display:block;margin:0 auto 2px;" /><span style="font-family:IBM Plex Mono,monospace;font-size:9px;color:#7e8899;">San Andreas</span></div>
+                <div style="text-align:center;"><img src="/assets/brand/venice_lagoon-rings-symbol.svg" alt="Venice Lagoon radar ring mark" style="width:48px;height:48px;display:block;margin:0 auto 2px;" /><span style="font-family:IBM Plex Mono,monospace;font-size:9px;color:#7e8899;">Venice</span></div>
+              </div>
+              <figcaption style="padding:12px 14px;">
+                <div style="font-family:IBM Plex Mono,monospace;font-size:10px;letter-spacing:0.08em;color:#f05232;text-transform:uppercase;margin-bottom:4px;">03 · Data-Driven States</div>
+                <div style="font-size:13px;font-weight:600;color:#f5f7fb;margin-bottom:4px;">Place-responsive radar rings</div>
+                <p style="margin:0;font-size:12px;line-height:1.5;color:#9ea8b8;">Inside the Observatory, the mark&apos;s inner rings shift in real time to reflect each corridor&apos;s measured surface displacement signature.</p>
+              </figcaption>
+            </figure>
+          </div>
+
+          <div class="br-grid">
             <article class="br-card">
               <video autoplay muted loop playsinline preload="metadata" poster="/assets/brand/transit.jpg" src="/assets/brand/transit.mp4"></video>
-              <div class="br-cap"><strong>Transit</strong><span>10 s</span><p>One sun-synchronous orbit through the O as night crosses India.</p></div>
+              <div class="br-cap"><strong>Transit</strong><span>10 s</span><p>One sun-synchronous orbit through the aperture as night crosses India.</p></div>
             </article>
             <article class="br-card">
               <video autoplay muted loop playsinline preload="metadata" poster="/assets/brand/tension.jpg" src="/assets/brand/tension.mp4"></video>
-              <div class="br-cap"><strong>Tension</strong><span>6 s</span><p>A travelling wave twists the Zenith reflector net inside a fixed rim.</p></div>
+              <div class="br-cap"><strong>Tension</strong><span>6 s</span><p>A travelling wave twists the reflector net inside a fixed circular rim.</p></div>
             </article>
             <article class="br-card">
               <video autoplay muted loop playsinline preload="metadata" poster="/assets/brand/strata.jpg" src="/assets/brand/strata.mp4"></video>
               <div class="br-cap"><strong>Strata</strong><span>7 s</span><p>San Andreas Parkfield radar rings lift into relief, then settle into print.</p></div>
             </article>
           </div>
-          <div style="display:flex;gap:14px;flex-wrap:wrap;font-family:IBM Plex Mono,monospace;font-size:11px;">
-            <a href="/assets/brand/favicon.svg" download style="color:#c5cdd9;text-decoration:none;">Zenith Symbol SVG ↓</a>
+          <div style="display:flex;gap:14px;flex-wrap:wrap;font-family:IBM Plex Mono,monospace;font-size:11px;margin-top:12px;">
+            <a href="/assets/brand/zenith-symbol.svg" download style="color:#c5cdd9;text-decoration:none;">Zenith Mark SVG ↓</a>
             <a href="/assets/brand/zenith-signature.svg" download style="color:#c5cdd9;text-decoration:none;">Horizontal Signature SVG ↓</a>
           </div>
         </section>
