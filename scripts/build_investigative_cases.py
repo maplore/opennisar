@@ -259,9 +259,9 @@ def main():
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/nav-gsap.css?v=mob1" />
+  <link rel="stylesheet" href="/assets/nav-gsap.css?v=mob2" />
   <script src="/assets/vendor/gsap.min.js" defer></script>
-  <script src="/assets/nav-gsap.js?v=mob1" defer></script>
+  <script src="/assets/nav-gsap.js?v=mob2" defer></script>
   <style>
     :root {{
       --bg: #05070c;
