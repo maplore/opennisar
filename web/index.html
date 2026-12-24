@@ -1596,6 +1596,22 @@
       }
     }
 
+    function getHomeGlobeCamera(live) {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const isMob = vw <= 860;
+      const zoom = isMob
+        ? Math.max(1.58, Math.min(1.88, 1.38 + (vw / 1200)))
+        : Math.max(2.22, Math.min(2.68, 2.02 + (Math.min(vw, vh) / 2200)));
+      const padBottom = Math.round(vh * (isMob ? 0.36 : 0.35));
+      return {
+        center: [live.lon, Math.max(-78, Math.min(78, live.lat))],
+        zoom,
+        pitch: isMob ? 10 : 12,
+        bearing: 0,
+        padding: { left: 0, right: 0, top: 0, bottom: padBottom }
+      };
+    }
+
     function enterHomeGlobe(animate = true) {
       isHomeOrbit = true;
       syncDynamicO(null);
@@ -1611,7 +1627,7 @@
       map.stop();
       try { map.setTerrain(null); map.setProjection({ type: 'globe' }); } catch (_) {}
       const live = computeNisarState(Date.now());
-      const isMob = window.innerWidth <= 860; const cam = { center: [live.lon, Math.max(-78, Math.min(78, live.lat))], zoom: isMob ? 1.42 : 2.02, pitch: isMob ? 10 : 14, bearing: 0, padding: isMob ? { left: 0, right: 0, top: 44, bottom: 270 } : { left: 0, right: 0, top: 24, bottom: 240 } };
+      const cam = getHomeGlobeCamera(live);
       if (animate && map.getZoom() < 6) map.easeTo({ ...cam, duration: 900, essential: true });
       else map.jumpTo(cam);
     }
@@ -1807,14 +1823,15 @@
       updateTelemetryUI(initSat);
 
       const isMobInit = window.innerWidth <= 860;
-      const startCenter = initialScene ? [initialScene.lon, initialScene.lat] : [initSat.lon, Math.max(-78, Math.min(78, initSat.lat))];
-      const startZoom = initialScene ? (initialScene.zoom || 11.2) : (isMobInit ? 1.42 : 2.02);
-      const startPitch = initialScene ? (initialScene.pitch || 44) : (isMobInit ? 10 : 14);
+      const homeCamInit = getHomeGlobeCamera(initSat);
+      const startCenter = initialScene ? [initialScene.lon, initialScene.lat] : homeCamInit.center;
+      const startZoom = initialScene ? (initialScene.zoom || 11.2) : homeCamInit.zoom;
+      const startPitch = initialScene ? (initialScene.pitch || 44) : homeCamInit.pitch;
       const startProj = initialScene ? 'mercator' : 'globe';
 
       const startPadding = initialScene
         ? (isMobInit ? { left: 16, right: 16, top: 68, bottom: 280 } : { left: 376, right: 24, top: 20, bottom: 160 })
-        : (isMobInit ? { left: 0, right: 0, top: 44, bottom: 270 } : { left: 0, right: 0, top: 24, bottom: 240 });
+        : homeCamInit.padding;
       map = new maplibregl.Map({
         container: 'map',
         style: {
