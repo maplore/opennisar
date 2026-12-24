@@ -150,3 +150,93 @@
     initNav();
   }
 })();
+
+// === MOBILE HAMBURGER MENU & FROSTED DRAWER (SITE-WIDE) ===
+(function initMobileDrawer() {
+  const topbar = document.querySelector('.topbar');
+  const nav = document.querySelector('.tb-nav');
+  if (!topbar || !nav || document.getElementById('mobMenuBtn')) return;
+
+  let right = topbar.querySelector('.tb-right');
+  if (!right) {
+    right = document.createElement('div');
+    right.className = 'tb-right';
+    topbar.appendChild(right);
+  }
+
+  const btn = document.createElement('button');
+  btn.id = 'mobMenuBtn';
+  btn.type = 'button';
+  btn.className = 'tb-menu-btn';
+  btn.setAttribute('aria-label', 'Open menu');
+  btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
+  right.appendChild(btn);
+
+  const backdrop = document.createElement('div');
+  backdrop.className = 'mob-drawer-backdrop';
+  const drawer = document.createElement('nav');
+  drawer.className = 'mob-drawer';
+  drawer.setAttribute('aria-label', 'Mobile navigation');
+
+  const srcLinks = Array.from(nav.querySelectorAll('.tb-lnk'));
+  srcLinks.forEach((orig) => {
+    const isBtn = orig.tagName === 'BUTTON';
+    const item = document.createElement(isBtn ? 'button' : 'a');
+    item.className = 'mob-lnk' + (orig.classList.contains('active') ? ' active' : '');
+    if (isBtn) {
+      item.type = 'button';
+      item.addEventListener('click', () => {
+        closeDrawer();
+        orig.click();
+      });
+    } else {
+      item.href = orig.getAttribute('href') || '/';
+      item.addEventListener('click', () => closeDrawer());
+    }
+    item.innerHTML = orig.innerHTML;
+    drawer.appendChild(item);
+  });
+
+  const foot = document.createElement('div');
+  foot.className = 'mob-drawer-foot';
+  foot.innerHTML = '<a class="mob-sub-lnk" href="/mcp/">API &amp; MCP ↗</a><a class="mob-sub-lnk" href="https://maplore.in" target="_blank" rel="noopener">Maplore ↗</a>';
+  drawer.appendChild(foot);
+
+  document.body.appendChild(backdrop);
+  document.body.appendChild(drawer);
+
+  function closeDrawer() {
+    drawer.classList.remove('open');
+    backdrop.classList.remove('open');
+    btn.setAttribute('aria-expanded', 'false');
+    btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>';
+  }
+  function openDrawer() {
+    const mobItems = drawer.querySelectorAll('.mob-lnk');
+    srcLinks.forEach((orig, i) => {
+      if (mobItems[i]) mobItems[i].classList.toggle('active', orig.classList.contains('active'));
+    });
+    drawer.classList.add('open');
+    backdrop.classList.add('open');
+    btn.setAttribute('aria-expanded', 'true');
+    btn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>';
+  }
+
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (drawer.classList.contains('open')) closeDrawer(); else openDrawer();
+  });
+  backdrop.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+})();
+
+// === LOAD ZERO-PII STEP-LEVEL FUNNEL TELEMETRY ===
+(function loadFunnelTelemetry() {
+  if (document.getElementById('onrFunnelScript')) return;
+  const s = document.createElement('script');
+  s.id = 'onrFunnelScript';
+  s.src = '/assets/funnel-telemetry.js?v=1';
+  s.defer = true;
+  document.head.appendChild(s);
+})();
