@@ -230,47 +230,24 @@
 
     /* LIVE MOVING NISAR SATELLITE CALLOUT TAG ON HOME GLOBE */
 
-    /* === TOTEMUI CALM ORBITAL INSTRUMENT RETICLE === */
+    /* === CLEAN GOLD ZENITH ORBITAL INDICATOR === */
     .nisar-beacon {
-      position: relative; width: 42px; height: 42px;
+      position: relative; width: 28px; height: 28px;
       display: flex; align-items: center; justify-content: center;
       flex-shrink: 0; pointer-events: none;
     }
-    .nb-echo {
-      position: absolute; inset: 4px; border-radius: 50%;
-      border: 1px solid rgba(230, 194, 114, 0.34);
-      animation: totemEcho 4.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    .nb-wave {
+      position: absolute; inset: 2px; border-radius: 50%;
+      border: 1px solid rgba(232, 201, 122, 0.36);
+      animation: zenithWave 3.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
     }
-    .nb-echo.e2 {
-      animation-delay: 2.1s;
+    .nb-ring {
+      position: relative; z-index: 2; width: 22px; height: 22px; display: block;
+      filter: drop-shadow(0 0 6px rgba(232, 201, 122, 0.35));
     }
-    .nb-frame {
-      position: absolute; width: 26px; height: 26px;
-      animation: totemBreath 4.2s ease-in-out infinite;
-      filter: drop-shadow(0 0 6px rgba(0, 0, 0, 0.85));
-    }
-    .nb-axis {
-      position: absolute; width: 38px; height: 38px;
-      opacity: 0.42;
-    }
-    .nb-core {
-      position: relative; z-index: 3; width: 4px; height: 4px; border-radius: 50%;
-      background: #e6c272;
-      box-shadow: 0 0 10px 1px rgba(230, 194, 114, 0.72);
-      animation: totemCore 3.2s ease-in-out infinite;
-    }
-    @keyframes totemEcho {
-      0%   { transform: scale(0.45); opacity: 0.42; }
-      75%  { opacity: 0.10; }
-      100% { transform: scale(1.65); opacity: 0; }
-    }
-    @keyframes totemBreath {
-      0%, 100% { transform: scale(1); opacity: 0.88; }
-      50%      { transform: scale(1.08); opacity: 0.56; }
-    }
-    @keyframes totemCore {
-      0%, 100% { opacity: 1; }
-      50%      { opacity: 0.68; }
+    @keyframes zenithWave {
+      0%   { transform: scale(0.65); opacity: 0.55; }
+      100% { transform: scale(2.15); opacity: 0; }
     }
 
     .nisar-tag { will-change: transform;
@@ -1883,15 +1860,13 @@
         map.addSource('nisar-orbit', { type: 'geojson', data: buildOrbitGeoJSON(now) });
         map.addLayer({ id: 'nisar-track-glow', type: 'line', source: 'nisar-orbit', paint: { 'line-color': '#38a8f8', 'line-width': 5.5, 'line-opacity': 0.18, 'line-blur': 3 } });
         map.addLayer({ id: 'nisar-track', type: 'line', source: 'nisar-orbit', paint: { 'line-color': '#7ad0ff', 'line-width': 1.4, 'line-opacity': 0.72, 'line-dasharray': [2, 2] } });
-        map.addSource('nisar-sat', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'Point', coordinates: [st.lon, st.lat] } } });
-        map.addLayer({ id: 'nisar-sat-halo', type: 'circle', source: 'nisar-sat', paint: { 'circle-radius': 15, 'circle-color': 'rgba(240, 82, 50, 0.16)', 'circle-stroke-width': 1, 'circle-stroke-color': 'rgba(240, 82, 50, 0.48)' } });
-        map.addLayer({ id: 'nisar-sat-core', type: 'circle', source: 'nisar-sat', paint: { 'circle-radius': 4.8, 'circle-color': '#ffffff', 'circle-stroke-width': 2.2, 'circle-stroke-color': '#f05232' } });
+        // Live NISAR position rendered exclusively by the gold Zenith SVG marker (60fps rAF)
 
         // Live moving label attached right next to the NISAR dot
         const tagEl = document.createElement('div');
         tagEl.className = 'nisar-tag';
-        tagEl.innerHTML = `<div class="nisar-beacon"><span class="nb-echo"></span><span class="nb-echo e2"></span><svg class="nb-axis" viewBox="0 0 38 38" fill="none"><line x1="19" y1="0" x2="19" y2="8" stroke="#e6c272" stroke-width="0.9"/><line x1="19" y1="30" x2="19" y2="38" stroke="#e6c272" stroke-width="0.9"/><line x1="0" y1="19" x2="8" y2="19" stroke="#e6c272" stroke-width="0.9"/><line x1="30" y1="19" x2="38" y2="19" stroke="#e6c272" stroke-width="0.9"/></svg><svg class="nb-frame" viewBox="0 0 26 26" fill="none"><path d="M1 7V1H7M19 1H25V7M25 19V25H19M7 25H1V19" stroke="#e6c272" stroke-width="1.15"/></svg><span class="nb-core"></span></div><span class="nt-stem"></span><div class="nt-box"><div class="nt-top">NISAR <span>747 km</span></div><div class="nt-sub" id="ntSub">Over ${describeGeoLocation(st.lat, st.lon)} · 240 km swath</div></div>`;
-        const nisarMarker = new maplibregl.Marker({ element: tagEl, anchor: 'left', offset: [-22, 0] }).setLngLat([st.lon, st.lat]).addTo(map);
+        tagEl.innerHTML = `<div class="nisar-beacon"><span class="nb-wave"></span><svg class="nb-ring" viewBox="0 0 22 22" fill="none"><circle cx="11" cy="11" r="8.5" stroke="#e8c97a" stroke-opacity="0.62" stroke-width="0.9"/><line x1="11" y1="0.5" x2="11" y2="3" stroke="#e8c97a" stroke-opacity="0.85" stroke-width="0.9"/><line x1="11" y1="19" x2="11" y2="21.5" stroke="#e8c97a" stroke-opacity="0.85" stroke-width="0.9"/><line x1="0.5" y1="11" x2="3" y2="11" stroke="#e8c97a" stroke-opacity="0.85" stroke-width="0.9"/><line x1="19" y1="11" x2="21.5" y2="11" stroke="#e8c97a" stroke-opacity="0.85" stroke-width="0.9"/><circle cx="11" cy="11" r="2.6" fill="#e8c97a"/></svg></div><span class="nt-stem"></span><div class="nt-box"><div class="nt-top">NISAR <span>747 km</span></div><div class="nt-sub" id="ntSub">Over ${describeGeoLocation(st.lat, st.lon)} · 240 km swath</div></div>`;
+        const nisarMarker = new maplibregl.Marker({ element: tagEl, anchor: 'left', offset: [-14, 0] }).setLngLat([st.lon, st.lat]).addTo(map);
 
         let lastTextTick = 0;
         const ntSub = document.getElementById('ntSub');
