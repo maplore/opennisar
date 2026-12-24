@@ -632,6 +632,12 @@
     .maplore-pill:hover { background: rgba(16, 20, 30, 0.94); border-color: rgba(255, 255, 255, 0.22); color: #d0d7e3; }
     body.cinema .maplore-pill { opacity: 0; pointer-events: none; }
 
+
+    body.archive-scene .arc-viz,
+    body.archive-scene #arcSvg,
+    body.archive-scene .arc-body,
+    body.archive-scene #btnFullArc { display: none !important; }
+
     .hidden { display: none !important; }
     .maplibregl-ctrl-attrib { background: rgba(8,10,15,0.45) !important; color: rgba(255,255,255,0.5) !important; font-size: 10px !important; }
     .maplibregl-ctrl-attrib a { color: rgba(255,255,255,0.65) !important; }
@@ -1555,7 +1561,7 @@
       syncDynamicO(null);
       drawDeepSpaceCanvas();
       document.body.classList.add('home-orbit');
-      document.body.classList.remove('cinema');
+      document.body.classList.remove('cinema', 'archive-scene');
       document.querySelectorAll('button.tb-lnk').forEach(b => b.classList.remove('active'));
       if (window.syncOpenNisarNav) window.syncOpenNisarNav(false);
       if (window.location.hash || window.location.search) history.replaceState(null, '', '/');
@@ -1573,12 +1579,27 @@
     function openObservatoryScene(scene, animate = true) {
       isHomeOrbit = false;
       currentScene = scene;
-      currentMode = scene.product === 'Archive' ? 'Archive' : 'Watch';
+      const isHimalayan = scene.product !== 'Archive';
+      currentMode = isHimalayan ? 'Watch' : 'Archive';
       document.body.classList.remove('home-orbit');
+      document.body.classList.toggle('archive-scene', !isHimalayan);
       document.getElementById('verifyView').classList.remove('show');
       document.getElementById('sceneView').classList.remove('hidden');
-      document.querySelectorAll('button.tb-lnk').forEach(b => b.classList.toggle('active', b.dataset.mode === 'Watch'));
+      document.querySelectorAll('.tb-lnk').forEach(el => {
+        if (isHimalayan) {
+          el.classList.toggle('active', el.dataset && el.dataset.mode === 'Watch');
+        } else {
+          el.classList.toggle('active', (el.getAttribute('href') || '').includes('bulletin'));
+        }
+      });
       if (window.syncOpenNisarNav) window.syncOpenNisarNav(false);
+      // Update bottom dock context so non-Himalayan scenes NEVER say "Himalayan Arc"
+      const arcTitle = document.querySelector('.arc-title, .ad-title');
+      const arcMeta = document.querySelector('.arc-meta, .ad-meta');
+      if (arcTitle) arcTitle.textContent = isHimalayan ? 'Himalayan Arc' : '3D Observatory';
+      if (arcMeta) arcMeta.textContent = isHimalayan
+        ? '2,400 km · 74°E–96°E · 50 corridors'
+        : `${scene.region || 'Global'} · ${scene.category || 'Radar Case'} · ${scene.lat.toFixed(2)}°, ${scene.lon.toFixed(2)}°`;
 
       const catEl = document.getElementById('placeCat');
       catEl.textContent = `${scene.region} · ${scene.category}`;
@@ -1625,7 +1646,7 @@
         zoom: scene.zoom || 11.2,
         pitch: is3D ? (scene.pitch || 44) : 0,
         bearing: is3D ? (scene.bearing || -12) : 0,
-        padding: window.innerWidth <= 860 ? { left: 16, right: 16, top: 68, bottom: 280 } : { left: 376, right: 24, top: 20, bottom: 160 }
+        padding: window.innerWidth <= 860 ? { left: 16, right: 16, top: 68, bottom: 280 } : { left: 376, right: 24, top: 20, bottom: isHimalayan ? 160 : 56 }
       };
       if (animate && map.getZoom() > 5) map.flyTo({ ...cam, speed: 1.5, curve: 1.2, essential: true });
       else map.jumpTo(cam);
