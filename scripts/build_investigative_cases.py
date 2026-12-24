@@ -259,9 +259,9 @@ def main():
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/nav-gsap.css" />
+  <link rel="stylesheet" href="/assets/nav-gsap.css?v=mob1" />
   <script src="/assets/vendor/gsap.min.js" defer></script>
-  <script src="/assets/nav-gsap.js" defer></script>
+  <script src="/assets/nav-gsap.js?v=mob1" defer></script>
   <style>
     :root {{
       --bg: #05070c;
@@ -566,6 +566,17 @@ def main():
     .maplore-pill svg {{ color: #f05232; flex-shrink: 0; }}
     .maplore-pill strong {{ color: #f5f7fb; font-weight: 600; font-size: 11.5px; }}
     .maplore-pill:hover {{ background: rgba(16, 20, 30, 0.94); border-color: rgba(255, 255, 255, 0.22); color: #d0d7e3; }}
+  
+    /* === MOBILE IPHONE POLISH (<= 820px) === */
+    @media (max-width: 820px) {{
+      html, body {{ overflow-x: hidden; max-width: 100vw; }}
+      .wrap {{ padding: 72px 14px 80px !important; max-width: 100vw !important; }}
+      .grid, .cases-grid, .cards {{ grid-template-columns: 1fr !important; gap: 16px !important; }}
+      .tabs, .filters, .filter-row {{ overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: nowrap !important; padding-bottom: 4px; }}
+      .search, input[type="search"], input[type="text"] {{ font-size: 16px !important; }}
+      img {{ max-width: 100%; height: auto; }}
+    }}
+
   </style>
 
 

@@ -30,10 +30,10 @@
   <link rel="preload" as="fetch" href="/assets/receipts/forecast-cycle-2026-c01.json" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.css" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/nav-gsap.css" />
+  <link rel="stylesheet" href="/assets/nav-gsap.css?v=mob1" />
   <script src="https://unpkg.com/maplibre-gl@5.1.0/dist/maplibre-gl.js"></script>
   <script src="/assets/vendor/gsap.min.js" defer></script>
-  <script src="/assets/nav-gsap.js" defer></script>
+  <script src="/assets/nav-gsap.js?v=mob1" defer></script>
   <style>
     :root {
       --bg: #04060b;
@@ -165,12 +165,17 @@
 
     /* HOME MODE: ROCK-SOLID BLACK MARBLE CUPOLA HERO */
     .space-hero {
-      position: fixed; top: 82px; left: 50%; transform: translateX(-50%); z-index: 25;
-      width: min(740px, 92vw); text-align: center; pointer-events: none;
+      position: fixed; top: auto; bottom: calc(50px + env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%); z-index: 25;
+      width: min(740px, calc(100vw - 24px)); text-align: center; pointer-events: none;
+      padding: 36px 12px 10px;
       opacity: 0; transition: opacity 0.35s ease, transform 0.35s ease;
     }
+    .space-hero::before {
+      content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 42vh; pointer-events: none; z-index: -1;
+      background: linear-gradient(180deg, rgba(4, 6, 12, 0) 0%, rgba(4, 6, 12, 0.56) 46%, rgba(4, 6, 12, 0.92) 100%);
+    }
     body.home-orbit .space-hero { opacity: 1; pointer-events: auto; }
-    body:not(.home-orbit) .space-hero { transform: translateX(-50%) translateY(-10px); }
+    body:not(.home-orbit) .space-hero { transform: translateX(-50%) translateY(14px); }
     .sh-kicker {
       display: inline-flex; align-items: center; gap: 8px;
       font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500;
@@ -206,7 +211,7 @@
       font-size: 12px; font-weight: 600; cursor: pointer;
     }
     .sh-drop {
-      display: none; position: absolute; top: 50px; left: 0; right: 0; z-index: 60;
+      display: none; position: absolute; bottom: 52px; top: auto; left: 0; right: 0; z-index: 60;
       background: rgba(9, 12, 19, 0.96); backdrop-filter: blur(22px);
       border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 14px;
       overflow: hidden; text-align: left; box-shadow: 0 22px 54px rgba(0, 0, 0, 0.7);
@@ -630,9 +635,33 @@
     .hidden { display: none !important; }
     .maplibregl-ctrl-attrib { background: rgba(8,10,15,0.45) !important; color: rgba(255,255,255,0.5) !important; font-size: 10px !important; }
     .maplibregl-ctrl-attrib a { color: rgba(255,255,255,0.65) !important; }
+    html, body, #map { height: 100vh; height: 100dvh; }
     @media (max-width: 900px) {
-      .card { left: 12px; right: 12px; width: auto; max-height: 46vh; }
+      .space-hero { bottom: calc(42px + env(safe-area-inset-bottom)); padding: 20px 8px 6px; }
+      .sh-kicker { font-size: 9.5px; letter-spacing: 0.08em; margin-bottom: 6px; }
+      .sh-h1 { font-size: clamp(28px, 8.2vw, 38px); margin-bottom: 8px; line-height: 1.06; }
+      .sh-sub { font-size: 13px; line-height: 1.42; margin-bottom: 14px; max-width: 340px; }
+      .sh-search-wrap { width: 100%; max-width: 358px; margin-bottom: 6px; }
+      .sh-search { height: 46px; padding: 0 6px 0 14px; }
+      .sh-search input { font-size: 16px; }
+      .sh-go { height: 34px; padding: 0 14px; font-size: 13px; }
+      .nisar-tag .nt-sub { display: none; }
+      .nisar-tag .nt-box { padding: 4px 8px; }
+      .nisar-tag .nt-top { font-size: 10px; }
+      .card {
+        top: auto !important;
+        bottom: calc(46px + env(safe-area-inset-bottom)) !important;
+        left: 10px !important; right: 10px !important;
+        width: auto !important;
+        max-height: 42dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+      .arc-dock { display: none !important; }
       .home-telem { display: none; }
+      .picker-card { width: calc(100vw - 20px) !important; max-height: 82dvh !important; }
+      .picker-in { font-size: 16px !important; }
+      .picker-grid { grid-template-columns: 1fr !important; }
     }
   </style>
 
@@ -1535,7 +1564,7 @@
       map.stop();
       try { map.setTerrain(null); map.setProjection({ type: 'globe' }); } catch (_) {}
       const live = computeNisarState(Date.now());
-      const cam = { center: [live.lon, Math.max(-58, Math.min(58, live.lat))], zoom: 2.45, pitch: 24, bearing: 0, padding: { left: 0, right: 0, top: 340, bottom: 0 } };
+      const isMob = window.innerWidth <= 860; const cam = { center: [live.lon, Math.max(-42, Math.min(42, live.lat))], zoom: isMob ? 1.42 : 2.02, pitch: isMob ? 10 : 14, bearing: 0, padding: isMob ? { left: 0, right: 0, top: 44, bottom: 270 } : { left: 0, right: 0, top: 24, bottom: 240 } };
       if (animate && map.getZoom() < 6) map.easeTo({ ...cam, duration: 900, essential: true });
       else map.jumpTo(cam);
     }
@@ -1595,7 +1624,7 @@
         zoom: scene.zoom || 11.2,
         pitch: is3D ? (scene.pitch || 44) : 0,
         bearing: is3D ? (scene.bearing || -12) : 0,
-        padding: { left: 376, right: 24, top: 20, bottom: 56 }
+        padding: window.innerWidth <= 860 ? { left: 16, right: 16, top: 68, bottom: 280 } : { left: 376, right: 24, top: 20, bottom: 160 }
       };
       if (animate && map.getZoom() > 5) map.flyTo({ ...cam, speed: 1.5, curve: 1.2, essential: true });
       else map.jumpTo(cam);
@@ -1710,12 +1739,15 @@
       };
       updateTelemetryUI(initSat);
 
-      const startCenter = initialScene ? [initialScene.lon, initialScene.lat] : [initSat.lon, Math.max(-58, Math.min(58, initSat.lat))];
-      const startZoom = initialScene ? (initialScene.zoom || 11.2) : 2.45;
-      const startPitch = initialScene ? (initialScene.pitch || 44) : 24;
+      const isMobInit = window.innerWidth <= 860;
+      const startCenter = initialScene ? [initialScene.lon, initialScene.lat] : [initSat.lon, Math.max(-42, Math.min(42, initSat.lat))];
+      const startZoom = initialScene ? (initialScene.zoom || 11.2) : (isMobInit ? 1.42 : 2.02);
+      const startPitch = initialScene ? (initialScene.pitch || 44) : (isMobInit ? 10 : 14);
       const startProj = initialScene ? 'mercator' : 'globe';
 
-      const startPadding = initialScene ? { left: 376, right: 24, top: 20, bottom: 160 } : { left: 0, right: 0, top: 340, bottom: 0 };
+      const startPadding = initialScene
+        ? (isMobInit ? { left: 16, right: 16, top: 68, bottom: 280 } : { left: 376, right: 24, top: 20, bottom: 160 })
+        : (isMobInit ? { left: 0, right: 0, top: 44, bottom: 270 } : { left: 0, right: 0, top: 24, bottom: 240 });
       map = new maplibregl.Map({
         container: 'map',
         style: {

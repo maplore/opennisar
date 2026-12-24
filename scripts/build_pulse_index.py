@@ -72,9 +72,9 @@ def main():
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/nav-gsap.css" />
+  <link rel="stylesheet" href="/assets/nav-gsap.css?v=mob1" />
   <script src="/assets/vendor/gsap.min.js" defer></script>
-  <script src="/assets/nav-gsap.js" defer></script>
+  <script src="/assets/nav-gsap.js?v=mob1" defer></script>
   <style>
     :root {{
       --bg: #05070c;
@@ -445,6 +445,24 @@ def main():
     .maplore-pill svg {{ color: #f05232; flex-shrink: 0; }}
     .maplore-pill strong {{ color: #f5f7fb; font-weight: 600; font-size: 11.5px; }}
     @media (prefers-reduced-motion: reduce) {{ * {{ transition: none !important; }} }}
+  
+    /* === MOBILE IPHONE POLISH (<= 820px) === */
+    @media (max-width: 820px) {{
+      html, body {{ overflow-x: hidden; max-width: 100vw; }}
+      .wrap {{ padding: 72px 14px 100px !important; max-width: 100vw !important; }}
+      .masthead, .hero-box, .swiss-box {{ padding: 18px 16px !important; }}
+      .controls, .filter-bar, .s-tabs {{ overflow-x: auto; -webkit-overflow-scrolling: touch; flex-wrap: nowrap !important; gap: 6px !important; padding-bottom: 4px; }}
+      .search-in, input[type="search"], input[type="text"] {{ font-size: 16px !important; }}
+      .table-wrap, .ledger-wrap {{ width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }}
+      table.ledger {{ min-width: 720px; font-size: 12.5px; }}
+      .pulse-dock .pd-maplore-txt {{ display: none !important; }}
+      .pulse-dock .pd-bar {{ padding: 0 10px !important; gap: 8px !important; }}
+      .pulse-dock .pd-svg-wrap, .pulse-dock svg#meridianSvg {{ display: none !important; }}
+      .pulse-dock.expanded .pd-svg-wrap, .pulse-dock.expanded svg#meridianSvg {{ display: block !important; }}
+      .fd-maplore span, .pd-brand span {{ display: none; }}
+      .fd-maplore {{ padding-right: 8px !important; }}
+    }}
+
   </style>
 
   <!-- ANALYTICS_START -->
