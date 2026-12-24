@@ -170,10 +170,6 @@
       padding: 36px 12px 10px;
       opacity: 0; transition: opacity 0.35s ease, transform 0.35s ease;
     }
-    .space-hero::before {
-      content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 42vh; pointer-events: none; z-index: -1;
-      background: linear-gradient(180deg, rgba(4, 6, 12, 0) 0%, rgba(4, 6, 12, 0.56) 46%, rgba(4, 6, 12, 0.92) 100%);
-    }
     body.home-orbit .space-hero { opacity: 1; pointer-events: auto; }
     body:not(.home-orbit) .space-hero { transform: translateX(-50%) translateY(14px); }
     .sh-kicker {
@@ -233,6 +229,61 @@
     body.home-orbit .maplibregl-ctrl-bottom-right { bottom: 40px !important; }
 
     /* LIVE MOVING NISAR SATELLITE CALLOUT TAG ON HOME GLOBE */
+
+    /* === TRIPPY L-BAND INTERFEROMETRIC RADAR BEACON === */
+    .nisar-beacon {
+      position: relative; width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; pointer-events: none;
+    }
+    .nb-wave {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 1.5px solid rgba(255, 82, 50, 0.85);
+      box-shadow: 0 0 12px rgba(255, 82, 50, 0.45), inset 0 0 8px rgba(56, 189, 248, 0.25);
+      animation: nbPulse 2.8s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+    .nb-wave.w2 {
+      border-color: rgba(56, 189, 248, 0.85);
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
+      animation-delay: 0.93s;
+    }
+    .nb-wave.w3 {
+      border-color: rgba(192, 132, 252, 0.75);
+      box-shadow: 0 0 14px rgba(192, 132, 252, 0.45);
+      animation-delay: 1.86s;
+    }
+    .nb-reticle {
+      position: absolute; width: 32px; height: 32px;
+      animation: nbSpin 9s linear infinite;
+    }
+    .nb-reticle-inner {
+      position: absolute; width: 20px; height: 20px;
+      animation: nbSpinRev 5.5s linear infinite;
+    }
+    .nb-core {
+      position: relative; z-index: 3; width: 8px; height: 8px; border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255, 82, 50, 0.95), 0 0 14px 3px rgba(56, 189, 248, 0.85), 0 0 24px 6px rgba(255, 82, 50, 0.55);
+      animation: nbCoreBreath 1.8s ease-in-out infinite;
+    }
+    @keyframes nbPulse {
+      0%   { transform: scale(0.28); opacity: 0.95; }
+      70%  { opacity: 0.32; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+    @keyframes nbSpin {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
+    }
+    @keyframes nbSpinRev {
+      from { transform: rotate(360deg); }
+      to   { transform: rotate(0deg); }
+    }
+    @keyframes nbCoreBreath {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.22); }
+    }
+
     .nisar-tag {
       display: inline-flex; align-items: center; pointer-events: none;
       transform: translate(8px, -50%);
@@ -1571,7 +1622,7 @@
       map.stop();
       try { map.setTerrain(null); map.setProjection({ type: 'globe' }); } catch (_) {}
       const live = computeNisarState(Date.now());
-      const isMob = window.innerWidth <= 860; const cam = { center: [live.lon, Math.max(-42, Math.min(42, live.lat))], zoom: isMob ? 1.42 : 2.02, pitch: isMob ? 10 : 14, bearing: 0, padding: isMob ? { left: 0, right: 0, top: 44, bottom: 270 } : { left: 0, right: 0, top: 24, bottom: 240 } };
+      const isMob = window.innerWidth <= 860; const cam = { center: [live.lon, Math.max(-78, Math.min(78, live.lat))], zoom: isMob ? 1.42 : 2.02, pitch: isMob ? 10 : 14, bearing: 0, padding: isMob ? { left: 0, right: 0, top: 44, bottom: 270 } : { left: 0, right: 0, top: 24, bottom: 240 } };
       if (animate && map.getZoom() < 6) map.easeTo({ ...cam, duration: 900, essential: true });
       else map.jumpTo(cam);
     }
@@ -1767,7 +1818,7 @@
       updateTelemetryUI(initSat);
 
       const isMobInit = window.innerWidth <= 860;
-      const startCenter = initialScene ? [initialScene.lon, initialScene.lat] : [initSat.lon, Math.max(-42, Math.min(42, initSat.lat))];
+      const startCenter = initialScene ? [initialScene.lon, initialScene.lat] : [initSat.lon, Math.max(-78, Math.min(78, initSat.lat))];
       const startZoom = initialScene ? (initialScene.zoom || 11.2) : (isMobInit ? 1.42 : 2.02);
       const startPitch = initialScene ? (initialScene.pitch || 44) : (isMobInit ? 10 : 14);
       const startProj = initialScene ? 'mercator' : 'globe';
