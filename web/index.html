@@ -238,7 +238,7 @@
     }
     .nb-echo {
       position: absolute; inset: 4px; border-radius: 50%;
-      border: 1px solid rgba(245, 242, 234, 0.28);
+      border: 1px solid rgba(230, 194, 114, 0.34);
       animation: totemEcho 4.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
     }
     .nb-echo.e2 {
@@ -255,8 +255,8 @@
     }
     .nb-core {
       position: relative; z-index: 3; width: 4px; height: 4px; border-radius: 50%;
-      background: #f5f2ea;
-      box-shadow: 0 0 8px 1px rgba(245, 242, 234, 0.65);
+      background: #e6c272;
+      box-shadow: 0 0 10px 1px rgba(230, 194, 114, 0.72);
       animation: totemCore 3.2s ease-in-out infinite;
     }
     @keyframes totemEcho {
@@ -273,12 +273,12 @@
       50%      { opacity: 0.68; }
     }
 
-    .nisar-tag {
+    .nisar-tag { will-change: transform;
       display: inline-flex; align-items: center; pointer-events: none;
       transform: translate(8px, -50%);
       font-family: 'IBM Plex Sans', -apple-system, sans-serif;
     }
-    body:not(.home-orbit) .nisar-tag { display: none; }
+    body:not(.home-orbit) .nisar-tag { will-change: transform; display: none; }
     .nt-stem { width: 16px; height: 1px; background: rgba(240, 82, 50, 0.78); flex-shrink: 0; }
     .nt-box {
       padding: 4px 9px; border-radius: 5px;
@@ -1890,18 +1890,25 @@
         // Live moving label attached right next to the NISAR dot
         const tagEl = document.createElement('div');
         tagEl.className = 'nisar-tag';
-        tagEl.innerHTML = `<div class="nisar-beacon"><span class="nb-echo"></span><span class="nb-echo e2"></span><svg class="nb-axis" viewBox="0 0 38 38" fill="none"><line x1="19" y1="0" x2="19" y2="8" stroke="#f5f2ea" stroke-width="0.9"/><line x1="19" y1="30" x2="19" y2="38" stroke="#f5f2ea" stroke-width="0.9"/><line x1="0" y1="19" x2="8" y2="19" stroke="#f5f2ea" stroke-width="0.9"/><line x1="30" y1="19" x2="38" y2="19" stroke="#f5f2ea" stroke-width="0.9"/></svg><svg class="nb-frame" viewBox="0 0 26 26" fill="none"><path d="M1 7V1H7M19 1H25V7M25 19V25H19M7 25H1V19" stroke="#f5f2ea" stroke-width="1.15"/></svg><span class="nb-core"></span></div><span class="nt-stem"></span><div class="nt-box"><div class="nt-top">NISAR <span>747 km</span></div><div class="nt-sub" id="ntSub">Over ${describeGeoLocation(st.lat, st.lon)} · 240 km swath</div></div>`;
+        tagEl.innerHTML = `<div class="nisar-beacon"><span class="nb-echo"></span><span class="nb-echo e2"></span><svg class="nb-axis" viewBox="0 0 38 38" fill="none"><line x1="19" y1="0" x2="19" y2="8" stroke="#e6c272" stroke-width="0.9"/><line x1="19" y1="30" x2="19" y2="38" stroke="#e6c272" stroke-width="0.9"/><line x1="0" y1="19" x2="8" y2="19" stroke="#e6c272" stroke-width="0.9"/><line x1="30" y1="19" x2="38" y2="19" stroke="#e6c272" stroke-width="0.9"/></svg><svg class="nb-frame" viewBox="0 0 26 26" fill="none"><path d="M1 7V1H7M19 1H25V7M25 19V25H19M7 25H1V19" stroke="#e6c272" stroke-width="1.15"/></svg><span class="nb-core"></span></div><span class="nt-stem"></span><div class="nt-box"><div class="nt-top">NISAR <span>747 km</span></div><div class="nt-sub" id="ntSub">Over ${describeGeoLocation(st.lat, st.lon)} · 240 km swath</div></div>`;
         const nisarMarker = new maplibregl.Marker({ element: tagEl, anchor: 'left', offset: [-22, 0] }).setLngLat([st.lon, st.lat]).addTo(map);
 
-        const tick = () => {
-          const cur = computeNisarState(Date.now());
-          map.getSource('nisar-sat')?.setData({ type: 'Feature', geometry: { type: 'Point', coordinates: [cur.lon, cur.lat] } });
-          nisarMarker.setLngLat([cur.lon, cur.lat]);
-          const ntSub = document.getElementById('ntSub');
-          if (ntSub) ntSub.textContent = `Over ${describeGeoLocation(cur.lat, cur.lon)} · ${cur.asc ? 'ASC' : 'DESC'} · 240 km`;
-          updateTelemetryUI(cur);
+        let lastTextTick = 0;
+        const ntSub = document.getElementById('ntSub');
+        const smoothTrackLoop = (nowMs) => {
+          if (isHomeOrbit && !document.hidden) {
+            const now = Date.now();
+            const cur = computeNisarState(now);
+            nisarMarker.setLngLat([cur.lon, cur.lat]);
+            if (now - lastTextTick >= 1000) {
+              lastTextTick = now;
+              if (ntSub) ntSub.textContent = `Over ${describeGeoLocation(cur.lat, cur.lon)} · ${cur.asc ? 'ASC' : 'DESC'} · 240 km`;
+              updateTelemetryUI(cur);
+            }
+          }
+          requestAnimationFrame(smoothTrackLoop);
         };
-        tick(); setInterval(tick, 1000);
+        requestAnimationFrame(smoothTrackLoop);
 
         if (initialScene) {
           openObservatoryScene(initialScene, false);
