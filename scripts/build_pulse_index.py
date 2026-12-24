@@ -478,14 +478,14 @@ def main():
       <img class="tb-mark" id="brandMark" src="/assets/brand/zenith-mark-sm.svg" width="22" height="22" alt="" aria-hidden="true" /><img class="tb-word" src="/assets/brand/word.svg" height="13" alt="OpenNISAR" />
     </a>
     <nav class="tb-nav" aria-label="Primary">
-      <a class="tb-lnk" href="/#watch">Himalayan Watch <span class="tb-cnt">50</span></a>
+      <a class="tb-lnk" href="/?from=pulse#watch">Himalayan Watch <span class="tb-cnt">50</span></a>
       <a class="tb-lnk active" href="/assets/pulse/index.html">Pulse <span class="tb-cnt">101</span></a>
       <a class="tb-lnk" href="/assets/bulletin/cycle-2026-c01.html">Cases <span class="tb-cnt">58</span></a>
       <a class="tb-lnk" href="/assets/about/index.html">About</a>
     </nav>
     <div class="tb-right">
       <a class="tb-icon" href="https://github.com/maplore/opennisar" target="_blank" rel="noopener" title="OpenNISAR on GitHub"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg></a>
-      <a class="tb-pill" href="/#explore"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Places</span><span class="tb-kbd">⌘K</span></a>
+      <a class="tb-pill" href="/?from=pulse#explore"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Places</span><span class="tb-kbd">⌘K</span></a>
     </div>
   </header>
 
@@ -757,8 +757,8 @@ def main():
         <div><div class="dp-k">Pass window</div><div class="dp-v">${{item.latest_pass}} → ${{item.forecast_target_pass}}</div></div>
         <div><div class="dp-k">Coordinates</div><div class="dp-v">${{Math.abs(item.lat).toFixed(3)}}° ${{ns}}, ${{Math.abs(item.lon).toFixed(3)}}° ${{ew}}</div></div>
         <div><div class="dp-k">ISO/TS 19159-3</div><div class="dp-v">${{item.iso_19159_flag.replace('ISO19159-3: ', '')}}</div></div>`;
-      document.getElementById('drObs').href = `/?q=${{item.lat.toFixed(3)}},${{item.lon.toFixed(3)}}&n=${{encodeURIComponent(item.title)}}`;
-      document.getElementById('drCog').href = item.cog;
+      document.getElementById('drObs').href = `/?from=pulse&q=${{item.lat.toFixed(3)}},${{item.lon.toFixed(3)}}&n=${{encodeURIComponent(item.title)}}`;
+      document.getElementById(&from=pulse'drCog').href = item.cog;
       document.getElementById('drStac').href = item.stac;
       document.getElementById('drawerBg').classList.add('open');
       document.getElementById('drawer').classList.add('open');
@@ -958,8 +958,8 @@ def main():
         const isCrit = d.ors_score >= 80;
         const tCls = d.parametric_tier === 3 ? 't3' : (d.parametric_tier === 0 ? 't0' : '');
         const tLbl = d.parametric_tier > 0 ? `Tier ${{d.parametric_tier}} (${{d.parametric_payout}})` : 'Below trigger';
-        const obsHref = `/?q=${{d.lat.toFixed(3)}},${{d.lon.toFixed(3)}}&n=${{encodeURIComponent(d.title)}}`;
-        return `<tr data-id="${{d.site_id}}">
+        const obsHref = `/?from=pulse&q=${{d.lat.toFixed(3)}},${{d.lon.toFixed(3)}}&n=${{encodeURIComponent(d.title)}}`;
+        return `<tr data-id=&from=pulse"${{d.site_id}}">
           <td class="c-rank">${{idx + 1}}</td>
           <td><span class="c-name">${{d.title}}</span><span class="c-sub">${{d.asset_class}} · ${{d.region}}</span></td>
           <td><div class="ors-cell"><span class="ors-val ${{isCrit ? 'crit' : ''}}">${{d.ors_score}}</span><div class="ors-bar"><div class="ors-fill ${{isCrit ? 'crit' : ''}}" style="width:${{d.ors_score}}%"></div></div></div></td>

@@ -1579,24 +1579,29 @@
     function openObservatoryScene(scene, animate = true) {
       isHomeOrbit = false;
       currentScene = scene;
-      const isHimalayan = scene.product !== 'Archive';
-      currentMode = isHimalayan ? 'Watch' : 'Archive';
+      const fromSource = new URLSearchParams(window.location.search).get('from') || '';
+      const isHimalayan = scene.product !== 'Archive' && fromSource !== 'pulse';
+      const activeSection = fromSource === 'pulse' ? 'pulse' : (scene.product === 'Archive' ? 'cases' : 'watch');
+      currentMode = scene.product === 'Archive' ? 'Archive' : 'Watch';
       document.body.classList.remove('home-orbit');
       document.body.classList.toggle('archive-scene', !isHimalayan);
       document.getElementById('verifyView').classList.remove('show');
       document.getElementById('sceneView').classList.remove('hidden');
       document.querySelectorAll('.tb-lnk').forEach(el => {
-        if (isHimalayan) {
-          el.classList.toggle('active', el.dataset && el.dataset.mode === 'Watch');
+        const href = el.getAttribute('href') || '';
+        if (activeSection === 'pulse') {
+          el.classList.toggle('active', href.includes('/pulse/'));
+        } else if (activeSection === 'cases') {
+          el.classList.toggle('active', href.includes('bulletin'));
         } else {
-          el.classList.toggle('active', (el.getAttribute('href') || '').includes('bulletin'));
+          el.classList.toggle('active', el.dataset && el.dataset.mode === 'Watch');
         }
       });
       if (window.syncOpenNisarNav) window.syncOpenNisarNav(false);
       // Update bottom dock context so non-Himalayan scenes NEVER say "Himalayan Arc"
       const arcTitle = document.querySelector('.arc-title, .ad-title');
       const arcMeta = document.querySelector('.arc-meta, .ad-meta');
-      if (arcTitle) arcTitle.textContent = isHimalayan ? 'Himalayan Arc' : '3D Observatory';
+      if (arcTitle) arcTitle.textContent = isHimalayan ? 'Himalayan Arc' : (activeSection === 'pulse' ? 'Pulse · 3D Observatory' : 'Cases · 3D Observatory');
       if (arcMeta) arcMeta.textContent = isHimalayan
         ? '2,400 km · 74°E–96°E · 50 corridors'
         : `${scene.region || 'Global'} · ${scene.category || 'Radar Case'} · ${scene.lat.toFixed(2)}°, ${scene.lon.toFixed(2)}°`;
