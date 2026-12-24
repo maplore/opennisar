@@ -254,10 +254,10 @@
       opacity: 0.42;
     }
     .nb-core {
-      position: relative; z-index: 3; width: 5px; height: 5px;
+      position: relative; z-index: 3; width: 4px; height: 4px; border-radius: 50%;
       background: #f5f2ea;
-      box-shadow: 0 0 0 1px rgba(240, 82, 50, 0.85), 0 0 10px 1px rgba(245, 242, 234, 0.45);
-      animation: totemCore 2.8s steps(2, end) infinite;
+      box-shadow: 0 0 8px 1px rgba(245, 242, 234, 0.65);
+      animation: totemCore 3.2s ease-in-out infinite;
     }
     @keyframes totemEcho {
       0%   { transform: scale(0.45); opacity: 0.42; }
@@ -1890,7 +1890,7 @@
         // Live moving label attached right next to the NISAR dot
         const tagEl = document.createElement('div');
         tagEl.className = 'nisar-tag';
-        tagEl.innerHTML = `<div class="nisar-beacon"><span class="nb-echo"></span><span class="nb-echo e2"></span><svg class="nb-axis" viewBox="0 0 38 38" fill="none"><line x1="19" y1="0" x2="19" y2="8" stroke="#f5f2ea" stroke-width="0.9"/><line x1="19" y1="30" x2="19" y2="38" stroke="#f5f2ea" stroke-width="0.9"/><line x1="0" y1="19" x2="8" y2="19" stroke="#f5f2ea" stroke-width="0.9"/><line x1="30" y1="19" x2="38" y2="19" stroke="#f5f2ea" stroke-width="0.9"/></svg><svg class="nb-frame" viewBox="0 0 26 26" fill="none"><path d="M1 7V1H7M19 1H25V7M25 19V25H19M7 25H1V19" stroke="#f5f2ea" stroke-width="1.15"/><rect x="8.5" y="8.5" width="9" height="9" stroke="rgba(240,82,50,0.65)" stroke-width="0.85"/></svg><span class="nb-core"></span></div><span class="nt-stem"></span><div class="nt-box"><div class="nt-top">NISAR <span>747 km</span></div><div class="nt-sub" id="ntSub">Over ${describeGeoLocation(st.lat, st.lon)} · 240 km swath</div></div>`;
+        tagEl.innerHTML = `<div class="nisar-beacon"><span class="nb-echo"></span><span class="nb-echo e2"></span><svg class="nb-axis" viewBox="0 0 38 38" fill="none"><line x1="19" y1="0" x2="19" y2="8" stroke="#f5f2ea" stroke-width="0.9"/><line x1="19" y1="30" x2="19" y2="38" stroke="#f5f2ea" stroke-width="0.9"/><line x1="0" y1="19" x2="8" y2="19" stroke="#f5f2ea" stroke-width="0.9"/><line x1="30" y1="19" x2="38" y2="19" stroke="#f5f2ea" stroke-width="0.9"/></svg><svg class="nb-frame" viewBox="0 0 26 26" fill="none"><path d="M1 7V1H7M19 1H25V7M25 19V25H19M7 25H1V19" stroke="#f5f2ea" stroke-width="1.15"/></svg><span class="nb-core"></span></div><span class="nt-stem"></span><div class="nt-box"><div class="nt-top">NISAR <span>747 km</span></div><div class="nt-sub" id="ntSub">Over ${describeGeoLocation(st.lat, st.lon)} · 240 km swath</div></div>`;
         const nisarMarker = new maplibregl.Marker({ element: tagEl, anchor: 'left', offset: [-22, 0] }).setLngLat([st.lon, st.lat]).addTo(map);
 
         const tick = () => {
