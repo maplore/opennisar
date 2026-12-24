@@ -1,0 +1,112 @@
+name: PR Security Sentinel
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  sentinel-scan:
+    name: Diff-Only Supply-Chain, Malware & Spam Sentinel
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scan PR metadata and patch via GitHub API (zero untrusted checkout)
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const prNumber = context.payload.pull_request.number;
+            const author = context.payload.pull_request.user.login;
+            const assoc = context.payload.pull_request.author_association;
+
+            // Skip maintainer's own PRs
+            if (author === 'lmlbits' || assoc === 'OWNER') {
+              core.info(`Owner PR by ${author} — skipping sentinel warning.`);
+              return;
+            }
+
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner, repo, pull_number: prNumber, per_page: 100
+            });
+
+            const sensitivePaths = [
+              /^\.github\//,
+              /build\.rs$/,
+              /^Cargo\.(toml|lock)$/,
+              /^Dockerfile/,
+              /^docker-compose/,
+              /^migrations\//,
+              /^crates\/opennisar-core\/src\/exclusion\.rs$/,
+              /^SECURITY\.md$/
+            ];
+
+            const dangerousPatterns = [
+              { name: 'Pipe-to-shell download', re: /(curl|wget)[^\n|]{0,160}\|\s*(ba)?sh/i },
+              { name: 'Base64 decode execution', re: /base64\s+(-d|--decode)/i },
+              { name: 'Reverse shell / raw socket', re: /(\/dev\/tcp\/|nc\s+-e|mkfifo|socat\s+exec)/i },
+              { name: 'Dynamic eval / obfuscation', re: /\b(eval|Function|execSync|spawnSync)\s*\(/ },
+              { name: 'External webhook / tunnel exfil', re: /(discord\.com\/api\/webhooks|ngrok\.io|interact\.sh|oastify|pastebin\.com|transfer\.sh)/i },
+              { name: 'SSH / internal host reference', re: /(id_ed25519|id_rsa|authorized_keys|100\.82\.|studio-01|tail692f56)/i },
+              { name: 'Trojan Source bidi/zero-width Unicode', re: /[\u202A-\u202E\u2066-\u2069\u200B-\u200D\uFEFF]/ },
+              { name: 'Process execution in Rust core', re: /std::process::Command/ }
+            ];
+
+            const findings = [];
+            let touchedSensitive = [];
+            let spamSignals = [];
+
+            // Check account age
+            try {
+              const { data: user } = await github.rest.users.getByUsername({ username: author });
+              const ageDays = (Date.now() - new Date(user.created_at).getTime()) / 86400000;
+              if (ageDays < 14) spamSignals.push(`Very new GitHub account (${Math.round(ageDays)} days old)`);
+            } catch (_) {}
+
+            for (const f of files) {
+              if (sensitivePaths.some(rx => rx.test(f.filename))) {
+                touchedSensitive.push(f.filename);
+              }
+              const patch = f.patch || '';
+              const addedLines = patch.split('\n').filter(l => l.startsWith('+') && !l.startsWith('+++')).join('\n');
+              for (const rule of dangerousPatterns) {
+                if (rule.re.test(addedLines)) {
+                  findings.push(`**${rule.name}** in \`${f.filename}\``);
+                }
+              }
+              // Check unsolicited external promo links in markdown-only PRs
+              if (f.filename.endsWith('.md') && /https?:\/\/(?!opennisar\.org|api\.opennisar\.org|github\.com\/maplore|earthdata\.nasa\.gov|asf\.alaska\.edu|bhoonidhi|isro\.gov|nisar\.jpl)/i.test(addedLines)) {
+                spamSignals.push(`External URL added to \`${f.filename}\``);
+              }
+            }
+
+            const labelsToAdd = [];
+            if (findings.length > 0 || touchedSensitive.length > 0) labelsToAdd.push('security-alert');
+            if (spamSignals.length > 0 && findings.length === 0) labelsToAdd.push('spam-suspected');
+
+            if (labelsToAdd.length > 0) {
+              await github.rest.issues.addLabels({
+                owner, repo, issue_number: prNumber, labels: labelsToAdd
+              });
+              const lines = [
+                '### 🛡️ OpenNISAR PR Security Sentinel',
+                `Automated diff-only scan flagged this PR from \`@${author}\` for mandatory maintainer review (\`@lmlbits\`). No untrusted PR code was executed.`,
+                ''
+              ];
+              if (findings.length > 0) {
+                lines.push('**High-Risk Patterns Detected:**', ...findings.map(x => `- ${x}`), '');
+              }
+              if (touchedSensitive.length > 0) {
+                lines.push('**Sensitive Paths Modified:**', ...touchedSensitive.map(x => `- \`${x}\``), '');
+              }
+              if (spamSignals.length > 0) {
+                lines.push('**Spam / Bot Heuristics:**', ...spamSignals.map(x => `- ${x}`), '');
+              }
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: prNumber, body: lines.join('\n')
+              });
+            } else {
+              core.info(`Sentinel scan clean for PR #${prNumber} by @${author}.`);
+            }
