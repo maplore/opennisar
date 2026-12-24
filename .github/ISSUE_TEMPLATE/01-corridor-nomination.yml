@@ -1,0 +1,42 @@
+name: Nominate a Monitored Corridor
+description: Propose a new Himalayan, Indian, or global hazard/infrastructure corridor for 12-day NISAR tracking
+title: "[Corridor]: "
+labels: ["corridor-nomination", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: "Help expand OpenNISAR's 101-corridor watch list. All nominations are screened against our sensitive-site exclusion mask before ingestion."
+  - type: input
+    id: name
+    attributes:
+      label: Corridor / Site Name
+      placeholder: "e.g., Chamoli-Badrinath Slope or Kochi LNG Terminal"
+    validations:
+      required: true
+  - type: input
+    id: coords
+    attributes:
+      label: Coordinates (WGS84 Lat, Lon)
+      placeholder: "e.g., 30.556, 79.561"
+    validations:
+      required: true
+  - type: dropdown
+    id: hazard
+    attributes:
+      label: Primary Hazard / Signal Type
+      options:
+        - Glacial Lake / Moraine Creep (GLOF)
+        - Landslide / Highway Scarp
+        - Urban / Aquifer Subsidence
+        - Dam / Hydropower Deformation
+        - Coastal / Port Flood & Erosion
+        - Seismic / Active Fault
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Context & Public Evidence
+      description: Link news reports, Geological Survey / NDMA bulletins, or papers explaining why this corridor needs 12-day L-band radar tracking.
+    validations:
+      required: true

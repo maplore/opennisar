@@ -1,0 +1,30 @@
+name: Bug Report
+description: Report a bug in the Rust core, WASM decoder, MCP server, or Observatory UI
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - Pure-Rust HDF5 Core (opennisar-core / opennisar-edge)
+        - WASM Core (opennisar-wasm)
+        - CLI (opennisar-cli)
+        - Live MCP Server (api.opennisar.org/mcp)
+        - Web Observatory / Mobile UI (opennisar.org)
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: "Granule ID, command, or URL that reproduces the issue"
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs Actual Behavior
+    validations:
+      required: true

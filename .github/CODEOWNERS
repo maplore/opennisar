@@ -1,0 +1,8 @@
+# Require maintainer review on all changes
+* @lmlbits
+
+# Security, sensitive-site geofencing, CI, and database schema
+/crates/opennisar-core/src/exclusion.rs @lmlbits
+/migrations/ @lmlbits
+/.github/ @lmlbits
+/SECURITY.md @lmlbits

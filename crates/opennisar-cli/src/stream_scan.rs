@@ -778,6 +778,7 @@ pub async fn run_manifest_stream(
             }
 
             // Try up to 3 most recent granules until we get >= 500 valid pixels (avoids swath-edge grazing)
+            #[allow(clippy::type_complexity)]
             let mut best: Option<(_, usize, usize, Option<f32>, Option<f32>, Option<f32>, usize, usize, usize, Vec<f32>)> = None;
             let mut last_err = String::new();
             for g in granules.into_iter().take(3) {

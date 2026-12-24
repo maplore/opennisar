@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: OpenNISAR Live Observatory
+    url: https://opennisar.org
+    about: Inspect live 12-day NISAR passes, Himalayan Watch, Pulse, and STAC 1.0.0 items
+  - name: GitHub Discussions (Science, Corridors & Q&A)
+    url: https://github.com/maplore/opennisar/discussions
+    about: Ask questions, share SAR field observations, or discuss methodology
+  - name: Security Disclosure
+    url: https://github.com/maplore/opennisar/blob/main/SECURITY.md
+    about: Report security or sensitive-site geofencing issues privately to hello@maplore.in
