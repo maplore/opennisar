@@ -236,7 +236,7 @@
   if (document.getElementById('onrFunnelScript')) return;
   const s = document.createElement('script');
   s.id = 'onrFunnelScript';
-  s.src = '/assets/funnel-telemetry.js?v=1';
+  s.src = '/assets/funnel-telemetry.js?v=2';
   s.defer = true;
   document.head.appendChild(s);
 })();

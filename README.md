@@ -99,9 +99,9 @@ Measured against real Dec 2026 NASA–ISRO NISAR Level-2 HDF5 granules (`CRID P0
 
 | Workload / Metric | OpenNISAR (Pure Rust) | C `libhdf5` / GDAL Stack | Advantage |
 | :--- | :--- | :--- | :--- |
-| **4-byte HDF5 chunk unshuffle** ([`bench_edge.rs`](crates/opennisar-edge/examples/bench_edge.rs)) | **25.35 GB/s** (NEON/AVX2) | ~2.57 GB/s scalar | **9.86×** |
+| **4-byte HDF5 chunk unshuffle** ([`bench_edge.rs`](crates/opennisar-edge/examples/bench_edge.rs)) | **25.35 GB/s** (Apple NEON) · `1.60 GB/s` (1-core VM) | ~2.57 GB/s scalar | **up to 9.86×** |
 | **Branchless linear-to-dB** (`fast_linear_to_db`, `< 0.0005 dB` err) | **1,349.2 Mpx/s** peak (`522.4 Mpx/s` EPYC) | ~97–120 Mpx/s (`std::log10`) | **5.4× – 11.2×** |
-| **Fused zero-alloc tile kernels** (`GCOV` / `GUNW`) | **273.8 / 155.7 Mpx/s** · `0 B` malloc | Multi-pass heap buffers | **Zero-copy** |
+| **Fused zero-alloc tile kernels** (`GCOV` / `GUNW`) | **273.8 / 155.7 Mpx/s** peak (`120.6 / 108.5` EPYC VM) · `0 B` malloc | Multi-pass heap buffers | **Zero-copy** |
 | **Lock-free HDF5 tile throughput** (`zlib-rs`) | **385 tiles/s** (lock-free parallel) | ~45 tiles/s (global mutex) | **8.5×** |
 | **Single-site cloud stream** (Bhote Koshi `GOFF`) | **6.8 s** · `0 GB` disk | 1.1 GB full file download | **100% disk saved** |
 | **101-site concurrent NASA ASF refresh** (`--concurrency 8`) | **~91 s** delta stream | Hours + `>300 GB` disk | **>50×** |

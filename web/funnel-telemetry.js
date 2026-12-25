@@ -18,6 +18,7 @@
   function classifyReferrer() {
     const r = (document.referrer || '').toLowerCase();
     if (!r) return 'direct';
+    if (r.includes('news.ycombinator.com') || r.includes('ycombinator.com')) return 'hacker_news';
     if (r.includes('t.co') || r.includes('x.com') || r.includes('twitter.com')) return 'x_tco';
     if (r.includes('maplore.in')) return 'maplore_hub';
     if (r.includes('github.com')) return 'github';
