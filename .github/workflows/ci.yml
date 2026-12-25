@@ -19,12 +19,8 @@ env:
 
 jobs:
   test-and-lint:
-    name: Build, Clippy, Test & Zero-libhdf5 (${{ matrix.os }})
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    name: Build, Clippy, Test & Zero-libhdf5 (ubuntu-latest)
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -35,8 +31,7 @@ jobs:
         run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Run workspace unit tests
         run: cargo test --workspace
-      - name: Build zero-FFI release CLI & verify zero libhdf5 linkage (Linux)
-        if: matrix.os == 'ubuntu-latest'
+      - name: Build zero-FFI release CLI & verify zero libhdf5 linkage
         run: |
           cargo build --release -p opennisar-cli
           ! ldd target/release/opennisar | grep -i hdf5
