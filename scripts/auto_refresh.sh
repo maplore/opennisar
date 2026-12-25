@@ -3,7 +3,7 @@
 # Runs every 6 hours via systemd timer:
 #   1. Delta-only NASA ASF CMR scan & Rust stream-scan (--update-if-newer)
 #   2. WebGL layers, COGs, pass history archive, and STAC 1.0.0 export
-#   3. Private Pure-Rust Maplore parametric scorer -> fresh SHA-256 forecast receipts
+#   3. Optional external receipt scorer hook (OPENNISAR_SCORER_BIN) -> fresh SHA-256 forecast receipts
 #   4. Immutable PostGIS time-series & receipt ledger append (studio-nisar-db)
 #   5. Atomic rebuild of Pulse, Cases, and About (zero legacy overwrites, zero restarts)
 set -euo pipefail
@@ -63,11 +63,11 @@ END_DATE="$(date -u +%Y-%m-%d)"
     mv -f /srv/studio-nisar/assets/layers/catalog.json.tmp /srv/studio-nisar/assets/layers/catalog.json
   fi
 
-  # 3. Private Pure-Rust Maplore Parametric Scorer -> lock fresh SHA-256 receipts atomically
+  # 3. Optional external receipt scorer hook -> lock fresh SHA-256 receipts atomically
   TMP_RECEIPTS="/srv/studio-nisar/scratch/receipts_tmp"
   mkdir -p "$TMP_RECEIPTS"
-  if [ -x /srv/studio-nisar/private/maplore-parametric/maplore-parametric ]; then
-    /srv/studio-nisar/private/maplore-parametric/maplore-parametric \
+  if [ -n "${OPENNISAR_SCORER_BIN:-}" ] && [ -x "${OPENNISAR_SCORER_BIN}" ]; then
+    "${OPENNISAR_SCORER_BIN}" \
       /srv/studio-nisar/assets/layers/catalog.json \
       "$TMP_RECEIPTS"
     cp -f "$TMP_RECEIPTS"/* /srv/studio-nisar/assets/receipts/ && cp -f /srv/studio-nisar/assets/receipts/historical-backtest-india-v1.json /srv/studio-nisar/assets/receipts/india-backtest-ledger.json

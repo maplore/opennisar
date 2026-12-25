@@ -49,7 +49,7 @@ jobs:
               { name: 'Reverse shell / raw socket', re: /(\/dev\/tcp\/|nc\s+-e|mkfifo|socat\s+exec)/i },
               { name: 'Dynamic eval / obfuscation', re: /\b(eval|Function|execSync|spawnSync)\s*\(/ },
               { name: 'External webhook / tunnel exfil', re: /(discord\.com\/api\/webhooks|ngrok\.io|interact\.sh|oastify|pastebin\.com|transfer\.sh)/i },
-              { name: 'SSH / internal host reference', re: /(id_ed25519|id_rsa|authorized_keys|100\.82\.|studio-01|tail692f56)/i },
+              { name: 'SSH / private network reference', re: /(id_ed25519|id_rsa|authorized_keys|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.|\.ts\.net)/i },
               { name: 'Trojan Source bidi/zero-width Unicode', re: /[\u202A-\u202E\u2066-\u2069\u200B-\u200D\uFEFF]/ },
               { name: 'Process execution in Rust core', re: /std::process::Command/ }
             ];
