@@ -59,7 +59,14 @@ HICO_COH_THRESHOLD = 0.50
 REF_COH_THRESHOLD = 0.55
 MAX_ACCEPTABLE_SIGMA_MM_YR = 65.0
 MOVEMENT_SNR_THRESHOLD = 2.0
+MOVEMENT_SNR_PEAK_THRESHOLD = 2.5
 TOPO_RELIEF_MIN_M = 600.0
+IRLS_RAMP_MIN_QUADRANTS = 3
+IRLS_RAMP_MIN_R2 = 0.18
+IRLS_RAMP_MIN_PTP_MM_YR = 20.0
+IRLS_RAMP_MAX_GRAD_MM_YR_KM = 2.5
+FLAT_PLAIN_RELIEF_MAX_M = 400.0
+PC_STAC_SEARCH_URL = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
 TOPO_CORR_MIN_R = 0.45
 TOPO_MAX_SLOPE_MM_YR_KM = 45.0
 REF_UPLAND_RELIEF_MIN_M = 150.0
@@ -409,8 +416,64 @@ def _find_reviewed_matches(bbox: List[float]) -> List[Dict[str, Any]]:
     return hits[:5]
 
 
-def discover_nearby(lat: float, lon: float, radius_km: float = 200.0, mode: str = "moving") -> Dict[str, Any]:
-    """Answer 'What is moving near me?' or 'What changed this month?' across reviewed & cached analyses."""
+def check_sentinel1_history(bbox: List[float], timeout: float = 4.5) -> Dict[str, Any]:
+    """Keyless, $0 Sentinel-1 long-history cross-check hook via Microsoft Planetary Computer STAC (sentinel-1-rtc)."""
+    try:
+        body = json.dumps({
+            "collections": ["sentinel-1-rtc"],
+            "bbox": bbox,
+            "limit": 100,
+            "fields": {
+                "include": ["id", "properties.datetime", "properties.sat:relative_orbit", "properties.sat:orbit_state"],
+                "exclude": ["assets", "links", "geometry"],
+            },
+        }).encode()
+        req = urllib.request.Request(
+            PC_STAC_SEARCH_URL,
+            data=body,
+            headers={"Content-Type": "application/json", "User-Agent": "OpenNISAR/2.0"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.loads(resp.read().decode())
+        feats = data.get("features", [])
+        if not feats:
+            return {
+                "available": False, "source": "Microsoft Planetary Computer STAC (sentinel-1-rtc)",
+                "recent_passes_sampled": 0, "note": "No Sentinel-1 RTC scenes returned for this bbox.",
+            }
+        dates = sorted(f["properties"]["datetime"][:10] for f in feats if f.get("properties", {}).get("datetime"))
+        orbits = sorted(set(int(f["properties"]["sat:relative_orbit"]) for f in feats if f.get("properties", {}).get("sat:relative_orbit") is not None))
+        states = sorted(set(str(f["properties"]["sat:orbit_state"]).lower() for f in feats if f.get("properties", {}).get("sat:orbit_state")))
+        return {
+            "available": True,
+            "source": "Microsoft Planetary Computer STAC (sentinel-1-rtc) + ASF HyP3 C-band InSAR",
+            "recent_passes_sampled": len(feats),
+            "sample_date_range": {"earliest": dates[0], "latest": dates[-1]} if dates else None,
+            "relative_orbits": orbits[:8],
+            "orbit_directions": states,
+            "historical_archive": "2014-10 to present (C-band 5.55 cm, 6-12 day repeat)",
+            "crosscheck_hook": "Use ASF HyP3 / ARIA S1-GUNW or Planetary Computer sentinel-1-rtc to validate multi-year trends when NISAR span < 90 days.",
+        }
+    except Exception:
+        return {
+            "available": False,
+            "source": "Microsoft Planetary Computer STAC (sentinel-1-rtc)",
+            "note": "Sentinel-1 STAC metadata lookup temporarily unavailable; NISAR analysis unaffected.",
+        }
+
+
+def discover_nearby(
+    lat: float,
+    lon: float,
+    radius_km: float = 200.0,
+    mode: str = "moving",
+    public_base: str = "https://api.opennisar.org",
+) -> Dict[str, Any]:
+    """Answer 'What is moving near me?' or 'What changed this month?' across REVIEWED cards + saved PostGIS AUTOMATIC jobs."""
+    from datetime import timedelta
+    cutoff_month = (datetime.now(timezone.utc) - timedelta(days=35)).strftime("%Y-%m-%d")
+
     cards = json.loads(EVIDENCE_CARDS_PATH.read_text()) if EVIDENCE_CARDS_PATH.exists() else {}
     matches = []
     for aid, c in cards.items():
@@ -421,9 +484,10 @@ def discover_nearby(lat: float, lon: float, radius_km: float = 200.0, mode: str 
         d_km = math.hypot((clon - lon) * 111.32 * math.cos(math.radians(lat)), (clat - lat) * 110.57)
         if d_km <= radius_km:
             win = c.get("window") or {}
-            if mode == "changed_this_month" and str(win.get("end", "")) < "2026-11-25":
+            if mode == "changed_this_month" and str(win.get("end", "")) < cutoff_month:
                 continue
             matches.append({
+                "source": "reviewed_catalog",
                 "aoi_id": aid,
                 "aoi_name": c.get("aoi_name", aid),
                 "distance_km": round(d_km, 1),
@@ -433,16 +497,73 @@ def discover_nearby(lat: float, lon: float, radius_km: float = 200.0, mode: str 
                 "window": win,
                 "stac_item_url": c.get("stac_item_url"),
             })
-    matches.sort(key=lambda x: x["distance_km"])
+
+    db_url = os.environ.get("DATABASE_URL")
+    if db_url:
+        try:
+            import psycopg2, psycopg2.extras
+            with psycopg2.connect(db_url) as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                cur.execute("""
+                    SELECT job_id, layer, bbox_wgs84, trust_label, result_json, finished_at
+                    FROM anyplace_jobs
+                    WHERE status = 'completed' AND trust_label = 'AUTOMATIC' AND result_json IS NOT NULL
+                    ORDER BY finished_at DESC
+                    LIMIT 250
+                """)
+                seen_cells = set()
+                for row in cur.fetchall():
+                    bb = row.get("bbox_wgs84")
+                    if not bb or len(bb) != 4:
+                        continue
+                    clon, clat = 0.5 * (bb[0] + bb[2]), 0.5 * (bb[1] + bb[3])
+                    d_km = math.hypot((clon - lon) * 111.32 * math.cos(math.radians(lat)), (clat - lat) * 110.57)
+                    if d_km > radius_km:
+                        continue
+                    rj = row["result_json"] if isinstance(row["result_json"], dict) else json.loads(row["result_json"])
+                    fstat = rj.get("finding_status", "")
+                    if mode == "moving" and fstat != "movement_detected":
+                        continue
+                    win = rj.get("window") or {}
+                    if mode == "changed_this_month" and str(win.get("end", "")) < cutoff_month:
+                        continue
+                    qkey = (round(clat, 2), round(clon, 2), row["layer"])
+                    if qkey in seen_cells:
+                        continue
+                    seen_cells.add(qkey)
+                    jid = row["job_id"]
+                    matches.append({
+                        "source": "anyplace_saved",
+                        "job_id": jid,
+                        "layer": row["layer"],
+                        "bbox": bb,
+                        "distance_km": round(d_km, 1),
+                        "trust_label": row["trust_label"],
+                        "finding_status": fstat,
+                        "headline": rj.get("plain_text", "")[:220],
+                        "metric": rj.get("metric"),
+                        "window": win,
+                        "permalink": f"{public_base.rstrip('/')}/a/{jid}",
+                        "embed_url": f"{public_base.rstrip('/')}/embed/{jid}",
+                    })
+        except Exception:
+            pass
+
+    matches.sort(key=lambda x: (0 if x["trust_label"] == "REVIEWED" else 1, x["distance_km"]))
+    n_rev = sum(1 for m in matches if m["trust_label"] == "REVIEWED")
+    n_auto = sum(1 for m in matches if m["trust_label"] == "AUTOMATIC")
     return {
         "schema_version": "opennisar.discover_nearby.v2",
         "query": {"lat": lat, "lon": lon, "radius_km": radius_km, "mode": mode},
         "count": len(matches),
-        "matches": matches[:15],
+        "reviewed_count": n_rev,
+        "automatic_saved_count": n_auto,
+        "matches": matches[:20],
         "suggestion": (
-            f"Found {len(matches)} reviewed corridor(s) within {radius_km:.0f} km. Call request_analysis(lat={lat}, lon={lon}) to run a fresh on-demand NISAR analysis at your exact location."
+            f"Found {n_rev} human-REVIEWED corridor(s) and {n_auto} saved AUTOMATIC any-place analysis result(s) within {radius_km:.0f} km. "
+            f"Call request_analysis(lat={lat}, lon={lon}) to run a fresh NISAR analysis at your exact coordinates."
             if matches
-            else f"No pre-reviewed corridors within {radius_km:.0f} km of ({lat}, {lon}). Call check_place or request_analysis(lat={lat}, lon={lon}) to run an on-demand analysis anywhere on Earth."
+            else f"No saved or reviewed moving areas within {radius_km:.0f} km of ({lat}, {lon}). "
+                 f"Call check_place or request_analysis(lat={lat}, lon={lon}) to screen this location live."
         ),
     }
 
@@ -463,13 +584,15 @@ def check_place(
     area_km2 = round(bbox_area_km2(norm_bbox), 1)
     eff_beta = bool(include_beta or (date_start is not None and date_start < "2026-06-17"))
 
-    with ThreadPoolExecutor(max_workers=3) as pool:
+    with ThreadPoolExecutor(max_workers=4) as pool:
         f_gunw = pool.submit(cmr_search_product, norm_bbox, "GUNW", date_start, date_end, include_provisional, eff_beta)
         f_gcov = pool.submit(cmr_search_product, norm_bbox, "GCOV", date_start, date_end, include_provisional, eff_beta)
         f_goff = pool.submit(cmr_search_product, norm_bbox, "GOFF", date_start, date_end, include_provisional, eff_beta)
+        f_s1 = pool.submit(check_sentinel1_history, norm_bbox)
         gunw_recs = f_gunw.result()
         gcov_recs = f_gcov.result()
         goff_recs = f_goff.result()
+        s1_info = f_s1.result()
 
     gunw_by_tf: Dict[Tuple[int, int, str], List[Dict[str, Any]]] = defaultdict(list)
     for g in gunw_recs:
@@ -573,6 +696,10 @@ def check_place(
         "gunw_tracks": gunw_tracks[:6],
         "layers": layers_status,
         "reviewed_matches": reviewed_matches,
+        "sentinel1_crosscheck": {
+            **s1_info,
+            "recommended_for_crosscheck": bool((not gunw_tracks) or (gunw_tracks[0]["span_days"] < 90)),
+        },
         "notes": notes,
         "scale_policy": SCALE_POLICY,
         "elapsed_ms": elapsed_ms,
@@ -635,6 +762,95 @@ def _fetch_terrarium_dem(lon_grid: np.ndarray, lat_grid: np.ndarray, zoom: int =
 # ---------------------------------------------------------------------------
 # Automatic Reference-Area Selection + 3-Alternative Ensemble (Fixed Rule #5)
 # ---------------------------------------------------------------------------
+def _remove_outer_halo_irls_ramp(
+    vel_all: np.ndarray,
+    vel_hico: np.ndarray,
+    coh: np.ndarray,
+    lon_grid: np.ndarray,
+    lat_grid: np.ndarray,
+    user_bbox: List[float],
+) -> Tuple[np.ndarray, np.ndarray, Dict[str, Any]]:
+    """
+    Robust Huber/IRLS 2D planar ramp removal strictly on outer-halo pixels (~in_user).
+    Requires >= 3 of 4 compass quadrants around user_bbox to have coherent outer-halo land
+    pixels so coastal/peninsula sites (e.g. Campi Flegrei, Jakarta) are NEVER extrapolated across sea.
+    Huber IRLS down-weights localized deformation lobes extending into one outer quadrant.
+    """
+    uw, us, ue, un = user_bbox
+    cx, cy = 0.5 * (uw + ue), 0.5 * (us + un)
+    in_user = (lon_grid >= uw) & (lon_grid <= ue) & (lat_grid >= us) & (lat_grid <= un)
+    outer = (~in_user) & np.isfinite(vel_hico) & (coh >= HICO_COH_THRESHOLD)
+
+    info: Dict[str, Any] = {
+        "applied": False, "quadrants_populated": 0, "r2_weighted": None,
+        "grad_mm_yr_km": None, "outer_ptp_mm_yr": None,
+    }
+    if int(outer.sum()) < 400:
+        info["skip_reason"] = "insufficient_outer_halo_pixels"
+        return vel_all, vel_hico, info
+
+    cos_lat = max(math.cos(math.radians(cy)), 0.1)
+    dx_km = (lon_grid - cx) * 111.32 * cos_lat
+    dy_km = (lat_grid - cy) * 110.57
+
+    q_counts = [
+        int((outer & (dx_km >= 0) & (dy_km >= 0)).sum()),
+        int((outer & (dx_km < 0) & (dy_km >= 0)).sum()),
+        int((outer & (dx_km >= 0) & (dy_km < 0)).sum()),
+        int((outer & (dx_km < 0) & (dy_km < 0)).sum()),
+    ]
+    n_quads = sum(1 for q in q_counts if q >= 80)
+    info["quadrants_populated"] = n_quads
+    if n_quads < IRLS_RAMP_MIN_QUADRANTS:
+        info["skip_reason"] = "coastal_or_one_sided_halo_avoiding_extrapolation"
+        return vel_all, vel_hico, info
+
+    ox = dx_km[outer]
+    oy = dy_km[outer]
+    ov = vel_hico[outer].astype(np.float64)
+    step = max(1, len(ov) // 8000)
+    ox, oy, ov = ox[::step], oy[::step], ov[::step]
+
+    A = np.column_stack([np.ones_like(ox), ox, oy])
+    w = np.ones_like(ov)
+    beta = np.zeros(3, dtype=np.float64)
+    for _ in range(6):
+        Aw = A * w[:, None]
+        bw = ov * w
+        try:
+            beta, *_ = np.linalg.lstsq(Aw, bw, rcond=None)
+        except np.linalg.LinAlgError:
+            info["skip_reason"] = "lstsq_failed"
+            return vel_all, vel_hico, info
+        resid = ov - (A @ beta)
+        mad = float(1.4826 * np.median(np.abs(resid - np.median(resid))))
+        delta = max(1.5 * mad, 8.0)
+        abs_r = np.abs(resid)
+        w = np.where(abs_r <= delta, 1.0, delta / np.maximum(abs_r, 1e-6))
+
+    pred = A @ beta
+    w_mean = float(np.sum(w * ov) / max(np.sum(w), 1e-6))
+    ss_tot = float(np.sum(w * (ov - w_mean) ** 2))
+    ss_res = float(np.sum(w * (ov - pred) ** 2))
+    r2 = 1.0 - (ss_res / max(ss_tot, 1e-6))
+    grad_mag = float(math.hypot(beta[1], beta[2]))
+    ptp = float(np.percentile(pred, 95) - np.percentile(pred, 5))
+
+    info["r2_weighted"] = round(r2, 3)
+    info["grad_mm_yr_km"] = round(grad_mag, 3)
+    info["outer_ptp_mm_yr"] = round(ptp, 1)
+
+    if r2 >= IRLS_RAMP_MIN_R2 and ptp >= IRLS_RAMP_MIN_PTP_MM_YR and grad_mag <= IRLS_RAMP_MAX_GRAD_MM_YR_KM:
+        plane = (beta[1] * dx_km + beta[2] * dy_km).astype(np.float32)
+        info["applied"] = True
+        info["slope_e_mm_yr_km"] = round(float(beta[1]), 3)
+        info["slope_n_mm_yr_km"] = round(float(beta[2]), 3)
+        return vel_all - plane, vel_hico - plane, info
+
+    info["skip_reason"] = "no_significant_regional_planar_ramp"
+    return vel_all, vel_hico, info
+
+
 def _select_reference_ensemble(
     vel_grid: np.ndarray,
     coh_grid: np.ndarray,
@@ -881,6 +1097,12 @@ def _analyze_one_displacement_track(
                             topo_info["applied"] = True
                             corrections.append("automatic_outer_halo_dem_stratified_troposphere_removal")
 
+    vel_corr, vel_hico_corr, irls_info = _remove_outer_halo_irls_ramp(
+        vel_corr, vel_hico_corr, coh, lon_grid, lat_grid, user_bbox
+    )
+    if irls_info.get("applied"):
+        corrections.append("automatic_outer_halo_irls_planar_deramp")
+
     ref_ens = _select_reference_ensemble(vel_hico_corr, coh, lon_grid, lat_grid, elev_grid, user_bbox)
     if ref_ens is None:
         return {
@@ -1011,6 +1233,7 @@ def _analyze_one_displacement_track(
         "snr_typical": snr_typical,
         "snr_peak_h3": snr_peak,
         "topo_troposphere": topo_info,
+        "outer_halo_irls_ramp": irls_info,
         "crop_bias_warning": crop_bias_warning,
         "reference_areas": {
             "primary": {
@@ -1248,7 +1471,8 @@ def _export_displacement_artifacts(
         "geojson_h3_7": f"{base_art}/h3_7.geojson",
         "stac_item": f"{base_art}/stac",
         "embed_url": f"{public_base.rstrip('/')}/embed/{job_id}",
-        "permalink": f"{public_base.rstrip('/')}/api/v2/analyses/{job_id}",
+        "permalink": f"{public_base.rstrip('/')}/a/{job_id}",
+        "api_url": f"{public_base.rstrip('/')}/api/v2/analyses/{job_id}",
     }
 
 
@@ -1523,7 +1747,7 @@ def execute_analysis_job(
             f"Inconclusive: combined uncertainty (±{sigma} mm/yr) exceeds the ±{MAX_ACCEPTABLE_SIGMA_MM_YR:.0f} mm/yr "
             f"reliability ceiling (typical {typ_val:+.1f} mm/yr; peak H3-7 {pk_val:+.1f} mm/yr)."
         )
-    elif prim_t["snr_peak_h3"] >= MOVEMENT_SNR_THRESHOLD or prim_t["snr_typical"] >= MOVEMENT_SNR_THRESHOLD:
+    elif prim_t["snr_peak_h3"] >= MOVEMENT_SNR_PEAK_THRESHOLD or prim_t["snr_typical"] >= MOVEMENT_SNR_THRESHOLD:
         trust_label = "AUTOMATIC"
         finding_status = "movement_detected"
         use_peak = pk_cell is not None and abs(pk_val) >= abs(typ_val)
@@ -1541,7 +1765,8 @@ def execute_analysis_job(
         headline_stat = "no_confident_movement_within_noise"
         headline_text = (
             f"No confident ground movement detected: signal lies within ±{sigma} mm/yr uncertainty "
-            f"(typical median {typ_val:+.1f} mm/yr; peak H3-7 {pk_val:+.1f} mm/yr; SNR {prim_t['snr_peak_h3']:.2f} < {MOVEMENT_SNR_THRESHOLD:.1f})."
+            f"(typical median {typ_val:+.1f} mm/yr, SNR {prim_t['snr_typical']:.2f} < {MOVEMENT_SNR_THRESHOLD:.1f}; "
+            f"peak H3-7 {pk_val:+.1f} mm/yr, SNR {prim_t['snr_peak_h3']:.2f} < {MOVEMENT_SNR_PEAK_THRESHOLD:.1f})."
         )
 
     dual_geom = None
@@ -1550,22 +1775,53 @@ def execute_analysis_job(
     if asc_pass and desc_pass:
         d_asc = asc_pass["typical_median_mm_yr"]
         d_desc = desc_pass["typical_median_mm_yr"]
+        p_asc = (asc_pass.get("peak_h3_7_cell") or {}).get("median_mm_yr", d_asc)
+        p_desc = (desc_pass.get("peak_h3_7_cell") or {}).get("median_mm_yr", d_desc)
         comb_sig = math.hypot(asc_pass["uncertainty_mm_yr"], desc_pass["uncertainty_mm_yr"])
         diff_ad = abs(d_asc - d_desc)
-        disagree = diff_ad > 2.0 * comb_sig
+        diff_peak_ad = abs(p_asc - p_desc)
+        disagree = (diff_ad > 2.0 * comb_sig) or (p_asc * p_desc < 0 and diff_peak_ad > 2.5 * comb_sig)
         cos_t, sin_t = math.cos(math.radians(38.0)), math.sin(math.radians(38.0))
         v_up = round((d_asc + d_desc) / (2.0 * cos_t), 1)
         v_east = round((d_desc - d_asc) / (2.0 * sin_t), 1)
         sig_up = round(comb_sig / (2.0 * cos_t), 1)
         sig_east = round(comb_sig / (2.0 * sin_t), 1)
+        v_up_pk = round((p_asc + p_desc) / (2.0 * cos_t), 1)
+        v_east_pk = round((p_desc - p_asc) / (2.0 * sin_t), 1)
+
+        max_relief = max(
+            float((asc_pass.get("topo_troposphere") or {}).get("relief_m") or 0.0),
+            float((desc_pass.get("topo_troposphere") or {}).get("relief_m") or 0.0),
+        )
+        if (
+            finding_status == "movement_detected"
+            and max_relief < FLAT_PLAIN_RELIEF_MAX_M
+            and (p_asc * p_desc < 0)
+            and (diff_peak_ad > 2.5 * comb_sig)
+            and (abs(v_up) < 2.0 * sig_up)
+            and (abs(v_up_pk) < 2.0 * sig_up)
+        ):
+            trust_label = "INCONCLUSIVE"
+            finding_status = "dual_track_discordant_atmosphere"
+            headline_val = None
+            headline_stat = "none_asc_desc_discordant_on_flat_terrain"
+            headline_text = (
+                f"Inconclusive: Ascending (peak {p_asc:+.1f} mm/yr) and Descending (peak {p_desc:+.1f} mm/yr) "
+                f"disagree in sign on flat terrain (relief {max_relief:.0f} m) while 2D vertical ({v_up:+.1f} ± {sig_up} mm/yr) "
+                f"lies inside noise, indicating residual opposing atmospheric ramps."
+            )
+
         dual_geom = {
             "ascending_track": f"T{asc_pass['track']:03d}A-F{asc_pass['frame']:03d}",
             "descending_track": f"T{desc_pass['track']:03d}D-F{desc_pass['frame']:03d}",
             "ascending_typical_mm_yr": d_asc,
             "descending_typical_mm_yr": d_desc,
+            "ascending_peak_h3_mm_yr": p_asc,
+            "descending_peak_h3_mm_yr": p_desc,
             "tracks_disagree": disagree,
             "disagreement_note": (
-                f"Ascending ({d_asc:+.1f} mm/yr) and Descending ({d_desc:+.1f} mm/yr) disagree by {diff_ad:.1f} mm/yr (>2 sigma), indicating horizontal east-west motion or look-geometry error; both tracks are shown separately."
+                f"Ascending (typical {d_asc:+.1f}, peak {p_asc:+.1f} mm/yr) and Descending (typical {d_desc:+.1f}, peak {p_desc:+.1f} mm/yr) "
+                f"disagree significantly, indicating horizontal east-west motion (on steep terrain) or residual atmospheric ramps (on flat plains); both tracks are shown separately."
                 if disagree
                 else f"Ascending ({d_asc:+.1f} mm/yr) and Descending ({d_desc:+.1f} mm/yr) agree within uncertainty."
             ),
@@ -1573,6 +1829,10 @@ def execute_analysis_job(
                 "vertical_mm_yr": v_up, "vertical_sigma_mm_yr": sig_up,
                 "east_west_mm_yr": v_east, "east_west_sigma_mm_yr": sig_east,
                 "note": "Approximate 2D decomposition assuming nominal 38 deg NISAR incidence; positive vertical = uplift, positive east_west = eastward.",
+            },
+            "approx_2d_decomposition_peak": {
+                "vertical_mm_yr": v_up_pk, "vertical_sigma_mm_yr": sig_up,
+                "east_west_mm_yr": v_east_pk, "east_west_sigma_mm_yr": sig_east,
             },
         }
 
@@ -1596,6 +1856,16 @@ def execute_analysis_job(
         clean_tracks.append(ct)
 
     reviewed_nearby = _find_reviewed_matches(user_bbox)
+    s1_crosscheck = None
+    if prim_t["span_days"] < 90.0 or sigma > 25.0 or trust_label == "INCONCLUSIVE":
+        s1_raw = check_sentinel1_history(user_bbox)
+        s1_crosscheck = {
+            **s1_raw,
+            "triggered_reason": (
+                f"NISAR span {prim_t['span_days']:.0f}d < 90d" if prim_t["span_days"] < 90.0
+                else (f"uncertainty ±{sigma} mm/yr > 25 mm/yr" if sigma > 25.0 else "inconclusive NISAR result")
+            ),
+        }
     plain_text = (
         f"[{trust_label}] OpenNISAR Any-Place Displacement ({user_bbox}, {prim_t['window_start']} to {prim_t['window_end']}, "
         f"T{prim_t['track']:03d}{prim_t['direction']}-F{prim_t['frame']:03d}, {prim_t['n_pairs']} pairs, maturity {prim_t['maturity']}): "
@@ -1651,6 +1921,7 @@ def execute_analysis_job(
             "scale_policy": SCALE_POLICY,
         },
         "reviewed_matches": reviewed_nearby,
+        "sentinel1_crosscheck": s1_crosscheck,
         "assets": assets,
         "plain_text": plain_text,
         "compute_ms": int((time.monotonic() - t_job) * 1000),

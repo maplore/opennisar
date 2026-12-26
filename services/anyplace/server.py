@@ -105,14 +105,15 @@ def _db_find_cached_or_inflight(cache_key: str) -> Optional[Dict[str, Any]]:
 def _db_insert_job(
     job_id: str, cache_key: str, layer: str, bbox: List[float],
     d_start: str, d_end: str, params: Dict[str, Any], webhook_url: Optional[str],
+    watch_new_passes: bool = False,
 ):
     with _db_conn() as conn, conn.cursor() as cur:
         cur.execute(
             """
-            INSERT INTO anyplace_jobs (job_id, cache_key, status, layer, bbox_wgs84, date_start, date_end, params_json, progress_pct, progress_msg, webhook_url)
-            VALUES (%s, %s, 'queued', %s, %s, %s::date, %s::date, %s::jsonb, 0, 'Queued for processing', %s)
+            INSERT INTO anyplace_jobs (job_id, cache_key, status, layer, bbox_wgs84, date_start, date_end, params_json, progress_pct, progress_msg, webhook_url, watch_new_passes)
+            VALUES (%s, %s, 'queued', %s, %s, %s::date, %s::date, %s::jsonb, 0, 'Queued for processing', %s, %s)
             """,
-            (job_id, cache_key, layer, bbox, d_start, d_end, json.dumps(params), webhook_url),
+            (job_id, cache_key, layer, bbox, d_start, d_end, json.dumps(params), webhook_url, bool(watch_new_passes and webhook_url)),
         )
         conn.commit()
 
@@ -175,8 +176,10 @@ def _format_job_response(row: Dict[str, Any], cached_or_shared: bool = False) ->
         out["status"] = row["status"]
         out["cached_or_shared"] = cached_or_shared
         out["coalesced_hits"] = int(row.get("coalesced_hits") or 0)
-        out["permalink"] = base
+        out["permalink"] = f"{PUBLIC_BASE_URL}/a/{row['job_id']}"
+        out["api_url"] = base
         out["embed_url"] = f"{PUBLIC_BASE_URL}/embed/{row['job_id']}"
+        out["watch_new_passes"] = bool(row.get("watch_new_passes"))
         return out
     return {
         "schema_version": "opennisar.job_status.v2",
@@ -249,6 +252,7 @@ async def svc_submit_analysis(
     include_provisional: bool = True,
     include_beta: bool = False,
     webhook_url: Optional[str] = None,
+    watch_new_passes: bool = False,
     wait_secs: float = 0.0,
 ) -> Dict[str, Any]:
     if layer not in ("displacement", "coherence", "backscatter", "offsets", "burnt_field"):
@@ -286,7 +290,7 @@ async def svc_submit_analysis(
         _db_insert_job(
             job_id, ckey, layer, norm_bbox, d_start, d_end,
             {"include_provisional": include_provisional, "include_beta": eff_beta, "notes": notes},
-            webhook_url,
+            webhook_url, watch_new_passes,
         )
         task = asyncio.create_task(
             _run_job_worker(job_id, layer, norm_bbox, d_start, d_end, include_provisional, eff_beta, webhook_url)
@@ -376,8 +380,14 @@ class AnalysisRequest(PlaceCheckRequest):
     layer: Literal["displacement", "coherence", "backscatter", "offsets", "burnt_field"] = Field(
         "displacement", description="Radar layer to compute."
     )
-    webhook_url: Optional[str] = Field(None, description="Optional HTTPS webhook URL notified on job completion.")
+    webhook_url: Optional[str] = Field(None, description="Optional HTTPS webhook URL notified on job completion and (when watch_new_passes=true) on future 12-day pass changes.")
+    watch_new_passes: bool = Field(False, description="When true with webhook_url, enroll this location in 12-day new-pass change alerts tied to PostGIS corridor_timeseries.")
     wait_secs: float = Field(0.0, ge=0.0, le=30.0, description="Optional seconds to wait synchronously before returning queued status (0 = return immediately).")
+
+
+class AlertSubscribeRequest(BaseModel):
+    job_id: str = Field(..., description="Completed or queued OpenNISAR Any-Place job_id to monitor on future 12-day NISAR passes.")
+    webhook_url: str = Field(..., description="HTTPS webhook URL (or http://127.0.0.1 for local testing) to notify when a new pass lands.")
 
 
 def _http_err(status_code: int, code: str, message: str):
@@ -435,7 +445,7 @@ async def api_discover_nearby(
     radius_km: float = Query(200.0, ge=5.0, le=2000.0),
     mode: Literal["moving", "changed_this_month"] = "moving",
 ):
-    return await asyncio.to_thread(core.discover_nearby, lat, lon, radius_km, mode)
+    return await asyncio.to_thread(core.discover_nearby, lat, lon, radius_km, mode, PUBLIC_BASE_URL)
 
 
 @app.post("/api/v2/analyses", tags=["Analyses"])
@@ -445,7 +455,7 @@ async def api_request_analysis(req: AnalysisRequest):
             bbox=req.bbox, lat=req.lat, lon=req.lon, radius_km=req.radius_km,
             layer=req.layer, date_start=req.resolved_dates()[0], date_end=req.resolved_dates()[1],
             include_provisional=req.include_provisional, include_beta=req.include_beta,
-            webhook_url=req.webhook_url, wait_secs=req.wait_secs,
+            webhook_url=req.webhook_url, watch_new_passes=req.watch_new_passes, wait_secs=req.wait_secs,
         )
         code = 200 if res.get("status") in ("completed", "refused") else 202
         return JSONResponse(status_code=code, content=res)
@@ -495,6 +505,102 @@ async def api_get_stac(job_id: str):
     if not p.exists():
         return _http_err(404, "ARTIFACT_NOT_READY", "STAC item not available for this job.")
     return FileResponse(p, media_type="application/geo+json")
+
+
+@app.post("/api/v2/alerts/subscribe", tags=["Alerts"])
+async def api_subscribe_alert(req: AlertSubscribeRequest):
+    if not (req.webhook_url.startswith("https://") or req.webhook_url.startswith("http://127.0.0.1")):
+        return _http_err(400, "INVALID_WEBHOOK_URL", "webhook_url must use https:// (or http://127.0.0.1 for local testing).")
+    row = _db_get_job(req.job_id)
+    if not row:
+        return _http_err(404, "ANALYSIS_NOT_FOUND", f"No analysis job found with id '{req.job_id}'.")
+    with _db_conn() as conn, conn.cursor() as cur:
+        cur.execute(
+            "UPDATE anyplace_jobs SET webhook_url = %s, watch_new_passes = TRUE WHERE job_id = %s",
+            (req.webhook_url, req.job_id),
+        )
+        conn.commit()
+    return {
+        "status": "subscribed",
+        "job_id": req.job_id,
+        "watch_new_passes": True,
+        "trigger_rule": "Notifies webhook on 6-hour opennisar-refresh check when a newer 12-day NISAR granule lands.",
+        "permalink": f"{PUBLIC_BASE_URL}/a/{req.job_id}",
+    }
+
+
+# ---------------------------------------------------------------------------
+# Citable Research & Newsroom Permalink (/a/{job_id})
+# ---------------------------------------------------------------------------
+@app.get("/a/{job_id}", tags=["Embed"])
+async def citable_permalink(job_id: str, request: Request):
+    res = svc_get_analysis(job_id)
+    if res is None:
+        if "application/json" in (request.headers.get("accept") or ""):
+            return _http_err(404, "ANALYSIS_NOT_FOUND", f"No analysis job found with id '{job_id}'.")
+        return HTMLResponse("<h3>OpenNISAR analysis not found.</h3>", status_code=404)
+    if "application/json" in (request.headers.get("accept") or "") and "text/html" not in (request.headers.get("accept") or ""):
+        return JSONResponse(content=res)
+
+    tl = html.escape(str(res.get("trust_label") or res.get("status") or "PENDING"))
+    plain = html.escape(str(res.get("plain_text") or ""))
+    win = res.get("window") or {}
+    m = res.get("metric") or {}
+    prov = res.get("provenance") or {}
+    w_str = html.escape(f"{win.get('start', '?')} → {win.get('end', '?')}")
+    badge_bg = {"REVIEWED": "#065F46", "AUTOMATIC": "#92400E", "INCONCLUSIVE": "#991B1B"}.get(tl, "#334155")
+    perm = f"{PUBLIC_BASE_URL}/a/{job_id}"
+    hv = m.get("headline_value")
+    hv_str = f"{hv:+.1f} ± {m.get('uncertainty')} {m.get('units','mm/yr')}" if hv is not None else f"No confident headline (±{m.get('uncertainty','?')} mm/yr)"
+    bibtex = html.escape(
+        f"@misc{{opennisar_{job_id}, title={{OpenNISAR Any-Place Analysis {job_id} ({tl})}}, "
+        f"author={{OpenNISAR / NASA-ISRO NISAR L-SAR}}, year={{2026}}, "
+        f"note={{Window {win.get('start','?')}/{win.get('end','?')}; Maturity {prov.get('maturity','?')}}}, "
+        rf"howpublished={{\url{{{perm}}}}}}}"
+    )
+    iframe_code = html.escape(f'<iframe src="{PUBLIC_BASE_URL}/embed/{job_id}" width="100%" height="620" style="border:0;border-radius:10px;" loading="lazy"></iframe>')
+    return HTMLResponse(f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenNISAR · {html.escape(job_id)} ({tl})</title>
+<style>
+body{{margin:0;background:#070B10;color:#E2E8F0;font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;padding:24px 16px}}
+.wrap{{max-width:960px;margin:0 auto}}
+.card{{background:#111827;border:1px solid #334155;border-radius:12px;overflow:hidden}}
+.hdr{{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid #1E293B;gap:12px;flex-wrap:wrap}}
+.badge{{background:{badge_bg};color:#F8FAFC;padding:5px 12px;border-radius:6px;font-weight:700;font-size:12px;letter-spacing:.06em}}
+img{{width:100%;display:block;background:#0B0F14}}
+.body{{padding:18px 20px;font-size:14px;line-height:1.55}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0}}
+.kv{{background:#0B0F14;border:1px solid #1E293B;border-radius:8px;padding:10px 12px}}
+.kv small{{display:block;color:#94A3B8;font-size:11px;text-transform:uppercase;letter-spacing:.05em}}
+.kv strong{{display:block;color:#F8FAFC;margin-top:3px;font-size:14px}}
+.links{{margin:14px 0;display:flex;flex-wrap:wrap;gap:12px}}
+.links a{{color:#F6C445;text-decoration:none;font-size:13px;font-weight:600}}
+pre{{background:#0B0F14;border:1px solid #1E293B;border-radius:8px;padding:10px 12px;font-size:12px;color:#94A3B8;overflow-x:auto;white-space:pre-wrap;word-break:break-all}}
+</style></head><body><div class="wrap"><div class="card">
+  <div class="hdr"><div><strong>OpenNISAR Permanent Record · {html.escape(job_id)}</strong><div style="color:#94A3B8;font-size:12px;margin-top:2px">Window {w_str} · Primary {html.escape(str(res.get('primary_track') or 'n/a'))}</div></div><span class="badge">TRUST: {tl}</span></div>
+  <img src="/api/v2/analyses/{html.escape(job_id)}/map.png" alt="OpenNISAR Trust-Stamped Map ({tl})">
+  <div class="body">
+    <p>{plain}</p>
+    <div class="grid">
+      <div class="kv"><small>Headline Metric</small><strong>{html.escape(hv_str)}</strong></div>
+      <div class="kv"><small>Area Typical Median</small><strong>{html.escape(str(m.get('typical_median_mm_yr', 'n/a')))} mm/yr</strong></div>
+      <div class="kv"><small>Finding Status</small><strong>{html.escape(str(res.get('finding_status') or res.get('status')))}</strong></div>
+      <div class="kv"><small>Maturity / Pairs</small><strong>{html.escape(str(prov.get('maturity','n/a')))} ({html.escape(str(prov.get('n_pairs','0')))} pairs)</strong></div>
+    </div>
+    <div class="links">
+      <a href="/api/v2/analyses/{html.escape(job_id)}">Canonical JSON</a>
+      <a href="/api/v2/analyses/{html.escape(job_id)}/layer.tif">Cloud-Optimized GeoTIFF</a>
+      <a href="/api/v2/analyses/{html.escape(job_id)}/h3_7.geojson">H3-7 GeoJSON</a>
+      <a href="/api/v2/analyses/{html.escape(job_id)}/stac">STAC 1.0.0</a>
+      <a href="/embed/{html.escape(job_id)}">Newsroom Embed View</a>
+    </div>
+    <small style="color:#94A3B8;text-transform:uppercase;letter-spacing:.05em">BibTeX Citation</small>
+    <pre>{bibtex}</pre>
+    <small style="color:#94A3B8;text-transform:uppercase;letter-spacing:.05em">Newsroom Iframe Embed</small>
+    <pre>{iframe_code}</pre>
+  </div>
+</div></div></body></html>""")
 
 
 # ---------------------------------------------------------------------------
@@ -585,6 +691,57 @@ async def ogc_processes():
     }
 
 
+@app.get("/ogc/processes/opennisar-anyplace-analysis", tags=["OGC API - Processes"])
+async def ogc_process_description():
+    return {
+        "id": "opennisar-anyplace-analysis",
+        "title": "OpenNISAR Any-Place Radar Analysis",
+        "version": "2.0.0",
+        "jobControlOptions": ["async-execute", "sync-execute"],
+        "outputTransmission": ["value", "reference"],
+        "description": "Compute calibrated NASA-ISRO NISAR L-band displacement, coherence, backscatter, or cryosphere offsets for any place on Earth (max 2500 km2, H3-7 neighbourhood scale).",
+        "inputs": {
+            "bbox": {"title": "Bounding Box (WGS84 [W,S,E,N])", "schema": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4}},
+            "lat": {"title": "Latitude (WGS84)", "schema": {"type": "number"}},
+            "lon": {"title": "Longitude (WGS84)", "schema": {"type": "number"}},
+            "radius_km": {"title": "Half-width (km)", "schema": {"type": "number", "default": 10.0, "minimum": 1.5, "maximum": 25.0}},
+            "layer": {"title": "Radar Layer", "schema": {"type": "string", "enum": ["displacement", "coherence", "backscatter", "offsets", "burnt_field"], "default": "displacement"}},
+            "date_start": {"title": "ISO Start Date", "schema": {"type": "string", "format": "date"}},
+            "date_end": {"title": "ISO End Date", "schema": {"type": "string", "format": "date"}},
+        },
+        "outputs": {
+            "result": {"title": "Canonical OpenNISAR Analysis JSON + Artifacts (COG, PNG, H3-7 GeoJSON, STAC)", "schema": {"type": "object"}},
+        },
+        "links": [
+            {"rel": "self", "type": "application/json", "href": f"{PUBLIC_BASE_URL}/ogc/processes/opennisar-anyplace-analysis"},
+            {"rel": "http://www.opengis.net/def/rel/ogc/1.0/execute", "type": "application/json", "href": f"{PUBLIC_BASE_URL}/ogc/processes/opennisar-anyplace-analysis/execution"},
+        ],
+    }
+
+
+@app.get("/ogc/jobs", tags=["OGC API - Processes"])
+async def ogc_list_jobs(limit: int = Query(20, ge=1, le=100)):
+    with _db_conn() as conn, conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        cur.execute(
+            "SELECT job_id, status, progress_pct, progress_msg, created_at, finished_at FROM anyplace_jobs ORDER BY created_at DESC LIMIT %s",
+            (limit,),
+        )
+        rows = cur.fetchall()
+    jobs = []
+    for r in rows:
+        ogc_st = {"queued": "accepted", "running": "running", "completed": "successful", "refused": "dismissed", "failed": "failed"}.get(r["status"], "running")
+        jobs.append({
+            "processID": "opennisar-anyplace-analysis",
+            "type": "process",
+            "jobID": r["job_id"],
+            "status": ogc_st,
+            "progress": int(r.get("progress_pct") or 0),
+            "message": r.get("progress_msg") or "",
+            "links": [{"rel": "monitor", "href": f"{PUBLIC_BASE_URL}/ogc/jobs/{r['job_id']}"}],
+        })
+    return {"jobs": jobs, "links": [{"rel": "self", "href": f"{PUBLIC_BASE_URL}/ogc/jobs"}]}
+
+
 @app.post("/ogc/processes/opennisar-anyplace-analysis/execution", tags=["OGC API - Processes"])
 async def ogc_execute(request: Request):
     body = await request.json()
@@ -594,10 +751,10 @@ async def ogc_execute(request: Request):
             bbox=inp.get("bbox"), lat=inp.get("lat"), lon=inp.get("lon"),
             radius_km=float(inp.get("radius_km", 10.0)),
             layer=str(inp.get("layer", "displacement")),
-            date_start=inp.get("date_start"), date_end=inp.get("date_end"),
+            date_start=inp.get("date_start") or inp.get("start_date"), date_end=inp.get("date_end") or inp.get("end_date"),
             include_provisional=bool(inp.get("include_provisional", True)),
             include_beta=bool(inp.get("include_beta", False)),
-            webhook_url=inp.get("webhook_url"),
+            webhook_url=inp.get("webhook_url"), watch_new_passes=bool(inp.get("watch_new_passes", False)),
             wait_secs=float(inp.get("wait_secs", 0.0)),
         )
         ogc_status = {"queued": "accepted", "running": "running", "completed": "successful", "refused": "dismissed", "failed": "failed"}.get(res["status"], "accepted")
@@ -840,6 +997,7 @@ async def mcp_endpoint(request: Request):
                     float(args["lat"]), float(args["lon"]),
                     float(args.get("radius_km", 200.0)),
                     str(args.get("mode", "moving")),
+                    PUBLIC_BASE_URL,
                 )
             else:
                 return {
