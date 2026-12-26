@@ -1,0 +1,14 @@
+id = "haryana_fatehabad_burn"
+name = "Fatehabad Paddy Belt, Haryana (Burnt-Field Pilot)"
+description = "20x20 km paddy-belt pilot around Ratia and Tohana in Fatehabad district, Haryana, evaluating L-band and C-band SAR separation of burnt stubble from harvested, tilled, and irrigated cropland."
+bbox = [75.50, 29.60, 75.72, 29.78]
+bands = ["L"]
+layers = ["backscatter", "coherence"]
+primary_tracks = []
+min_pairs_for_velocity = 4
+
+[reference]
+name = "Ratia Town Urban Core"
+lon = 75.576
+lat = 29.683
+radius_m = 1200.0

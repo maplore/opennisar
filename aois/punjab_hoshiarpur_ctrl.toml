@@ -1,0 +1,14 @@
+id = "punjab_hoshiarpur_ctrl"
+name = "Hoshiarpur Cropland Control, Punjab (Burnt-Field Pilot)"
+description = "20x20 km low-burn cropland control in Hoshiarpur (Doaba), Punjab, measuring false-positive rates of SAR burnt-field classifiers across unburnt harvest, tillage, and irrigation."
+bbox = [75.76, 31.42, 75.98, 31.60]
+bands = ["L"]
+layers = ["backscatter", "coherence"]
+primary_tracks = []
+min_pairs_for_velocity = 4
+
+[reference]
+name = "Hoshiarpur Town Urban Core"
+lon = 75.911
+lat = 31.514
+radius_m = 1500.0

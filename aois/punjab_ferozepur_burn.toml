@@ -1,0 +1,14 @@
+id = "punjab_ferozepur_burn"
+name = "Ferozepur Paddy Belt, Punjab (Burnt-Field Pilot)"
+description = "20x20 km high-burn paddy belt around Zira and Makhu in Ferozepur district, Punjab, testing post-harvest residue burning detection with NISAR L-band GCOV/GUNW and Sentinel-1 C-band RTC."
+bbox = [74.76, 30.86, 74.98, 31.04]
+bands = ["L"]
+layers = ["backscatter", "coherence"]
+primary_tracks = []
+min_pairs_for_velocity = 4
+
+[reference]
+name = "Zira Town Urban Core"
+lon = 74.991
+lat = 30.971
+radius_m = 1200.0

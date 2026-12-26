@@ -701,6 +701,138 @@ PILOT_CARDS = {
     },
 }
 
+
+# === BURNT-FIELD PILOT AOIs (PUNJAB & HARYANA, SEP-DEC 2026) ===
+_burn_dir = pathlib.Path("/scratch/burn_pilot")
+if (_burn_dir / "experiment_results.json").exists() and (_burn_dir / "h3_and_ablation_summary.json").exists():
+    _b_exp = json.loads((_burn_dir / "experiment_results.json").read_text())
+    _b_h3  = json.loads((_burn_dir / "h3_and_ablation_summary.json").read_text())
+    _b_tr  = json.loads((_burn_dir / "truth_summary.json").read_text())
+    _BURN_LIMITS = [
+        "Radar maps the field after the fire; it does not detect flames or give real-time alerts.",
+        "A 2 to 4 day revisit is not round the clock.",
+        "Burnt-area maps do not give emissions; stubble height and moisture change the load.",
+        "Results are neighbourhood-scale H3-7 (~5.16 km2) and block/tehsil aggregates only — never per-field or per-owner.",
+    ]
+    _BURN_SPECS = [
+        ("punjab_sangrur_burn", "Sangrur Paddy Belt (Sunam–Dirba–Lehragaga), Punjab", [75.72, 30.04, 75.94, 30.22], 156, 17, "A", "High-burn Punjab paddy belt"),
+        ("punjab_ferozepur_burn", "Ferozepur Paddy Belt (Zira–Makhu–Mallanwala), Punjab", [74.76, 30.86, 74.98, 31.04], 156, 17, "A", "High-burn Punjab paddy belt"),
+        ("haryana_fatehabad_burn", "Fatehabad Paddy Belt (Ratia–Tohana–Jakhal), Haryana", [75.50, 29.60, 75.72, 29.78], 156, 17, "A", "High-burn Haryana paddy belt (heavier ploughing confuser)"),
+        ("punjab_hoshiarpur_ctrl", "Hoshiarpur Cropland Control (Doaba), Punjab", [75.76, 31.42, 75.98, 31.60], 156, 17, "A", "Low-burn cropland negative control"),
+    ]
+    for _aid, _aname, _bb, _trk, _frm, _dir, _role in _BURN_SPECS:
+        _sm = json.loads((_burn_dir / f"sar_meta_{_aid}.json").read_text())
+        _cv = _b_exp["within_aoi_spatial_cv"][_aid]
+        _pw = _b_exp["pairwise_separability"][_aid]
+        _xf = _b_exp["cross_aoi_transfer"][_aid]
+        _mf = _b_exp["missed_fires"][_aid]
+        _h3a = _b_h3["per_aoi"][_aid]
+        _ts = _b_tr[_aid]
+        _tracks_ist = sorted(set(f"T{p['track']:03d}{p['direction']}-F{p['frame']:03d} ({p['ref_time_ist'][11:16]} IST)" for p in _sm["gcov_passes"]))
+        _n_gcov = len(_sm["gcov_passes"])
+        _n_gunw = len(_sm["gunw_pairs"])
+        _n_s1   = len(_sm["s1_passes"])
+        _is_ctrl = (_aid == "punjab_hoshiarpur_ctrl")
+        _headline = (
+            f"{_aname} — Low-Burn Control ({_h3a['median_h3_burnt_l_plus_c_pct']}% H3-7 L+C vs {_ts['burnt_share_of_paddy_pct']}% S2 Truth)"
+            if _is_ctrl else
+            f"{_aname} — H3-7 Burnt Paddy Share ({_h3a['median_h3_burnt_l_plus_c_pct']}% L+C, {_mf['L_plus_C']['both_burnt_patches_missed_by_viirs_modis_500m']:,} Missed-Fire Patches)"
+        )
+        _summary = (
+            f"Provisional Punjab–Haryana burnt-field pilot ({_role}, 15 Sep – 15 Dec 2026) combining {_n_gcov} dark-pass NISAR L-band GCOV (HH, HV) scenes, "
+            f"{_n_gunw} 20 m GUNW coherence pairs ({', '.join(_tracks_ist)}), and {_n_s1} Sentinel-1 C-band RTC passes, validated against multi-date Copernicus Sentinel-2 L2A "
+            f"(NBR/BAIS2/NDTI/MNDWI) and 1,131 VIIRS+MODIS fire granules. Out-of-sample 4-quadrant spatial CV ROC-AUC: L-only {_cv['L_only_hgb']['roc_auc']:.3f} "
+            f"(Prec {_cv['L_only_hgb']['precision']:.3f}, Rec {_cv['L_only_hgb']['recall']:.3f}, FPR {_cv['L_only_hgb']['fpr']:.3f}), "
+            f"L+C {_cv['L_plus_C_hgb']['roc_auc']:.3f} (Prec {_cv['L_plus_C_hgb']['precision']:.3f}, Rec {_cv['L_plus_C_hgb']['recall']:.3f}, FPR {_cv['L_plus_C_hgb']['fpr']:.3f}). "
+            f"Pairwise Burnt vs Harvested-Unburnt AUC is {_pw['Burnt_vs_Harvested_Unburnt']['L_only']['roc_auc']:.3f} (L-only) / {_pw['Burnt_vs_Harvested_Unburnt']['L_plus_C']['roc_auc']:.3f} (L+C); "
+            f"main physical confuser is unburnt ploughing (Burnt vs Ploughed AUC {_pw['Burnt_vs_Ploughed']['L_only']['roc_auc']:.3f} L-only -> {_pw['Burnt_vs_Ploughed']['L_plus_C']['roc_auc']:.3f} L+C). "
+            f"Across {_h3a['n_h3_cells']} H3-7 (~5.16 km2) cells: median burnt paddy share is {_h3a['median_h3_burnt_l_plus_c_pct']}% L+C ({_h3a['median_h3_burnt_l_only_pct']}% L-only) vs {_h3a['median_h3_burnt_s2_truth_pct']}% S2 truth (MAE {_h3a['mae_h3_l_plus_c_pp']} pp). "
+            f"Missed-fire audit: {_mf['L_plus_C']['both_burnt_patches_missed_by_viirs_modis_500m']:,} of {_mf['L_plus_C']['both_burnt_patches_ge024ha']:,} burnt patches (>=0.24 ha, {_mf['L_plus_C']['missed_fire_patch_share_pct']}%, {_mf['L_plus_C']['both_burnt_no_viirs_modis_500m_ha']:,.0f} ha) confirmed by both SAR and Sentinel-2 had no VIIRS or MODIS detection within 500 m. "
+            f"Limits: post-burn mapping only (no flame/real-time alerts); 2–5 day revisit is not round-the-clock; burnt area does not give emissions; H3-7 neighbourhood aggregates only."
+        )
+        PILOT_CARDS[_aid] = {
+            "aoi_id": _aid,
+            "aoi_name": _aname,
+            "headline": _headline,
+            "is_hindcast": False,
+            "metric": {
+                "label": f"Median H3-7 (~5.16 km2) neighbourhood burnt paddy share (NISAR L-band + Sentinel-1 C-band, n={_h3a['n_h3_cells']} cells)",
+                "value": _h3a["median_h3_burnt_l_plus_c_pct"],
+                "units": "%",
+                "statistic": "median_h3_7_burnt_paddy_share_l_plus_c",
+                "uncertainty": _h3a["mae_h3_l_plus_c_pp"],
+                "uncertainty_note": f"H3-7 MAE ±{_h3a['mae_h3_l_plus_c_pp']} pp vs Sentinel-2 char truth ({_h3a['median_h3_burnt_s2_truth_pct']}% med; L-only {_h3a['median_h3_burnt_l_only_pct']}% ±{_h3a['mae_h3_l_only_pp']} pp; positive bias driven mainly by ploughed unburnt fields)",
+            },
+            "window": {"start": "2026-09-15", "end": "2026-12-15", "span_days": 91},
+            "track": _trk,
+            "frame": _frm,
+            "direction": _dir,
+            "tracks": _tracks_ist,
+            "n_pairs": _n_gunw,
+            "n_gcov_passes": _n_gcov,
+            "n_s1_passes": _n_s1,
+            "reference_area": "Pre-harvest green kharif paddy baseline (Sep 15 – Oct 12, 2026) and Doaba Hoshiarpur low-burn control (2.4% S2 burnt, blind L+C FPR 3.1%).",
+            "los_sign_convention": "Post-harvest backscatter change (dB, same-track GCOV dHH/dHV/d(HV/HH) and S1 dVV/dVH) + unsigned 20 m GUNW coherence [0, 1]; negative backscatter drops and coherence collapse (<0.30) mark stubble removal/burning.",
+            "noise_floor": {
+                "hoshiarpur_ctrl_blind_fpr_l_only_pct": _b_exp["cross_aoi_transfer"]["punjab_hoshiarpur_ctrl"]["L_only"]["fpr"] * 100.0,
+                "hoshiarpur_ctrl_blind_fpr_l_plus_c_pct": _b_exp["cross_aoi_transfer"]["punjab_hoshiarpur_ctrl"]["L_plus_C"]["fpr"] * 100.0,
+                "h3_7_mae_l_only_pp": _h3a["mae_h3_l_only_pp"],
+                "h3_7_mae_l_plus_c_pp": _h3a["mae_h3_l_plus_c_pp"],
+                "basis": "out_of_sample_s2_char_and_hoshiarpur_control",
+            },
+            "validation_score": {
+                "spatial_4quad_cv_l_only": _cv["L_only_hgb"],
+                "spatial_4quad_cv_l_plus_c": _cv["L_plus_C_hgb"],
+                "pairwise_burnt_vs_harvested_unburnt": _pw["Burnt_vs_Harvested_Unburnt"],
+                "pairwise_burnt_vs_ploughed": _pw["Burnt_vs_Ploughed"],
+                "pairwise_burnt_vs_irrigated": _pw["Burnt_vs_Irrigated"],
+                "blind_cross_aoi_transfer": _xf,
+                "four_class_cm_l_only": _cv["four_class_L_only"],
+                "four_class_cm_l_plus_c": _cv["four_class_L_plus_C"],
+                "h3_7_all_367_cells_r2": _b_h3["h3_7_global_validation"],
+            },
+            "missed_fires": {
+                "l_only": _mf["L_only"],
+                "l_plus_c": _mf["L_plus_C"],
+                "viirs_modis_ist_timing": _b_h3["fire_time_stats_ist"][_aid],
+            },
+            "h3_7_summary": {
+                "n_cells": _h3a["n_h3_cells"],
+                "paddy_ha": _h3a["paddy_ha_in_h3"],
+                "est_fields_total": _h3a["est_fields_total"],
+                "blocks": _h3a["blocks"],
+                "top_cells": _h3a["top_cells"],
+            },
+            "public_limits": _BURN_LIMITS,
+            "corrections_applied": [
+                "same_track_baseline_normalization_eliminating_incidence_offsets",
+                "3x3_boxcar_multilook_speckle_suppression_60m",
+                "sentinel2_boa_offset_verified_4class_truth_separating_harvest_tillage_irrigation",
+                "strict_4_quadrant_spatial_cv_and_blind_cross_aoi_transfer",
+                "h3_resolution_7_neighbourhood_aggregation_no_per_field_output",
+            ],
+            "coverage": {"out_of_swath_pct": 0.0, "in_swath_valid_pct": 99.8, "overall_valid_pct": 99.8, "paddy_share_of_aoi_pct": _ts["paddy_share_pct"]},
+            "maturity": "PROVISIONAL",
+            "crid": "P05023+P05036",
+            "band": "L",
+            "product": "GCOV+GUNW",
+            "granule_ids_used": [p["granule_id"] for p in _sm["gcov_passes"][-4:]] + [p["granule_id"] for p in _sm["gunw_pairs"][-2:]],
+            "bbox": _bb,
+            "map_image_url": f"{SITE}/assets/maps/map_burn_{_aid}.png",
+            "stac_item_url": f"{SITE}/assets/stac/items/{_aid}.json",
+            "cog_url": f"{SITE}/assets/cogs/{_aid}.tif",
+            "visual_overlay_url": f"{SITE}/assets/layers/{_aid}.png",
+            "carousel_image_url": f"{SITE}/assets/carousel/burn_{_aid}_2160x2700.png",
+            "h3_7_geojson_url": f"{SITE}/assets/mcp/burnt_h3_7_{_aid}.geojson",
+            "methods_note_url": f"{SITE}/assets/mcp/burnt_field_pilot_methods.md",
+            "summary": _summary,
+            "zonal_rows": [
+                (f"{_aid}_h3_7_pilot", "backscatter", "L", _trk, _dir, "2026-09-15T00:00:00Z", "2026-12-15T23:59:59Z", "P05023+P05036", "PROVISIONAL", "h3_7_burnt_paddy_share_l_only_pct", _mf["L_only"]["radar_predicted_burnt_pct"], _h3a["median_h3_burnt_l_only_pct"], _h3a["median_h3_burnt_s2_truth_pct"], _h3a["max_h3_burnt_l_plus_c_pct"], _h3a["mae_h3_l_only_pp"], _h3a["mae_h3_l_only_pp"], int(_ts["paddy_px"]), int(_ts["paddy_px"]), 0.998, ["PROVISIONAL_PILOT", "H3_7_NEIGHBOURHOOD_ONLY", "L_BAND_GCOV_PLUS_GUNW"]),
+                (f"{_aid}_h3_7_pilot", "coherence", "L", _trk, _dir, "2026-09-15T00:00:00Z", "2026-12-15T23:59:59Z", "P05023+P05036", "PROVISIONAL", "h3_7_burnt_paddy_share_l_plus_c_pct", _mf["L_plus_C"]["radar_predicted_burnt_pct"], _h3a["median_h3_burnt_l_plus_c_pct"], _h3a["median_h3_burnt_s2_truth_pct"], _h3a["max_h3_burnt_l_plus_c_pct"], _h3a["mae_h3_l_plus_c_pp"], _h3a["mae_h3_l_plus_c_pp"], int(_ts["paddy_px"]), int(_ts["paddy_px"]), 0.998, ["PROVISIONAL_PILOT", "H3_7_NEIGHBOURHOOD_ONLY", "L_PLUS_S1_C_BAND"]),
+                (f"{_aid}_h3_7_pilot", "backscatter", "L", _trk, _dir, "2026-09-15T00:00:00Z", "2026-12-15T23:59:59Z", "P05023+P05036", "PROVISIONAL", "missed_viirs_modis_burnt_patches_ge024ha_count", float(_mf["L_plus_C"]["both_burnt_patches_missed_by_viirs_modis_500m"]), float(_mf["L_plus_C"]["missed_fire_patch_share_pct"]), 0.0, float(_mf["L_plus_C"]["both_burnt_patches_ge024ha"]), 0.0, _h3a["mae_h3_l_plus_c_pp"], int(_mf["L_plus_C"]["both_burnt_patches_missed_by_viirs_modis_500m"]), max(1, int(_mf["L_plus_C"]["both_burnt_patches_ge024ha"])), round(_mf["L_plus_C"]["missed_fire_patch_share_pct"] / 100.0, 4), ["PROVISIONAL_PILOT", "NO_VIIRS_MODIS_WITHIN_500M"]),
+            ],
+        }
+
 # ==============================================================================
 # 2. POPULATE POSTGIS ZONAL_STATS CLEANLY FOR ALL 12 PILOT AOIs (ITEM #5)
 # ==============================================================================
@@ -761,6 +893,17 @@ def build_markdown(c: dict) -> str:
         f"- **Verified Map:** {c['map_image_url']}",
         f"- **STAC Item:** {c['stac_item_url']} | **GeoTIFF COG:** {c['cog_url']}",
     ]
+    if c.get("tracks"):
+        lines.insert(4, f"- **Tracks (IST):** `{' | '.join(c['tracks'])}`")
+    if c.get("validation_score"):
+        vs = c["validation_score"]
+        lo = vs.get("spatial_4quad_cv_l_only", {})
+        lc = vs.get("spatial_4quad_cv_l_plus_c", {})
+        lines.append(f"- **Validation (4-Quad Spatial CV):** L-only AUC `{lo.get('roc_auc')}` (Prec `{lo.get('precision')}`, Rec `{lo.get('recall')}`, FPR `{lo.get('fpr')}`) | L+C AUC `{lc.get('roc_auc')}` (Prec `{lc.get('precision')}`, Rec `{lc.get('recall')}`, FPR `{lc.get('fpr')}`)")
+    if c.get("h3_7_geojson_url"):
+        lines.append(f"- **H3-7 GeoJSON:** {c['h3_7_geojson_url']} | **Methods Note:** {c.get('methods_note_url')}")
+    if c.get("public_limits"):
+        lines.append("- **Mandatory Public Limits:** " + " ".join(c["public_limits"]))
     return "\n".join(lines)
 
 cards_out = {}
@@ -938,6 +1081,18 @@ curated = [
         "authority": "Supreme Court of India Central Empowered Committee",
         "url": "https://main.sci.gov.in/",
         "summary": "Calibrated 6-pair dry-season 20 m NISAR wrapped coherence isolates 32.3-39.0% persistent ridge disturbance in Nuh/Tauru and Bhiwadi/Alwar quarry belts vs 3.2-4.6% on intact Mangar Bani/Damdama ridges.",
+    },
+    {
+        "event_id": "curated-rajya-sabha-stubble-2026-12",
+        "source_feed": "Curated AOI Regulatory / Parliamentary Watch",
+        "category": "parliamentary_committee_directive",
+        "severity": "elevated",
+        "title": "Rajya Sabha Standing Committee (23 Dec 2026) & iForest/CAQM Stubble-Burning Review — Punjab & Haryana Burnt-Field Pilot",
+        "date_utc": "2026-12-23T09:00:00Z",
+        "matched_aoi_ids": ["punjab_sangrur_burn", "punjab_ferozepur_burn", "haryana_fatehabad_burn", "punjab_hoshiarpur_ctrl"],
+        "authority": "Rajya Sabha Standing Committee on S&T / CAQM / iForest",
+        "url": "https://opennisar.org/assets/mcp/burnt_field_pilot_methods.md",
+        "summary": "Following the 23 Dec 2026 Parliamentary request to ISRO for night/post-evening farm-fire monitoring and iForest's 17 Dec 2026 report (47-69% Punjab paddy burnt, ~90% fires near 5 pm IST), OpenNISAR tested NISAR L-band dark passes (05:43-05:51 & 19:09-19:17 IST) + Sentinel-1 C-band across 4 Punjab/Haryana AOIs (367 H3-7 cells, R2=0.939 vs Sentinel-2 truth; 6,539 burnt patches / 43,232 ha verified without VIIRS/MODIS within 500 m).",
     },
     {
         "event_id": "curated-rasuwa-hindcast-2026-08-26",

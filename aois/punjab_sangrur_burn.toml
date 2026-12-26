@@ -1,0 +1,14 @@
+id = "punjab_sangrur_burn"
+name = "Sangrur Paddy Belt, Punjab (Burnt-Field Pilot)"
+description = "20x20 km high-burn paddy belt around Sunam, Dirba, and Lehragaga in Sangrur district, Punjab, testing NISAR L-band backscatter and coherence separation of burnt stubble from harvested-unburnt, ploughed, and irrigated fields."
+bbox = [75.72, 30.04, 75.94, 30.22]
+bands = ["L"]
+layers = ["backscatter", "coherence"]
+primary_tracks = []
+min_pairs_for_velocity = 4
+
+[reference]
+name = "Sunam Town Urban Core"
+lon = 75.800
+lat = 30.128
+radius_m = 1200.0
