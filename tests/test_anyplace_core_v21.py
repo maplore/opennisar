@@ -10,7 +10,7 @@ import core
 def test_engine_version_in_cache_key():
     k20 = core.make_cache_key("displacement", [66.88, 30.11, 67.08, 30.29], "2026-06-17", "2026-12-26", engine_version="2.0.0")
     k21 = core.make_cache_key("displacement", [66.88, 30.11, 67.08, 30.29], "2026-06-17", "2026-12-26")
-    assert core.ENGINE_VERSION == "2.1.1"
+    assert core.ENGINE_VERSION == "2.1.2"
     assert k20 != k21
 
 
@@ -184,3 +184,97 @@ def test_coastal_ramp_not_reanchored_and_jakarta_cell_consensus_no_false_conflic
     }
     ag_j = core.classify_dual_track_agreement(j_a, j_d)
     assert ag_j["agreement_status"] != "conflict", ag_j
+
+
+def test_v212_single_track_mostly_cropland_returns_cant_tell():
+    # Item 1 (Konya): single usable track over >= 50% ESA WorldCover cropland MUST return can't tell (no headline)
+    konya_t = {
+        "land_cover": {"available": True, "cropland_pct": 89.3},
+        "typical_median_mm_yr": -140.0,
+        "uncertainty_mm_yr": 27.0,
+    }
+    refuse, pct = core.should_refuse_single_track_cropland(konya_t, dual_geom=None)
+    assert refuse is True and pct == 89.3
+    # Same farmland with BOTH Asc & Desc tracks is NOT refused by single-track rule
+    refuse_dual, _ = core.should_refuse_single_track_cropland(konya_t, dual_geom={"agreement_status": "agree"})
+    assert refuse_dual is False
+    # Urban single-track (< 50% cropland) is NOT refused
+    urban_t = {"land_cover": {"available": True, "cropland_pct": 12.0}}
+    refuse_urb, _ = core.should_refuse_single_track_cropland(urban_t, dual_geom=None)
+    assert refuse_urb is False
+
+
+def test_v212_conflict_local_cluster_requires_agreeing_ring1_neighbors():
+    import h3
+    # Real Semarang-like coastal cell with 2 agreeing ring-1 neighbours and 0 conflicting neighbours -> PASSES as LOCAL
+    c0 = "878d8eb48ffffff"
+    nbrs = sorted(set(h3.grid_disk(c0, 1)) - {c0})
+    n1, n2, n3 = nbrs[0], nbrs[1], nbrs[2]
+    asc_sem = {
+        "uncertainty_mm_yr": 33.1,
+        "h3_cells": [
+            {"h3_index": c0, "headline_eligible": True, "median_mm_yr": -113.0, "valid_px": 384},
+            {"h3_index": n1, "headline_eligible": True, "median_mm_yr": -103.4, "valid_px": 731},
+            {"h3_index": n2, "headline_eligible": True, "median_mm_yr": -95.0, "valid_px": 410},
+        ],
+    }
+    desc_sem = {
+        "uncertainty_mm_yr": 56.0,
+        "h3_cells": [
+            {"h3_index": c0, "headline_eligible": True, "median_mm_yr": -110.0, "valid_px": 334},
+            {"h3_index": n1, "headline_eligible": True, "median_mm_yr": -101.6, "valid_px": 739},
+            {"h3_index": n2, "headline_eligible": True, "median_mm_yr": -95.1, "valid_px": 399},
+        ],
+    }
+    cand_sem = {"h3_index": c0, "median_mm_yr": -113.0}
+    chk_sem = core.verify_local_cluster_in_conflict(asc_sem, desc_sem, cand_sem, comb_sig=65.1)
+    assert chk_sem["passed"] is True and chk_sem["n_agreeing_neighbors"] >= 2 and chk_sem["n_conflicting_neighbors"] == 0
+
+    # Kilauea-like isolated cell (0 agreeing neighbours, 1 opposing conflict neighbour) -> MUST FAIL (no headline!)
+    k0 = "875d13958ffffff"
+    kn = sorted(set(h3.grid_disk(k0, 1)) - {k0})
+    asc_kil = {
+        "uncertainty_mm_yr": 34.3,
+        "h3_cells": [
+            {"h3_index": k0, "headline_eligible": True, "median_mm_yr": 85.5, "valid_px": 420},
+            {"h3_index": kn[0], "headline_eligible": True, "median_mm_yr": 154.2, "valid_px": 485},
+        ],
+    }
+    desc_kil = {
+        "uncertainty_mm_yr": 43.1,
+        "h3_cells": [
+            {"h3_index": k0, "headline_eligible": True, "median_mm_yr": 98.7, "valid_px": 410},
+            {"h3_index": kn[0], "headline_eligible": True, "median_mm_yr": -120.0, "valid_px": 460},
+        ],
+    }
+    chk_kil = core.verify_local_cluster_in_conflict(asc_kil, desc_kil, {"h3_index": k0, "median_mm_yr": 85.5}, comb_sig=55.1)
+    assert chk_kil["passed"] is False
+
+
+def test_v212_headline_eligible_false_whenever_no_confident_finding():
+    import layers_extra
+    cells = [
+        {"h3_index": "a", "median_mm_yr": 112.2, "headline_eligible": True},
+        {"h3_index": "b", "median_mm_yr": 40.0, "headline_eligible": True},
+    ]
+    pk = {"h3_index": "a", "median_mm_yr": 112.2, "headline_eligible": True}
+    out_cells, out_pk = core.enforce_finding_headline_eligibility(cells, pk, has_confident_finding=False)
+    assert all(c["headline_eligible"] is False for c in out_cells)
+    assert out_pk["headline_eligible"] is False
+
+    # Same invariant in layers_extra (offsets, coherence, backscatter, burnt_field)
+    ex_cells = [{"h3_index": "x", "median_m": 1.1, "headline_eligible": True}]
+    layers_extra.apply_finding_eligibility(ex_cells, has_confident_finding=False)
+    assert ex_cells[0]["headline_eligible"] is False
+
+
+def test_v212_coastal_all_east_ne_and_se_not_reanchored():
+    # Exact Campi Flegrei T152D-F068 geometry: all 3 alts strictly east (spanning NE and SE)
+    p_cf = {"name": "P", "raw_median_mm_yr": 0.0, "center_lat": 40.9564, "center_lon": 14.1704, "outside_user_frac": 1.0}
+    a_cf = [
+        {"name": "NE", "raw_median_mm_yr": 69.0, "center_lat": 41.0516, "center_lon": 14.3496},
+        {"name": "SE1", "raw_median_mm_yr": 93.5, "center_lat": 40.8010, "center_lon": 14.3729},
+        {"name": "SE2", "raw_median_mm_yr": 71.2, "center_lat": 40.6083, "center_lon": 14.3642},
+    ]
+    np0, _, reanch = core.reanchor_outlier_primary(p_cf, a_cf)
+    assert reanch is False and np0 is p_cf

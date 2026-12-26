@@ -1,4 +1,4 @@
-"""Unit tests for Commit 3 (server.py + geocoder.py — fail on v2.0.0, pass on v2.1.0)."""
+"""Unit tests for Commit 3 (server.py + geocoder.py — fail on v2.0.0, pass on v2.1.2)."""
 import os
 import sys
 import pathlib
@@ -59,8 +59,8 @@ class TestServerAndGeocoderV21(unittest.TestCase):
         for tname in ("check_place", "request_analysis", "discover_nearby"):
             self.assertIn("place", by_name[tname]["inputSchema"]["properties"])
 
-        # Server version is 2.1.0
-        self.assertEqual(server.app.version, "2.1.0")
+        # Server version is 2.1.2
+        self.assertEqual(server.app.version, "2.1.2")
 
 
 if __name__ == "__main__":

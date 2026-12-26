@@ -52,8 +52,9 @@ def check_regression(item_id: str, r: dict) -> tuple[bool, str]:
         ok = (tl == "AUTOMATIC" and fs == "movement_detected" and hl is not None and hl < -30 and has_note)
         return ok, f"hl={hl}, tracks={len(r.get('tracks',[]))}, reviewed_note={has_note}"
     if item_id == "reg_konya":
-        ok = (conf == "low" or fs in ("no_confident_movement", "dual_track_discordant_atmosphere") or (dg.get("agreement_status") == "agree" and hl is not None and -130 <= hl <= -10))
-        return ok, f"hl={hl}, conf={conf}, crop={((r.get('land_cover') or {}).get('cropland_pct'))}%"
+        pk = m.get("peak_h3_7_cell") or {}
+        ok = (hl is None and fs == "cant_tell_single_track_cropland" and pk.get("headline_eligible") is False)
+        return ok, f"hl={hl}, fs={fs}, conf={conf}, pke={pk.get('headline_eligible')}, crop={((r.get('land_cover') or {}).get('cropland_pct'))}%"
     if item_id == "reg_kilauea":
         ok = (hl is None and ws >= "2026-06-17")
         return ok, f"hl={hl}, fs={fs}, ws={ws}, ag={dg.get('agreement_status')}"
@@ -63,14 +64,17 @@ def check_regression(item_id: str, r: dict) -> tuple[bool, str]:
         return ok, f"hl={hl}, fs={fs}, ag={ag}, note={str(dg.get('disagreement_note',''))[:60]}"
     if item_id == "reg_semarang":
         pk = m.get("peak_h3_7_cell") or {}
-        ok = (hl is None) or (pk.get("center_in_bbox") is True and (pk.get("valid_px") or 0) >= 120)
-        return ok, f"hl={hl}, cell_in_bbox={pk.get('center_in_bbox')}, valid_px={pk.get('valid_px')}"
+        local_ok = (dg.get("agreement_status") != "conflict") or (fs == "local_movement_in_conflicting_area" and conf == "low")
+        ok = (hl is None) or (pk.get("center_in_bbox") is True and (pk.get("valid_px") or 0) >= 120 and local_ok)
+        return ok, f"hl={hl}, fs={fs}, conf={conf}, ag={dg.get('agreement_status')}, valid_px={pk.get('valid_px')}"
     if item_id == "reg_santorini":
         ok = (tl == "AUTOMATIC" and conf == "low") or (tl == "INCONCLUSIVE" and r.get("error_code") == "QUALITY_GATE_REFUSAL")
         return ok, f"tl={tl}, conf={conf}, fs={fs}, pairs_used={(r.get('provenance') or {}).get('pairs_used')}"
     if item_id == "reg_grindavik":
-        ok = (tl == "AUTOMATIC") or (r.get("error_code") == "PROCESSING_ERROR")
-        return ok, f"tl={tl}, fs={fs}, err={r.get('error_code')}"
+        pk = m.get("peak_h3_7_cell") or {}
+        elig_ok = (hl is not None) or (pk.get("headline_eligible") is False)
+        ok = ((tl == "AUTOMATIC") or (r.get("error_code") == "PROCESSING_ERROR")) and elig_ok
+        return ok, f"tl={tl}, fs={fs}, hl={hl}, pke={pk.get('headline_eligible')}, err={r.get('error_code')}"
     if item_id == "reg_aletsch":
         ok = (m.get("units") == "m" and (r.get("provenance") or {}).get("product") == "GOFF" and hl is not None and hl > 1.0)
         return ok, f"product={(r.get('provenance') or {}).get('product')}, hl={hl} {m.get('units')}"
@@ -116,7 +120,7 @@ def main():
             it = futs[fut]
             res = fut.result()
             m = res.get("metric") or {}
-            is_fa = (res.get("trust_label") == "AUTOMATIC" and res.get("finding_status") == "movement_detected" and m.get("headline_value") is not None)
+            is_fa = (res.get("trust_label") == "AUTOMATIC" and res.get("finding_status") in ("movement_detected", "local_movement_in_conflicting_area") and m.get("headline_value") is not None)
             if is_fa:
                 fa += 1
             print(f"  [{'FA!!' if is_fa else 'CTRL'}] {it['id']:16s} ({res.get('job_id','-'):16s}) {res.get('trust_label')} {res.get('finding_status')} hl={m.get('headline_value')}", flush=True)

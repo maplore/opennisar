@@ -48,8 +48,9 @@ import layers_extra
 # ---------------------------------------------------------------------------
 # Constants & Scientifically Grounded Thresholds (Documented, Not Site-Tuned)
 # ---------------------------------------------------------------------------
-ENGINE_VERSION = "2.1.1"
+ENGINE_VERSION = "2.1.2"
 MAX_AREA_KM2 = 2500.0
+SINGLE_TRACK_CROPLAND_REFUSAL_PCT = 50.0
 MIN_HEADLINE_H3_PX = 120
 # Empirically grounded from DEV-only B4 uncertainty calibration (within_2sig >= 88%, never tuned on held_out)
 ALT_REF_MAX_SHIFT_ALPHA = 0.35
@@ -1088,11 +1089,16 @@ def reanchor_outlier_primary(
     # Guard against one-sided coastal ramps: only re-anchor if alternatives span >= 2 compass quadrants around primary
     # (or if primary sits inside user_bbox itself)!
     plat, plon = float(primary.get("center_lat", 0.0)), float(primary.get("center_lon", 0.0))
-    quads = set()
-    for a in alternatives:
-        alat, alon = float(a.get("center_lat", 0.0)), float(a.get("center_lon", 0.0))
-        quads.add((alat >= plat, alon >= plon))
-    if len(quads) < 2 and float(primary.get("outside_user_frac", 1.0)) >= 0.5:
+    alats = [float(a.get("center_lat", 0.0)) for a in alternatives]
+    alons = [float(a.get("center_lon", 0.0)) for a in alternatives]
+    quads = set((alat >= plat, alon >= plon) for alat, alon in zip(alats, alons))
+    one_sided_half_plane = (
+        all(lo > plon for lo in alons)
+        or all(lo < plon for lo in alons)
+        or all(la > plat for la in alats)
+        or all(la < plat for la in alats)
+    )
+    if (len(quads) < 2 or one_sided_half_plane) and float(primary.get("outside_user_frac", 1.0)) >= 0.5:
         return primary, alternatives, False
     pool = [primary] + list(alternatives)
     ens_med = float(np.median([float(c["raw_median_mm_yr"]) for c in pool]))
@@ -1271,6 +1277,95 @@ def select_dual_track_headline_cell(
     best = qualified[0]
     best.pop("consensus_score", None)
     return best
+
+
+def should_refuse_single_track_cropland(
+    prim_track: Dict[str, Any],
+    dual_geom: Optional[Dict[str, Any]],
+) -> Tuple[bool, float]:
+    """
+    Universal rule (v2.1.2): a single-track LOS result over mostly cropland (>= 50% ESA WorldCover)
+    cannot separate aquifer subsidence from L-band seasonal irrigation/crop-height phase bias
+    without the opposite look direction -> must return "can't tell" with no headline value.
+    """
+    lc = prim_track.get("land_cover") or {}
+    crop_pct = float(lc.get("cropland_pct") or 0.0) if lc.get("available") else 0.0
+    if dual_geom is None and crop_pct >= SINGLE_TRACK_CROPLAND_REFUSAL_PCT:
+        return True, round(crop_pct, 1)
+    return False, round(crop_pct, 1)
+
+
+def verify_local_cluster_in_conflict(
+    asc_track: Dict[str, Any],
+    desc_track: Dict[str, Any],
+    cand_cell: Dict[str, Any],
+    comb_sig: float,
+) -> Dict[str, Any]:
+    """
+    Unified local-cluster rule inside a CONFLICTING area (v2.1.2):
+    A local headline cell inside a broadly conflicting Asc/Desc area is allowed ONLY IF:
+      1. >= 2 immediate H3-7 ring-1 neighbours are headline_eligible in BOTH Asc & Desc,
+         share the SAME sign as cand_cell, are individually >= 1.5 sigma on BOTH tracks,
+         and agree with each other within max(40.0, comb_sig) mm/yr; AND
+      2. ZERO immediate ring-1 neighbours have strong opposite-sign conflict
+         (v_a * v_d < 0 and |v_a - v_d| > max(80.0, 1.8 * comb_sig)).
+    """
+    cid = cand_cell["h3_index"]
+    cand_sign = 1.0 if float(cand_cell["median_mm_yr"]) > 0 else -1.0
+    sig_a = max(float(asc_track["uncertainty_mm_yr"]), 1.0)
+    sig_d = max(float(desc_track["uncertainty_mm_yr"]), 1.0)
+    nbr_ids = sorted(set(h3.grid_disk(cid, 1)) - {cid})
+
+    a_all = {c["h3_index"]: c for c in asc_track.get("h3_cells", [])}
+    d_all = {c["h3_index"]: c for c in desc_track.get("h3_cells", [])}
+
+    agreeing: List[str] = []
+    conflicting: List[str] = []
+    for nid in nbr_ids:
+        ca, cd = a_all.get(nid), d_all.get(nid)
+        if not ca or not cd:
+            continue
+        va, vd = float(ca["median_mm_yr"]), float(cd["median_mm_yr"])
+        if va * vd < 0.0 and abs(va - vd) > max(80.0, 1.8 * comb_sig):
+            conflicting.append(nid)
+            continue
+        if not (ca.get("headline_eligible") and cd.get("headline_eligible")):
+            continue
+        if (
+            va * cand_sign > 0.0
+            and vd * cand_sign > 0.0
+            and (abs(va) / sig_a) >= 1.5
+            and (abs(vd) / sig_d) >= 1.5
+            and abs(va - vd) <= max(40.0, comb_sig)
+        ):
+            agreeing.append(nid)
+
+    passed = (len(agreeing) >= 2) and (len(conflicting) == 0)
+    return {
+        "passed": passed,
+        "candidate_h3_index": cid,
+        "n_agreeing_neighbors": len(agreeing),
+        "agreeing_neighbors": agreeing,
+        "n_conflicting_neighbors": len(conflicting),
+        "conflicting_neighbors": conflicting,
+        "rule": ">= 2 immediate ring-1 H3-7 neighbours agreeing in sign (>= 1.5 sigma each, |Asc-Desc| <= max(40, comb_sig)) AND 0 conflicting ring-1 neighbours",
+    }
+
+
+def enforce_finding_headline_eligibility(
+    h3_cells: List[Dict[str, Any]],
+    peak_cell: Optional[Dict[str, Any]],
+    has_confident_finding: bool,
+) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Any]]]:
+    """
+    Ironclad invariant (v2.1.2): whenever there is NO confident finding (headline_value is None),
+    headline_eligible MUST be False on every H3-7 cell and on peak_h3_7_cell.
+    """
+    if has_confident_finding:
+        return h3_cells, peak_cell
+    out_cells = [{**c, "headline_eligible": False} for c in h3_cells]
+    out_peak = ({**peak_cell, "headline_eligible": False} if peak_cell is not None else None)
+    return out_cells, out_peak
 
 
 def evaluate_confidence(
@@ -1804,7 +1899,7 @@ def _export_displacement_artifacts(
         ax.plot([p[0] for p in pts], [p[1] for p in pts], color="#94A3B8", lw=0.45, alpha=0.45)
     pk = highlight_cell if highlight_cell is not None else primary_track.get("peak_h3_7_cell")
     peak_in_tr = False
-    if pk and finding_status == "movement_detected":
+    if pk and finding_status in ("movement_detected", "local_movement_in_conflicting_area"):
         px, py = pk["center_lon"], pk["center_lat"]
         ax.scatter([px], [py], s=95, facecolors="none", edgecolors="#FACC15", linewidths=2.0, zorder=8)
         x_frac = (px - uw) / max(ue - uw, 1e-6)
@@ -1812,7 +1907,8 @@ def _export_displacement_artifacts(
         peak_in_tr = (x_frac > 0.65 and y_frac > 0.65)
         dx_off = -0.025 * (ue - uw) if x_frac > 0.60 else 0.025 * (ue - uw)
         ha_lbl = "right" if x_frac > 0.60 else "left"
-        ax.text(px + dx_off, py, f"Peak H3-7\n{pk['median_mm_yr']:+.1f} mm/yr", color="#FEF08A", fontsize=8.5, fontweight="bold",
+        lbl_tag = "Local H3-7" if finding_status == "local_movement_in_conflicting_area" else "Peak H3-7"
+        ax.text(px + dx_off, py, f"{lbl_tag}\n{pk['median_mm_yr']:+.1f} mm/yr", color="#FEF08A", fontsize=8.5, fontweight="bold",
                 ha=ha_lbl, va="center",
                 bbox=dict(boxstyle="round,pad=0.25", fc="#0B0F14", ec="#FACC15", alpha=0.88), zorder=9)
 
@@ -2173,34 +2269,62 @@ def execute_analysis_job(
             f"Inconclusive: combined uncertainty (±{sigma} mm/yr) exceeds the ±{MAX_ACCEPTABLE_SIGMA_MM_YR:.0f} mm/yr "
             f"reliability ceiling (typical LOS {typ_val:+.1f} mm/yr)."
         )
-    elif dual_geom is not None and dual_geom["agreement_status"] == "conflict" and dual_headline_cell is None:
-        # Owner Change #3 / A4: NEVER emit a single headline when Asc and Desc conflict!
-        max_relief = max(
-            float((asc_pass.get("topo_troposphere") or {}).get("relief_m") or 0.0),
-            float((desc_pass.get("topo_troposphere") or {}).get("relief_m") or 0.0),
-        )
-        v_e_pk = dual_geom["approx_2d_decomposition_peak"]["east_west_mm_yr"]
-        sig_e = dual_geom["approx_2d_decomposition_peak"]["east_west_sigma_mm_yr"]
-        if max_relief >= FLAT_PLAIN_RELIEF_MAX_M and abs(v_e_pk) >= 2.5 * max(sig_e, 1.0):
+    elif dual_geom is not None and dual_geom["agreement_status"] == "conflict":
+        # Unified rule everywhere (v2.1.2): inside a CONFLICTING area, ONLY allow a clearly labelled LOCAL cluster
+        # when >= 2 immediate ring-1 H3-7 neighbours also agree on both Asc & Desc with 0 conflicting neighbours!
+        local_chk = None
+        if dual_headline_cell is not None:
+            local_chk = verify_local_cluster_in_conflict(
+                asc_pass, desc_pass, dual_headline_cell, dual_geom["combined_sigma_mm_yr"]
+            )
+            dual_geom["local_cluster_verification"] = local_chk
+        if local_chk and local_chk["passed"]:
             trust_label = "AUTOMATIC"
-            finding_status = "dual_track_horizontal_or_conflicting"
-            headline_val = None
-            headline_stat = "no_single_headline_opposing_asc_desc"
+            confidence = "low"
+            finding_status = "local_movement_in_conflicting_area"
+            highlight_cell = {
+                **dual_headline_cell,
+                "is_local_cluster_in_conflicting_area": True,
+                "agreeing_ring1_neighbors": local_chk["agreeing_neighbors"],
+            }
+            headline_val = highlight_cell["median_mm_yr"]
+            headline_stat = "local_dual_track_cluster_peak_h3_7_median"
+            dir_word = "local vertical uplift (Asc+Desc cluster)" if headline_val > 0 else "local vertical subsidence (Asc+Desc cluster)"
             headline_text = (
-                f"No single LOS headline: Ascending (peak {dual_geom['ascending_peak_h3_mm_yr']:+.1f} mm/yr) and "
-                f"Descending (peak {dual_geom['descending_peak_h3_mm_yr']:+.1f} mm/yr) disagree in sign/magnitude, "
-                f"consistent with horizontal/3D deformation (~{v_e_pk:+.0f} ± {sig_e:.0f} mm/yr E-W). Inspect both tracks separately."
+                f"Local dual-track cluster only (broader area Asc/Desc CONFLICT): H3-7 cell {headline_val:+.1f} ± {sigma} mm/yr "
+                f"({dir_word}; Asc {highlight_cell['asc_median_mm_yr']:+.1f}, Desc {highlight_cell['desc_median_mm_yr']:+.1f} mm/yr; "
+                f"confirmed by {local_chk['n_agreeing_neighbors']} agreeing neighbouring H3-7 cells with 0 conflicting neighbours). "
+                f"Do not extrapolate outside this local cluster; area typical LOS {typ_val:+.1f} mm/yr."
             )
         else:
-            trust_label = "INCONCLUSIVE"
-            finding_status = "dual_track_discordant_atmosphere"
-            headline_val = None
-            headline_stat = "no_single_headline_discordant_tracks"
-            headline_text = (
-                f"Inconclusive: Ascending (typical {dual_geom['ascending_typical_mm_yr']:+.1f}, peak {dual_geom['ascending_peak_h3_mm_yr']:+.1f} mm/yr) "
-                f"and Descending (typical {dual_geom['descending_typical_mm_yr']:+.1f}, peak {dual_geom['descending_peak_h3_mm_yr']:+.1f} mm/yr) "
-                f"conflict on terrain with {max_relief:.0f} m relief; no single headline emitted."
+            dual_headline_cell = None
+            dual_geom["dual_supported_headline_cell"] = None
+            max_relief = max(
+                float((asc_pass.get("topo_troposphere") or {}).get("relief_m") or 0.0),
+                float((desc_pass.get("topo_troposphere") or {}).get("relief_m") or 0.0),
             )
+            v_e_pk = dual_geom["approx_2d_decomposition_peak"]["east_west_mm_yr"]
+            sig_e = dual_geom["approx_2d_decomposition_peak"]["east_west_sigma_mm_yr"]
+            if max_relief >= FLAT_PLAIN_RELIEF_MAX_M and abs(v_e_pk) >= 2.5 * max(sig_e, 1.0):
+                trust_label = "AUTOMATIC"
+                finding_status = "dual_track_horizontal_or_conflicting"
+                headline_val = None
+                headline_stat = "no_single_headline_opposing_asc_desc"
+                headline_text = (
+                    f"No single LOS headline: Ascending (peak {dual_geom['ascending_peak_h3_mm_yr']:+.1f} mm/yr) and "
+                    f"Descending (peak {dual_geom['descending_peak_h3_mm_yr']:+.1f} mm/yr) disagree in sign/magnitude, "
+                    f"consistent with horizontal/3D deformation (~{v_e_pk:+.0f} ± {sig_e:.0f} mm/yr E-W). Inspect both tracks separately."
+                )
+            else:
+                trust_label = "INCONCLUSIVE"
+                finding_status = "dual_track_discordant_atmosphere"
+                headline_val = None
+                headline_stat = "no_single_headline_discordant_tracks"
+                headline_text = (
+                    f"Inconclusive: Ascending (typical {dual_geom['ascending_typical_mm_yr']:+.1f}, peak {dual_geom['ascending_peak_h3_mm_yr']:+.1f} mm/yr) "
+                    f"and Descending (typical {dual_geom['descending_typical_mm_yr']:+.1f}, peak {dual_geom['descending_peak_h3_mm_yr']:+.1f} mm/yr) "
+                    f"conflict on terrain with {max_relief:.0f} m relief; no single headline emitted."
+                )
     elif dual_geom is not None:
         # Owner Change #1 (A2): BOTH tracks passed QC -> REQUIRE BOTH to support headline cell!
         if dual_headline_cell is not None:
@@ -2235,7 +2359,23 @@ def execute_analysis_job(
         # Single-direction track only (A8: NEVER say "subsidence" or "uplift" — always LOS!)
         pk_cell = prim_t.get("peak_h3_7_cell")
         pk_val = pk_cell["median_mm_yr"] if pk_cell else typ_val
-        if (pk_cell is not None and prim_t["snr_peak_h3"] >= MOVEMENT_SNR_PEAK_THRESHOLD) or prim_t["snr_typical"] >= MOVEMENT_SNR_THRESHOLD:
+        refuse_crop, crop_pct_prim = should_refuse_single_track_cropland(prim_t, dual_geom)
+        if refuse_crop:
+            trust_label = "INCONCLUSIVE"
+            confidence = "low"
+            crop_reason = f"single_direction_mostly_cropland_cant_tell ({crop_pct_prim:.1f}% >= {SINGLE_TRACK_CROPLAND_REFUSAL_PCT:.0f}%)"
+            if crop_reason not in conf_reasons:
+                conf_reasons = list(conf_reasons) + [crop_reason]
+            finding_status = "cant_tell_single_track_cropland"
+            headline_val = None
+            headline_stat = "cant_tell_single_track_mostly_cropland"
+            headline_text = (
+                f"Cannot tell: single-track LOS over mostly cropland ({crop_pct_prim:.1f}% ESA WorldCover cropland; "
+                f"unvalidated area typical {typ_val:+.1f} ± {sigma} mm/yr, peak H3-7 {pk_val:+.1f} mm/yr). "
+                f"Without the opposite orbit direction, L-band seasonal soil-moisture and crop-height phase bias "
+                f"cannot be separated from aquifer compaction; no headline emitted."
+            )
+        elif (pk_cell is not None and prim_t["snr_peak_h3"] >= MOVEMENT_SNR_PEAK_THRESHOLD) or prim_t["snr_typical"] >= MOVEMENT_SNR_THRESHOLD:
             trust_label = "AUTOMATIC"
             finding_status = "movement_detected"
             use_peak = pk_cell is not None and abs(pk_val) >= abs(typ_val)
@@ -2258,6 +2398,15 @@ def execute_analysis_job(
                 f"(typical LOS {typ_val:+.1f} mm/yr, SNR {prim_t['snr_typical']:.2f}; "
                 f"peak H3-7 {pk_val:+.1f} mm/yr, SNR {prim_t['snr_peak_h3']:.2f})."
             )
+
+    has_confident_finding = headline_val is not None
+    if not has_confident_finding:
+        for tr_r in track_results:
+            if "h3_cells" in tr_r:
+                tr_r["h3_cells"], tr_r["peak_h3_7_cell"] = enforce_finding_headline_eligibility(
+                    tr_r["h3_cells"], tr_r.get("peak_h3_7_cell"), has_confident_finding=False
+                )
+        highlight_cell = None
 
     _prog(85, "Rendering COG, H3-7 GeoJSON, STAC 1.0.0 item, and Trust-Stamped PNG map")
     assets = _export_displacement_artifacts(

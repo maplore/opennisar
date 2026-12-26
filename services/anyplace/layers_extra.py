@@ -215,6 +215,20 @@ def build_h3_aggregates_from_grid(
     return cells
 
 
+def apply_finding_eligibility(
+    h3_cells: List[Dict[str, Any]],
+    has_confident_finding: bool,
+    peak_cell: Optional[Dict[str, Any]] = None,
+) -> Optional[Dict[str, Any]]:
+    """Force headline_eligible=False on every H3 cell & peak_cell whenever there is no confident finding (v2.1.2)."""
+    if not has_confident_finding:
+        for c in h3_cells:
+            c["headline_eligible"] = False
+        if peak_cell is not None:
+            peak_cell["headline_eligible"] = False
+    return peak_cell
+
+
 def export_generic_layer_artifacts(
     art_dir: pathlib.Path,
     job_id: str,
@@ -527,7 +541,7 @@ def run_offsets_job(
             f"({rate_m_day:.2f} m/day; SNR {snr:.1f}x vs {nf_med:.2f} m stable noise floor; "
             f"{clustered_hi}/{raw_hi} clustered px >= 2.0 m; frame median {med_m:.2f} m, p95 {p95_m:.2f} m)."
         )
-    elif peak_cell and peak_cell["median_m"] >= max(2.0 * nf_p95, 1.5):
+    elif elig and elig[0]["median_m"] >= max(2.0 * nf_p95, 1.5):
         trust = "AUTOMATIC"
         fstatus = "offset_motion_detected"
         hl_val = round(float(peak_cell["median_m"]), 2)
@@ -552,6 +566,7 @@ def run_offsets_job(
             f"(frame median {med_m:.2f} m, p95 {p95_m:.2f} m vs stable noise floor {nf_med:.2f} m median / {nf_p95:.2f} m p95)."
         )
 
+    apply_finding_eligibility(h3_cells, has_confident_finding=(hl_val is not None), peak_cell=peak_cell)
     track_lbl = f"T{int(meta['track']):03d}{meta['direction']}-F{int(meta['frame']):03d}"
     vmax = max(5.0, min(80.0, float(np.nanpercentile(mag[np.isfinite(mag)], 98)) if np.any(np.isfinite(mag)) else 10.0))
     assets = export_generic_layer_artifacts(
@@ -677,6 +692,7 @@ def run_coherence_job(
         grid = np.fromfile(gpath, dtype=np.float32).reshape(rows, cols)
         lon_g, lat_g = _coords_from_grid(epsg, rows, cols, float(crep["x0"]), float(crep["y0"]), float(crep["dx"]), float(crep["dy"]))
         h3_cells = build_h3_aggregates_from_grid(grid, lon_g, lat_g, user_bbox, val_key="median_coh", min_px_geojson=20, min_px_headline=80)
+        apply_finding_eligibility(h3_cells, has_confident_finding=(med_c is not None))
         assets = export_generic_layer_artifacts(
             art_dir, job_id, public_base, user_bbox, "coherence", "AUTOMATIC", "medium", "coherence_measured",
             "coherence [0-1]", "±0.05", ws, we, track_lbl, hl_text, scale_policy,
@@ -776,6 +792,7 @@ def run_backscatter_job(
         grid = np.fromfile(gpath, dtype=np.float32).reshape(rows, cols)
         lon_g, lat_g = _coords_from_grid(epsg, rows, cols, float(grep["x0"]), float(grep["y0"]), float(grep["dx"]), float(grep["dy"]))
         h3_cells = build_h3_aggregates_from_grid(grid, lon_g, lat_g, user_bbox, val_key="median_delta_db", min_px_geojson=20, min_px_headline=80)
+        apply_finding_eligibility(h3_cells, has_confident_finding=sig_change)
         assets = export_generic_layer_artifacts(
             art_dir, job_id, public_base, user_bbox, "backscatter", "AUTOMATIC", "medium", fstatus,
             "dB", "±0.40 dB", ws, we, track_lbl, hl_text, scale_policy,
@@ -899,7 +916,9 @@ def run_burnt_field_job(
     ws = (grep.get("early_utc") or d_start)[:10]
     we = (grep.get("late_utc") or d_end)[:10]
     track_lbl = f"T{int(grep.get('track', 0)):03d}"
-    fstatus = "burnt_stubble_detected" if burnt_share_pct >= 10.0 else "low_or_no_burn_detected"
+    has_burn_finding = burnt_share_pct >= 10.0
+    fstatus = "burnt_stubble_detected" if has_burn_finding else "low_or_no_burn_detected"
+    apply_finding_eligibility(h3_cells, has_confident_finding=has_burn_finding)
     # L-band alone has ~12% uncertainty separating burn vs harvest/tillage (per Punjab pilot methods note!)
     hl_text = (
         f"Estimated {burnt_share_pct:.1f} ± 12.0% of cropland pixels darkened <= -1.5 dB HH "
@@ -921,7 +940,8 @@ def run_burnt_field_job(
         "finding_status": fstatus, "layer": "burnt_field", "bbox": user_bbox,
         "window": {"start": ws, "end": we},
         "metric": {
-            "headline_value": burnt_share_pct, "units": "% cropland",
+            "headline_value": burnt_share_pct if has_burn_finding else None,
+            "estimated_burnt_share_pct": burnt_share_pct, "units": "% cropland",
             "statistic": "cropland_hh_darkening_le_minus_1.5db_share", "uncertainty": 12.0,
             "median_delta_hh_db": round(float(grep.get("median_delta_hh_db") or 0.0), 2),
             "coherence_20m_median": coh_rep.get("median_coherence"),
