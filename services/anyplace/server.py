@@ -35,7 +35,7 @@ import core
 # Runtime Configuration & Cost Caps (Fixed Rule #8)
 # ---------------------------------------------------------------------------
 DATABASE_URL = os.environ["DATABASE_URL"]
-PUBLIC_BASE_URL = os.environ.get("ANYPLACE_PUBLIC_URL", "http://127.0.0.1:8961").rstrip("/")
+PUBLIC_BASE_URL = (os.environ.get("PUBLIC_BASE_URL") or os.environ.get("ANYPLACE_PUBLIC_BASE") or "https://api.opennisar.org").rstrip("/")
 LEGACY_MCP_URL = os.environ.get("LEGACY_MCP_URL", "http://127.0.0.1:8960/mcp")
 MAX_CONCURRENT_JOBS = int(os.environ.get("ANYPLACE_MAX_CONCURRENT", "4"))
 MAX_QUEUED_JOBS = int(os.environ.get("ANYPLACE_MAX_QUEUED", "50"))
