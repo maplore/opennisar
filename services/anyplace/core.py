@@ -48,7 +48,7 @@ import layers_extra
 # ---------------------------------------------------------------------------
 # Constants & Scientifically Grounded Thresholds (Documented, Not Site-Tuned)
 # ---------------------------------------------------------------------------
-ENGINE_VERSION = "2.1.0"
+ENGINE_VERSION = "2.1.1"
 MAX_AREA_KM2 = 2500.0
 MIN_HEADLINE_H3_PX = 120
 # Empirically grounded from DEV-only B4 uncertainty calibration (within_2sig >= 88%, never tuned on held_out)
@@ -1085,6 +1085,15 @@ def reanchor_outlier_primary(
     all_neg = all(d < -20.0 for d in diffs)
     if not (all_pos or all_neg):
         return primary, alternatives, False
+    # Guard against one-sided coastal ramps: only re-anchor if alternatives span >= 2 compass quadrants around primary
+    # (or if primary sits inside user_bbox itself)!
+    plat, plon = float(primary.get("center_lat", 0.0)), float(primary.get("center_lon", 0.0))
+    quads = set()
+    for a in alternatives:
+        alat, alon = float(a.get("center_lat", 0.0)), float(a.get("center_lon", 0.0))
+        quads.add((alat >= plat, alon >= plon))
+    if len(quads) < 2 and float(primary.get("outside_user_frac", 1.0)) >= 0.5:
+        return primary, alternatives, False
     pool = [primary] + list(alternatives)
     ens_med = float(np.median([float(c["raw_median_mm_yr"]) for c in pool]))
     new_prim = min(pool, key=lambda c: abs(float(c["raw_median_mm_yr"]) - ens_med))
@@ -1139,11 +1148,20 @@ def classify_dual_track_agreement(
         same_sign_pct = 100.0 if (d_asc * d_desc >= 0) else 0.0
         corr_r = None
 
+    # Same-cell opposing-sign peak check (prevents false conflict when Asc peak is cell X and Desc peak is cell Y!)
+    same_cell_opp_diff = 0.0
+    if n_shared > 0:
+        for i in range(n_shared):
+            if va[i] * vd[i] < 0 and abs(va[i]) >= 1.8 * max(sig_asc, 1.0) and abs(vd[i]) >= 1.8 * max(sig_desc, 1.0):
+                same_cell_opp_diff = max(same_cell_opp_diff, float(abs(va[i] - vd[i])))
+    strong_cell_consensus = (n_shared >= 6 and same_sign_pct >= 70.0 and med_abs_diff <= 28.0)
+
     # Exact decision rules:
-    # 1. CONFLICT: large opposing or diverging typical/peak/cell rates
-    is_conflict = (
+    # 1. CONFLICT: large opposing or diverging typical/same-cell-peak/cell rates (never when shared cells strongly agree!)
+    is_conflict = (not strong_cell_consensus) and (
         (diff_typ > max(45.0, 1.25 * comb_sig) and (d_asc * d_desc < 0 or max(abs(d_asc), abs(d_desc)) > 40.0))
-        or (p_asc * p_desc < 0 and diff_peak > max(80.0, 1.8 * comb_sig))
+        or (same_cell_opp_diff > max(80.0, 1.8 * comb_sig))
+        or (n_shared == 0 and p_asc * p_desc < 0 and diff_peak > max(80.0, 1.8 * comb_sig))
         or (n_shared >= 4 and med_abs_diff > 45.0 and same_sign_pct < 50.0)
     )
     # 2. AGREE: tight combined uncertainty (<= 45 mm/yr), close typical medians (<= 30 mm/yr), AND cell-level agreement
@@ -1404,11 +1422,20 @@ def _analyze_one_displacement_track(
     n_pairs = int(meta["n_pairs"])
     span_days = float(meta["span_days"])
 
+    # Fetch ESA WorldCover 10m early so coastal/small-island boxes (e.g. Santorini ~80% sea)
+    # evaluate valid coverage over LAND pixels instead of refusing islands because sea pixels are masked!
+    lc_summary, lc_grid = layers_extra.fetch_worldcover_landcover(user_bbox, lon_grid, lat_grid)
+    water_frac = float(lc_summary.get("water_pct_of_bbox") or 0.0) / 100.0 if lc_summary.get("available") else 0.0
+    if 0.15 <= water_frac < 0.96 and n_hico_user >= 400:
+        eff_land_valid_pct = round(min(100.0, in_swath_valid_pct / max(1.0 - water_frac, 0.05)), 1)
+    else:
+        eff_land_valid_pct = in_swath_valid_pct
+
     refusal_reason = None
     if n_pairs < MIN_VELOCITY_PAIRS or span_days < MIN_VELOCITY_SPAN_DAYS:
-        refusal_reason = f"Too few clean sequential pairs after QC ({n_pairs} pairs, {span_days:.0f} days; minimum {MIN_VELOCITY_PAIRS} pairs / {int(MIN_VELOCITY_SPAN_DAYS)} days)."
-    elif in_swath_valid_pct < MIN_IN_SWATH_VALID_PCT:
-        refusal_reason = f"Insufficient valid radar coverage inside bbox ({in_swath_valid_pct:.1f}% valid; likely dense canopy decorrelation, water, or swath edge; minimum {MIN_IN_SWATH_VALID_PCT:.0f}%)."
+        refusal_reason = f"Too few sequential pairs ({n_pairs} pairs, {span_days:.0f} days; minimum {MIN_VELOCITY_PAIRS} pairs / {int(MIN_VELOCITY_SPAN_DAYS)} days)."
+    elif eff_land_valid_pct < MIN_IN_SWATH_VALID_PCT:
+        refusal_reason = f"Insufficient valid land radar coverage inside bbox ({eff_land_valid_pct}% of land / {in_swath_valid_pct}% of box valid; likely dense canopy decorrelation, water, or swath edge; minimum {int(MIN_IN_SWATH_VALID_PCT)}%)."
     elif med_coh_user < MIN_MEDIAN_COHERENCE or n_hico_user < MIN_HICO_PIXELS:
         refusal_reason = f"Poor interferometric coherence ({med_coh_user:.2f} median, {n_hico_user} coherent pixels; likely dense forest, snow, or water — try backscatter layer instead)."
 
@@ -1510,8 +1537,7 @@ def _analyze_one_displacement_track(
     base_rms = max(min(sigma_stack, sigma_ref_rms * 1.15), 6.0)
     sigma_total = round(float(math.sqrt(base_rms ** 2 + (0.75 * mad_sh) ** 2 + (ALT_REF_MAX_SHIFT_ALPHA * max_alt_shift) ** 2)), 1)
 
-    # Real ESA WorldCover 10m land-cover classification for cropland vs hard-target bias separation (Change #2, A3)
-    lc_summary, lc_grid = layers_extra.fetch_worldcover_landcover(user_bbox, lon_grid, lat_grid)
+    # (ESA WorldCover 10m lc_summary & lc_grid already loaded above)
 
     u_rows, u_cols = np.where(user_hico)
     u_lons = lon_grid[u_rows, u_cols]
@@ -2147,7 +2173,7 @@ def execute_analysis_job(
             f"Inconclusive: combined uncertainty (±{sigma} mm/yr) exceeds the ±{MAX_ACCEPTABLE_SIGMA_MM_YR:.0f} mm/yr "
             f"reliability ceiling (typical LOS {typ_val:+.1f} mm/yr)."
         )
-    elif dual_geom is not None and dual_geom["agreement_status"] == "conflict":
+    elif dual_geom is not None and dual_geom["agreement_status"] == "conflict" and dual_headline_cell is None:
         # Owner Change #3 / A4: NEVER emit a single headline when Asc and Desc conflict!
         max_relief = max(
             float((asc_pass.get("topo_troposphere") or {}).get("relief_m") or 0.0),

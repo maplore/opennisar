@@ -514,7 +514,7 @@ def run_offsets_job(
     raw_hi = int(meta.get("raw_hi_px") or 0)
 
     # Headline metric: top coherent cluster or eligible H3-7 cell vs noise floor!
-    if top_cl and float(top_cl.get("median_m", 0.0)) >= max(2.0 * nf_p95, 1.5) and int(top_cl.get("px", 0)) >= 25:
+    if top_cl and float(top_cl.get("median_m", 0.0)) >= max(2.0 * nf_p95, 1.5) and int(top_cl.get("pixel_count", top_cl.get("px", 0))) >= 25:
         trust = "AUTOMATIC"
         fstatus = "offset_motion_detected"
         hl_val = round(float(top_cl["median_m"]), 2)

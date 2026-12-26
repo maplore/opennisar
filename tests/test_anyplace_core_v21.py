@@ -10,7 +10,7 @@ import core
 def test_engine_version_in_cache_key():
     k20 = core.make_cache_key("displacement", [66.88, 30.11, 67.08, 30.29], "2026-06-17", "2026-12-26", engine_version="2.0.0")
     k21 = core.make_cache_key("displacement", [66.88, 30.11, 67.08, 30.29], "2026-06-17", "2026-12-26")
-    assert core.ENGINE_VERSION == "2.1.0"
+    assert core.ENGINE_VERSION == "2.1.1"
     assert k20 != k21
 
 
@@ -144,11 +144,11 @@ def test_non_sigma_confidence_and_outlier_primary_reanchor():
     assert conf_s == "low" and any("lt_90d" in r for r in reasons_s)
 
     # Eloy outlier primary ref: primary=0, alts=[+57.5, +43.8, +110.4] -> re-anchor to ensemble median!
-    p0 = {"name": "P", "raw_median_mm_yr": -50.0}
+    p0 = {"name": "P", "raw_median_mm_yr": -50.0, "center_lat": 32.5, "center_lon": -111.5, "outside_user_frac": 0.2}
     alts = [
-        {"name": "A1", "raw_median_mm_yr": 7.5},
-        {"name": "A2", "raw_median_mm_yr": -6.2},
-        {"name": "A3", "raw_median_mm_yr": 60.4},
+        {"name": "A1", "raw_median_mm_yr": 7.5, "center_lat": 32.8, "center_lon": -111.3},
+        {"name": "A2", "raw_median_mm_yr": -6.2, "center_lat": 32.2, "center_lon": -111.7},
+        {"name": "A3", "raw_median_mm_yr": 60.4, "center_lat": 32.8, "center_lon": -111.7},
     ]
     new_p, new_alts, reanchored = core.reanchor_outlier_primary(p0, alts)
     assert reanchored is True
@@ -160,3 +160,27 @@ def test_reviewed_comparison_note_jakarta():
     rm = [{"aoi_id": "jakarta_north", "metric": {"value": -0.3, "units": "mm", "statistic": "median_12d"}, "window": {"start": "2026-12-01", "end": "2026-12-13"}}]
     note = core.build_reviewed_comparison_note(rm, span_days=180.0, headline_val=-150.0, typical_val=-45.0)
     assert note is not None and "jakarta_north" in note and "longer multi-month" in note
+
+
+def test_coastal_ramp_not_reanchored_and_jakarta_cell_consensus_no_false_conflict():
+    p_cf = {"name": "P", "raw_median_mm_yr": 0.0, "center_lat": 40.95, "center_lon": 14.17, "outside_user_frac": 1.0}
+    a_cf = [
+        {"name": "E1", "raw_median_mm_yr": 69.0, "center_lat": 41.05, "center_lon": 14.35},
+        {"name": "E2", "raw_median_mm_yr": 93.0, "center_lat": 40.98, "center_lon": 14.37},
+        {"name": "E3", "raw_median_mm_yr": 71.0, "center_lat": 41.02, "center_lon": 14.36},
+    ]
+    np0, _, reanch = core.reanchor_outlier_primary(p_cf, a_cf)
+    assert reanch is False and np0 is p_cf
+
+    j_a = {
+        "typical_median_mm_yr": 16.8, "uncertainty_mm_yr": 20.6,
+        "peak_h3_7_cell": {"median_mm_yr": -128.1},
+        "h3_cells": [{"h3_index": f"j{i}", "headline_eligible": True, "median_mm_yr": v} for i, v in enumerate([-128.1, -80.0, 20.0, 25.0, 30.0, 15.0, 22.0, 18.0])],
+    }
+    j_d = {
+        "typical_median_mm_yr": 16.5, "uncertainty_mm_yr": 40.0,
+        "peak_h3_7_cell": {"median_mm_yr": 73.1},
+        "h3_cells": [{"h3_index": f"j{i}", "headline_eligible": True, "median_mm_yr": v} for i, v in enumerate([-110.0, -75.0, 30.0, 35.0, 73.1, 20.0, 28.0, 25.0])],
+    }
+    ag_j = core.classify_dual_track_agreement(j_a, j_d)
+    assert ag_j["agreement_status"] != "conflict", ag_j
