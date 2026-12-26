@@ -171,6 +171,19 @@ mod tests {
         assert_eq!(off_rgba[7], 255);
         assert_eq!(off_rgba[11], 0);
     }
+
+    #[test]
+    fn gunw_preserves_phase_median_vmax_and_coherence_argument_order() {
+        // Guards against swapping (phase_median, vmax_mm, min_coherence) with (wavelength, min_coh, clip_mm).
+        let ph = [0.242f32, 0.742f32];
+        let coh = [0.85f32, 0.25f32];
+        let (rgba, summary) = render_gunw_rgba(&ph, &coh, 0.242, 30.0, 0.28);
+        assert_eq!(rgba[3], 255); // coherence 0.85 >= 0.28 stays opaque
+        assert_eq!(rgba[7], 0); // coherence 0.25 < 0.28 is masked
+        assert_eq!(summary.valid_count, 1);
+        // Zero relative displacement after subtracting phase_median=0.242 -> warm paper midpoint [244, 241, 234]
+        assert_eq!(&rgba[0..3], &[244, 241, 234]);
+    }
 }
 
 #[cfg(target_arch = "wasm32")]
@@ -181,16 +194,23 @@ pub mod wasm_exports {
     pub fn wasm_render_gunw_rgba(
         unwrapped_phase: &[f32],
         coherence: &[f32],
-        wavelength_m: f32,
+        phase_median: f32,
+        vmax_mm: f32,
         min_coherence: f32,
-        clip_mm: f32,
     ) -> Vec<u8> {
-        crate::render_gunw_rgba(unwrapped_phase, coherence, wavelength_m, min_coherence, clip_mm).0
+        crate::render_gunw_rgba(
+            unwrapped_phase,
+            coherence,
+            phase_median,
+            vmax_mm,
+            min_coherence,
+        )
+        .0
     }
 
     #[wasm_bindgen(js_name = renderGcovRgba)]
-    pub fn wasm_render_gcov_rgba(early_hh: &[f32], late_hh: &[f32]) -> Vec<u8> {
-        crate::render_gcov_rgba(early_hh, late_hh).0
+    pub fn wasm_render_gcov_rgba(co_linear: &[f32], cr_linear: &[f32]) -> Vec<u8> {
+        crate::render_gcov_rgba(co_linear, cr_linear).0
     }
 
     #[wasm_bindgen(js_name = renderOffsetsRgba)]
