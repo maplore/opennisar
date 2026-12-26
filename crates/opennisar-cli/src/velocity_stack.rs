@@ -510,7 +510,7 @@ pub async fn run_gcov_diff(
         y0,
         dx,
         dy,
-        grid_path: dump_dir.join(format!("gcov_diff_{site_id}.f32")).display().to_string(),
+        grid_path: dump_dir.join(format!("gcov_{site_id}.f32")).display().to_string(),
         elapsed_secs: (t0.elapsed().as_secs_f64() * 100.0).round() / 100.0,
     })
 }

@@ -485,7 +485,7 @@ def run_offsets_job(
     meta_path = pathlib.Path(f"{prefix}_meta.json")
     if p.returncode != 0 or not meta_path.exists():
         err_msg = scrub_fn((p.stderr or p.stdout)[-350:]).strip()
-        is_no_goff = "no GOFF" in err_msg or "not found" in err_msg.lower()
+        is_no_goff = ("no goff" in err_msg.lower() or "no matching goff" in err_msg.lower() or "not found" in err_msg.lower())
         ec = "GOFF_CRYOSPHERE_ONLY" if is_no_goff else "PROCESSING_ERROR"
         reason = (
             "No usable NISAR GOFF cryosphere pixel-offset granule covers this area in the requested date window. "
@@ -786,7 +786,12 @@ def run_backscatter_job(
     )
 
     assets = None
+    h3_cells: List[Dict[str, Any]] = []
     gpath = pathlib.Path(grep.get("grid_path", ""))
+    if not gpath.exists() and "gcov_diff_" in gpath.name:
+        gpath = gpath.with_name(gpath.name.replace("gcov_diff_", "gcov_"))
+    if not gpath.exists() and "gcov_diff_" in gpath.name:
+        gpath = gpath.with_name(gpath.name.replace("gcov_diff_", "gcov_"))
     if gpath.exists() and int(grep.get("epsg", 0)) > 0:
         rows, cols, epsg = int(grep["rows"]), int(grep["cols"]), int(grep["epsg"])
         grid = np.fromfile(gpath, dtype=np.float32).reshape(rows, cols)
@@ -814,6 +819,7 @@ def run_backscatter_job(
             "headline_value": med_db if sig_change else None, "value": med_db, "units": "dB",
             "statistic": "median_delta_hh", "uncertainty": 0.40,
             "darkening_pct": dark_pct, "brightening_pct": bright_pct,
+            "top_h3_7_cells": [{k: v for k, v in c.items() if k != "polygon_wgs84"} for c in h3_cells[:5]],
         },
         "primary_track": track_lbl,
         "provenance": {

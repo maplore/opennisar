@@ -873,8 +873,13 @@ def _remove_outer_halo_irls_ramp(
     Huber IRLS down-weights localized deformation lobes extending into one outer quadrant.
     """
     uw, us, ue, un = user_bbox
-    cx, cy = 0.5 * (uw + ue), 0.5 * (us + un)
-    in_user = (lon_grid >= uw) & (lon_grid <= ue) & (lat_grid >= us) & (lat_grid <= un)
+    if uw > ue:
+        cx = _wrap_lon(0.5 * (uw + ue + 360.0))
+        in_user = ((lon_grid >= uw) | (lon_grid <= ue)) & (lat_grid >= us) & (lat_grid <= un)
+    else:
+        cx = 0.5 * (uw + ue)
+        in_user = (lon_grid >= uw) & (lon_grid <= ue) & (lat_grid >= us) & (lat_grid <= un)
+    cy = 0.5 * (us + un)
     outer = (~in_user) & np.isfinite(vel_hico) & (coh >= HICO_COH_THRESHOLD)
 
     info: Dict[str, Any] = {
@@ -1504,7 +1509,10 @@ def _analyze_one_displacement_track(
     lat_grid = np.asarray(lats_flat, dtype=np.float64).reshape(rows, cols)
 
     uw, us, ue, un = user_bbox
-    in_user = (lon_grid >= uw) & (lon_grid <= ue) & (lat_grid >= us) & (lat_grid <= un)
+    if uw > ue:
+        in_user = ((lon_grid >= uw) | (lon_grid <= ue)) & (lat_grid >= us) & (lat_grid <= un)
+    else:
+        in_user = (lon_grid >= uw) & (lon_grid <= ue) & (lat_grid >= us) & (lat_grid <= un)
     n_user_tot = int(in_user.sum())
     if n_user_tot == 0:
         return {"track": tr, "frame": fr, "direction": dr, "ok": False, "error": "Requested bbox outside streamed grid.", "elapsed_secs": elapsed}
