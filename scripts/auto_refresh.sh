@@ -84,5 +84,8 @@ END_DATE="$(date -u +%Y-%m-%d)"
   python3 /srv/studio-nisar/repo/scripts/build_investigative_cases.py
   python3 /srv/studio-nisar/repo/scripts/build_about_writeup.py
 
+  # 6. Check Any-Place new-pass webhook watchers against newly landed 12-day granules
+  docker exec studio-nisar bash -lc 'PYTHONPATH=/scratch/pydeps:/workspace/services/anyplace ANYPLACE_INTERNAL_URL=http://127.0.0.1:8962 PUBLIC_BASE_URL=https://api.opennisar.org python3 /workspace/scripts/anyplace_pass_watch.py' || true
+
   echo "[$(date -u +%Y-%m-%dT%H:%M:%SZ)] OpenNISAR 6-hourly refresh COMPLETE"
 } >> "$LOG_FILE" 2>&1

@@ -1,13 +1,13 @@
 {
   "name": "org.opennisar/radar",
-  "version": "1.0.0",
-  "title": "OpenNISAR \u2014 NASA-ISRO NISAR Orbital Radar Observatory",
-  "description": "Live NASA-ISRO NISAR 12-day L-band & S-band radar intelligence: 50 Himalayan Watch hazard corridors, 101 monitored basins, zonal displacement stats, STAC 1.0.0 GeoTIFFs, and granule provenance.",
-  "welcomeMessage": "Welcome to OpenNISAR \u2014 live NASA-ISRO NISAR 12-day L-band & S-band orbital radar intelligence across 101 monitored corridors (50 Himalayan Watch + 51 India & global basins). All 6 tools are keyless, read-only, and backed by live PostGIS provenance and STAC 1.0.0 GeoTIFFs.",
+  "version": "2.0.0",
+  "title": "OpenNISAR — NASA-ISRO NISAR Orbital Radar Observatory (Any Place on Earth)",
+  "description": "Keyless, client-neutral NASA-ISRO NISAR L-band & S-band radar intelligence for any place on Earth: on-demand multi-pair ground displacement, dual-track Asc/Desc 2D decomposition, Sentinel-1 historical cross-check, STAC 1.0.0 GeoTIFFs, H3-7 GeoJSON, OGC API - Processes, plus 115 reviewed Himalayan & global corridors.",
+  "welcomeMessage": "Welcome to OpenNISAR v2.0 — live NASA-ISRO NISAR radar intelligence for any place on Earth plus 115 human-reviewed corridors. Every measurement carries explicit trust labels (REVIEWED, AUTOMATIC, INCONCLUSIVE), uncertainty, 3-alternative reference checks, and neighbourhood H3-7 scale guarantees.",
   "starterPrompts": [
-    "List all monitored OpenNISAR corridors and show live granule totals across the Himalayas and India.",
-    "Inspect South Lhonak Moraine Dam: pull its evidence card, zonal displacement stats, and NASA granule provenance.",
-    "Summarize indexed NASA-ISRO NISAR L-band and S-band granules for Joshimath-Badrinath and active rapid events."
+    "Check what NASA-ISRO NISAR and Sentinel-1 data exist for Tehran southwest basin (35.58, 51.18) and request a displacement analysis.",
+    "What is moving near Campi Flegrei (40.82, 14.12) or changed this month?",
+    "Inspect South Lhonak Moraine Dam: pull its reviewed evidence card, zonal stats, and NASA granule provenance."
   ],
   "endpoint": "https://api.opennisar.org/mcp",
   "transport": "streamable-http",
@@ -15,7 +15,9 @@
   "readOnly": true,
   "iconUrl": "https://opennisar.org/assets/brand/favicon.svg",
   "homepage": "https://opennisar.org/",
-  "docs": "https://opennisar.org/assets/about/index.html#pulse",
+  "docs": "https://api.opennisar.org/api/v2/docs",
+  "openapi": "https://api.opennisar.org/api/v2/openapi.json",
+  "ogc": "https://api.opennisar.org/ogc",
   "skill": "https://opennisar.org/assets/agent/SKILL.md",
   "stac": "https://opennisar.org/assets/stac/catalog.json",
   "contact": "hello@maplore.in",
@@ -26,6 +28,11 @@
     "get_zonal_stats",
     "get_granule_provenance",
     "get_rapid_events",
-    "get_evidence_card"
+    "get_evidence_card",
+    "list_layers",
+    "check_place",
+    "request_analysis",
+    "get_analysis",
+    "discover_nearby"
   ]
 }

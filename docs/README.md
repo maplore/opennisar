@@ -2,6 +2,7 @@
 
 | Document / Dataset | Description |
 | :--- | :--- |
+| **[`ANY_PLACE_API.md`](ANY_PLACE_API.md)** | Any-Place REST API v2, Open MCP v2.0, OGC API - Processes, permalinks, embeds, and webhook alerts |
 | **[`ARCHITECTURE.md`](ARCHITECTURE.md)** | 5 scientific SAR layers, pure-Rust workspace layout, delta refresh pipeline, and 6 pilot corridors |
 | **[`../METHODOLOGY.md`](../METHODOLOGY.md)** | Public verification specification, IPCC AR6 / ISO/TS 19159-3 / World Bank GFDRR alignment, India Back-Test summary, and SHA-256 receipts |
 | **[`VALIDATION_REPORT.md`](VALIDATION_REPORT.md)** | 6-AOI live L-band validation metrics and native-grid radar plates ([`maps/`](maps)) |

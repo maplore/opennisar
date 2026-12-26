@@ -1228,7 +1228,7 @@ checksum = "384b8ab6d37215f3c5301a95a4accb5d64aa607f1fcb26a11b5303878451b4fe"
 
 [[package]]
 name = "opennisar-cli"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -1245,7 +1245,7 @@ dependencies = [
 
 [[package]]
 name = "opennisar-coordinator"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1264,7 +1264,7 @@ dependencies = [
 
 [[package]]
 name = "opennisar-core"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -1286,11 +1286,11 @@ dependencies = [
 
 [[package]]
 name = "opennisar-edge"
-version = "0.1.1"
+version = "0.2.0"
 
 [[package]]
 name = "opennisar-mcp"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -1309,7 +1309,7 @@ dependencies = [
 
 [[package]]
 name = "opennisar-node"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -1328,7 +1328,7 @@ dependencies = [
 
 [[package]]
 name = "opennisar-scout"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -1342,7 +1342,7 @@ dependencies = [
 
 [[package]]
 name = "opennisar-wasm"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "opennisar-edge",
  "wasm-bindgen",
@@ -1350,7 +1350,7 @@ dependencies = [
 
 [[package]]
 name = "opennisar-web"
-version = "0.1.1"
+version = "0.2.0"
 dependencies = [
  "anyhow",
  "axum",

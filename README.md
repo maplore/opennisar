@@ -13,6 +13,7 @@
 *Stream, decode, and verify 24 cm L-band and 10 cm S-band synthetic aperture radar granules directly over HTTPS Byte-Range—zero `libhdf5`, zero `GDAL`, zero multi-gigabyte downloads.*
 
 <p>
+  <a href="https://github.com/maplore/opennisar/releases/tag/v0.2.0"><img src="https://img.shields.io/badge/Release-v0.2.0-0ea5e9?style=flat-square" alt="Release v0.2.0" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-111827?style=flat-square" alt="Apache-2.0 License" /></a>
   <a href="crates/opennisar-core/README.md"><img src="https://img.shields.io/badge/Core-Pure_Rust_%C2%B7_0_FFI-f05232?style=flat-square" alt="Pure Rust 0 FFI" /></a>
   <a href="crates/opennisar-edge/README.md"><img src="https://img.shields.io/badge/Edge-no__std_%C2%B7_25.35_GB%2Fs-111827?style=flat-square" alt="no_std Edge 25.35 GB/s" /></a>
@@ -223,9 +224,14 @@ cargo run --release -p opennisar-cli -- velocity-stack --site-id delhi_ncr --nam
 
 ---
 
-## MCP and Agent Plugins
+## Any-Place API v2, OGC Processes & Open MCP
 
-Connect **Claude Code**, **Cursor**, **Codex**, or any MCP-compatible agent to OpenNISAR's keyless Streamable HTTP MCP server (`api.opennisar.org/mcp`):
+Ask OpenNISAR about **any place on Earth** (`<= 2,500 km²`) through one canonical engine exposed identically over REST, OGC API - Processes, and the open Model Context Protocol — returning a Trust-Stamped PNG map (`REVIEWED` / `AUTOMATIC` / `INCONCLUSIVE`), uncertainty with 3-alternative reference checks, Asc/Desc 2D decomposition, Sentinel-1 historical cross-check metadata, Cloud-Optimized GeoTIFF, H3-7 GeoJSON, STAC 1.0.0 item, and a citable permalink:
+
+- **REST API v2 & OpenAPI 3.1:** `https://api.opennisar.org/api/v2/docs` · [`openapi.json`](https://api.opennisar.org/api/v2/openapi.json) · Guide: **[`docs/ANY_PLACE_API.md`](docs/ANY_PLACE_API.md)**
+- **Citable Permalinks & Newsroom Embeds:** `https://api.opennisar.org/a/{job_id}` (HTML + BibTeX + `Accept: application/json`) · `https://api.opennisar.org/embed/{job_id}` (cross-origin `<iframe>` card)
+- **OGC API - Processes 1.0:** `https://api.opennisar.org/ogc` (QGIS, ArcGIS, `owslib`)
+- **Open Client-Neutral MCP (`https://api.opennisar.org/mcp` · `/.well-known/mcp.json`):** Works with any MCP-compatible assistant, IDE, or script (returns short plain text + `structuredContent`):
 
 ```json
 {
@@ -237,7 +243,8 @@ Connect **Claude Code**, **Cursor**, **Codex**, or any MCP-compatible agent to O
 }
 ```
 
-- **6 Read-Only PostGIS Tools:** `list_aois` · `get_catalog_summary` · `get_zonal_stats` · `get_granule_provenance` · `get_rapid_events` · `get_evidence_card`
+- **5 Any-Place Tools (v2.0):** `list_layers` · `check_place` · `request_analysis` · `get_analysis` · `discover_nearby`
+- **6 Curated Corridor Tools (v1.0 preserved unchanged):** `list_aois` · `get_catalog_summary` · `get_zonal_stats` · `get_granule_provenance` · `get_rapid_events` · `get_evidence_card`
 - **In-Repo Agent & Plugin Manifests:**
   - [`web/agent/SKILL.md`](web/agent/SKILL.md) · [`web/agent/server-card.json`](web/agent/server-card.json) · [`web/llms.txt`](web/llms.txt)
   - [`plugins/claude-plugin/`](plugins/claude-plugin) · [`plugins/cursor/mcp.json`](plugins/cursor/mcp.json) · [`plugins/opennisar/`](plugins/opennisar) · [`plugins/maplore-studio-radar/`](plugins/maplore-studio-radar)
@@ -258,7 +265,9 @@ The web observatory (`web/`, hosted at `opennisar.org`) pairs the Pure-Rust engi
 
 | Document | Contents |
 | :--- | :--- |
+| **[`docs/ANY_PLACE_API.md`](docs/ANY_PLACE_API.md)** | Any-Place REST v2, Open MCP v2.0, OGC API - Processes, `/a/{id}` permalinks, and webhooks (`curl`/Python/JS) |
 | **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)** | 5 scientific SAR layers, workspace layout, delta refresh pipeline, and 6 pilot corridors |
+| **[`CHANGELOG.md`](CHANGELOG.md)** | Versioned release history (`v0.1.0` → `v0.2.0`) |
 | **[`METHODOLOGY.md`](METHODOLOGY.md)** | Public standards alignment, output tiers, India Back-Test summary, and SHA-256 receipts |
 | **[`docs/VALIDATION_REPORT.md`](docs/VALIDATION_REPORT.md)** | 6-AOI live L-band validation table and native-grid radar figures |
 | **[`docs/MISSION_REFERENCE.md`](docs/MISSION_REFERENCE.md)** | NASA–ISRO NISAR L-band & S-band orbital, payload, and product reference |
