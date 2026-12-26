@@ -7,41 +7,35 @@
 export class OpenNisarRadarLayer {
   constructor(wasmModule, options = {}) {
     this.wasm = wasmModule;
-    this.mode = options.mode || 'gunw'; // 'gunw' | 'gcov' | 'offsets'
-    this.wavelengthM = options.wavelengthM || 0.2384; // L-band 23.84 cm
-    this.minCoherence = options.minCoherence || 0.3;
-    this.clipMm = options.clipMm || 80.0;
-    this.clipM = options.clipM || 5.0;
-    this.minSnr = options.minSnr || 5.0;
-    this.dbMin = options.dbMin || -20.0;
-    this.dbMax = options.dbMax || 0.0;
+    this.mode = options.mode ?? 'gunw'; // 'gunw' | 'gcov' | 'offsets'
+    this.phaseMedian = options.phaseMedian ?? 0.0; // reference unwrapped phase (rad)
+    this.minCoherence = options.minCoherence ?? 0.28;
+    this.clipMm = options.clipMm ?? 80.0;
+    this.clipM = options.clipM ?? 6.0;
   }
 
   /**
-   * Render a 2D radar Float32Array into an ImageData object ready for Canvas2D / WebGL.
+   * Render 2D radar Float32Array buffers into an ImageData object ready for Canvas2D / WebGL.
    * Runs inside `opennisar-wasm` with zero C FFI and zero libhdf5.
    */
   renderTile(width, height, buffers) {
     let rgba;
     if (this.mode === 'gunw') {
-      rgba = this.wasm.render_gunw_rgba(
+      rgba = this.wasm.renderGunwRgba(
         buffers.unwrappedPhase,
         buffers.coherence,
-        this.wavelengthM,
-        this.minCoherence,
-        this.clipMm
+        buffers.phaseMedian ?? this.phaseMedian,
+        this.clipMm,
+        this.minCoherence
       );
     } else if (this.mode === 'gcov') {
-      rgba = this.wasm.render_gcov_rgba(
-        buffers.linearPower,
-        this.dbMin,
-        this.dbMax
+      rgba = this.wasm.renderGcovRgba(
+        buffers.coLinear,
+        buffers.crLinear
       );
     } else if (this.mode === 'offsets') {
-      rgba = this.wasm.render_offsets_rgba(
-        buffers.rangeOffsetM,
-        buffers.snr,
-        this.minSnr,
+      rgba = this.wasm.renderOffsetsRgba(
+        buffers.offsetMagM,
         this.clipM
       );
     } else {
@@ -51,9 +45,9 @@ export class OpenNisarRadarLayer {
   }
 
   /**
-   * Reverse HDF5 4-byte byte-shuffle filter directly in WASM (25.35 GB/s native).
+   * Reverse HDF5 4-byte byte-shuffle filter directly in WASM.
    */
   unshuffleF32(shuffledBytes) {
-    return this.wasm.unshuffle_f32_le(shuffledBytes);
+    return this.wasm.unshuffleF32Le(shuffledBytes);
   }
 }
