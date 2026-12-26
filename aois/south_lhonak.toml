@@ -1,0 +1,16 @@
+id = "south_lhonak"
+name = "South Lhonak Moraine Dam & Glacier Basin, Sikkim"
+description = "High-altitude glacial basin separating South Lhonak glacier ice flow from the moraine dam and 2023-breached north lateral moraine"
+bbox = [88.07, 27.79, 88.31, 28.03]
+bands = ["L"]
+layers = ["offsets", "coherence", "backscatter"]
+primary_tracks = [69, 120]
+date_start = "2026-06-15"
+date_end = "2026-12-25"
+min_pairs_for_velocity = 4
+
+[reference]
+name = "Lower Lhonak Valley Bedrock Walls (4200-5050 m)"
+lon = 88.24
+lat = 27.85
+radius_m = 2000.0

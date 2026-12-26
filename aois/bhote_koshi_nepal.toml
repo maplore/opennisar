@@ -1,8 +1,0 @@
-id = "bhote_koshi_nepal"
-name = "Bhote Koshi / Rasuwa — Langtang Himal (Hindcast 01)"
-region = "Nepal"
-purpose = "Hindcast 01: 26 Aug 2026 rock-ice avalanche pre-failure offsets & 20 m coherence benchmark (NRSC vs Meena et al.)"
-min_lon = 85.28
-min_lat = 28.18
-max_lon = 85.48
-max_lat = 28.38

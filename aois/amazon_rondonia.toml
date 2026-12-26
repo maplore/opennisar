@@ -1,0 +1,16 @@
+id = "amazon_rondonia"
+name = "Rondonia Amazon Forest, Brazil (GCOV Backscatter Monitor)"
+description = "Like-for-like GCOV L-band backscatter monitoring with wet-season dielectric moisture caveat and same-season comparison"
+bbox = [-63.17, -9.87, -62.93, -9.63]
+bands = ["L"]
+layers = ["backscatter", "coherence"]
+primary_tracks = [68, 60]
+date_start = "2025-10-25"
+date_end = "2026-12-25"
+min_pairs_for_velocity = 999
+
+[reference]
+name = "Intact Upland Forest Control Sector"
+lon = -63.05
+lat = -9.75
+radius_m = 2000.0

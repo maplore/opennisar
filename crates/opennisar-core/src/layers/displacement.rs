@@ -2,8 +2,10 @@
 //!
 //! Physics & conventions:
 //! - Wavelength is ALWAYS derived from HDF5 metadata `centerFrequency` (Hz): `lambda = C / f`.
-//! - Sign convention (NISAR L2 GUNW spec 1.6.0): positive unwrapped phase = range decrease
-//!   (ground motion toward satellite / uplift); negative = range increase (subsidence / away).
+//! - Sign convention (NISAR L2 GUNW spec 1.6.0, empirically verified on Mexico City & Campi Flegrei):
+//!   positive unwrapped phase = range increase (away from radar / subsidence);
+//!   `delta_LOS_mm = -(lambda / (4*pi)) * delta_phase_rad` so positive LOS = toward satellite (uplift),
+//!   negative LOS = away from satellite (subsidence).
 //! - Ionosphere, troposphere (hydrostatic + wet), and solid Earth tide screens are NOT
 //!   pre-applied in NISAR GUNW and are subtracted here with independent on/off toggles.
 //! - Sequential 12-day pairs have no triplet closure: cumulative displacement is a chain sum
@@ -27,9 +29,10 @@ pub fn wavelength_from_center_freq_hz(center_freq_hz: f64) -> Option<f64> {
 }
 
 /// Convert corrected unwrapped phase (radians) to line-of-sight displacement (mm).
-/// Positive = toward satellite (uplift); Negative = away from satellite (subsidence).
+/// NISAR L2 GUNW convention: positive `unwrappedPhase` = range increase (subsidence).
+/// Output LOS sign: Positive = toward satellite (uplift); Negative = away from satellite (subsidence).
 pub fn phase_rad_to_los_mm(phase_rad: f64, wavelength_m: f64) -> f64 {
-    phase_rad * (wavelength_m / (4.0 * PI)) * 1000.0
+    -phase_rad * (wavelength_m / (4.0 * PI)) * 1000.0
 }
 
 /// Toggleable atmospheric & geophysical phase screen corrections.
@@ -525,6 +528,157 @@ pub fn fit_velocity_mm_per_year(
     }
 }
 
+
+/// Decode NASA NISAR L2 32-bit `mask` pixel value:
+/// Returns `(in_swath, is_water, has_anomaly)`.
+pub fn decode_nisar_mask_u32(val: u32) -> (bool, bool, bool) {
+    crate::layers::offsets::decode_nisar_mask(val)
+}
+
+/// Fit and subtract an iteratively-reweighted 2D plane (`a + b*x + c*y`) over `ref_mask` in-place.
+/// Removes residual orbital and long-wavelength atmospheric/ionospheric ramps anchored to a stable area.
+pub fn deramp_plane_2d(
+    grid: &mut [f32],
+    ref_mask: &[bool],
+    rows: usize,
+    cols: usize,
+) -> Option<(f64, f64, f64)> {
+    crate::layers::offsets::deramp_plane_2d_f32(grid, ref_mask, rows, cols)
+}
+
+fn solve_4x4(mut a: [[f64; 4]; 4], mut b: [f64; 4]) -> Option<[f64; 4]> {
+    for col in 0..4 {
+        let mut piv = col;
+        for r in (col + 1)..4 {
+            if a[r][col].abs() > a[piv][col].abs() {
+                piv = r;
+            }
+        }
+        if a[piv][col].abs() < 1e-12 {
+            return None;
+        }
+        a.swap(col, piv);
+        b.swap(col, piv);
+        let div = a[col][col];
+        for r in (col + 1)..4 {
+            let f = a[r][col] / div;
+            for c in col..4 {
+                a[r][c] -= f * a[col][c];
+            }
+            b[r] -= f * b[col];
+        }
+    }
+    let mut x = [0.0f64; 4];
+    for r in (0..4).rev() {
+        let mut s = b[r];
+        for c in (r + 1)..4 {
+            s -= a[r][c] * x[c];
+        }
+        x[r] = s / a[r][r];
+    }
+    x.iter().all(|v| v.is_finite()).then_some(x)
+}
+
+/// Jointly fit and subtract an iteratively-reweighted 2D plane + topography-correlated term
+/// (`a + b*x + c*y + d*h_km`) over `ref_mask` in-place to remove both orbital ramp and
+/// stratified tropospheric delay correlated with elevation.
+pub fn deramp_plane_and_topo(
+    grid: &mut [f32],
+    elev_m: &[f32],
+    ref_mask: &[bool],
+    rows: usize,
+    cols: usize,
+) -> Option<(f64, f64, f64, f64)> {
+    assert_eq!(grid.len(), rows * cols);
+    assert_eq!(elev_m.len(), rows * cols);
+    assert_eq!(ref_mask.len(), rows * cols);
+    let rf = rows.max(1) as f64;
+    let cf = cols.max(1) as f64;
+    let mut pts: Vec<(f64, f64, f64, f64)> = Vec::new();
+    for r in 0..rows {
+        let y = (r as f64 - 0.5 * rf) / rf;
+        for c in 0..cols {
+            let i = r * cols + c;
+            if ref_mask[i] && grid[i].is_finite() && elev_m[i].is_finite() {
+                let x = (c as f64 - 0.5 * cf) / cf;
+                let h = f64::from(elev_m[i]) * 0.001; // km
+                pts.push((x, y, h, f64::from(grid[i])));
+            }
+        }
+    }
+    if pts.len() < 30 {
+        return deramp_plane_2d(grid, ref_mask, rows, cols).map(|(a, b, c)| (a, b, c, 0.0));
+    }
+    let fit = |subset: &[(f64, f64, f64, f64)]| -> Option<[f64; 4]> {
+        let mut ata = [[0.0f64; 4]; 4];
+        let mut atb = [0.0f64; 4];
+        for &(x, y, h, z) in subset {
+            let row = [1.0, x, y, h];
+            for i in 0..4 {
+                atb[i] += row[i] * z;
+                for j in 0..4 {
+                    ata[i][j] += row[i] * row[j];
+                }
+            }
+        }
+        solve_4x4(ata, atb)
+    };
+    let mut coef = fit(&pts)?;
+    let res: Vec<f64> = pts
+        .iter()
+        .map(|&(x, y, h, z)| z - (coef[0] + coef[1] * x + coef[2] * y + coef[3] * h))
+        .collect();
+    let mut rs = res.clone();
+    rs.sort_by(|a, b| a.total_cmp(b));
+    let med = rs[rs.len() / 2];
+    let mut devs: Vec<f64> = res.iter().map(|&r| (r - med).abs()).collect();
+    devs.sort_by(|a, b| a.total_cmp(b));
+    let mad = 1.4826 * devs[devs.len() / 2];
+    let tol = (2.5 * mad).max(0.5);
+    let inl: Vec<(f64, f64, f64, f64)> = pts
+        .iter()
+        .zip(res.iter())
+        .filter(|(_, r)| (*r - med).abs() <= tol)
+        .map(|(&p, _)| p)
+        .collect();
+    if inl.len() >= 30 {
+        if let Some(c2) = fit(&inl) {
+            coef = c2;
+        }
+    }
+    for r in 0..rows {
+        let y = (r as f64 - 0.5 * rf) / rf;
+        for c in 0..cols {
+            let i = r * cols + c;
+            if grid[i].is_finite() && elev_m[i].is_finite() {
+                let x = (c as f64 - 0.5 * cf) / cf;
+                let h = f64::from(elev_m[i]) * 0.001;
+                let model = coef[0] + coef[1] * x + coef[2] * y + coef[3] * h;
+                grid[i] = (f64::from(grid[i]) - model) as f32;
+            }
+        }
+    }
+    Some((coef[0], coef[1], coef[2], coef[3]))
+}
+
+/// Compute `(median_mm, rms_mm, count)` over finite pixels inside `ref_mask` for empirical uncertainty estimation.
+pub fn compute_stable_ref_stats(grid: &[f32], ref_mask: &[bool]) -> (Option<f64>, Option<f64>, usize) {
+    let mut vals: Vec<f64> = grid
+        .iter()
+        .zip(ref_mask.iter())
+        .filter(|(&v, &m)| m && v.is_finite())
+        .map(|(&v, _)| f64::from(v))
+        .collect();
+    let n = vals.len();
+    if n == 0 {
+        return (None, None, 0);
+    }
+    vals.sort_by(|a, b| a.total_cmp(b));
+    let med = vals[n / 2];
+    let rms = (vals.iter().map(|v| v * v).sum::<f64>() / n as f64).sqrt();
+    (Some(med), Some(rms), n)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -535,9 +689,9 @@ mod tests {
         let lam_l = wavelength_from_center_freq_hz(1_239_000_000.0).unwrap();
         assert!((lam_l - 0.241963).abs() < 1e-4);
 
-        // Subsidence = negative unwrapped phase -> negative LOS mm
+        // Subsidence = positive unwrapped phase (range increase) -> negative LOS mm
         let mm_no_corr = correct_and_mask_pixel(
-            -2.0,
+            2.0,
             0.75,
             1,
             1,
@@ -557,14 +711,14 @@ mod tests {
         .unwrap();
         assert!(mm_no_corr < -38.0 && mm_no_corr > -39.0);
 
-        // With ionosphere (-0.5 rad) subtracted -> phase = -1.5 rad -> ~-28.88 mm
+        // With ionosphere (+0.5 rad) subtracted -> phase = +1.5 rad -> ~-28.88 mm
         let mm_iono = correct_and_mask_pixel(
-            -2.0,
+            2.0,
             0.75,
             1,
             1,
             false,
-            Some(-0.5),
+            Some(0.5),
             None,
             None,
             None,
@@ -577,7 +731,7 @@ mod tests {
             MaskConfig::default(),
         )
         .unwrap();
-        assert!((mm_iono - phase_rad_to_los_mm(-1.5, lam_l)).abs() < 1e-6);
+        assert!((mm_iono - phase_rad_to_los_mm(1.5, lam_l)).abs() < 1e-6);
 
         // Masked when connected_component == 0 or coherence < min or water/layover/shadow
         assert!(correct_and_mask_pixel(
@@ -690,5 +844,36 @@ mod tests {
             }
             other => panic!("expected Fitted, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn planar_and_topo_deramp_strips_ramp_and_stratified_tropo() {
+        let rows = 16usize;
+        let cols = 16usize;
+        let mut grid = vec![0.0f32; rows * cols];
+        let mut elev = vec![0.0f32; rows * cols];
+        let mut ref_m = vec![true; rows * cols];
+        for r in 0..rows {
+            for c in 0..cols {
+                let i = r * cols + c;
+                let x = (c as f64 - 8.0) / 16.0;
+                let y = (r as f64 - 8.0) / 16.0;
+                // Synthetic volcanic rim elevation (0 to 500 m)
+                let h_m = ((r as f64 - 8.0).hypot(c as f64 - 8.0) * 60.0).min(500.0);
+                elev[i] = h_m as f32;
+                // Synthetic planar ramp + 30 mm/km stratified troposphere + localized +25 mm uplift in center
+                let mut v = 12.0 + 40.0 * x - 25.0 * y + 30.0 * (h_m * 0.001);
+                if (r as isize - 8).abs() <= 1 && (c as isize - 8).abs() <= 1 {
+                    v += 25.0;
+                    ref_m[i] = false;
+                }
+                grid[i] = v as f32;
+            }
+        }
+        let coef = deramp_plane_and_topo(&mut grid, &elev, &ref_m, rows, cols).unwrap();
+        assert!((coef.3 - 30.0).abs() < 0.5, "stratified tropo slope recovered: {}", coef.3);
+        let (_, rms, _) = compute_stable_ref_stats(&grid, &ref_m);
+        assert!(rms.unwrap() < 0.1, "stable reference RMS collapsed to ~0: {:?}", rms);
+        assert!((grid[8 * cols + 8] - 25.0).abs() < 0.2, "central uplift signal preserved: {}", grid[8 * cols + 8]);
     }
 }

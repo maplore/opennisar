@@ -95,6 +95,28 @@ enum Commands {
         update_if_newer: bool,
     },
 
+    /// Concurrent full-bbox sequential GUNW velocity stack with iono, connected-component, water/swath mask & 2D planar deramp
+    BboxStack {
+        #[arg(long)] site_id: String,
+        #[arg(long)] name: String,
+        /// Bounding box as w,s,e,n (WGS84 degrees)
+        #[arg(long, allow_hyphen_values = true)] bbox: String,
+        /// Optional stable reference area bbox as w,s,e,n (WGS84 degrees)
+        #[arg(long, allow_hyphen_values = true)] ref_bbox: Option<String>,
+        #[arg(long)] track: Option<i32>,
+        #[arg(long)] frame: Option<i32>,
+        #[arg(long, default_value = "2025-11-01")] start: String,
+        #[arg(long, default_value = "2026-12-26")] end: String,
+        #[arg(long, default_value_t = false)] include_provisional: bool,
+        #[arg(long, default_value_t = 0.30)] min_coh: f32,
+        #[arg(long, default_value_t = 0.50)] min_mean_coh: f32,
+        #[arg(long, default_value = "broad")] deramp_mode: String,
+        #[arg(long, default_value_t = 14.0)] max_pair_rms_mm: f64,
+        #[arg(long, default_value_t = 90.0)] max_pair_step_mm: f32,
+        #[arg(long, default_value_t = 8)] concurrency: usize,
+        #[arg(long)] out_prefix: PathBuf,
+    },
+
     /// Multi-pass GUNW velocity stack (mm/yr) over HTTPS Byte-Range
     VelocityStack {
         #[arg(long)] site_id: String,
@@ -344,6 +366,26 @@ async fn main() -> Result<()> {
             for s in &report.sites {
                 println!("  {:18} | {:8} | valid={:5} | med={:?} | p99={:?} | >=5m={:4} | {:.2}s | {}", s.site_id, s.crid.as_deref().unwrap_or("-"), s.valid_pixels, s.median_m, s.p99_m, s.px_ge_5m, s.stream_secs, s.status);
             }
+        }
+        Commands::BboxStack {
+            site_id, name, bbox, ref_bbox, track, frame, start, end,
+            include_provisional, min_coh, min_mean_coh, deramp_mode, max_pair_rms_mm, max_pair_step_mm, concurrency, out_prefix,
+        } => {
+            let parse_bb = |s: &str| -> Result<[f64; 4]> {
+                let ps: Vec<f64> = s.split(',').map(|x| x.trim().parse::<f64>()).collect::<std::result::Result<_, _>>()?;
+                if ps.len() != 4 { anyhow::bail!("expected 4 comma-separated floats w,s,e,n"); }
+                Ok([ps[0], ps[1], ps[2], ps[3]])
+            };
+            let bb = parse_bb(&bbox)?;
+            let rbb = match ref_bbox { Some(ref s) => Some(parse_bb(s)?), None => None };
+            let token = EarthdataToken::load(cli.env_file.as_deref())?;
+            let ds = parse_opt_date(Some(&start), false);
+            let de = parse_opt_date(Some(&end), true);
+            let rep = velocity_stack::run_bbox_velocity_stack(
+                &token, &site_id, &name, bb, rbb, track, frame, ds, de,
+                include_provisional, min_coh, min_mean_coh, &deramp_mode, max_pair_rms_mm, max_pair_step_mm, concurrency, &out_prefix,
+            ).await?;
+            println!("{}", serde_json::to_string_pretty(&rep)?);
         }
         Commands::VelocityStack { site_id, name, lat, lon, start, end, max_pairs } => {
             let token = EarthdataToken::load(cli.env_file.as_deref())?;

@@ -1,0 +1,16 @@
+id = "san_joaquin_ca"
+name = "San Joaquin Valley — Corcoran & Tule Subbasin / Friant-Kern Canal"
+description = "Groundwater aquifer compaction across Corcoran bowl and Tule subbasin Friant-Kern Canal corridor (CA State Water Board Dec 2026 draft pumping moratorium zone)"
+bbox = [-119.72, 35.80, -118.85, 36.24]
+bands = ["L"]
+layers = ["displacement", "coherence", "soil_moisture"]
+primary_tracks = [34, 114]
+date_start = "2025-11-20"
+date_end = "2026-12-25"
+min_pairs_for_velocity = 4
+
+[reference]
+name = "Sierra Nevada Foothills Crystalline Bedrock (east of Porterville)"
+lon = -118.90
+lat = 36.05
+radius_m = 3000.0

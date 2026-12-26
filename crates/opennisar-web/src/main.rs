@@ -41,6 +41,7 @@ struct Args {
 
 struct AppState {
     store: PgStore,
+    assets_dir: PathBuf,
 }
 
 #[derive(sqlx::FromRow, Serialize)]
@@ -502,8 +503,13 @@ async fn mcp_endpoint(
                 "tools": [
                     {
                         "name": "list_aois",
-                        "description": "List configured OpenNISAR pilot AOIs with live granule totals.",
-                        "inputSchema": { "type": "object", "properties": {} },
+                        "description": "List all 12 deep-validated pilot AOIs plus all 101 monitored Himalayan Watch and Pulse corridors with live granule totals and optional scope filter (all, pilot, watch, pulse).",
+                        "inputSchema": {
+                            "type": "object",
+                            "properties": {
+                                "scope": { "type": "string", "enum": ["all", "pilot", "watch", "pulse"], "description": "Filter corridors by scope (default: all)." }
+                            }
+                        },
                         "annotations": { "title": "List Monitored Corridors", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
                     },
                     {
@@ -514,25 +520,25 @@ async fn mcp_endpoint(
                     },
                     {
                         "name": "get_zonal_stats",
-                        "description": "Retrieve neighbourhood-scale zonal statistics with full CRID/maturity provenance.",
+                        "description": "Retrieve fully labelled neighbourhood-scale zonal statistics (track, direction, dates, units, statistic, uncertainty, CRID, maturity, coverage flags).",
                         "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" } } },
                         "annotations": { "title": "Get Zonal Radar Statistics", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
                     },
                     {
                         "name": "get_granule_provenance",
-                        "description": "Inspect exact NASA/ISRO granule metadata, CRID, track, direction, and maturity.",
+                        "description": "Inspect exact NASA/ISRO granule metadata, CRID, track, frame, direction, acquisition dates, and maturity.",
                         "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" }, "limit": { "type": "integer" } } },
                         "annotations": { "title": "Get NASA ASF Granule Provenance", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
                     },
                     {
                         "name": "get_rapid_events",
-                        "description": "List active USGS PAGER orange/red ONR-RAPID earthquake event triggers.",
-                        "inputSchema": { "type": "object", "properties": {} },
-                        "annotations": { "title": "List Rapid Earthquake Events", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
+                        "description": "List active multi-source disaster, volcano, seismic swarm, and curated regulatory/court triggers (USGS PAGER, INGV FDSNWS, USGS Volcano HANS, GDACS, and AOI regulatory/court bulletins).",
+                        "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string", "description": "Optional AOI filter." } } },
+                        "annotations": { "title": "List Multi-Source Hazard & Regulatory Triggers", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
                     },
                     {
                         "name": "get_evidence_card",
-                        "description": "Return a coherent cross-client Evidence Card artifact (structured JSON + Markdown + verified radar map URL + NASA/ISRO provenance) for Claude, ChatGPT, Grok, Hermes, or Cursor.",
+                        "description": "Return a structured opennisar.evidence_card.v2 artifact (units, statistic, uncertainty, dates, track/frame, reference area, sign convention, noise floor, corrections, absolute map/STAC/COG URLs, and consistent Markdown) for any of the 12 pilot AOIs or 101 monitored corridors.",
                         "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" } }, "required": ["aoi_id"] },
                         "annotations": { "title": "Get Verification Evidence Card", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
                     }
@@ -542,7 +548,7 @@ async fn mcp_endpoint(
         "tools/call" => {
             let name = req.params.get("name").and_then(|v| v.as_str()).unwrap_or("");
             let args = req.params.get("arguments").cloned().unwrap_or_else(|| json!({}));
-            let payload = run_mcp_tool(&st.store, name, &args).await;
+            let payload = run_mcp_tool(&st, name, &args).await;
             Json(json!({
                 "jsonrpc": "2.0",
                 "id": id,
@@ -560,18 +566,93 @@ async fn mcp_endpoint(
     }
 }
 
-async fn run_mcp_tool(store: &PgStore, name: &str, args: &Value) -> Value {
-    let pool = store.pool();
+async fn run_mcp_tool(st: &AppState, name: &str, args: &Value) -> Value {
+    let pool = st.store.pool();
     match name {
         "list_aois" => {
-            let rows: Vec<(String, String, i64)> = sqlx::query_as(
+            let scope = args.get("scope").and_then(|v| v.as_str()).unwrap_or("all");
+            let pilot_rows: Vec<(String, String, i64)> = sqlx::query_as(
                 "SELECT a.id, a.name, COUNT(g.granule_id) FROM aois a LEFT JOIN granules g ON g.footprint IS NOT NULL AND ST_Intersects(a.geom, g.footprint) GROUP BY a.id, a.name ORDER BY a.id",
             )
             .fetch_all(pool)
             .await
             .unwrap_or_default();
+
+            let mut pilot_aois = Vec::with_capacity(pilot_rows.len());
+            let mut pilot_ids = std::collections::HashSet::new();
+            for (id, n, c) in pilot_rows {
+                pilot_ids.insert(id.clone());
+                pilot_aois.push(json!({
+                    "aoi_id": id,
+                    "name": n,
+                    "scope": "pilot",
+                    "indexed_granules": c,
+                    "stac_item_url": format!("https://opennisar.org/assets/stac/items/{id}.json"),
+                }));
+            }
+
+            let cat_path = st.assets_dir.join("layers/catalog.json");
+            let mut watch_corridors = Vec::new();
+            let mut pulse_corridors = Vec::new();
+            if let Ok(raw) = std::fs::read_to_string(&cat_path) {
+                if let Ok(cat) = serde_json::from_str::<Value>(&raw) {
+                    if let Some(scenes) = cat.get("scenes").and_then(|v| v.as_array()) {
+                        for sc in scenes {
+                            let sid = sc.get("id").and_then(|v| v.as_str()).unwrap_or("").to_string();
+                            if sid.is_empty() {
+                                continue;
+                            }
+                            let prod = sc.get("product").and_then(|v| v.as_str()).unwrap_or("Archive");
+                            let is_watch = prod == "Watch";
+                            let entry = json!({
+                                "aoi_id": sid,
+                                "name": sc.get("title").and_then(|v| v.as_str()).unwrap_or(&sid),
+                                "region": sc.get("region").and_then(|v| v.as_str()).unwrap_or(""),
+                                "scope": if is_watch { "watch" } else { "pulse" },
+                                "category": sc.get("category").and_then(|v| v.as_str()).unwrap_or(""),
+                                "crid": sc.get("crid").and_then(|v| v.as_str()).unwrap_or("P05036"),
+                                "maturity": sc.get("maturity").and_then(|v| v.as_str()).unwrap_or("VALIDATED"),
+                                "hero_stat": sc.get("hero_stat").and_then(|v| v.as_str()).unwrap_or(""),
+                                "bbox": sc.get("bbox"),
+                                "stac_item_url": format!("https://opennisar.org/assets/stac/items/{sid}.json"),
+                            });
+                            if is_watch {
+                                watch_corridors.push(entry);
+                            } else {
+                                pulse_corridors.push(entry);
+                            }
+                        }
+                    }
+                }
+            }
+
+            let mut aois = Vec::new();
+            match scope {
+                "pilot" => aois.extend(pilot_aois.clone()),
+                "watch" => aois.extend(watch_corridors.clone()),
+                "pulse" => aois.extend(pulse_corridors.clone()),
+                _ => {
+                    aois.extend(pilot_aois.clone());
+                    for c in watch_corridors.iter().chain(pulse_corridors.iter()) {
+                        if let Some(id) = c.get("aoi_id").and_then(|v| v.as_str()) {
+                            if !pilot_ids.contains(id) {
+                                aois.push(c.clone());
+                            }
+                        }
+                    }
+                }
+            }
+
             json!({
-                "aois": rows.into_iter().map(|(id, n, c)| json!({ "aoi_id": id, "name": n, "indexed_granules": c })).collect::<Vec<_>>()
+                "scope": scope,
+                "counts": {
+                    "pilot_aois": pilot_aois.len(),
+                    "himalayan_watch_corridors": watch_corridors.len(),
+                    "global_pulse_corridors": pulse_corridors.len(),
+                    "total_monitored_places": watch_corridors.len() + pulse_corridors.len(),
+                    "returned": aois.len()
+                },
+                "aois": aois
             })
         }
         "get_catalog_summary" => {
@@ -601,8 +682,9 @@ async fn run_mcp_tool(store: &PgStore, name: &str, args: &Value) -> Value {
         "get_granule_provenance" => {
             let aoi = args.get("aoi_id").and_then(|v| v.as_str()).unwrap_or("delhi_ncr");
             let limit = args.get("limit").and_then(|v| v.as_i64()).unwrap_or(8).clamp(1, 25);
-            let rows: Vec<(String, String, String, i32, String, String, String)> = sqlx::query_as(
-                "SELECT g.granule_id, g.band, g.product, g.track, g.direction, g.crid, g.maturity FROM aois a JOIN granules g ON g.footprint IS NOT NULL AND ST_Intersects(a.geom, g.footprint) WHERE a.id = $1 ORDER BY g.ref_time DESC LIMIT $2",
+            type GranRow = (String, String, String, i32, Option<i32>, String, String, String, String, Option<String>);
+            let rows: Vec<GranRow> = sqlx::query_as(
+                "SELECT g.granule_id, g.band, g.product, g.track, g.frame, g.direction, g.crid, g.maturity, to_char(g.ref_time AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"'), to_char(g.sec_time AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS\"Z\"') FROM aois a JOIN granules g ON g.footprint IS NOT NULL AND ST_Intersects(a.geom, g.footprint) WHERE a.id = $1 ORDER BY g.ref_time DESC LIMIT $2",
             )
             .bind(aoi)
             .bind(limit)
@@ -611,176 +693,156 @@ async fn run_mcp_tool(store: &PgStore, name: &str, args: &Value) -> Value {
             .unwrap_or_default();
             json!({
                 "aoi_id": aoi,
-                "granules": rows.into_iter().map(|(id, b, p, tr, dir, crid, mat)| json!({
-                    "granule_id": id, "band": b, "product": p, "track": tr, "direction": dir, "crid": crid, "maturity": mat
+                "granules": rows.into_iter().map(|(id, b, p, tr, fr, dir, crid, mat, rt, st_)| json!({
+                    "granule_id": id, "band": b, "product": p, "track": tr, "frame": fr, "direction": dir, "crid": crid, "maturity": mat, "ref_time_utc": rt, "sec_time_utc": st_
                 })).collect::<Vec<_>>()
             })
         }
         "get_zonal_stats" => {
-            type ZonalRow = (String, String, String, Option<f64>, f64);
+            #[derive(sqlx::FromRow, Serialize)]
+            struct ZonalStatRow {
+                aoi_id: String,
+                polygon_id: String,
+                layer: String,
+                band: String,
+                track: Option<i32>,
+                direction: Option<String>,
+                date_start: String,
+                date_end: String,
+                crid: String,
+                maturity: String,
+                metric_name: String,
+                mean_val: Option<f64>,
+                median_val: Option<f64>,
+                p10_val: Option<f64>,
+                p90_val: Option<f64>,
+                std_val: Option<f64>,
+                uncertainty: Option<f64>,
+                valid_px: i32,
+                total_px: i32,
+                valid_share: f64,
+                flags: Vec<String>,
+            }
             let aoi = args.get("aoi_id").and_then(|v| v.as_str()).unwrap_or("mexico_city");
-            let rows: Vec<ZonalRow> = sqlx::query_as(
-                "SELECT aoi_id, layer, band, mean_val, valid_share FROM zonal_stats WHERE aoi_id = $1 ORDER BY created_at DESC LIMIT 20",
+            let rows: Vec<ZonalStatRow> = sqlx::query_as(
+                "SELECT aoi_id, polygon_id, layer, band, track, direction, \
+                 to_char(date_start AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS date_start, \
+                 to_char(date_end AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS date_end, \
+                 crid, maturity, metric_name, mean_val, median_val, p10_val, p90_val, std_val, uncertainty, \
+                 valid_px, total_px, valid_share, flags \
+                 FROM zonal_stats WHERE aoi_id = $1 ORDER BY id ASC LIMIT 25",
             )
             .bind(aoi)
             .fetch_all(pool)
             .await
             .unwrap_or_default();
-            json!({
-                "aoi_id": aoi,
-                "scale_notice": "Neighbourhood & H3-7 aggregates only (never building-level).",
-                "rows": rows.into_iter().map(|(a, l, b, mean, share)| json!({
-                    "aoi_id": a, "layer": l, "band": b, "mean_val": mean, "valid_share": share
-                })).collect::<Vec<_>>()
-            })
+
+            if rows.is_empty() {
+                json!({
+                    "aoi_id": aoi,
+                    "status": "not_computed",
+                    "scale_notice": "Neighbourhood & H3-7 (~5 km) aggregates only (never building-level).",
+                    "message": "No PostGIS zonal_stats rows computed yet for this corridor; inspect get_evidence_card for live corridor metrics.",
+                    "rows": []
+                })
+            } else {
+                json!({
+                    "aoi_id": aoi,
+                    "status": "ok",
+                    "scale_notice": "Neighbourhood & H3-7 (~5 km) aggregates only (never building-level).",
+                    "rows": rows
+                })
+            }
         }
         "get_rapid_events" => {
-            let rows: Vec<(String, String, String, Option<f64>, String)> = sqlx::query_as(
-                "SELECT event_id, title, pager_level, magnitude, status FROM event_alerts ORDER BY event_time DESC LIMIT 15",
+            let aoi_filter = args.get("aoi_id").and_then(|v| v.as_str());
+            let pg_rows: Vec<(String, String, f64, String, String)> = sqlx::query_as(
+                "SELECT event_id, title, magnitude, pager_alert, status FROM event_alerts ORDER BY event_time DESC LIMIT 12",
             )
             .fetch_all(pool)
             .await
             .unwrap_or_default();
+
+            let mut events: Vec<Value> = pg_rows.into_iter().map(|(id, t, m, p, s_)| json!({
+                "event_id": id,
+                "source_feed": "USGS PAGER (PostGIS)",
+                "category": "earthquake_pager",
+                "title": t,
+                "magnitude": m,
+                "severity": p,
+                "status": s_,
+                "matched_aoi_ids": []
+            })).collect();
+
+            let mut feeds_active = vec!["USGS PAGER Orange/Red (PostGIS event_alerts)".to_string()];
+            let trig_path = st.assets_dir.join("mcp/triggers.json");
+            if let Ok(raw) = std::fs::read_to_string(&trig_path) {
+                if let Ok(doc) = serde_json::from_str::<Value>(&raw) {
+                    if let Some(fa) = doc.get("feeds_active").and_then(|v| v.as_array()) {
+                        feeds_active = fa.iter().filter_map(|x| x.as_str().map(String::from)).collect();
+                    }
+                    if let Some(arr) = doc.get("triggers").and_then(|v| v.as_array()) {
+                        for item in arr {
+                            if let Some(af) = aoi_filter {
+                                let matched = item.get("matched_aoi_ids").and_then(|v| v.as_array())
+                                    .map(|m| m.iter().any(|x| x.as_str() == Some(af)))
+                                    .unwrap_or(false);
+                                if !matched {
+                                    continue;
+                                }
+                            }
+                            events.push(item.clone());
+                        }
+                    }
+                }
+            }
+
             json!({
-                "events": rows.into_iter().map(|(id, t, p, m, s)| json!({
-                    "event_id": id, "title": t, "pager_level": p, "magnitude": m, "status": s
-                })).collect::<Vec<_>>()
+                "feeds_active": feeds_active,
+                "count": events.len(),
+                "events": events
             })
         }
         "get_evidence_card" => {
-            let aoi = args.get("aoi_id").and_then(|v| v.as_str()).unwrap_or("mexico_city");
-            let aoi_name: String = sqlx::query_scalar("SELECT name FROM aois WHERE id = $1")
+            let aoi = args.get("aoi_id").and_then(|v| v.as_str()).unwrap_or("bhote_koshi_2026");
+            let cards_path = st.assets_dir.join("mcp/evidence_cards.json");
+            let mut card_opt: Option<Value> = None;
+            if let Ok(raw) = std::fs::read_to_string(&cards_path) {
+                if let Ok(map) = serde_json::from_str::<Value>(&raw) {
+                    if let Some(found) = map.get(aoi) {
+                        card_opt = Some(found.clone());
+                    }
+                }
+            }
+
+            if let Some(mut card) = card_opt {
+                // Merge live PostGIS granule count & zonal stats count so provenance never drifts
+                let gran_count: i64 = sqlx::query_scalar(
+                    "SELECT COUNT(*) FROM aois a JOIN granules g ON g.footprint IS NOT NULL AND ST_Intersects(a.geom, g.footprint) WHERE a.id = $1",
+                )
                 .bind(aoi)
-                .fetch_optional(pool)
+                .fetch_one(pool)
                 .await
-                .ok()
-                .flatten()
-                .unwrap_or_else(|| aoi.to_string());
-            let gran_count: i64 = sqlx::query_scalar(
-                "SELECT COUNT(*) FROM aois a JOIN granules g ON g.footprint IS NOT NULL AND ST_Intersects(a.geom, g.footprint) WHERE a.id = $1",
-            )
-            .bind(aoi)
-            .fetch_one(pool)
-            .await
-            .unwrap_or(0);
-            let latest: Option<(String, String, String, String)> = sqlx::query_as(
-                "SELECT g.granule_id, g.band, g.crid, g.maturity FROM aois a JOIN granules g ON g.footprint IS NOT NULL AND ST_Intersects(a.geom, g.footprint) WHERE a.id = $1 ORDER BY g.ref_time DESC LIMIT 1",
-            )
-            .bind(aoi)
-            .fetch_optional(pool)
-            .await
-            .ok()
-            .flatten();
-            let (gid, band, crid, maturity) = latest.unwrap_or_else(|| {
-                ("UNAVAILABLE".into(), "L".into(), "N/A".into(), "PROVISIONAL".into())
-            });
-            let (headline, metric_label, metric_value, map_url, summary) = match aoi {
-                "mexico_city" => (
-                    "Mexico City Basin — Active Urban Subsidence (>2 cm/mo)",
-                    "12-Day P10 LOS Subsidence",
-                    "-15.4 mm (-23.3 mm iono-cleaned multi-pair)",
-                    "/assets/validation/validation_mexico_city_iono.png",
-                    "3-pass L-band interferometry (T113-D) with split-spectrum ionosphere screen removed (15–17 mm tilt stripped) isolates the central subsiding aquifer bowl."
-                ),
-                "delhi_ncr" => (
-                    "Delhi NCR — Ionosphere-Corrected Ground Motion Baseline",
-                    "Removed L-Band Ionosphere Ramp",
-                    "39.8 mm false tilt stripped (Pair 1)",
-                    "/assets/validation/validation_delhi_ncr_iono.png",
-                    "Multi-pair T106-D validation proves toggleable L-band ionospheric cleanup is essential over Indian megacities; 85–96% valid pixel coverage along the Yamuna."
-                ),
-                "assam_flood_2026" => (
-                    "Assam Brahmaputra — Cloud-Free Monsoon Flood & Soil Moisture",
-                    "Inundated Floodplain Signature",
-                    "6.91% open water + 9.02% flooded crops",
-                    "/assets/validation/validation_assam_gcov_flood.png",
-                    "Like-for-like GCOV T40-F15-A backscatter log-ratio separates smooth dark open water from double-bounce flooded vegetation right through monsoon cloud cover."
-                ),
-                "venezuela_20260624" => (
-                    "Northern Venezuela — June 2026 Coseismic Fault Rupture",
-                    "Peak-to-Peak Coseismic LOS Shift",
-                    "-112.6 mm to +150.2 mm (>26 cm dipole)",
-                    "/assets/validation/validation_venezuela_phase_vs_offsets.png",
-                    "Coseismic GUNW pair (2026-06-20 to 2026-07-02, T97-D) captures >25 cm P99 fault rupture displacement across northern Venezuela."
-                ),
-                "aravalli_hr_rj" => (
-                    "Aravalli Belt — 20 m Surface Disturbance & Ridge Coherence",
-                    "Valid 20 m Coherence Pixels",
-                    "872,234 pixels (3-pair T106-F74-D)",
-                    "/assets/validation/validation_aravalli_quarry_persistence.png",
-                    "Multi-pair 20 m wrapped coherence history tracks ridge stability and flags persistent surface disturbance across Haryana–Rajasthan."
-                ),
-                "campi_flegrei_it" => (
-                    "Campi Flegrei Caldera, Naples Italy — 48-Day Velocity Stack & 20m Coherence",
-                    "Annualized LOS Velocity (p95, 4-Pass T152 Stack)",
-                    "+128.5 mm/yr (16,075 valid px in 21.2 s)",
-                    "/assets/maps/engine_vel_campi_flegrei_it.png",
-                    "4-pass sequential Validated P05036 GUNW stack (Oct 22 -> Dec 9, 2026) isolates Pozzuoli / Solfatara volcanic bradyseism uplift plus 20m wrapped coherence (57,600/57,600 px)."
-                ),
-                "san_joaquin_ca" => (
-                    "San Joaquin Valley Aquifer, California — 48-Day Velocity Stack",
-                    "Annualized Subsidence Velocity (p05, 4-Pass T034 Stack)",
-                    "-159.0 mm/yr (24,599 valid px in 26.7 s)",
-                    "/assets/maps/engine_vel_san_joaquin_ca.png",
-                    "4-pass sequential Validated P05036 GUNW stack (Oct 26 -> Dec 13, 2026) resolves east-west groundwater aquifer drawdown across California agricultural parcels."
-                ),
-                "amazon_rondonia" => (
-                    "Rondonia Amazon Forest, Brazil — 48-Day Same-Frame GCOV Change",
-                    "HH Backscatter Log-Ratio (T068-F093, Oct 28 -> Dec 15)",
-                    "+1.31 dB median (4.54% darkening, 26.73% brightening)",
-                    "/assets/maps/engine_gcov_amazon_rondonia.png",
-                    "Same-frame P05036 GCOV backscatter change across 57,600/57,600 valid pixels in 14.3 s via #![no_std] fast_linear_to_db."
-                ),
-                "south_lhonak" => (
-                    "South Lhonak Moraine Dam, Sikkim — Live Dec 2026 GOFF Pass",
-                    "12-Day Total Pixel Offset (SNR >= 5, Dec 3 -> Dec 15)",
-                    "0.71 m median (22,291 valid px, 4,628 px >= 5 m)",
-                    "/assets/maps/engine_south_lhonak.png",
-                    "Validated P05036 GOFF pass streamed over HTTPS Byte-Range in 10.35 s tracking high-altitude glacial valley & moraine slopes."
-                ),
-                "kinnaur_nigulsari" => (
-                    "Kinnaur Nigulsari Corridor, Himachal — Live Dec 2026 GOFF Pass",
-                    "12-Day Total Pixel Offset (SNR >= 5, Dec 3 -> Dec 15)",
-                    "0.65 m median (22,156 valid px in 9.80 s)",
-                    "/assets/maps/engine_kinnaur_nigulsari.png",
-                    "Validated P05036 GOFF pass tracking Sutlej valley floor stability flanked by active steep NH-5 landslide corridors."
-                ),
-                "bhote_koshi_2026" => (
-                    "Bhote Koshi / Rasuwa, Nepal — Hindcast 01 & Dec 2026 Pass",
-                    "Pre-Collapse 24-Day Offset (Jul 26 -> Aug 19, 2026)",
-                    "1.09 m median · 24.30 m P99 · 477 px >= 5 m",
-                    "/assets/maps/map_bhote_koshi_hindcast.png",
-                    "Reconciles NRSC (>5 m localized failure zone) and Meena et al. (0.96 m wide-slope median) on the same NASA pass plus live Dec 2026 20m coherence."
-                ),
-                _ => (
-                    "Joshimath–Badrinath — Steep Himalayan Slope Coverage",
-                    "Valid Pixel Share (SNR >= 3)",
-                    "27.5% measured honestly",
-                    "/assets/validation/validation_pilot_6aoi.png",
-                    "Steep terrain stress test using 80 m GOFF pixel offsets reporting honest measured valid coverage without masking layover gaps."
-                ),
-            };
-            let md = format!(
-                "### {headline}\n- **Region:** {aoi_name} (`{aoi}`)\n- **{metric_label}:** {metric_value}\n- **Summary:** {summary}\n- **Provenance:** Band `{band}` · CRID `{crid}` · Maturity `{maturity}` · `{gran_count}` indexed passes · Latest `{gid}`\n- **Scale Policy:** Neighbourhood & H3-7 (~5 km) aggregates only — never building-level.\n- **Verified Radar Map:** `{map_url}`"
-            );
-            json!({
-                "card_version": "opennisar.evidence_card.v1",
-                "aoi_id": aoi,
-                "aoi_name": aoi_name,
-                "headline": headline,
-                "primary_metric": { "label": metric_label, "value": metric_value },
-                "summary": summary,
-                "map_image_url": map_url,
-                "provenance": {
-                    "band": band,
-                    "crid": crid,
-                    "maturity": maturity,
-                    "indexed_granules": gran_count,
-                    "latest_granule_id": gid,
-                    "scale_policy": "Neighbourhood & H3-7 (~5 km) aggregates only — never building-level."
-                },
-                "markdown_card": md
-            })
+                .unwrap_or(0);
+                let zonal_count: i64 = sqlx::query_scalar(
+                    "SELECT COUNT(*) FROM zonal_stats WHERE aoi_id = $1",
+                )
+                .bind(aoi)
+                .fetch_one(pool)
+                .await
+                .unwrap_or(0);
+                if let Some(prov) = card.get_mut("provenance").and_then(|v| v.as_object_mut()) {
+                    if gran_count > 0 {
+                        prov.insert("indexed_granules".into(), json!(gran_count));
+                    }
+                    prov.insert("zonal_stats_rows".into(), json!(zonal_count));
+                }
+                card
+            } else {
+                json!({
+                    "error": format!("Unknown aoi_id '{aoi}'. Call list_aois to browse all 12 pilot AOIs and 101 monitored corridors.")
+                })
+            }
         }
         _ => json!({ "error": format!("Unknown MCP tool: {name}") }),
     }
@@ -800,7 +862,7 @@ async fn main() -> Result<()> {
         .await
         .context("Failed to connect to PostgreSQL/PostGIS")?;
 
-    let state = Arc::new(AppState { store });
+    let state = Arc::new(AppState { store, assets_dir: args.assets_dir.clone() });
     let index_html = args.web_dir.join("index.html");
     let robots_txt = args.web_dir.join("robots.txt");
     let sitemap_xml = args.web_dir.join("sitemap.xml");

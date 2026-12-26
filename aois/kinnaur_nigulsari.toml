@@ -1,0 +1,16 @@
+id = "kinnaur_nigulsari"
+name = "Kinnaur Nigulsari NH-5 Corridor, Himachal Pradesh"
+description = "Sutlej valley bedrock and NH-5 landslide corridor monitored with vector-dereferenced GOFF offsets and bedrock noise-floor calibration"
+bbox = [78.15, 31.41, 78.39, 31.65]
+bands = ["L"]
+layers = ["offsets", "coherence"]
+primary_tracks = [55, 34]
+date_start = "2026-06-15"
+date_end = "2026-12-25"
+min_pairs_for_velocity = 4
+
+[reference]
+name = "Sutlej Valley Stable Bedrock (1800-3600 m)"
+lon = 78.22
+lat = 31.54
+radius_m = 2000.0

@@ -51,6 +51,9 @@ END_DATE="$(date -u +%Y-%m-%d)"
   docker exec studio-nisar python3 /scratch/render_umbra_plates.py || true
   docker exec studio-nisar python3 /scratch/archive_pass_history.py || true
   docker exec studio-nisar python3 /scratch/export_stac_v1.py || true
+  docker exec studio-nisar python3 /scratch/export_pilot_stac_and_cogs.py || true
+  docker exec studio-nisar python3 /workspace/scripts/build_mcp_artifacts.py || true
+  mkdir -p /srv/studio-nisar/assets/mcp && cp -f /srv/studio-nisar/scratch/mcp/* /srv/studio-nisar/assets/mcp/ 2>/dev/null || true
 
   mkdir -p /srv/studio-nisar/assets/{layers,cogs,plates,history,receipts,pulse,bulletin,about,stac/collections,stac/items}
   cp -f /srv/studio-nisar/scratch/webgl_layers/*.png /srv/studio-nisar/assets/layers/ 2>/dev/null || true
