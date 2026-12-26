@@ -891,7 +891,7 @@ def build_markdown(c: dict) -> str:
         f"- **Summary:** {c['summary']}",
         f"- **Scale Policy:** {SCALE_POLICY}",
         f"- **Verified Map:** {c['map_image_url']}",
-        f"- **STAC Item:** {c['stac_item_url']} | **GeoTIFF COG:** {c['cog_url']}",
+        f"- **STAC Item:** {c['stac_item_url']}" + (f" | **GeoTIFF COG:** {c['cog_url']}" if c.get("cog_url") else ""),
     ]
     if c.get("tracks"):
         lines.insert(4, f"- **Tracks (IST):** `{' | '.join(c['tracks'])}`")
