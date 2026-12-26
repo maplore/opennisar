@@ -16,7 +16,7 @@ import urllib.request
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional, Tuple
 
 sys.path.insert(0, "/scratch/pydeps")
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -30,6 +30,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 import core
+import geocoder
 
 # ---------------------------------------------------------------------------
 # Runtime Configuration & Cost Caps (Fixed Rule #8)
@@ -168,9 +169,70 @@ def _db_get_job(job_id: str) -> Optional[Dict[str, Any]]:
         return dict(row) if row else None
 
 
+def _db_queue_position_and_eta(job_id: str, status: str) -> Tuple[Optional[int], int]:
+    """Compute global FIFO queue position and honest estimated wait time from recent real job durations (B9, Change #8)."""
+    avg_secs = 75
+    q_pos = None
+    try:
+        with _db_conn() as conn, conn.cursor() as cur:
+            cur.execute(
+                "SELECT AVG(compute_ms)/1000.0 FROM (SELECT compute_ms FROM anyplace_jobs WHERE status='completed' AND compute_ms > 5000 ORDER BY finished_at DESC LIMIT 12) t"
+            )
+            r_avg = cur.fetchone()
+            if r_avg and r_avg[0]:
+                avg_secs = max(30, min(180, int(round(float(r_avg[0])))))
+            if status == "queued":
+                cur.execute(
+                    "SELECT COUNT(*) FROM anyplace_jobs WHERE status = 'queued' AND created_at <= (SELECT created_at FROM anyplace_jobs WHERE job_id = %s)",
+                    (job_id,),
+                )
+                r_pos = cur.fetchone()
+                q_pos = max(1, int(r_pos[0])) if r_pos else 1
+    except Exception:
+        if status == "queued":
+            q_pos = 1
+    if status == "queued" and q_pos is not None:
+        waves = ((q_pos - 1) // max(MAX_CONCURRENT_JOBS, 1)) + 1
+        est_wait = waves * avg_secs
+    elif status == "running":
+        est_wait = max(15, int(avg_secs * 0.6))
+    else:
+        est_wait = 0
+    return q_pos, est_wait
+
+
+def _db_find_superseding_job(row: Dict[str, Any]) -> Optional[str]:
+    """Check if a completed newer v2.1+ run exists for the same layer & nearby bbox (Change #9)."""
+    rj = row.get("result_json") or {}
+    if isinstance(rj, dict) and str(rj.get("engine_version") or "") >= core.ENGINE_VERSION:
+        return None
+    bb = row.get("bbox_wgs84")
+    if not bb or len(bb) != 4:
+        return None
+    try:
+        with _db_conn() as conn, conn.cursor() as cur:
+            cur.execute(
+                """
+                SELECT job_id FROM anyplace_jobs
+                WHERE status = 'completed'
+                  AND layer = %s
+                  AND job_id != %s
+                  AND (result_json->>'engine_version') >= %s
+                  AND abs(bbox_wgs84[1] - %s) < 0.03 AND abs(bbox_wgs84[2] - %s) < 0.03
+                  AND abs(bbox_wgs84[3] - %s) < 0.03 AND abs(bbox_wgs84[4] - %s) < 0.03
+                ORDER BY created_at DESC LIMIT 1
+                """,
+                (row["layer"], row["job_id"], core.ENGINE_VERSION, bb[0], bb[1], bb[2], bb[3]),
+            )
+            hit = cur.fetchone()
+            return hit[0] if hit else None
+    except Exception:
+        return None
+
+
 def _format_job_response(row: Dict[str, Any], cached_or_shared: bool = False) -> Dict[str, Any]:
     base = f"{PUBLIC_BASE_URL}/api/v2/analyses/{row['job_id']}"
-    if row["status"] in ("completed", "refused") and row.get("result_json"):
+    if row["status"] in ("completed", "refused", "failed") and row.get("result_json"):
         out = dict(row["result_json"])
         out["job_id"] = row["job_id"]
         out["status"] = row["status"]
@@ -180,21 +242,42 @@ def _format_job_response(row: Dict[str, Any], cached_or_shared: bool = False) ->
         out["api_url"] = base
         out["embed_url"] = f"{PUBLIC_BASE_URL}/embed/{row['job_id']}"
         out["watch_new_passes"] = bool(row.get("watch_new_passes"))
+        ev = str(out.get("engine_version") or "2.0.0")
+        out.setdefault("engine_version", ev)
+        if ev < core.ENGINE_VERSION:
+            newer_id = _db_find_superseding_job(row)
+            out["superseded_notice"] = {
+                "produced_by_engine": ev,
+                "current_engine": core.ENGINE_VERSION,
+                "superseded_by_job_id": newer_id,
+                "superseded_by_permalink": f"{PUBLIC_BASE_URL}/a/{newer_id}" if newer_id else None,
+                "message": (
+                    f"This preserved record was computed by engine v{ev} and is superseded by v{core.ENGINE_VERSION} job {newer_id}."
+                    if newer_id
+                    else f"This preserved record was computed by engine v{ev}. Engine v{core.ENGINE_VERSION} is now live with updated unwrapping QA, ESA WorldCover cropland checks, and dual-track consensus; submit a new analysis to compute an updated result."
+                ),
+            }
         return out
+    q_pos, est_wait = _db_queue_position_and_eta(row["job_id"], row["status"])
     return {
         "schema_version": "opennisar.job_status.v2",
+        "engine_version": core.ENGINE_VERSION,
         "job_id": row["job_id"],
         "status": row["status"],
         "progress_pct": int(row.get("progress_pct") or 0),
         "progress_msg": row.get("progress_msg") or "",
+        "queue_position": q_pos,
+        "estimated_wait_secs": est_wait,
         "cached_or_shared": cached_or_shared,
         "coalesced_hits": int(row.get("coalesced_hits") or 0),
         "error_code": row.get("error_code"),
         "error_message": row.get("error_message"),
         "poll_url": base,
         "plain_text": (
-            f"Job {row['job_id']} is {row['status']} ({row.get('progress_pct', 0)}%: {row.get('progress_msg', '')}). "
-            f"Poll {base} or call get_analysis(job_id='{row['job_id']}')."
+            f"Job {row['job_id']} is {row['status']} ({row.get('progress_pct', 0)}%: {row.get('progress_msg', '')})"
+            + (f", queue position #{q_pos}" if q_pos is not None else "")
+            + (f", estimated wait ~{est_wait}s." if est_wait > 0 else ".")
+            + f" Poll {base} or call get_analysis(job_id='{row['job_id']}')."
         ),
     }
 
@@ -241,6 +324,47 @@ async def _run_job_worker(
 # ---------------------------------------------------------------------------
 # Unified Core Service Operations (Called identically by REST, OGC, and MCP!)
 # ---------------------------------------------------------------------------
+class PlaceResolutionError(Exception):
+    def __init__(self, status_code: int, code: str, message: str, candidates: Optional[List[Dict[str, Any]]] = None):
+        super().__init__(message)
+        self.status_code = status_code
+        self.code = code
+        self.message = message
+        self.candidates = candidates or []
+
+
+def _resolve_place_args(
+    place: Optional[str],
+    bbox: Optional[List[float]],
+    lat: Optional[float],
+    lon: Optional[float],
+    radius_km: float,
+) -> Tuple[Optional[List[float]], Optional[float], Optional[float], float, Optional[Dict[str, Any]]]:
+    if bbox is not None or (lat is not None and lon is not None):
+        return bbox, lat, lon, radius_km, None
+    if place:
+        g = geocoder.resolve_place(place, db_conn_factory=_db_conn)
+        if g["status"] == "ok":
+            m = g["matched"]
+            eff_r = radius_km if radius_km != core.DEFAULT_RADIUS_KM else float(m.get("default_radius_km") or core.DEFAULT_RADIUS_KM)
+            return None, float(m["lat"]), float(m["lon"]), eff_r, {
+                "query": place,
+                "name": m["name"],
+                "admin1": m.get("admin1", ""),
+                "country": m.get("country", ""),
+                "country_code": m.get("country_code", ""),
+                "lat": m["lat"],
+                "lon": m["lon"],
+                "provider": g.get("provider", "local_geonames"),
+                "attribution": g.get("attribution", "GeoNames (CC BY 4.0)"),
+                "match_mode": g.get("match_mode", "exact"),
+            }
+        if g["status"] == "ambiguous":
+            raise PlaceResolutionError(409, "AMBIGUOUS_PLACE", g["message"], g.get("candidates"))
+        raise PlaceResolutionError(404, "PLACE_NOT_FOUND", g.get("message", f"Place '{place}' not found."))
+    return bbox, lat, lon, radius_km, None
+
+
 async def svc_submit_analysis(
     bbox: Optional[List[float]] = None,
     lat: Optional[float] = None,
@@ -254,13 +378,14 @@ async def svc_submit_analysis(
     webhook_url: Optional[str] = None,
     watch_new_passes: bool = False,
     wait_secs: float = 0.0,
+    place: Optional[str] = None,
 ) -> Dict[str, Any]:
     if layer not in ("displacement", "coherence", "backscatter", "offsets", "burnt_field"):
         raise ValueError(f"Unsupported layer '{layer}'. Valid layers: displacement, coherence, backscatter, offsets, burnt_field.")
 
+    bbox, lat, lon, radius_km, resolved_place = _resolve_place_args(place, bbox, lat, lon, radius_km)
     norm_bbox, notes = core.normalize_place(bbox=bbox, lat=lat, lon=lon, radius_km=radius_km)
-    d_start = date_start or "2026-06-17"
-    d_end = date_end or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    d_start, d_end = core.validate_date_window(date_start, date_end)
     eff_beta = bool(include_beta or d_start < "2026-06-17")
     ckey = core.make_cache_key(layer, norm_bbox, d_start, d_end, include_provisional, eff_beta)
 
@@ -272,17 +397,20 @@ async def svc_submit_analysis(
             resp = _format_job_response(existing, cached_or_shared=True)
             if notes:
                 resp.setdefault("notes", []).extend(notes)
+            if resolved_place:
+                resp["resolved_place"] = resolved_place
             return resp
 
         # 2. Enforce queue & daily spend/compute caps (Fixed Rule #8)
         st = _db_stats()
         if st["queued"] >= MAX_QUEUED_JOBS:
+            est_retry = max(60, ((st["queued"] // max(MAX_CONCURRENT_JOBS, 1)) + 1) * 70)
             raise RuntimeError(
-                f"QUEUE_FULL: Analysis queue is full ({st['queued']}/{MAX_QUEUED_JOBS} queued jobs). Retry shortly."
+                f"QUEUE_FULL: System is busy ({st['queued']}/{MAX_QUEUED_JOBS} jobs queued across global fair queue); try again in ~{est_retry} seconds."
             )
         if st["today_fresh_jobs"] >= MAX_FRESH_JOBS_PER_DAY:
             raise RuntimeError(
-                f"DAILY_BUDGET_CAP_REACHED: Daily fresh compute limit reached ({st['today_fresh_jobs']}/{MAX_FRESH_JOBS_PER_DAY} jobs today). Cached results remain available."
+                f"DAILY_BUDGET_CAP_REACHED: System reached its daily fresh compute cap ({st['today_fresh_jobs']}/{MAX_FRESH_JOBS_PER_DAY} jobs today). Cached results remain available; try again after 00:00 UTC."
             )
 
         # 3. Create job & launch async worker
@@ -311,6 +439,8 @@ async def svc_submit_analysis(
     resp = _format_job_response(row, cached_or_shared=False)
     if notes:
         resp["notes"] = notes
+    if resolved_place:
+        resp["resolved_place"] = resolved_place
     return resp
 
 
@@ -334,6 +464,13 @@ async def lifespan(app: FastAPI):
     try:
         with _db_conn() as conn, conn.cursor() as cur:
             cur.execute("UPDATE anyplace_jobs SET status = 'failed', error_code = 'WORKER_RESTARTED', error_message = 'Server restarted while job was running; re-submit to run.' WHERE status IN ('queued', 'running')")
+            cur.execute("""
+                CREATE TABLE IF NOT EXISTS geocode_cache (
+                    query_norm TEXT PRIMARY KEY,
+                    payload_json JSONB NOT NULL,
+                    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+                )
+            """)
             conn.commit()
     except Exception:
         pass
@@ -342,7 +479,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="OpenNISAR Any-Place Earth Radar API",
-    version="2.0.0",
+    version="2.1.0",
     description=(
         "Query NASA-ISRO NISAR L-band radar data for any place on Earth. "
         "One canonical core exposed identically over REST (/api/v2), OGC API - Processes (/ogc), "
@@ -361,6 +498,7 @@ app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], all
 # Pydantic Request Schemas (Generate Clean OpenAPI 3.1 Docs Automatically)
 # ---------------------------------------------------------------------------
 class PlaceCheckRequest(BaseModel):
+    place: Optional[str] = Field(None, description="Optional place name (e.g. 'Semarang, Indonesia', 'Quetta', 'Aletsch Glacier'). Resolved offline-first against 70,000+ GeoNames cities + landmarks with multi-country disambiguation.")
     bbox: Optional[List[float]] = Field(None, description="WGS84 bounding box [west, south, east, north], max 2500 km2.")
     lat: Optional[float] = Field(None, description="Latitude in WGS84 degrees (alternative to bbox).")
     lon: Optional[float] = Field(None, description="Longitude in WGS84 degrees (alternative to bbox).")
@@ -390,8 +528,11 @@ class AlertSubscribeRequest(BaseModel):
     webhook_url: str = Field(..., description="HTTPS webhook URL (or http://127.0.0.1 for local testing) to notify when a new pass lands.")
 
 
-def _http_err(status_code: int, code: str, message: str):
-    return JSONResponse(status_code=status_code, content={"error": {"code": code, "message": core.scrub_secrets(message)}})
+def _http_err(status_code: int, code: str, message: str, extra: Optional[Dict[str, Any]] = None, headers: Optional[Dict[str, str]] = None):
+    body: Dict[str, Any] = {"error": {"code": code, "message": core.scrub_secrets(message)}}
+    if extra:
+        body["error"].update(extra)
+    return JSONResponse(status_code=status_code, content=body, headers=headers or {})
 
 
 # ---------------------------------------------------------------------------
@@ -399,7 +540,7 @@ def _http_err(status_code: int, code: str, message: str):
 # ---------------------------------------------------------------------------
 @app.get("/api/v2/health", tags=["System"])
 async def api_health():
-    return {"status": "ok", "service": "opennisar-anyplace", "version": "2.0.0", "capacity": _db_stats()}
+    return {"status": "ok", "service": "opennisar-anyplace", "version": "2.1.0", "capacity": _db_stats()}
 
 
 @app.get("/api/v2/layers", tags=["Discovery"])
@@ -407,20 +548,37 @@ async def api_list_layers():
     return core.list_layers()
 
 
+@app.get("/api/v2/places/resolve", tags=["Discovery"])
+async def api_resolve_place(q: str = Query(..., min_length=2, description="Place name to resolve (e.g. 'Semarang', 'San Jose, Costa Rica').")):
+    res = await asyncio.to_thread(geocoder.resolve_place, q, True, _db_conn)
+    if res["status"] == "ambiguous":
+        return JSONResponse(status_code=409, content=res)
+    if res["status"] == "not_found":
+        return JSONResponse(status_code=404, content=res)
+    return res
+
+
 @app.post("/api/v2/places/check", tags=["Discovery"])
 async def api_check_place_post(req: PlaceCheckRequest):
     try:
-        return await asyncio.to_thread(
+        bb, la, lo, rk, rp = _resolve_place_args(req.place, req.bbox, req.lat, req.lon, req.radius_km)
+        out = await asyncio.to_thread(
             core.check_place,
-            req.bbox, req.lat, req.lon, req.radius_km,
+            bb, la, lo, rk,
             req.resolved_dates()[0], req.resolved_dates()[1], req.include_provisional, req.include_beta,
         )
+        if rp:
+            out["resolved_place"] = rp
+        return out
+    except PlaceResolutionError as pe:
+        return _http_err(pe.status_code, pe.code, pe.message, {"candidates": pe.candidates} if pe.candidates else None)
     except ValueError as ve:
         return _http_err(400, "INVALID_LOCATION_OR_AREA", str(ve))
 
 
 @app.get("/api/v2/places/check", tags=["Discovery"])
 async def api_check_place_get(
+    place: Optional[str] = Query(None, description="Place name (e.g. 'Semarang', 'Quetta, Pakistan')."),
     bbox: Optional[str] = Query(None, description="Comma-separated west,south,east,north"),
     lat: Optional[float] = None,
     lon: Optional[float] = None,
@@ -431,21 +589,37 @@ async def api_check_place_get(
 ):
     try:
         bb = [float(x) for x in bbox.split(",")] if bbox else None
-        return await asyncio.to_thread(
+        bb, lat, lon, radius_km, rp = _resolve_place_args(place, bb, lat, lon, radius_km)
+        out = await asyncio.to_thread(
             core.check_place, bb, lat, lon, radius_km, date_start, date_end, include_provisional, False
         )
+        if rp:
+            out["resolved_place"] = rp
+        return out
+    except PlaceResolutionError as pe:
+        return _http_err(pe.status_code, pe.code, pe.message, {"candidates": pe.candidates} if pe.candidates else None)
     except ValueError as ve:
         return _http_err(400, "INVALID_LOCATION_OR_AREA", str(ve))
 
 
 @app.get("/api/v2/places/nearby", tags=["Discovery"])
 async def api_discover_nearby(
-    lat: float = Query(..., description="Latitude in WGS84 degrees"),
-    lon: float = Query(..., description="Longitude in WGS84 degrees"),
+    place: Optional[str] = Query(None, description="Optional place name (alternative to lat/lon)."),
+    lat: Optional[float] = Query(None, description="Latitude in WGS84 degrees"),
+    lon: Optional[float] = Query(None, description="Longitude in WGS84 degrees"),
     radius_km: float = Query(200.0, ge=5.0, le=2000.0),
     mode: Literal["moving", "changed_this_month"] = "moving",
 ):
-    return await asyncio.to_thread(core.discover_nearby, lat, lon, radius_km, mode, PUBLIC_BASE_URL)
+    try:
+        _, la, lo, _, rp = _resolve_place_args(place, None, lat, lon, 10.0)
+        if la is None or lo is None:
+            return _http_err(400, "INVALID_LOCATION", "Provide either 'place' or both 'lat' and 'lon'.")
+        out = await asyncio.to_thread(core.discover_nearby, la, lo, radius_km, mode, PUBLIC_BASE_URL)
+        if rp:
+            out["resolved_place"] = rp
+        return out
+    except PlaceResolutionError as pe:
+        return _http_err(pe.status_code, pe.code, pe.message, {"candidates": pe.candidates} if pe.candidates else None)
 
 
 @app.post("/api/v2/analyses", tags=["Analyses"])
@@ -456,15 +630,18 @@ async def api_request_analysis(req: AnalysisRequest):
             layer=req.layer, date_start=req.resolved_dates()[0], date_end=req.resolved_dates()[1],
             include_provisional=req.include_provisional, include_beta=req.include_beta,
             webhook_url=req.webhook_url, watch_new_passes=req.watch_new_passes, wait_secs=req.wait_secs,
+            place=req.place,
         )
         code = 200 if res.get("status") in ("completed", "refused") else 202
         return JSONResponse(status_code=code, content=res)
+    except PlaceResolutionError as pe:
+        return _http_err(pe.status_code, pe.code, pe.message, {"candidates": pe.candidates} if pe.candidates else None)
     except ValueError as ve:
         return _http_err(400, "INVALID_REQUEST", str(ve))
     except RuntimeError as re_err:
         msg = str(re_err)
         ec = msg.split(":")[0] if ":" in msg else "RATE_LIMITED"
-        return _http_err(429, ec, msg)
+        return _http_err(429, ec, msg, headers={"Retry-After": "90"})
 
 
 @app.get("/api/v2/analyses/{job_id}", tags=["Analyses"])
@@ -559,6 +736,12 @@ async def citable_permalink(job_id: str, request: Request):
         rf"howpublished={{\url{{{perm}}}}}}}"
     )
     iframe_code = html.escape(f'<iframe src="{PUBLIC_BASE_URL}/embed/{job_id}" width="100%" height="620" style="border:0;border-radius:10px;" loading="lazy"></iframe>')
+    sup = res.get("superseded_notice")
+    if sup:
+        slink = f' <a href="{html.escape(sup["superseded_by_permalink"])}" style="color:#F6C445;font-weight:700">View updated v{html.escape(sup["current_engine"])} record &rarr;</a>' if sup.get("superseded_by_permalink") else ""
+        superseded_banner = f'<div style="background:#291802;border-bottom:1px solid #F59E0B;padding:10px 20px;font-size:13px;color:#FDE68A"><strong>Notice (Superseded Engine):</strong> {html.escape(sup["message"])}{slink}</div>'
+    else:
+        superseded_banner = ""
     return HTMLResponse(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OpenNISAR · {html.escape(job_id)} ({tl})</title>
@@ -578,7 +761,8 @@ img{{width:100%;display:block;background:#0B0F14}}
 .links a{{color:#F6C445;text-decoration:none;font-size:13px;font-weight:600}}
 pre{{background:#0B0F14;border:1px solid #1E293B;border-radius:8px;padding:10px 12px;font-size:12px;color:#94A3B8;overflow-x:auto;white-space:pre-wrap;word-break:break-all}}
 </style></head><body><div class="wrap"><div class="card">
-  <div class="hdr"><div><strong>OpenNISAR Permanent Record · {html.escape(job_id)}</strong><div style="color:#94A3B8;font-size:12px;margin-top:2px">Window {w_str} · Primary {html.escape(str(res.get('primary_track') or 'n/a'))}</div></div><span class="badge">TRUST: {tl}</span></div>
+  <div class="hdr"><div><strong>OpenNISAR Permanent Record · {html.escape(job_id)}</strong><div style="color:#94A3B8;font-size:12px;margin-top:2px">Window {w_str} · Primary {html.escape(str(res.get('primary_track') or 'n/a'))} · Engine v{html.escape(str(res.get('engine_version') or '2.0.0'))}</div></div><span class="badge">TRUST: {tl}</span></div>
+  {superseded_banner}
   <img src="/api/v2/analyses/{html.escape(job_id)}/map.png" alt="OpenNISAR Trust-Stamped Map ({tl})">
   <div class="body">
     <p>{plain}</p>
@@ -617,6 +801,12 @@ async def embed_map(job_id: str):
     w_str = html.escape(f"{win.get('start', '?')} → {win.get('end', '?')}")
     badge_bg = {"REVIEWED": "#065F46", "AUTOMATIC": "#92400E", "INCONCLUSIVE": "#991B1B"}.get(tl, "#334155")
     cite = html.escape(f"OpenNISAR Any-Place Analysis ({job_id}), Trust: {tl}, Window: {win.get('start','?')}/{win.get('end','?')}, URL: {PUBLIC_BASE_URL}/api/v2/analyses/{job_id}")
+    sup_e = res.get("superseded_notice")
+    if sup_e:
+        sl = f' <a href="{html.escape(sup_e["superseded_by_permalink"])}" target="_top" style="color:#F6C445">View updated record &rarr;</a>' if sup_e.get("superseded_by_permalink") else ""
+        sup_emb_banner = f'<div style="background:#291802;border-bottom:1px solid #F59E0B;padding:8px 16px;font-size:12px;color:#FDE68A"><strong>Superseded Engine v{html.escape(sup_e["produced_by_engine"])}:</strong> {html.escape(sup_e["message"])}{sl}</div>'
+    else:
+        sup_emb_banner = ""
     return HTMLResponse(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>OpenNISAR · {html.escape(job_id)} ({tl})</title>
@@ -632,6 +822,7 @@ img{{width:100%;display:block;background:#0B0F14}}
 </style></head><body>
 <div class="card">
   <div class="hdr"><strong>OpenNISAR · {html.escape(job_id)} · {w_str}</strong><span class="badge">TRUST: {tl}</span></div>
+  {sup_emb_banner}
   <img src="/api/v2/analyses/{html.escape(job_id)}/map.png" alt="OpenNISAR radar map ({tl})">
   <div class="body">
     <p>{plain}</p>
@@ -681,7 +872,7 @@ async def ogc_processes():
             {
                 "id": "opennisar-anyplace-analysis",
                 "title": "OpenNISAR Any-Place Radar Analysis",
-                "version": "2.0.0",
+                "version": "2.1.0",
                 "jobControlOptions": ["async-execute", "sync-execute"],
                 "outputTransmission": ["value", "reference"],
                 "description": "Compute calibrated NISAR L-band displacement, coherence, backscatter, or cryosphere offsets for any place on Earth (max 2500 km2, H3-7 neighbourhood scale).",
@@ -696,7 +887,7 @@ async def ogc_process_description():
     return {
         "id": "opennisar-anyplace-analysis",
         "title": "OpenNISAR Any-Place Radar Analysis",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "jobControlOptions": ["async-execute", "sync-execute"],
         "outputTransmission": ["value", "reference"],
         "description": "Compute calibrated NASA-ISRO NISAR L-band displacement, coherence, backscatter, or cryosphere offsets for any place on Earth (max 2500 km2, H3-7 neighbourhood scale).",
@@ -834,6 +1025,7 @@ ANYPLACE_MCP_TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
+                "place": {"type": "string", "description": "Place name (e.g. 'Semarang, Indonesia', 'Quetta', 'Aletsch Glacier'). Alternative to lat/lon or bbox; returns candidates if ambiguous."},
                 "bbox": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4, "description": "WGS84 bounding box [west, south, east, north] (max 2500 km2)."},
                 "lat": {"type": "number", "description": "Latitude in WGS84 degrees (alternative to bbox)."},
                 "lon": {"type": "number", "description": "Longitude in WGS84 degrees (alternative to bbox)."},
@@ -855,6 +1047,7 @@ ANYPLACE_MCP_TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
+                "place": {"type": "string", "description": "Place name (e.g. 'Semarang, Indonesia', 'Quetta', 'Aletsch Glacier'). Alternative to lat/lon or bbox; returns candidates if ambiguous."},
                 "bbox": {"type": "array", "items": {"type": "number"}, "minItems": 4, "maxItems": 4, "description": "WGS84 bounding box [west, south, east, north] (max 2500 km2)."},
                 "lat": {"type": "number", "description": "Latitude in WGS84 degrees (alternative to bbox)."},
                 "lon": {"type": "number", "description": "Longitude in WGS84 degrees (alternative to bbox)."},
@@ -890,12 +1083,13 @@ ANYPLACE_MCP_TOOLS = [
         "inputSchema": {
             "type": "object",
             "properties": {
+                "place": {"type": "string", "description": "Optional place name (alternative to lat/lon)."},
                 "lat": {"type": "number", "description": "Latitude in WGS84 degrees."},
                 "lon": {"type": "number", "description": "Longitude in WGS84 degrees."},
                 "radius_km": {"type": "number", "default": 200.0},
                 "mode": {"type": "string", "enum": ["moving", "changed_this_month"], "default": "moving"},
             },
-            "required": ["lat", "lon"],
+            "required": [],
         },
         "annotations": {"title": "Discover Nearby Ground Motion or Changes", "readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False},
     },
@@ -915,7 +1109,7 @@ async def well_known_mcp():
         "name": "org.opennisar/radar",
         "title": "OpenNISAR Radar Intelligence (Any Place on Earth)",
         "description": "Open client-neutral MCP server for NASA-ISRO NISAR ground displacement, coherence, backscatter, and cryosphere offsets for any place on Earth.",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "remotes": [{"type": "streamable-http", "url": f"{PUBLIC_BASE_URL}/mcp"}],
     }
 
@@ -934,8 +1128,8 @@ async def mcp_endpoint(request: Request):
             "id": req_id,
             "result": {
                 "protocolVersion": proto,
-                "serverInfo": {"name": "opennisar-mcp", "version": "2.0.0"},
-                "capabilities": {"tools": {}},
+                "serverInfo": {"name": "opennisar-mcp", "version": "2.1.0"},
+                "capabilities": {"tools": {"listChanged": True}},
             },
         }
 
@@ -960,22 +1154,38 @@ async def mcp_endpoint(request: Request):
         name = params.get("name", "")
         args = params.get("arguments") or {}
 
-        # Preserve all 6 existing MCP tools 100% unchanged!
+        # Preserve all 6 existing MCP tools unchanged; add helpful any-place pointer ONLY on unknown AOI error (A13)
         if name in LEGACY_TOOL_NAMES:
-            return await _proxy_legacy_mcp(body)
+            res_leg = await _proxy_legacy_mcp(body)
+            if name == "get_evidence_card" and isinstance(res_leg, dict):
+                r_obj = res_leg.get("result") or {}
+                txt_all = " ".join(str(c.get("text", "")) for c in (r_obj.get("content") or []) if isinstance(c, dict))
+                if r_obj.get("isError") or "not found" in txt_all.lower() or "unknown aoi" in txt_all.lower():
+                    q_aoi = str(args.get("aoi_id") or args.get("aoi") or "")
+                    hint = (
+                        f" Tip: '{q_aoi}' is not a pre-indexed curated AOI, but OpenNISAR can analyze ANY land on Earth on demand. "
+                        f"Call check_place(place='{q_aoi}') or request_analysis(place='{q_aoi}') to check coverage and compute a live result."
+                    )
+                    if isinstance(r_obj.get("content"), list):
+                        r_obj["content"].append({"type": "text", "text": hint})
+            return res_leg
 
         try:
             if name == "list_layers":
                 data = core.list_layers()
             elif name == "check_place":
+                bb, la, lo, rk, rp = _resolve_place_args(
+                    args.get("place"), args.get("bbox"), args.get("lat"), args.get("lon"), float(args.get("radius_km", 10.0))
+                )
                 data = await asyncio.to_thread(
                     core.check_place,
-                    args.get("bbox"), args.get("lat"), args.get("lon"),
-                    float(args.get("radius_km", 10.0)),
+                    bb, la, lo, rk,
                     args.get("date_start") or args.get("start_date"), args.get("date_end") or args.get("end_date"),
                     bool(args.get("include_provisional", True)),
                     bool(args.get("include_beta", False)),
                 )
+                if rp:
+                    data["resolved_place"] = rp
             elif name == "request_analysis":
                 data = await svc_submit_analysis(
                     bbox=args.get("bbox"), lat=args.get("lat"), lon=args.get("lon"),
@@ -985,6 +1195,7 @@ async def mcp_endpoint(request: Request):
                     include_provisional=bool(args.get("include_provisional", True)),
                     include_beta=bool(args.get("include_beta", False)),
                     wait_secs=float(args.get("wait_secs", 0.0)),
+                    place=args.get("place"),
                 )
             elif name == "get_analysis":
                 jid = str(args.get("job_id") or "")
@@ -992,13 +1203,20 @@ async def mcp_endpoint(request: Request):
                 if data is None:
                     data = {"error": {"code": "ANALYSIS_NOT_FOUND", "message": f"No analysis job found with id '{jid}'."}}
             elif name == "discover_nearby":
+                _, la, lo, _, rp = _resolve_place_args(
+                    args.get("place"), None, args.get("lat"), args.get("lon"), 10.0
+                )
+                if la is None or lo is None:
+                    raise ValueError("Provide either 'place' or both 'lat' and 'lon'.")
                 data = await asyncio.to_thread(
                     core.discover_nearby,
-                    float(args["lat"]), float(args["lon"]),
+                    la, lo,
                     float(args.get("radius_km", 200.0)),
                     str(args.get("mode", "moving")),
                     PUBLIC_BASE_URL,
                 )
+                if rp:
+                    data["resolved_place"] = rp
             else:
                 return {
                     "jsonrpc": "2.0", "id": req_id,
@@ -1017,6 +1235,17 @@ async def mcp_endpoint(request: Request):
                     "content": content_blocks,
                     "structuredContent": data,
                     "isError": "error" in data and isinstance(data["error"], dict),
+                },
+            }
+        except PlaceResolutionError as pe:
+            err_obj = {"error": {"code": pe.code, "message": pe.message, **({"candidates": pe.candidates} if pe.candidates else {})}}
+            return {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "result": {
+                    "content": [{"type": "text", "text": json.dumps(err_obj, indent=2)}],
+                    "structuredContent": err_obj,
+                    "isError": True,
                 },
             }
         except (ValueError, RuntimeError, KeyError) as ex:

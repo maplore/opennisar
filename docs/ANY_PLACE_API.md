@@ -1,4 +1,4 @@
-# OpenNISAR Any-Place API & Open MCP Guide (v2.0)
+# OpenNISAR Any-Place API & Open MCP Guide (v2.1)
 
 Query NASA-ISRO NISAR L-band synthetic aperture radar (SAR) measurements for **any place on Earth** — returning a Trust-Stamped PNG map, quantitative displacement or change metrics with explicit error margins, dates, source scenes, Cloud-Optimized GeoTIFF (COG), H3-7 GeoJSON, STAC 1.0.0 item, Sentinel-1 historical cross-check metadata, and a citable permalink.
 
@@ -173,3 +173,35 @@ Every Any-Place tool returns concise plain text in `content[0]` (so text-only as
 6. **Neighbourhood scale only:** H3 resolution-7 (`~5.16 km²`) and area aggregates only — never single-building, single-field, or per-owner claims.
 7. **Regional restrictions:** `offsets` (GOFF) covers cryosphere regions only; `burnt_field` is strictly restricted to validated Punjab & Haryana paddy belts (`73.8–77.2°E, 29.0–32.2°N`).
 8. **Quotas & privacy:** Max `2,500 km²` per request; identical requests coalesce onto one shared job; `EARTHDATA_TOKEN` and DB credentials are scrubbed from all responses, artifacts, and logs.
+
+---
+
+## v2.1 Features: Place Names, Confidence Tiers, Global Fair Queue & MCP Reconnect
+
+### Query by Place Name (Offline-First GeoNames + Disambiguation)
+Pass `"place"` instead of `lat`/`lon` or `bbox` in `POST /api/v2/places/check`, `GET /api/v2/places/check?place=...`, `POST /api/v2/analyses`, `GET /api/v2/places/nearby?place=...`, or MCP tools `check_place`, `request_analysis`, and `discover_nearby`:
+
+```bash
+# Check coverage by place name (no coordinates needed!)
+curl -sS "$BASE_URL/api/v2/places/check?place=Semarang,%20Indonesia" | jq {resolved_place, displacement: .layers.displacement}
+
+# Submit an analysis by place name (or layer="offsets" for cryosphere glaciers)
+curl -sS -X POST "$BASE_URL/api/v2/analyses"   -H "Content-Type: application/json"   -d {place: Aletsch Glacier, layer: offsets} | jq {job_id, status, queue_position, estimated_wait_secs, resolved_place}
+```
+
+- **Multi-country disambiguation:** Bare ambiguous names (e.g. `"San Jose"`, `"Hyderabad"`, `"Springfield"`) return HTTP `409` (`AMBIGUOUS_PLACE`) with ranked `candidates[]` (`name`, `admin1`, `country`, `lat`, `lon`, `population`). Re-submit with `"San Jose, Costa Rica"` or explicit `lat`/`lon`.
+- **Attribution:** Local place resolution uses GeoNames (`cities5000`, CC BY 4.0) plus OpenNISAR geophysical landmarks (`< 3 ms`, no external rate limit).
+
+### Trust Labels, Confidence Tiers & Dual-Track Agreement
+- **Trust Labels:** `REVIEWED` (human-checked against GNSS/literature), `AUTOMATIC` (passed all automated QC gates), `INCONCLUSIVE` (noise, coverage, or opposing tracks prevented a reliable measurement).
+- **Confidence (`high` | `medium` | `low`):** Independent of SNR alone — downgraded to `low` for single-direction cropland (`>= 35%` ESA WorldCover 10 m cropland), short windows (`< 90 days`), high reference-area spread (`>= 50 mm/yr`), or `can_t_tell`/`conflict` Asc vs Desc agreement.
+- **Dual-Track Consensus:** When both Ascending and Descending tracks pass QC, headline cells MUST be supported by both directions; conflicting Asc/Desc tracks (e.g. horizontal volcano motion) suppress any single headline and report both tracks plus 2D vertical/east-west decomposition.
+- **Typical 6-month uncertainty:** `±15 to ±45 mm/yr` (stacking 12–14 sequential 12-day L-band passes plus 3-alternative reference-area sensitivity). Single-track motion is always reported along the satellite line of sight (`LOS`), never labelled vertical subsidence/uplift without dual-track confirmation.
+
+### Global Fair Queue & Honest Runtime Estimates
+- Typical fresh runtime: **~55 s** (single track), **~95 s** (dual Asc+Desc), **~20–25 s** (`offsets`, `coherence`, `backscatter`), **< 1 s** (cached/coalesced).
+- Identical spatial-quantized (~1 km) requests share a single in-flight job or 14-day engine-versioned cache hit (`engine_version: "2.1.0"`).
+- No per-IP throttling (safe for hosted AI assistants sharing outbound IPs). When the global queue (`50` max) is full, the API returns HTTP `429` with `Retry-After` and an explicit wait estimate.
+
+### MCP Client Upgrade / Reconnect Note
+- The server advertises `capabilities.tools.listChanged: true` and exposes **11 tools** (6 curated + 5 any-place). If an already-connected MCP client caches an older 6-tool list, disconnect and reconnect `https://api.opennisar.org/mcp` to pick up all 11 tools.
