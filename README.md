@@ -18,7 +18,7 @@
   <a href="crates/opennisar-edge/README.md"><img src="https://img.shields.io/badge/Edge-no__std_%C2%B7_25.35_GB%2Fs-111827?style=flat-square" alt="no_std Edge 25.35 GB/s" /></a>
   <a href="crates/opennisar-wasm/README.md"><img src="https://img.shields.io/badge/WASM-47.1_KB-111827?style=flat-square" alt="47.1 KB WASM" /></a>
   <a href="crates/opennisar-core/src/kani_proofs.rs"><img src="https://img.shields.io/badge/Formal_Proofs-6_Kani_Harnesses-10b981?style=flat-square" alt="6 Kani Formal Proofs" /></a>
-  <a href="docs/VALIDATION_REPORT.md"><img src="https://img.shields.io/badge/Tests-32%2F32_Passing-10b981?style=flat-square" alt="32/32 Cargo Tests Passing" /></a>
+  <a href="docs/VALIDATION_REPORT.md"><img src="https://img.shields.io/badge/Tests-37%2F37_Passing-10b981?style=flat-square" alt="37/37 Cargo Tests Passing" /></a>
   <a href="web/agent/SKILL.md"><img src="https://img.shields.io/badge/MCP-Streamable_HTTP-111827?style=flat-square" alt="Keyless MCP" /></a>
 </p>
 
@@ -119,7 +119,7 @@ cargo run --release -p opennisar-edge --example bench_edge
 
 ## Testing and Formal Verification
 
-### 1. Workspace Unit Test Suite (`32 / 32 Passing`)
+### 1. Workspace Unit Test Suite (`37 / 37 Passing`)
 
 Run the full pure-Rust workspace test suite with zero database or C library prerequisites:
 
@@ -129,10 +129,10 @@ cargo test --workspace --no-default-features
 
 | Crate | Tests | Coverage Highlights |
 | :--- | ---: | :--- |
-| [`opennisar-core`](crates/opennisar-core) | **20** | Adversarial malformed/truncated HDF5 panic-freedom, byte-unshuffle roundtrips, ISRO V1.2.1 S-band compact-pol (`CLNA`/`CRNA`), all 5 scientific layers (`displacement`, `coherence`, `offsets`, `backscatter`, `soil_moisture`), cross-band L vs. S ionosphere residual test, Asc/Desc V/E-W decomposition, USGS PAGER UR→PR supersession, exclusion mask, CRID provenance, token redaction. |
+| [`opennisar-core`](crates/opennisar-core) | **24** | Adversarial malformed/truncated HDF5 panic-freedom, byte-unshuffle roundtrips, ISRO V1.2.1 S-band compact-pol (`CLNA`/`CRNA`), all 5 scientific layers (`displacement`, `coherence`, `offsets`, `backscatter`, `soil_moisture`), cross-band L vs. S ionosphere residual test, Asc/Desc V/E-W decomposition, USGS PAGER UR→PR supersession, exclusion mask, CRID provenance, token redaction. |
 | [`opennisar-coordinator`](crates/opennisar-coordinator) | **6** | 2-of-3 quorum consensus, anti-self-quorum guard, earliest-finder credit, BIRDIE trust weights, scout false-positive rejection. |
 | [`opennisar-edge`](crates/opennisar-edge) | **3** | `< 0.01 dB` IEEE-754 log accuracy, bit-exact 2-byte/4-byte unshuffle, fused zero-alloc `GUNW`/`GCOV` kernels. |
-| [`opennisar-wasm`](crates/opennisar-wasm) | **1** | End-to-end RGBA8 `GUNW`, `GCOV`, and `GOFF` browser tile rendering. |
+| [`opennisar-wasm`](crates/opennisar-wasm) | **2** | End-to-end RGBA8 `GUNW`, `GCOV`, and `GOFF` browser tile rendering. |
 | [`opennisar-node`](crates/opennisar-node) | **1** | Fused edge evaluation and Ed25519 signature roundtrip. |
 | [`opennisar-scout`](crates/opennisar-scout) | **1** | Tier-1 candidate filtering and dossier promotion. |
 
@@ -157,9 +157,10 @@ cargo kani -p opennisar-core \
 
 ### 3. Real-World Satellite Validation & Datasets
 
-- **[6-AOI Live L-Band Pilot Validation Report](docs/VALIDATION_REPORT.md)** — Streamed native-grid subsets across Mexico City (`GUNW`), Delhi NCR (`GUNW`), Joshimath–Badrinath (`GOFF`), Aravalli Ridge (`GUNW` coherence), Northern Venezuela coseismic rupture (`GUNW`), and Assam monsoon (`SME2`).
+- **[6-AOI Live L-Band Pilot Validation Report](docs/VALIDATION_REPORT.md)** — Streamed native-grid subsets across Mexico City (`GUNW`), Delhi NCR (`GUNW`), Joshimath–Badrinath (`GOFF`), Aravalli Ridge (`GUNW` coherence), Northern Venezuela coseismic rupture (`GUNW`), and Assam monsoon (`GCOV`, noting `SME2` water-mask saturation).
 - **[Bhote Koshi / Nepal Corridor Hindcast](docs/HINDCAST_01_BHOTE_KOSHI.md)** — Retrospective Himalayan slope-instability case study.
 - **[Himalayan Watch Technical Bulletin (Cycle 2026-C01)](docs/HIMALAYAN_WATCH_BULLETIN_2026_C01.md)** — 50-corridor Himalayan arc summary.
+- **[Punjab & Haryana Burnt-Field Pilot (`367` H3-7 cells)](BURNT_FIELD_PILOT_METHODS.md)** — NISAR L-band dark passes (`05:43–05:51` & `19:09–19:17 IST`) + Sentinel-1 C-band vs Sentinel-2 & VIIRS/MODIS (`R² = 0.939` H3-7 agreement, explicit tillage confuser audit).
 - **[BIRDIE Benchmark v1.0.0 (`550` entries)](docs/BIRDIE_BENCHMARK_V1.json)** — 50 labeled geophysical events & artifact traps (20 Himalayan) + 500 stable control corridors for false-alarm and trust-weight testing.
 
 <table>
@@ -183,7 +184,7 @@ cd opennisar
 # Verify zero-warning build across all 9 crates
 cargo check --workspace --no-default-features
 
-# Run all 32 unit tests across core, edge, wasm, coordinator, node & scout
+# Run all 37 unit tests across core, edge, wasm, coordinator, node & scout
 cargo test --workspace --no-default-features
 
 # Run the SIMD / zero-alloc edge benchmark
@@ -263,6 +264,7 @@ The web observatory (`web/`, hosted at `opennisar.org`) pairs the Pure-Rust engi
 | **[`docs/MISSION_REFERENCE.md`](docs/MISSION_REFERENCE.md)** | NASA–ISRO NISAR L-band & S-band orbital, payload, and product reference |
 | **[`docs/HINDCAST_01_BHOTE_KOSHI.md`](docs/HINDCAST_01_BHOTE_KOSHI.md)** | Bhote Koshi / Nepal retrospective corridor hindcast |
 | **[`docs/HIMALAYAN_WATCH_BULLETIN_2026_C01.md`](docs/HIMALAYAN_WATCH_BULLETIN_2026_C01.md)** | Cycle `2026-C01` Himalayan Watch technical bulletin |
+| **[`BURNT_FIELD_PILOT_METHODS.md`](BURNT_FIELD_PILOT_METHODS.md)** | Punjab–Haryana burnt-field pilot validation, confuser audit, and limits |
 | **[`CONTRIBUTING.md`](CONTRIBUTING.md)** · **[`SECURITY.md`](SECURITY.md)** | Contribution workflow, coding standards, and vulnerability disclosure (`hello@maplore.in`) |
 
 ---
