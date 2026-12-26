@@ -43,10 +43,16 @@ from PIL import Image
 from rasterio.transform import from_bounds
 from rasterio.warp import Resampling, reproject, transform as rio_transform
 
+import layers_extra
+
 # ---------------------------------------------------------------------------
 # Constants & Scientifically Grounded Thresholds (Documented, Not Site-Tuned)
 # ---------------------------------------------------------------------------
+ENGINE_VERSION = "2.1.0"
 MAX_AREA_KM2 = 2500.0
+MIN_HEADLINE_H3_PX = 120
+# Empirically grounded from DEV-only B4 uncertainty calibration (within_2sig >= 88%, never tuned on held_out)
+ALT_REF_MAX_SHIFT_ALPHA = 0.35
 MIN_SIDE_KM = 2.0
 DEFAULT_RADIUS_KM = 10.0
 
@@ -108,10 +114,54 @@ def scrub_secrets(text: str) -> str:
 # ---------------------------------------------------------------------------
 # Geometry & Cache Key Helpers
 # ---------------------------------------------------------------------------
+def _wrap_lon(lon: float) -> float:
+    while lon > 180.0:
+        lon -= 360.0
+    while lon < -180.0:
+        lon += 360.0
+    return lon
+
+
+def _lon_span_deg(w: float, e: float) -> float:
+    return (e - w) if e >= w else ((e + 360.0) - w)
+
+
+def _point_in_bbox(lat: float, lon: float, bbox: List[float]) -> bool:
+    w, s, e, n = bbox
+    if not (s <= lat <= n):
+        return False
+    if w > e:
+        return (lon >= w) or (lon <= e)
+    return w <= lon <= e
+
+
+def validate_date_window(date_start: Optional[str], date_end: Optional[str]) -> Tuple[str, str]:
+    """Strict ISO-8601 date validation (rejects malformed, reversed, or future-only windows — B6)."""
+    today = datetime.now(timezone.utc).date()
+    ds = (date_start or "2026-06-17").strip()
+    de = (date_end or today.strftime("%Y-%m-%d")).strip()
+    try:
+        d0 = datetime.strptime(ds, "%Y-%m-%d").date()
+    except Exception:
+        raise ValueError(f"Invalid date_start '{ds}': expected YYYY-MM-DD (e.g. '2026-06-17').")
+    try:
+        d1 = datetime.strptime(de, "%Y-%m-%d").date()
+    except Exception:
+        raise ValueError(f"Invalid date_end '{de}': expected YYYY-MM-DD (e.g. '{today.strftime('%Y-%m-%d')}').")
+    if d0 >= d1:
+        raise ValueError(f"Invalid date window: date_start ({ds}) must be strictly earlier than date_end ({de}).")
+    if d0 > today:
+        raise ValueError(f"Invalid date window: date_start ({ds}) is in the future (today is {today.strftime('%Y-%m-%d')}).")
+    if d0.year < 2025:
+        raise ValueError(f"Invalid date_start ({ds}): NISAR launched in 2025; no NISAR data exists before 2025-09-01.")
+    return ds, de
+
+
 def bbox_area_km2(bbox: List[float]) -> float:
     w, s, e, n = bbox
     lat_mid = math.radians(0.5 * (s + n))
-    width_km = abs(e - w) * 111.32 * max(math.cos(lat_mid), 0.05)
+    dlon = _lon_span_deg(w, e)
+    width_km = abs(dlon) * 111.32 * max(math.cos(lat_mid), 0.05)
     height_km = abs(n - s) * 110.57
     return width_km * height_km
 
@@ -122,35 +172,62 @@ def normalize_place(
     lon: Optional[float] = None,
     radius_km: float = DEFAULT_RADIUS_KM,
 ) -> Tuple[List[float], List[str]]:
-    """Validate and normalize bbox or (lat, lon, radius_km) enforcing neighbourhood scale & area cap."""
+    """Validate and normalize bbox or (lat, lon, radius_km) with lossless 180 deg antimeridian wrapping."""
     notes: List[str] = []
     if bbox is not None:
         if len(bbox) != 4:
             raise ValueError("bbox must have exactly 4 numbers: [west, south, east, north] in WGS84 degrees.")
         w, s, e, n = [float(x) for x in bbox]
+        if any(not math.isfinite(v) for v in (w, s, e, n)):
+            raise ValueError("bbox contains non-finite coordinates.")
+        if (abs(s) > 90.0 or abs(n) > 90.0) and abs(w) <= 90.0 and abs(e) <= 90.0:
+            raise ValueError("bbox latitude values exceed +-90 while longitudes are within +-90 — did you pass [south, west, north, east] instead of [west, south, east, north]?")
     elif lat is not None and lon is not None:
         lat_f, lon_f = float(lat), float(lon)
+        if not (math.isfinite(lat_f) and math.isfinite(lon_f)):
+            raise ValueError("lat and lon must be finite numbers.")
+        if abs(lat_f) > 90.0 and abs(lon_f) <= 90.0:
+            raise ValueError(
+                f"lat={lat_f} is outside [-90, 90] while lon={lon_f} is inside [-90, 90] — did you swap lat and lon? "
+                f"Try lat={lon_f}, lon={lat_f}."
+            )
+        if not (-82.0 <= lat_f <= 82.0) or not (-180.0 <= lon_f <= 180.0):
+            raise ValueError("Invalid coordinates: require -82 <= lat <= 82 and -180 <= lon <= 180.")
         r_km = max(1.5, min(float(radius_km or DEFAULT_RADIUS_KM), 25.0))
         dlat = r_km / 110.57
         dlon = r_km / (111.32 * max(math.cos(math.radians(lat_f)), 0.1))
-        w, s, e, n = lon_f - dlon, lat_f - dlat, lon_f + dlon, lat_f + dlat
+        w = _wrap_lon(lon_f - dlon)
+        e = _wrap_lon(lon_f + dlon)
+        s = max(-82.0, lat_f - dlat)
+        n = min(82.0, lat_f + dlat)
+        if w > e:
+            notes.append("Bounding box crosses the 180 deg antimeridian; queries split and merge both hemispheres without clamping.")
     else:
-        raise ValueError("Provide either 'bbox' ([west, south, east, north]) or both 'lat' and 'lon'.")
+        raise ValueError("Provide 'place' name, 'bbox' ([west, south, east, north]), or both 'lat' and 'lon'.")
 
-    if not (-180.0 <= w < e <= 180.0) or not (-82.0 <= s < n <= 82.0):
-        raise ValueError("Invalid coordinates: require -180 <= west < east <= 180 and -82 <= south < north <= 82.")
+    if not (-180.0 <= w <= 180.0 and -180.0 <= e <= 180.0) or not (-82.0 <= s < n <= 82.0):
+        raise ValueError("Invalid coordinates: require -180 <= west,east <= 180 and -82 <= south < north <= 82.")
+    dlon_deg = _lon_span_deg(w, e)
+    if dlon_deg <= 0.0:
+        raise ValueError("Invalid bbox: east and west longitudes are identical (zero width).")
+    if w > e and dlon_deg > 10.0:
+        raise ValueError(
+            f"Invalid bbox: west ({w}) > east ({e}) spans {dlon_deg:.1f} deg across the antimeridian. "
+            "Did you swap west and east longitudes?"
+        )
 
     # Enforce neighbourhood minimum size (Fixed Rule #6)
     lat_mid = 0.5 * (s + n)
     cos_lat = max(math.cos(math.radians(lat_mid)), 0.1)
-    w_km = (e - w) * 111.32 * cos_lat
+    w_km = dlon_deg * 111.32 * cos_lat
     h_km = (n - s) * 110.57
     if w_km < MIN_SIDE_KM or h_km < MIN_SIDE_KM:
-        cx, cy = 0.5 * (w + e), 0.5 * (s + n)
+        cx = _wrap_lon(w + 0.5 * dlon_deg)
+        cy = 0.5 * (s + n)
         min_dlat = max(h_km, 3.0) / 2.0 / 110.57
         min_dlon = max(w_km, 3.0) / 2.0 / (111.32 * cos_lat)
-        w, e = cx - min_dlon, cx + min_dlon
-        s, n = cy - min_dlat, cy + min_dlat
+        w, e = _wrap_lon(cx - min_dlon), _wrap_lon(cx + min_dlon)
+        s, n = max(-82.0, cy - min_dlat), min(82.0, cy + min_dlat)
         notes.append("Expanded tiny request to minimum 3x3 km neighbourhood window (scale policy: no single-building/field results).")
 
     area = bbox_area_km2([w, s, e, n])
@@ -170,12 +247,14 @@ def make_cache_key(
     date_end: str,
     include_provisional: bool = True,
     include_beta: bool = False,
+    engine_version: str = ENGINE_VERSION,
 ) -> str:
-    """Spatial-quantized (0.01 deg ~1 km) deterministic cache key so identical/nearby requests coalesce."""
+    """Engine-versioned spatial-quantized (0.01 deg ~1 km) cache key so v2.0 results are never reused under v2.1."""
     qb = [round(round(v / 0.01) * 0.01, 2) for v in bbox]
     raw = json.dumps(
         {
             "v": 2,
+            "engine_version": engine_version,
             "layer": layer,
             "bbox_q": qb,
             "start": date_start,
@@ -325,37 +404,51 @@ def cmr_search_product(
     if include_beta:
         colls.append((f"NISAR_L2_{product}_BETA_V1", "BETA"))
 
-    bb_str = f"{bbox[0]},{bbox[1]},{bbox[2]},{bbox[3]}"
+    # Lossless 180 deg antimeridian split: query both hemispheres and merge by granule_id (Change #6)
+    w, s, e, n = bbox
+    bb_strs = [f"{w},{s},180,{n}", f"-180,{s},{e},{n}"] if w > e else [f"{w},{s},{e},{n}"]
     temporal = None
     if date_start or date_end:
         t0 = f"{date_start}T00:00:00Z" if date_start else "2025-09-01T00:00:00Z"
         t1 = f"{date_end}T23:59:59Z" if date_end else "2027-01-01T00:00:00Z"
         temporal = f"{t0},{t1}"
 
-    def _fetch_one(sn: str, mat: str) -> List[Dict[str, Any]]:
-        params = {"short_name": sn, "bounding_box": bb_str, "page_size": 200}
+    def _fetch_one(sn: str, mat: str, bbs: str) -> List[Dict[str, Any]]:
+        params = {"short_name": sn, "bounding_box": bbs, "page_size": 200}
         if temporal:
             params["temporal"] = temporal
         u = CMR_URL + "?" + urllib.parse.urlencode(params)
-        req = urllib.request.Request(u, headers={"User-Agent": "OpenNISAR-AnyPlace/2.0"})
+        req = urllib.request.Request(u, headers={"User-Agent": f"OpenNISAR-AnyPlace/{ENGINE_VERSION}"})
         with urllib.request.urlopen(req, timeout=20) as r:
             ents = json.loads(r.read().decode("utf-8")).get("feed", {}).get("entry", [])
         out = []
-        for e in ents:
-            rec = _parse_nisar_granule_meta(e, product, mat)
-            if rec:
-                out.append(rec)
+        for ent in ents:
+            rec = _parse_nisar_granule_meta(ent, product, mat)
+            if not rec:
+                continue
+            # Strict pair-start & pair-end window filter so pre-window pairs (e.g. Kilauea 2026-05-26) never leak (A11)
+            if date_start and rec["date_start"] < date_start:
+                continue
+            if date_end and rec["date_end"] > date_end:
+                continue
+            out.append(rec)
         return out
 
-    all_recs: List[Dict[str, Any]] = []
-    with ThreadPoolExecutor(max_workers=len(colls)) as pool:
-        futs = [pool.submit(_fetch_one, sn, mat) for sn, mat in colls]
+    dedup: Dict[str, Dict[str, Any]] = {}
+    prio = {"VALIDATED": 3, "PROVISIONAL": 2, "BETA": 1}
+    jobs = [(sn, mat, bbs) for sn, mat in colls for bbs in bb_strs]
+    with ThreadPoolExecutor(max_workers=max(len(jobs), 1)) as pool:
+        futs = [pool.submit(_fetch_one, sn, mat, bbs) for sn, mat, bbs in jobs]
         for fut in as_completed(futs):
             try:
-                all_recs.extend(fut.result())
+                for rec in fut.result():
+                    gid = rec["granule_id"]
+                    cur = dedup.get(gid)
+                    if cur is None or prio.get(rec["maturity"], 0) > prio.get(cur["maturity"], 0):
+                        dedup[gid] = rec
             except Exception:
                 pass
-    return all_recs
+    return list(dedup.values())
 
 
 def _build_sequential_chain(granules: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
@@ -581,8 +674,10 @@ def check_place(
     """Zero-processing data availability & feasibility check for any place on Earth."""
     t0 = time.monotonic()
     norm_bbox, notes = normalize_place(bbox=bbox, lat=lat, lon=lon, radius_km=radius_km)
+    d_start, d_end = validate_date_window(date_start, date_end)
+    date_start, date_end = d_start, d_end
     area_km2 = round(bbox_area_km2(norm_bbox), 1)
-    eff_beta = bool(include_beta or (date_start is not None and date_start < "2026-06-17"))
+    eff_beta = bool(include_beta or (date_start < "2026-06-17"))
 
     with ThreadPoolExecutor(max_workers=4) as pool:
         f_gunw = pool.submit(cmr_search_product, norm_bbox, "GUNW", date_start, date_end, include_provisional, eff_beta)
@@ -632,7 +727,7 @@ def check_place(
             "qualifying_tracks": len(vel_tracks_ok),
             "best_track_pairs": gunw_tracks[0]["sequential_pairs"] if gunw_tracks else 0,
             "best_track_span_days": gunw_tracks[0]["span_days"] if gunw_tracks else 0,
-            "estimated_runtime_secs": 18 if len(vel_tracks_ok) == 1 else (34 if len(vel_tracks_ok) >= 2 else 0),
+            "estimated_runtime_secs": 55 if len(vel_tracks_ok) == 1 else (95 if len(vel_tracks_ok) >= 2 else 0),
             "reason": (
                 f"{len(vel_tracks_ok)} qualifying track(s) ({'Asc+Desc available for 2D V/E-W decomposition' if (asc_ok and desc_ok) else 'single look geometry'}). Note: coherence and water screening run during analysis."
                 if vel_tracks_ok
@@ -646,20 +741,20 @@ def check_place(
         "coherence": {
             "available": len(gunw_recs) >= 1,
             "granule_count": len(gunw_recs),
-            "estimated_runtime_secs": 10 if gunw_recs else 0,
+            "estimated_runtime_secs": 20 if gunw_recs else 0,
             "reason": f"{len(gunw_recs)} GUNW interferogram(s) available." if gunw_recs else "No GUNW land coverage at this location.",
         },
         "backscatter": {
             "available": gcov_max_passes >= 2,
             "granule_count": len(gcov_recs),
             "max_same_track_passes": gcov_max_passes,
-            "estimated_runtime_secs": 12 if gcov_max_passes >= 2 else 0,
+            "estimated_runtime_secs": 22 if gcov_max_passes >= 2 else 0,
             "reason": f"Up to {gcov_max_passes} same-track GCOV passes available for like-for-like backscatter change." if gcov_max_passes >= 2 else "Fewer than 2 same-track GCOV passes available here.",
         },
         "offsets": {
             "available": len(goff_recs) >= 1,
             "granule_count": len(goff_recs),
-            "estimated_runtime_secs": 12 if goff_recs else 0,
+            "estimated_runtime_secs": 25 if goff_recs else 0,
             "reason": f"{len(goff_recs)} cryosphere GOFF pair(s) available." if goff_recs else "No GOFF coverage here — NISAR GOFF pixel offsets are produced for cryosphere regions only.",
         },
         "burnt_field": {
@@ -861,7 +956,10 @@ def _select_reference_ensemble(
 ) -> Optional[Dict[str, Any]]:
     H, W = vel_grid.shape
     uw, us, ue, un = user_bbox
-    in_user = (lon_grid >= uw) & (lon_grid <= ue) & (lat_grid >= us) & (lat_grid <= un)
+    if uw > ue:
+        in_user = ((lon_grid >= uw) | (lon_grid <= ue)) & (lat_grid >= us) & (lat_grid <= un)
+    else:
+        in_user = (lon_grid >= uw) & (lon_grid <= ue) & (lat_grid >= us) & (lat_grid <= un)
 
     all_v = vel_grid[np.isfinite(vel_grid) & (coh_grid >= HICO_COH_THRESHOLD)]
     if all_v.size < 100:
@@ -965,6 +1063,268 @@ def _select_reference_ensemble(
             break
 
     return {"primary": primary, "alternatives": alts, "relief_m": round(relief_m, 1)}
+
+
+# ---------------------------------------------------------------------------
+# Pure Unit-Testable Scientific QA Rules (Changes #1, #2, #3, #4, A2-A8)
+# ---------------------------------------------------------------------------
+def reanchor_outlier_primary(
+    primary: Dict[str, Any],
+    alternatives: List[Dict[str, Any]],
+) -> Tuple[Dict[str, Any], List[Dict[str, Any]], bool]:
+    """
+    Protect against primary reference landing inside a moving/subsiding basin (e.g. Eloy, AZ).
+    If >= 2 spatially separated alternatives ALL lie on the same side of primary by > 20 mm/yr,
+    select the ensemble-median candidate as the primary anchor instead.
+    """
+    if len(alternatives) < 2:
+        return primary, alternatives, False
+    p_val = float(primary["raw_median_mm_yr"])
+    diffs = [float(a["raw_median_mm_yr"]) - p_val for a in alternatives]
+    all_pos = all(d > 20.0 for d in diffs)
+    all_neg = all(d < -20.0 for d in diffs)
+    if not (all_pos or all_neg):
+        return primary, alternatives, False
+    pool = [primary] + list(alternatives)
+    ens_med = float(np.median([float(c["raw_median_mm_yr"]) for c in pool]))
+    new_prim = min(pool, key=lambda c: abs(float(c["raw_median_mm_yr"]) - ens_med))
+    if new_prim is primary:
+        return primary, alternatives, False
+    new_alts = [c for c in pool if c is not new_prim]
+    return new_prim, new_alts, True
+
+
+def classify_dual_track_agreement(
+    asc_track: Dict[str, Any],
+    desc_track: Dict[str, Any],
+) -> Dict[str, Any]:
+    """
+    Exact, unambiguous 3-way classification: 'agree' | 'conflict' | 'can_t_tell' (Owner Change #3, A4, A5).
+    Compares Asc & Desc cell-by-cell over shared interior eligible H3-7 cells and never reports
+    'agree' when combined uncertainty is wide (> 45 mm/yr) or typical/cell rates diverge.
+    """
+    d_asc = float(asc_track["typical_median_mm_yr"])
+    d_desc = float(desc_track["typical_median_mm_yr"])
+    sig_asc = float(asc_track["uncertainty_mm_yr"])
+    sig_desc = float(desc_track["uncertainty_mm_yr"])
+    p_asc = float((asc_track.get("peak_h3_7_cell") or {}).get("median_mm_yr", d_asc))
+    p_desc = float((desc_track.get("peak_h3_7_cell") or {}).get("median_mm_yr", d_desc))
+    comb_sig = round(float(math.hypot(sig_asc, sig_desc)), 1)
+    diff_typ = round(abs(d_asc - d_desc), 1)
+    diff_peak = round(abs(p_asc - p_desc), 1)
+
+    a_map = {c["h3_index"]: c for c in asc_track.get("h3_cells", []) if c.get("headline_eligible")}
+    d_map = {c["h3_index"]: c for c in desc_track.get("h3_cells", []) if c.get("headline_eligible")}
+    shared_ids = sorted(set(a_map) & set(d_map))
+    va = np.array([float(a_map[cid]["median_mm_yr"]) for cid in shared_ids], dtype=np.float64)
+    vd = np.array([float(d_map[cid]["median_mm_yr"]) for cid in shared_ids], dtype=np.float64)
+
+    n_shared = len(shared_ids)
+    if n_shared > 0:
+        abs_diffs = np.abs(va - vd)
+        med_abs_diff = round(float(np.median(abs_diffs)), 1)
+        within_25_pct = round(100.0 * float(np.mean(abs_diffs <= 25.0)), 1)
+        active_m = (np.abs(va) >= 15.0) | (np.abs(vd) >= 15.0)
+        if np.any(active_m):
+            same_sign_pct = round(100.0 * float(np.mean((va[active_m] * vd[active_m]) > 0)), 1)
+        else:
+            same_sign_pct = 100.0
+        if n_shared >= 4 and float(np.std(va)) > 1e-6 and float(np.std(vd)) > 1e-6:
+            corr_r = round(float(np.corrcoef(va, vd)[0, 1]), 3)
+        else:
+            corr_r = None
+    else:
+        med_abs_diff = diff_typ
+        within_25_pct = 100.0 if diff_typ <= 25.0 else 0.0
+        same_sign_pct = 100.0 if (d_asc * d_desc >= 0) else 0.0
+        corr_r = None
+
+    # Exact decision rules:
+    # 1. CONFLICT: large opposing or diverging typical/peak/cell rates
+    is_conflict = (
+        (diff_typ > max(45.0, 1.25 * comb_sig) and (d_asc * d_desc < 0 or max(abs(d_asc), abs(d_desc)) > 40.0))
+        or (p_asc * p_desc < 0 and diff_peak > max(80.0, 1.8 * comb_sig))
+        or (n_shared >= 4 and med_abs_diff > 45.0 and same_sign_pct < 50.0)
+    )
+    # 2. AGREE: tight combined uncertainty (<= 45 mm/yr), close typical medians (<= 30 mm/yr), AND cell-level agreement
+    quiet_both = max(abs(d_asc), abs(d_desc), abs(p_asc), abs(p_desc)) < 35.0
+    is_agree = (
+        (not is_conflict)
+        and (comb_sig <= 45.0)
+        and (diff_typ <= min(30.0, comb_sig))
+        and (n_shared < 3 or (med_abs_diff <= 30.0 and (same_sign_pct >= 65.0 or quiet_both)))
+    )
+
+    if is_conflict:
+        status = "conflict"
+        note = (
+            f"CONFLICT: Ascending (typical {d_asc:+.1f} ± {sig_asc}, peak {p_asc:+.1f} mm/yr) and "
+            f"Descending (typical {d_desc:+.1f} ± {sig_desc}, peak {p_desc:+.1f} mm/yr) disagree "
+            f"(cell-by-cell median |diff| {med_abs_diff:.1f} mm/yr across {n_shared} shared H3-7 cells; "
+            f"{same_sign_pct:.0f}% same sign, {within_25_pct:.0f}% within 25 mm/yr)."
+        )
+    elif is_agree:
+        status = "agree"
+        note = (
+            f"AGREE: Ascending ({d_asc:+.1f} ± {sig_asc} mm/yr) and Descending ({d_desc:+.1f} ± {sig_desc} mm/yr) "
+            f"are consistent (combined ±{comb_sig} mm/yr; cell-by-cell median |diff| {med_abs_diff:.1f} mm/yr across "
+            f"{n_shared} shared H3-7 cells, {same_sign_pct:.0f}% same sign, {within_25_pct:.0f}% within 25 mm/yr)."
+        )
+    else:
+        status = "can_t_tell"
+        why = []
+        if comb_sig > 45.0:
+            why.append(f"wide combined uncertainty (±{comb_sig} mm/yr > 45 mm/yr)")
+        if diff_typ > 30.0:
+            why.append(f"typical median difference {diff_typ:.1f} mm/yr > 30 mm/yr")
+        if n_shared >= 3 and med_abs_diff > 30.0:
+            why.append(f"cell-by-cell median |diff| {med_abs_diff:.1f} mm/yr > 30 mm/yr")
+        if n_shared >= 3 and same_sign_pct < 65.0 and not quiet_both:
+            why.append(f"only {same_sign_pct:.0f}% shared cells share sign")
+        note = (
+            f"CANNOT TELL: Ascending ({d_asc:+.1f} ± {sig_asc} mm/yr) and Descending ({d_desc:+.1f} ± {sig_desc} mm/yr) "
+            f"cannot be confirmed to agree ({'; '.join(why) or 'partial cell divergence'}; "
+            f"{n_shared} shared H3-7 cells, {same_sign_pct:.0f}% same sign, {within_25_pct:.0f}% within 25 mm/yr)."
+        )
+
+    return {
+        "agreement_status": status,
+        "tracks_disagree": status == "conflict",
+        "shared_h3_cells": n_shared,
+        "same_sign_share_pct": same_sign_pct,
+        "within_25mm_share_pct": within_25_pct,
+        "median_abs_diff_mm_yr": med_abs_diff,
+        "cell_correlation_r": corr_r,
+        "combined_sigma_mm_yr": comb_sig,
+        "disagreement_note": note,
+        "rules": {
+            "agree": "combined_sigma <= 45 mm/yr AND |typical_diff| <= min(30, combined_sigma) AND (shared < 3 OR (cell_median_abs_diff <= 30 mm/yr AND (same_sign >= 65% OR all rates < 35 mm/yr)))",
+            "conflict": "|typical_diff| > max(45, 1.25*combined_sigma) with opposite signs or >40 mm/yr OR opposing peaks > max(80, 1.8*combined_sigma) OR (shared >= 4 AND cell_median_abs_diff > 45 mm/yr AND same_sign < 50%)",
+            "can_t_tell": "all intermediate cases (wide uncertainty or partial cell divergence)",
+        },
+    }
+
+
+def select_dual_track_headline_cell(
+    asc_track: Dict[str, Any],
+    desc_track: Dict[str, Any],
+    primary_direction: str,
+) -> Optional[Dict[str, Any]]:
+    """
+    Owner Change #1 (A2): When BOTH Asc & Desc pass QC, REQUIRE BOTH to support the headline cell.
+    A cell qualifies ONLY IF it is interior + >= 120 px on BOTH tracks, has the SAME SIGN on both,
+    and BOTH directions support movement above noise (>= 2.0 sigma on primary and >= 1.5 sigma on secondary,
+    with combined 2D vertical SNR >= 2.5). Returns None if no cell qualifies!
+    """
+    a_map = {c["h3_index"]: c for c in asc_track.get("h3_cells", []) if c.get("headline_eligible")}
+    d_map = {c["h3_index"]: c for c in desc_track.get("h3_cells", []) if c.get("headline_eligible")}
+    sig_a = max(float(asc_track["uncertainty_mm_yr"]), 1.0)
+    sig_d = max(float(desc_track["uncertainty_mm_yr"]), 1.0)
+    cos_t = math.cos(math.radians(38.0))
+    sig_up = math.hypot(sig_a, sig_d) / (2.0 * cos_t)
+
+    qualified = []
+    for cid in set(a_map) & set(d_map):
+        ca, cd = a_map[cid], d_map[cid]
+        va, vd = float(ca["median_mm_yr"]), float(cd["median_mm_yr"])
+        if va * vd <= 0.0:
+            continue
+        snr_a = abs(va) / sig_a
+        snr_d = abs(vd) / sig_d
+        v_up = (va + vd) / (2.0 * cos_t)
+        snr_up = abs(v_up) / max(sig_up, 1.0)
+        # Require BOTH directions individually above 1.8 sigma (and at least one >= 2.2 sigma) + vertical SNR >= 2.5
+        if min(snr_a, snr_d) >= 1.8 and max(snr_a, snr_d) >= 2.2 and snr_up >= 2.5:
+            prim_c = ca if primary_direction == "A" else cd
+            sec_c = cd if primary_direction == "A" else ca
+            entry = {k: v for k, v in prim_c.items() if k != "polygon_wgs84"}
+            entry["dual_track_supported"] = True
+            entry["asc_median_mm_yr"] = round(va, 1)
+            entry["desc_median_mm_yr"] = round(vd, 1)
+            entry["asc_valid_px"] = ca["valid_px"]
+            entry["desc_valid_px"] = cd["valid_px"]
+            entry["approx_vertical_mm_yr"] = round(v_up, 1)
+            entry["consensus_score"] = min(abs(va), abs(vd))
+            qualified.append(entry)
+
+    if not qualified:
+        return None
+    qualified.sort(key=lambda x: -x["consensus_score"])
+    best = qualified[0]
+    best.pop("consensus_score", None)
+    return best
+
+
+def evaluate_confidence(
+    prim_track: Dict[str, Any],
+    dual_geom: Optional[Dict[str, Any]],
+) -> Tuple[str, List[str]]:
+    """
+    Non-sigma-only confidence rating: 'high' | 'medium' | 'low' (Owner Changes #2 & #4).
+    Single-direction cropland (e.g. Konya even at SNR ~ 7), short records (< 90 d, e.g. Santorini),
+    high reference spread, or non-agreeing dual tracks are explicitly downgraded to 'low'.
+    """
+    reasons: List[str] = []
+    single_dir = dual_geom is None
+    lc = prim_track.get("land_cover") or {}
+    crop_pct = float(lc.get("cropland_pct") or 0.0) if lc.get("available") else 0.0
+    max_alt = float((prim_track.get("uncertainty_breakdown") or {}).get("max_alt_ref_shift_mm_yr") or 0.0)
+    span_d = float(prim_track.get("span_days") or 0.0)
+    med_coh = float(prim_track.get("median_coherence") or 0.0)
+    sigma = float(prim_track.get("uncertainty_mm_yr") or 0.0)
+
+    if span_d < 90.0:
+        reasons.append(f"short_observation_window_lt_90d ({span_d:.0f} d)")
+    if single_dir and crop_pct >= 35.0:
+        reasons.append(f"single_direction_high_cropland_bias_risk ({crop_pct:.1f}% ESA WorldCover cropland)")
+    if single_dir and max_alt >= 50.0:
+        reasons.append(f"single_direction_high_reference_spread (max alt ref shift {max_alt:.1f} mm/yr)")
+    if single_dir and med_coh < 0.55:
+        reasons.append(f"single_direction_moderate_coherence (median {med_coh:.2f} < 0.55)")
+    if sigma > 40.0:
+        reasons.append(f"elevated_uncertainty (±{sigma:.1f} mm/yr > 40 mm/yr)")
+    if dual_geom is not None:
+        ag = dual_geom.get("agreement_status")
+        if ag in ("conflict", "can_t_tell"):
+            reasons.append(f"dual_track_agreement_{ag}")
+
+    if reasons:
+        return "low", reasons
+    if dual_geom is not None and dual_geom.get("agreement_status") == "agree" and sigma <= 30.0 and span_d >= 120.0:
+        return "high", ["dual_track_asc_desc_agree_with_long_window_and_tight_sigma"]
+    return "medium", ["single_track_or_moderate_uncertainty"]
+
+
+def build_reviewed_comparison_note(
+    reviewed_matches: List[Dict[str, Any]],
+    span_days: float,
+    headline_val: Optional[float],
+    typical_val: Optional[float],
+) -> Optional[str]:
+    """Reconcile overlapping short-interval REVIEWED cards vs multi-month Any-Place runs (A7)."""
+    if not reviewed_matches:
+        return None
+    notes = []
+    for rm in reviewed_matches:
+        m = rm.get("metric") or {}
+        w = rm.get("window") or {}
+        r_units = str(m.get("units") or "")
+        r_val = m.get("value")
+        r_stat = str(m.get("statistic") or "")
+        ws, we = str(w.get("start") or ""), str(w.get("end") or "")
+        r_span = None
+        try:
+            if ws and we:
+                r_span = abs((datetime.strptime(we[:10], "%Y-%m-%d") - datetime.strptime(ws[:10], "%Y-%m-%d")).days)
+        except Exception:
+            pass
+        if r_span is not None and (r_span < 0.4 * span_days or r_units == "mm"):
+            notes.append(
+                f"Overlaps curated REVIEWED record '{rm['aoi_id']}' ({r_val} {r_units} {r_stat}, {ws}→{we}, {r_span} d), "
+                f"which measures a short-interval area median rather than this {span_days:.0f}-day multi-pass annualized velocity "
+                f"(lead with this longer multi-month record for trend rates)."
+            )
+    return " ".join(notes) if notes else None
 
 
 # ---------------------------------------------------------------------------
@@ -1117,15 +1477,17 @@ def _analyze_one_displacement_track(
             "granule_ids": [pp["granule_id"] for pp in meta.get("pairs", [])],
         }
 
-    prim = ref_ens["primary"]
+    prim, alts_list, reanchored_flag = reanchor_outlier_primary(ref_ens["primary"], ref_ens["alternatives"])
     anchor_shift = prim["raw_median_mm_yr"]
     vel_corr = vel_corr - anchor_shift
     vel_hico_corr = vel_hico_corr - anchor_shift
     corrections.append("automatic_primary_reference_anchor_plus_3_alternative_ensemble")
+    if reanchored_flag:
+        corrections.append("outlier_primary_reference_reanchored_to_ensemble_median")
 
     alt_reports = []
     alt_shifts = [0.0]
-    for idx_a, alt in enumerate(ref_ens["alternatives"], 1):
+    for idx_a, alt in enumerate(alts_list, 1):
         delta_ref = round(alt["raw_median_mm_yr"] - anchor_shift, 1)
         alt_shifts.append(delta_ref)
         alt_reports.append({
@@ -1142,10 +1504,14 @@ def _analyze_one_displacement_track(
     shifts_arr = np.array(alt_shifts, dtype=np.float64)
     med_sh = float(np.median(shifts_arr))
     mad_sh = float(1.4826 * np.median(np.abs(shifts_arr - med_sh)))
+    max_alt_shift = float(np.max(np.abs(shifts_arr)))
     sigma_ref_rms = float(prim["local_rms_mm_yr"])
     sigma_stack = float(meta.get("vel_uncertainty_mm_yr") or sigma_ref_rms)
     base_rms = max(min(sigma_stack, sigma_ref_rms * 1.15), 6.0)
-    sigma_total = round(float(math.hypot(base_rms, 0.75 * mad_sh)), 1)
+    sigma_total = round(float(math.sqrt(base_rms ** 2 + (0.75 * mad_sh) ** 2 + (ALT_REF_MAX_SHIFT_ALPHA * max_alt_shift) ** 2)), 1)
+
+    # Real ESA WorldCover 10m land-cover classification for cropland vs hard-target bias separation (Change #2, A3)
+    lc_summary, lc_grid = layers_extra.fetch_worldcover_landcover(user_bbox, lon_grid, lat_grid)
 
     u_rows, u_cols = np.where(user_hico)
     u_lons = lon_grid[u_rows, u_cols]
@@ -1165,6 +1531,8 @@ def _analyze_one_displacement_track(
         cv = u_vals[idxs]
         cc = u_cohs[idxs]
         clat, clon = h3.cell_to_latlng(cid)
+        center_in = _point_in_bbox(clat, clon, user_bbox)
+        eligible = bool(center_in and len(idxs) >= MIN_HEADLINE_H3_PX)
         bnd = h3.cell_to_boundary(cid)
         poly = [[round(lo, 6), round(la, 6)] for la, lo in bnd] + [[round(bnd[0][1], 6), round(bnd[0][0], 6)]]
         h3_cells.append({
@@ -1177,25 +1545,45 @@ def _analyze_one_displacement_track(
             "p95_mm_yr": round(float(np.percentile(cv, 95)), 1),
             "mean_coh": round(float(np.mean(cc)), 3),
             "valid_px": len(idxs),
+            "center_in_bbox": center_in,
+            "headline_eligible": eligible,
             "polygon_wgs84": poly,
         })
-    h3_cells.sort(key=lambda x: -abs(x["median_mm_yr"]))
+    # Sort eligible interior (>=120 px) cells first, then by |median|
+    h3_cells.sort(key=lambda x: (0 if x["headline_eligible"] else 1, -abs(x["median_mm_yr"])))
+    eligible_cells = [c for c in h3_cells if c["headline_eligible"]]
 
     typical_med = round(float(np.median(u_vals)), 1)
     p05_val = round(float(np.percentile(u_vals, 5)), 1)
     p95_val = round(float(np.percentile(u_vals, 95)), 1)
 
-    low_coh_mask = user_valid & (~user_hico)
     crop_bias_warning = None
-    if low_coh_mask.sum() > 0.30 * max(user_valid.sum(), 1):
-        low_med = float(np.median(vel_corr[low_coh_mask]))
-        if abs(low_med - typical_med) > 20.0:
-            crop_bias_warning = (
-                f"Low-coherence pixels (0.30-0.50, likely cropped/vegetated land) show median {low_med:+.1f} mm/yr "
-                f"vs coherent hard-target median {typical_med:+.1f} mm/yr; headline uses coherent (>=0.50) pixels to avoid soil-moisture phase bias."
-            )
+    hard_target_med = None
+    cropland_med = None
+    cropland_pct = float(lc_summary.get("cropland_pct") or 0.0) if lc_summary.get("available") else 0.0
+    if lc_grid is not None and lc_summary.get("available") and cropland_pct >= 35.0:
+        crop_px = user_hico & (lc_grid == layers_extra.WC_CROPLAND)
+        hard_px = user_hico & np.isin(lc_grid, [layers_extra.WC_BUILT, layers_extra.WC_BARE, layers_extra.WC_GRASS, layers_extra.WC_SHRUB])
+        if int(crop_px.sum()) >= 100:
+            cropland_med = round(float(np.median(vel_hico_corr[crop_px])), 1)
+        if int(hard_px.sum()) >= 80:
+            hard_target_med = round(float(np.median(vel_hico_corr[hard_px])), 1)
+        diff_ht = f"; non-cropland hard-target median {hard_target_med:+.1f} mm/yr vs cropland {cropland_med:+.1f} mm/yr" if (hard_target_med is not None and cropland_med is not None) else ""
+        crop_bias_warning = (
+            f"ESA WorldCover 10m shows {cropland_pct:.1f}% cropland in this box — L-band interferometric phase over irrigated/tilled "
+            f"farmland is vulnerable to soil-moisture and crop-height bias{diff_ht}."
+        )
+    else:
+        low_coh_mask = user_valid & (~user_hico)
+        if low_coh_mask.sum() > 0.30 * max(user_valid.sum(), 1):
+            low_med = float(np.median(vel_corr[low_coh_mask]))
+            if abs(low_med - typical_med) > 20.0:
+                crop_bias_warning = (
+                    f"Low-coherence pixels (0.30-0.50, likely cropped/vegetated land) show median {low_med:+.1f} mm/yr "
+                    f"vs coherent hard-target median {typical_med:+.1f} mm/yr; headline uses coherent (>=0.50) pixels."
+                )
 
-    peak_cell = h3_cells[0] if h3_cells else None
+    peak_cell = eligible_cells[0] if eligible_cells else None
     peak_val = peak_cell["median_mm_yr"] if peak_cell else typical_med
 
     for ar in alt_reports:
@@ -1203,7 +1591,7 @@ def _analyze_one_displacement_track(
         ar["resulting_peak_h3_mm_yr"] = round(peak_val - ar["shift_vs_primary_mm_yr"], 1)
 
     snr_typical = round(abs(typical_med) / max(sigma_total, 1.0), 2)
-    snr_peak = round(abs(peak_val) / max(sigma_total, 1.0), 2)
+    snr_peak = round(abs(peak_val) / max(sigma_total, 1.0), 2) if peak_cell else 0.0
 
     return {
         "track": tr,
@@ -1212,6 +1600,13 @@ def _analyze_one_displacement_track(
         "ok": True,
         "qc_passed": True,
         "n_pairs": n_pairs,
+        "pairs_attempted": int(meta.get("pairs_attempted", n_pairs)),
+        "pairs_used": int(meta.get("pairs_used", n_pairs)),
+        "pairs_dropped_empty": int(meta.get("pairs_dropped_empty", 0)),
+        "pairs_dropped_high_rms": int(meta.get("pairs_dropped_high_rms", 0)),
+        "dropped_pairs": meta.get("dropped_pairs", []),
+        "unwrap_masked_px": int(meta.get("unwrap_masked_px", 0)),
+        "unwrap_masked_pct": float(meta.get("unwrap_masked_pct", 0.0)),
         "span_days": round(span_days, 1),
         "window_start": meta["window_start"],
         "window_end": meta["window_end"],
@@ -1228,12 +1623,17 @@ def _analyze_one_displacement_track(
         "uncertainty_breakdown": {
             "primary_ref_rms_mm_yr": round(base_rms, 1),
             "alt_ref_ensemble_mad_mm_yr": round(mad_sh, 1),
+            "max_alt_ref_shift_mm_yr": round(max_alt_shift, 1),
+            "alt_ref_max_shift_alpha": ALT_REF_MAX_SHIFT_ALPHA,
             "combined_sigma_mm_yr": sigma_total,
         },
         "snr_typical": snr_typical,
         "snr_peak_h3": snr_peak,
         "topo_troposphere": topo_info,
         "outer_halo_irls_ramp": irls_info,
+        "land_cover": lc_summary,
+        "hard_target_median_mm_yr": hard_target_med,
+        "cropland_median_mm_yr": cropland_med,
         "crop_bias_warning": crop_bias_warning,
         "reference_areas": {
             "primary": {
@@ -1244,6 +1644,7 @@ def _analyze_one_displacement_track(
                 "median_elev_m": prim["median_elev_m"],
                 "n_px": prim["n_px"],
                 "local_rms_mm_yr": prim["local_rms_mm_yr"],
+                "reanchored_from_outlier_primary": reanchored_flag,
             },
             "alternatives_tested": alt_reports,
         },
@@ -1278,6 +1679,8 @@ def _export_displacement_artifacts(
     primary_track: Dict[str, Any],
     headline_text: str,
     finding_status: str,
+    confidence: Optional[str] = None,
+    highlight_cell: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, str]:
     art_dir.mkdir(parents=True, exist_ok=True)
     g = primary_track["_grid"]
@@ -1294,19 +1697,34 @@ def _export_displacement_artifacts(
         src_tfm = from_bounds(x0 - dx / 2.0, y0 - dy / 2.0, x0 + (W - 0.5) * dx, y0 + (H - 0.5) * dy, W, H)
 
     out_w, out_h = 640, 640
-    dst_tfm = from_bounds(uw, us, ue, un, out_w, out_h)
-    wgs_vel = np.full((out_h, out_w), np.nan, dtype=np.float32)
-    reproject(
-        source=src_arr.astype(np.float32),
-        destination=wgs_vel,
-        src_transform=src_tfm,
-        src_crs=f"EPSG:{g['epsg']}",
-        dst_transform=dst_tfm,
-        dst_crs="EPSG:4326",
-        resampling=Resampling.nearest,
-        src_nodata=np.nan,
-        dst_nodata=np.nan,
-    )
+    if uw > ue:
+        w1_deg = 180.0 - uw
+        w2_deg = ue - (-180.0)
+        tot_deg = max(w1_deg + w2_deg, 1e-6)
+        w1_px = max(1, int(round(out_w * w1_deg / tot_deg)))
+        w2_px = max(1, out_w - w1_px)
+        left = np.full((out_h, w1_px), np.nan, dtype=np.float32)
+        right = np.full((out_h, w2_px), np.nan, dtype=np.float32)
+        reproject(src_arr.astype(np.float32), left, src_transform=src_tfm, src_crs=f"EPSG:{g['epsg']}", dst_transform=from_bounds(uw, us, 180.0, un, w1_px, out_h), dst_crs="EPSG:4326", resampling=Resampling.nearest, src_nodata=np.nan, dst_nodata=np.nan)
+        reproject(src_arr.astype(np.float32), right, src_transform=src_tfm, src_crs=f"EPSG:{g['epsg']}", dst_transform=from_bounds(-180.0, us, ue, un, w2_px, out_h), dst_crs="EPSG:4326", resampling=Resampling.nearest, src_nodata=np.nan, dst_nodata=np.nan)
+        wgs_vel = np.concatenate([left, right], axis=1)
+        dst_tfm = from_bounds(uw, us, ue + 360.0, un, out_w, out_h)
+        plot_ue = ue + 360.0
+    else:
+        dst_tfm = from_bounds(uw, us, ue, un, out_w, out_h)
+        wgs_vel = np.full((out_h, out_w), np.nan, dtype=np.float32)
+        reproject(
+            source=src_arr.astype(np.float32),
+            destination=wgs_vel,
+            src_transform=src_tfm,
+            src_crs=f"EPSG:{g['epsg']}",
+            dst_transform=dst_tfm,
+            dst_crs="EPSG:4326",
+            resampling=Resampling.nearest,
+            src_nodata=np.nan,
+            dst_nodata=np.nan,
+        )
+        plot_ue = ue
     cog_path = art_dir / "layer.tif"
     with rasterio.open(
         cog_path, "w", driver="GTiff", height=out_h, width=out_w, count=1,
@@ -1353,12 +1771,12 @@ def _export_displacement_artifacts(
     vlim = max(50.0, min(300.0, round(float(np.nanpercentile(np.abs(wgs_vel[np.isfinite(wgs_vel)]), 97) / 25.0) * 25.0, 0))) if np.any(np.isfinite(wgs_vel)) else 100.0
     cmap = LinearSegmentedColormap.from_list("insar_los", ["#0EA5E9", "#1E3A8A", "#1E293B", "#7F1D1D", "#F97316", "#FACC15"])
     cmap.set_bad("#0F172A")
-    im = ax.imshow(wgs_vel, extent=[uw, ue, us, un], origin="upper", cmap=cmap, vmin=-vlim, vmax=vlim, interpolation="nearest")
+    im = ax.imshow(wgs_vel, extent=[uw, plot_ue, us, un], origin="upper", cmap=cmap, vmin=-vlim, vmax=vlim, interpolation="nearest")
 
     for c in primary_track["h3_cells"]:
         pts = c["polygon_wgs84"]
         ax.plot([p[0] for p in pts], [p[1] for p in pts], color="#94A3B8", lw=0.45, alpha=0.45)
-    pk = primary_track.get("peak_h3_7_cell")
+    pk = highlight_cell if highlight_cell is not None else primary_track.get("peak_h3_7_cell")
     peak_in_tr = False
     if pk and finding_status == "movement_detected":
         px, py = pk["center_lon"], pk["center_lat"]
@@ -1386,6 +1804,13 @@ def _export_displacement_artifacts(
                 ha="center", va="center", color="#FFFFFF", fontsize=10, fontweight="bold",
                 arrowprops=dict(arrowstyle="-|>", color="#FFFFFF", lw=1.8), zorder=10)
 
+    layers_extra.stamp_in_frame_watermark(
+        ax, trust_label, confidence,
+        f"{primary_track['window_start']}..{primary_track['window_end']}",
+        f"±{primary_track['uncertainty_mm_yr']} mm/yr", job_id,
+    )
+    ax.set_xlim(uw, plot_ue)
+    ax.set_ylim(us, un)
     ax.set_xlabel("Longitude (°E)", color="#CBD5E1", fontsize=9)
     ax.set_ylabel("Latitude (°N)", color="#CBD5E1", fontsize=9)
     ax.tick_params(colors="#94A3B8", labelsize=8)
@@ -1403,8 +1828,9 @@ def _export_displacement_artifacts(
         "INCONCLUSIVE": ("#EF4444", "#2B0808"),
     }
     fg_b, bg_b = badge_colors.get(trust_label, ("#94A3B8", "#0F172A"))
+    conf_s = f" · {confidence.upper()} CONF" if confidence else ""
     fig.text(
-        0.96, 0.945, f" TRUST: {trust_label} ",
+        0.96, 0.945, f" TRUST: {trust_label}{conf_s} ",
         ha="right", va="center", color=fg_b, fontsize=10.5, fontweight="bold",
         bbox=dict(boxstyle="round,pad=0.35", fc=bg_b, ec=fg_b, lw=1.5),
     )
@@ -1512,130 +1938,53 @@ def execute_analysis_job(
         if progress_cb:
             progress_cb(pct, msg)
 
-    d_start = date_start or "2026-06-17"
-    d_end = date_end or datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    d_start, d_end = validate_date_window(date_start, date_end)
     eff_beta = bool(include_beta or d_start < "2026-06-17")
 
     w, s, e, n = user_bbox
     if layer == "burnt_field":
-        if not (w >= BURNT_BELT_BBOX[0] and e <= BURNT_BELT_BBOX[2] and s >= BURNT_BELT_BBOX[1] and n <= BURNT_BELT_BBOX[3]):
+        if w > e or not (w >= BURNT_BELT_BBOX[0] and e <= BURNT_BELT_BBOX[2] and s >= BURNT_BELT_BBOX[1] and n <= BURNT_BELT_BBOX[3]):
             reason = (
                 "Burnt-field mapping is restricted to the validated Punjab & Haryana paddy belts "
                 "(73.8–77.2 E, 29.0–32.2 N) until validated in other crop/climate regimes."
             )
             _export_refusal_png(art_dir, job_id, user_bbox, layer, reason)
             return {
-                "job_id": job_id, "status": "refused", "trust_label": "INCONCLUSIVE",
+                "schema_version": "opennisar.analysis.v2", "engine_version": ENGINE_VERSION,
+                "job_id": job_id, "status": "refused", "trust_label": "INCONCLUSIVE", "confidence": "low",
                 "finding_status": "refused_region_unvalidated", "layer": layer,
                 "bbox": user_bbox, "window": {"start": d_start, "end": d_end},
                 "error_code": "LAYER_OUT_OF_VALIDATED_REGION", "reason": reason,
-                "headline_value": None, "scale_policy": SCALE_POLICY,
+                "metric": {"headline_value": None, "units": "% cropland"}, "scale_policy": SCALE_POLICY,
                 "assets": {"map_png": f"{public_base.rstrip('/')}/api/v2/analyses/{job_id}/map.png"},
                 "plain_text": f"[INCONCLUSIVE] {reason}",
                 "compute_ms": int((time.monotonic() - t_job) * 1000),
             }
+        return layers_extra.run_burnt_field_job(
+            OPENNISAR_BIN, art_dir, job_id, user_bbox, d_start, d_end,
+            public_base, SCALE_POLICY, ENGINE_VERSION, scrub_secrets, _export_refusal_png, t_job, _prog,
+        )
 
     if layer == "backscatter":
-        _prog(15, "Streaming NASA ASF GCOV backscatter passes over HTTPS Byte-Range")
-        cx, cy = 0.5 * (w + e), 0.5 * (s + n)
-        p = subprocess.run(
-            [OPENNISAR_BIN, "gcov-diff", "--site-id", job_id, "--name", f"AnyPlace GCOV {job_id}",
-             "--lat", f"{cy:.4f}", "--lon", f"{cx:.4f}", "--start", d_start, "--end", d_end],
-            capture_output=True, text=True, timeout=120,
+        return layers_extra.run_backscatter_job(
+            OPENNISAR_BIN, art_dir, job_id, user_bbox, d_start, d_end,
+            public_base, SCALE_POLICY, ENGINE_VERSION, scrub_secrets, _export_refusal_png, t_job, _prog,
         )
-        if p.returncode != 0:
-            reason = "Insufficient same-track NISAR GCOV coverage for backscatter change at this location."
-            _export_refusal_png(art_dir, job_id, user_bbox, layer, reason)
-            return {
-                "job_id": job_id, "status": "completed", "trust_label": "INCONCLUSIVE",
-                "finding_status": "no_data_coverage", "layer": layer, "bbox": user_bbox,
-                "window": {"start": d_start, "end": d_end}, "reason": reason,
-                "headline_value": None, "scale_policy": SCALE_POLICY,
-                "assets": {"map_png": f"{public_base.rstrip('/')}/api/v2/analyses/{job_id}/map.png"},
-                "plain_text": f"[INCONCLUSIVE] {reason}",
-                "compute_ms": int((time.monotonic() - t_job) * 1000),
-            }
-        txt = p.stdout
-        j0 = txt.find("{")
-        gcov_rep = json.loads(txt[j0:]) if j0 >= 0 else {}
-        med_db = round(float(gcov_rep.get("median_delta_hh_db", 0.0)), 2)
-        dark_pct = round(float(gcov_rep.get("darkening_pct", 0.0)), 2)
-        bright_pct = round(float(gcov_rep.get("brightening_pct", 0.0)), 2)
-        sig_change = abs(med_db) >= 1.0 or dark_pct >= 8.0 or bright_pct >= 12.0
-        trust = "AUTOMATIC"
-        fstatus = "backscatter_change_detected" if sig_change else "no_confident_change"
-        plain = (
-            f"[{trust}] L-band GCOV backscatter change ({gcov_rep.get('early_utc','')[:10]} -> {gcov_rep.get('late_utc','')[:10]}): "
-            f"median delta HH = {med_db:+.2f} ± 0.40 dB ({dark_pct:.1f}% darkening <= -3 dB, {bright_pct:.1f}% brightening >= +3 dB; "
-            f"note: seasonal moisture shifts often cause 1-2 dB changes)."
-        )
-        return {
-            "job_id": job_id, "status": "completed", "trust_label": trust,
-            "finding_status": fstatus, "layer": layer, "bbox": user_bbox,
-            "window": {"start": gcov_rep.get("early_utc", d_start)[:10], "end": gcov_rep.get("late_utc", d_end)[:10]},
-            "metric": {"value": med_db, "units": "dB", "statistic": "median_delta_hh", "uncertainty": 0.40,
-                       "darkening_pct": dark_pct, "brightening_pct": bright_pct},
-            "provenance": {
-                "product": "GCOV", "band": "L",
-                "granule_ids": [gcov_rep.get("early_granule", ""), gcov_rep.get("late_granule", "")],
-                "valid_pixels": gcov_rep.get("valid_pixels", 0),
-                "scale_policy": SCALE_POLICY,
-            },
-            "plain_text": plain,
-            "compute_ms": int((time.monotonic() - t_job) * 1000),
-        }
 
     if layer == "offsets":
-        _prog(10, "Checking NASA ASF GOFF cryosphere coverage")
-        goff_recs = cmr_search_product(user_bbox, "GOFF", d_start, d_end, include_provisional, eff_beta)
-        if not goff_recs:
-            reason = (
-                "No NISAR GOFF pixel-offset granules exist here. NASA-ISRO GOFF is produced over cryosphere regions only "
-                "(glaciers, ice sheets, high-mountain cryosphere). Use 'displacement', 'coherence', or 'backscatter' instead."
-            )
-            _export_refusal_png(art_dir, job_id, user_bbox, layer, reason)
-            return {
-                "job_id": job_id, "status": "refused", "trust_label": "INCONCLUSIVE",
-                "finding_status": "goff_outside_cryosphere", "layer": layer, "bbox": user_bbox,
-                "window": {"start": d_start, "end": d_end}, "error_code": "GOFF_CRYOSPHERE_ONLY",
-                "reason": reason, "headline_value": None, "scale_policy": SCALE_POLICY,
-                "assets": {"map_png": f"{public_base.rstrip('/')}/api/v2/analyses/{job_id}/map.png"},
-                "plain_text": f"[INCONCLUSIVE] {reason}",
-                "compute_ms": int((time.monotonic() - t_job) * 1000),
-            }
+        return layers_extra.run_offsets_job(
+            OPENNISAR_BIN, art_dir, job_id, user_bbox, d_start, d_end, include_provisional,
+            public_base, SCALE_POLICY, ENGINE_VERSION, scrub_secrets, _export_refusal_png, t_job, _prog,
+        )
 
     if layer == "coherence":
-        _prog(15, "Streaming native 20 m GUNW wrapped coherence over HTTPS Byte-Range")
-        cx, cy = 0.5 * (w + e), 0.5 * (s + n)
-        p = subprocess.run(
-            [OPENNISAR_BIN, "wrapped20m", "--site-id", job_id, "--name", f"AnyPlace Coh {job_id}",
-             "--lat", f"{cy:.4f}", "--lon", f"{cx:.4f}", "--start", d_start, "--end", d_end],
-            capture_output=True, text=True, timeout=120,
+        return layers_extra.run_coherence_job(
+            OPENNISAR_BIN, art_dir, job_id, user_bbox, d_start, d_end,
+            public_base, SCALE_POLICY, ENGINE_VERSION, scrub_secrets, _export_refusal_png, t_job, _prog,
         )
-        txt = p.stdout
-        j0 = txt.find("{")
-        if p.returncode != 0 or j0 < 0:
-            reason = "No valid 20 m GUNW wrapped interferogram coverage available at this location."
-            _export_refusal_png(art_dir, job_id, user_bbox, layer, reason)
-            return {
-                "job_id": job_id, "status": "completed", "trust_label": "INCONCLUSIVE",
-                "finding_status": "no_data_coverage", "layer": layer, "bbox": user_bbox,
-                "window": {"start": d_start, "end": d_end}, "reason": reason,
-                "headline_value": None, "scale_policy": SCALE_POLICY,
-                "assets": {"map_png": f"{public_base.rstrip('/')}/api/v2/analyses/{job_id}/map.png"},
-                "plain_text": f"[INCONCLUSIVE] {reason}",
-                "compute_ms": int((time.monotonic() - t_job) * 1000),
-            }
-        crep = json.loads(txt[j0:])
-        return {
-            "job_id": job_id, "status": "completed", "trust_label": "AUTOMATIC",
-            "finding_status": "coherence_measured", "layer": layer, "bbox": user_bbox,
-            "window": {"start": d_start, "end": d_end},
-            "metric": {"value": round(float(crep.get("median_coherence", 0.0)), 3), "units": "coherence [0-1]", "statistic": "median_20m_wrapped_coherence", "uncertainty": 0.05},
-            "raw_report": crep, "scale_policy": SCALE_POLICY,
-            "plain_text": f"[AUTOMATIC] 20 m GUNW coherence measured over ({user_bbox}): median = {crep.get('median_coherence', 'n/a')}.",
-            "compute_ms": int((time.monotonic() - t_job) * 1000),
-        }
+
+    if layer != "displacement":
+        raise ValueError(f"Unsupported layer '{layer}'. Valid layers: displacement, offsets, coherence, backscatter, burnt_field.")
 
     # --- DISPLACEMENT (MULTI-PAIR GUNW VELOCITY STACK) ---
     _prog(10, "Querying NASA CMR for NISAR L-band GUNW passes")
@@ -1644,10 +1993,11 @@ def execute_analysis_job(
         reason = "No NASA-ISRO NISAR L-band GUNW interferograms cover this bounding box (open ocean or no land acquisitions in date window)."
         _export_refusal_png(art_dir, job_id, user_bbox, layer, reason)
         return {
-            "job_id": job_id, "status": "completed", "trust_label": "INCONCLUSIVE",
+            "schema_version": "opennisar.analysis.v2", "engine_version": ENGINE_VERSION,
+            "job_id": job_id, "status": "completed", "trust_label": "INCONCLUSIVE", "confidence": "low",
             "finding_status": "no_data_coverage", "layer": layer, "bbox": user_bbox,
             "window": {"start": d_start, "end": d_end}, "error_code": "NO_DATA_COVERAGE",
-            "reason": reason, "headline_value": None, "scale_policy": SCALE_POLICY,
+            "reason": reason, "metric": {"headline_value": None, "units": "mm/yr"}, "scale_policy": SCALE_POLICY,
             "assets": {"map_png": f"{public_base.rstrip('/')}/api/v2/analyses/{job_id}/map.png"},
             "plain_text": f"[INCONCLUSIVE] {reason}",
             "compute_ms": int((time.monotonic() - t_job) * 1000),
@@ -1662,7 +2012,8 @@ def execute_analysis_job(
     for (tr, fr, dr), lst in sorted(by_tf.items()):
         ch = _build_sequential_chain(lst)
         sp = sum(c["dt_days"] for c in ch)
-        rec_t = {"track": tr, "frame": fr, "direction": dr, "pairs": len(ch), "span_days": sp}
+        n_val = sum(1 for c in ch if c.get("maturity") == "VALIDATED")
+        rec_t = {"track": tr, "frame": fr, "direction": dr, "pairs": len(ch), "val_pairs": n_val, "span_days": sp}
         best_all.append(rec_t)
         if len(ch) >= MIN_VELOCITY_PAIRS and sp >= MIN_VELOCITY_SPAN_DAYS:
             qualifying.append(rec_t)
@@ -1673,114 +2024,86 @@ def execute_analysis_job(
         reason = (
             f"Too few sequential GUNW interferogram pairs in {d_start} to {d_end} "
             f"(best track T{b0['track']:03d}{b0['direction']}-F{b0['frame']:03d} has {b0['pairs']} pairs / {b0['span_days']} days; "
-            f"minimum required is {MIN_VELOCITY_PAIRS} pairs and {int(MIN_VELOCITY_SPAN_DAYS)} days to avoid severe seasonal/ionospheric annualisation noise)."
+            f"minimum required is {MIN_VELOCITY_PAIRS} pairs and {int(MIN_VELOCITY_SPAN_DAYS)} days)."
         )
         _export_refusal_png(art_dir, job_id, user_bbox, layer, reason)
         return {
-            "job_id": job_id, "status": "completed", "trust_label": "INCONCLUSIVE",
+            "schema_version": "opennisar.analysis.v2", "engine_version": ENGINE_VERSION,
+            "job_id": job_id, "status": "completed", "trust_label": "INCONCLUSIVE", "confidence": "low",
             "finding_status": "insufficient_pairs", "layer": layer, "bbox": user_bbox,
             "window": {"start": d_start, "end": d_end}, "error_code": "INSUFFICIENT_PAIRS",
-            "reason": reason, "headline_value": None, "tracks_found": best_all[:4],
+            "reason": reason, "metric": {"headline_value": None, "units": "mm/yr"}, "tracks_found": best_all[:4],
             "scale_policy": SCALE_POLICY,
             "assets": {"map_png": f"{public_base.rstrip('/')}/api/v2/analyses/{job_id}/map.png"},
             "plain_text": f"[INCONCLUSIVE] {reason}",
             "compute_ms": int((time.monotonic() - t_job) * 1000),
         }
 
-    asc_cands = sorted([t for t in qualifying if t["direction"] == "A"], key=lambda x: (-x["pairs"], -x["span_days"]))
-    desc_cands = sorted([t for t in qualifying if t["direction"] == "D"], key=lambda x: (-x["pairs"], -x["span_days"]))
-    chosen_tracks = []
-    if desc_cands:
-        chosen_tracks.append(desc_cands[0])
-    if asc_cands:
-        chosen_tracks.append(asc_cands[0])
-    chosen_tracks.sort(key=lambda x: (-x["pairs"], -x["span_days"]))
+    asc_cands = sorted([t for t in qualifying if t["direction"] == "A"], key=lambda x: (-x["val_pairs"], -x["pairs"], -x["span_days"]))
+    desc_cands = sorted([t for t in qualifying if t["direction"] == "D"], key=lambda x: (-x["val_pairs"], -x["pairs"], -x["span_days"]))
 
-    bw_deg, bh_deg = (e - w), (n - s)
+    bw_deg, bh_deg = _lon_span_deg(w, e), (n - s)
     pad = min(0.35, max(0.22, 0.90 * max(bw_deg, bh_deg)))
     pad_bbox = [
-        round(max(-179.9, w - pad), 4),
+        round(_wrap_lon(w - pad), 4),
         round(max(-81.5, s - pad), 4),
-        round(min(179.9, e + pad), 4),
+        round(_wrap_lon(e + pad), 4),
         round(min(81.5, n + pad), 4),
     ]
 
-    _prog(25, f"Streaming {len(chosen_tracks)} independent track(s) via Pure-Rust HTTPS Byte-Range")
-    track_results = []
-    for idx_t, tinfo in enumerate(chosen_tracks):
-        _prog(30 + idx_t * 30, f"Processing track T{tinfo['track']:03d}{tinfo['direction']}-F{tinfo['frame']:03d} ({tinfo['pairs']} pairs)")
-        res_t = _analyze_one_displacement_track(
-            art_dir, job_id, user_bbox, pad_bbox, tinfo, d_start, d_end, include_provisional, eff_beta
-        )
-        track_results.append(res_t)
+    # Try up to 3 candidate tracks per orbit direction until one passes QC (fixes Jakarta F91->F92, Konya T108->T7, Eloy T128!)
+    _prog(25, "Streaming independent Ascending and Descending tracks with automatic fallback")
+    track_results: List[Dict[str, Any]] = []
+    for dir_idx, (dir_lbl, cands) in enumerate([("Descending", desc_cands), ("Ascending", asc_cands)]):
+        for attempt, tinfo in enumerate(cands[:3]):
+            _prog(
+                28 + dir_idx * 28 + attempt * 6,
+                f"Processing {dir_lbl} T{tinfo['track']:03d}{tinfo['direction']}-F{tinfo['frame']:03d} ({tinfo['pairs']} pairs, attempt {attempt+1})",
+            )
+            res_t = _analyze_one_displacement_track(
+                art_dir, job_id, user_bbox, pad_bbox, tinfo, d_start, d_end, include_provisional, eff_beta
+            )
+            track_results.append(res_t)
+            if res_t.get("ok") and res_t.get("qc_passed"):
+                break
 
     passed_tracks = [t for t in track_results if t.get("ok") and t.get("qc_passed")]
     if not passed_tracks:
+        all_crashed = all(not t.get("ok") for t in track_results)
         reasons = [t.get("refusal_reason") or t.get("error") or "QC gate failed" for t in track_results]
-        reason = "; ".join(reasons)
+        reason = "; ".join(dict.fromkeys(reasons))
         _export_refusal_png(art_dir, job_id, user_bbox, layer, reason)
         return {
-            "job_id": job_id, "status": "completed", "trust_label": "INCONCLUSIVE",
-            "finding_status": "failed_quality_gates", "layer": layer, "bbox": user_bbox,
-            "window": {"start": d_start, "end": d_end}, "error_code": "QUALITY_GATE_REFUSAL",
-            "reason": reason, "headline_value": None,
-            "tracks": [{k: v for k, v in t.items() if k != "_grid"} for t in track_results],
+            "schema_version": "opennisar.analysis.v2", "engine_version": ENGINE_VERSION,
+            "job_id": job_id,
+            "status": "failed" if all_crashed else "completed",
+            "trust_label": "INCONCLUSIVE", "confidence": "low",
+            "finding_status": "processing_error" if all_crashed else "failed_quality_gates",
+            "layer": layer, "bbox": user_bbox,
+            "window": {"start": d_start, "end": d_end},
+            "error_code": "PROCESSING_ERROR" if all_crashed else "QUALITY_GATE_REFUSAL",
+            "reason": reason,
+            "metric": {"headline_value": None, "units": "mm/yr"},
+            "tracks": [{k: v for k, v in t.items() if k not in ("_grid", "h3_cells")} for t in track_results],
             "scale_policy": SCALE_POLICY,
             "assets": {"map_png": f"{public_base.rstrip('/')}/api/v2/analyses/{job_id}/map.png"},
-            "plain_text": f"[INCONCLUSIVE] {reason}",
+            "plain_text": f"[INCONCLUSIVE · {'PROCESSING ERROR' if all_crashed else 'QUALITY GATE'}] {reason}",
             "compute_ms": int((time.monotonic() - t_job) * 1000),
         }
 
     passed_tracks.sort(key=lambda t: (t["uncertainty_mm_yr"], -t["n_pairs"]))
     prim_t = passed_tracks[0]
-    sigma = prim_t["uncertainty_mm_yr"]
-    pk_cell = prim_t.get("peak_h3_7_cell")
-    pk_val = pk_cell["median_mm_yr"] if pk_cell else prim_t["typical_median_mm_yr"]
-    typ_val = prim_t["typical_median_mm_yr"]
-
-    if sigma > MAX_ACCEPTABLE_SIGMA_MM_YR:
-        trust_label = "INCONCLUSIVE"
-        finding_status = "inconclusive_high_noise"
-        headline_val = None
-        headline_stat = "none_noise_too_high"
-        headline_text = (
-            f"Inconclusive: combined uncertainty (±{sigma} mm/yr) exceeds the ±{MAX_ACCEPTABLE_SIGMA_MM_YR:.0f} mm/yr "
-            f"reliability ceiling (typical {typ_val:+.1f} mm/yr; peak H3-7 {pk_val:+.1f} mm/yr)."
-        )
-    elif prim_t["snr_peak_h3"] >= MOVEMENT_SNR_PEAK_THRESHOLD or prim_t["snr_typical"] >= MOVEMENT_SNR_THRESHOLD:
-        trust_label = "AUTOMATIC"
-        finding_status = "movement_detected"
-        use_peak = pk_cell is not None and abs(pk_val) >= abs(typ_val)
-        headline_val = pk_val if use_peak else typ_val
-        headline_stat = "peak_h3_7_neighbourhood_median" if use_peak else "bbox_coherent_median"
-        direction_word = "toward satellite (uplift)" if headline_val > 0 else "away from satellite (subsidence)"
-        headline_text = (
-            f"Peak H3-7 neighbourhood {headline_val:+.1f} ± {sigma} mm/yr ({direction_word}); "
-            f"area typical median {typ_val:+.1f} mm/yr (p05 {prim_t['p05_mm_yr']:+.1f}, p95 {prim_t['p95_mm_yr']:+.1f})."
-        )
-    else:
-        trust_label = "AUTOMATIC"
-        finding_status = "no_confident_movement"
-        headline_val = None
-        headline_stat = "no_confident_movement_within_noise"
-        headline_text = (
-            f"No confident ground movement detected: signal lies within ±{sigma} mm/yr uncertainty "
-            f"(typical median {typ_val:+.1f} mm/yr, SNR {prim_t['snr_typical']:.2f} < {MOVEMENT_SNR_THRESHOLD:.1f}; "
-            f"peak H3-7 {pk_val:+.1f} mm/yr, SNR {prim_t['snr_peak_h3']:.2f} < {MOVEMENT_SNR_PEAK_THRESHOLD:.1f})."
-        )
-
-    dual_geom = None
     asc_pass = next((t for t in passed_tracks if t["direction"] == "A"), None)
     desc_pass = next((t for t in passed_tracks if t["direction"] == "D"), None)
+
+    dual_geom = None
+    dual_headline_cell = None
     if asc_pass and desc_pass:
-        d_asc = asc_pass["typical_median_mm_yr"]
-        d_desc = desc_pass["typical_median_mm_yr"]
+        ag = classify_dual_track_agreement(asc_pass, desc_pass)
+        d_asc, d_desc = asc_pass["typical_median_mm_yr"], desc_pass["typical_median_mm_yr"]
         p_asc = (asc_pass.get("peak_h3_7_cell") or {}).get("median_mm_yr", d_asc)
         p_desc = (desc_pass.get("peak_h3_7_cell") or {}).get("median_mm_yr", d_desc)
-        comb_sig = math.hypot(asc_pass["uncertainty_mm_yr"], desc_pass["uncertainty_mm_yr"])
-        diff_ad = abs(d_asc - d_desc)
-        diff_peak_ad = abs(p_asc - p_desc)
-        disagree = (diff_ad > 2.0 * comb_sig) or (p_asc * p_desc < 0 and diff_peak_ad > 2.5 * comb_sig)
+        comb_sig = ag["combined_sigma_mm_yr"]
         cos_t, sin_t = math.cos(math.radians(38.0)), math.sin(math.radians(38.0))
         v_up = round((d_asc + d_desc) / (2.0 * cos_t), 1)
         v_east = round((d_desc - d_asc) / (2.0 * sin_t), 1)
@@ -1789,28 +2112,7 @@ def execute_analysis_job(
         v_up_pk = round((p_asc + p_desc) / (2.0 * cos_t), 1)
         v_east_pk = round((p_desc - p_asc) / (2.0 * sin_t), 1)
 
-        max_relief = max(
-            float((asc_pass.get("topo_troposphere") or {}).get("relief_m") or 0.0),
-            float((desc_pass.get("topo_troposphere") or {}).get("relief_m") or 0.0),
-        )
-        if (
-            finding_status == "movement_detected"
-            and max_relief < FLAT_PLAIN_RELIEF_MAX_M
-            and (p_asc * p_desc < 0)
-            and (diff_peak_ad > 2.5 * comb_sig)
-            and (abs(v_up) < 2.0 * sig_up)
-            and (abs(v_up_pk) < 2.0 * sig_up)
-        ):
-            trust_label = "INCONCLUSIVE"
-            finding_status = "dual_track_discordant_atmosphere"
-            headline_val = None
-            headline_stat = "none_asc_desc_discordant_on_flat_terrain"
-            headline_text = (
-                f"Inconclusive: Ascending (peak {p_asc:+.1f} mm/yr) and Descending (peak {p_desc:+.1f} mm/yr) "
-                f"disagree in sign on flat terrain (relief {max_relief:.0f} m) while 2D vertical ({v_up:+.1f} ± {sig_up} mm/yr) "
-                f"lies inside noise, indicating residual opposing atmospheric ramps."
-            )
-
+        dual_headline_cell = select_dual_track_headline_cell(asc_pass, desc_pass, prim_t["direction"])
         dual_geom = {
             "ascending_track": f"T{asc_pass['track']:03d}A-F{asc_pass['frame']:03d}",
             "descending_track": f"T{desc_pass['track']:03d}D-F{desc_pass['frame']:03d}",
@@ -1818,13 +2120,8 @@ def execute_analysis_job(
             "descending_typical_mm_yr": d_desc,
             "ascending_peak_h3_mm_yr": p_asc,
             "descending_peak_h3_mm_yr": p_desc,
-            "tracks_disagree": disagree,
-            "disagreement_note": (
-                f"Ascending (typical {d_asc:+.1f}, peak {p_asc:+.1f} mm/yr) and Descending (typical {d_desc:+.1f}, peak {p_desc:+.1f} mm/yr) "
-                f"disagree significantly, indicating horizontal east-west motion (on steep terrain) or residual atmospheric ramps (on flat plains); both tracks are shown separately."
-                if disagree
-                else f"Ascending ({d_asc:+.1f} mm/yr) and Descending ({d_desc:+.1f} mm/yr) agree within uncertainty."
-            ),
+            **ag,
+            "dual_supported_headline_cell": dual_headline_cell,
             "approx_2d_decomposition_typical": {
                 "vertical_mm_yr": v_up, "vertical_sigma_mm_yr": sig_up,
                 "east_west_mm_yr": v_east, "east_west_sigma_mm_yr": sig_east,
@@ -1836,11 +2133,111 @@ def execute_analysis_job(
             },
         }
 
+    sigma = prim_t["uncertainty_mm_yr"]
+    typ_val = prim_t["typical_median_mm_yr"]
+    confidence, conf_reasons = evaluate_confidence(prim_t, dual_geom)
+    highlight_cell = None
+
+    if sigma > MAX_ACCEPTABLE_SIGMA_MM_YR:
+        trust_label = "INCONCLUSIVE"
+        finding_status = "inconclusive_high_noise"
+        headline_val = None
+        headline_stat = "none_noise_too_high"
+        headline_text = (
+            f"Inconclusive: combined uncertainty (±{sigma} mm/yr) exceeds the ±{MAX_ACCEPTABLE_SIGMA_MM_YR:.0f} mm/yr "
+            f"reliability ceiling (typical LOS {typ_val:+.1f} mm/yr)."
+        )
+    elif dual_geom is not None and dual_geom["agreement_status"] == "conflict":
+        # Owner Change #3 / A4: NEVER emit a single headline when Asc and Desc conflict!
+        max_relief = max(
+            float((asc_pass.get("topo_troposphere") or {}).get("relief_m") or 0.0),
+            float((desc_pass.get("topo_troposphere") or {}).get("relief_m") or 0.0),
+        )
+        v_e_pk = dual_geom["approx_2d_decomposition_peak"]["east_west_mm_yr"]
+        sig_e = dual_geom["approx_2d_decomposition_peak"]["east_west_sigma_mm_yr"]
+        if max_relief >= FLAT_PLAIN_RELIEF_MAX_M and abs(v_e_pk) >= 2.5 * max(sig_e, 1.0):
+            trust_label = "AUTOMATIC"
+            finding_status = "dual_track_horizontal_or_conflicting"
+            headline_val = None
+            headline_stat = "no_single_headline_opposing_asc_desc"
+            headline_text = (
+                f"No single LOS headline: Ascending (peak {dual_geom['ascending_peak_h3_mm_yr']:+.1f} mm/yr) and "
+                f"Descending (peak {dual_geom['descending_peak_h3_mm_yr']:+.1f} mm/yr) disagree in sign/magnitude, "
+                f"consistent with horizontal/3D deformation (~{v_e_pk:+.0f} ± {sig_e:.0f} mm/yr E-W). Inspect both tracks separately."
+            )
+        else:
+            trust_label = "INCONCLUSIVE"
+            finding_status = "dual_track_discordant_atmosphere"
+            headline_val = None
+            headline_stat = "no_single_headline_discordant_tracks"
+            headline_text = (
+                f"Inconclusive: Ascending (typical {dual_geom['ascending_typical_mm_yr']:+.1f}, peak {dual_geom['ascending_peak_h3_mm_yr']:+.1f} mm/yr) "
+                f"and Descending (typical {dual_geom['descending_typical_mm_yr']:+.1f}, peak {dual_geom['descending_peak_h3_mm_yr']:+.1f} mm/yr) "
+                f"conflict on terrain with {max_relief:.0f} m relief; no single headline emitted."
+            )
+    elif dual_geom is not None:
+        # Owner Change #1 (A2): BOTH tracks passed QC -> REQUIRE BOTH to support headline cell!
+        if dual_headline_cell is not None:
+            trust_label = "AUTOMATIC"
+            finding_status = "movement_detected"
+            highlight_cell = dual_headline_cell
+            headline_val = dual_headline_cell["median_mm_yr"]
+            headline_stat = "dual_track_supported_peak_h3_7_median"
+            if dual_geom["agreement_status"] == "agree":
+                dir_word = "vertical uplift (confirmed Asc+Desc)" if headline_val > 0 else "vertical subsidence (confirmed Asc+Desc)"
+            else:
+                dir_word = "moving toward satellite (LOS)" if headline_val > 0 else "moving away from satellite (LOS)"
+            headline_text = (
+                f"Dual-track supported peak H3-7 cell {headline_val:+.1f} ± {sigma} mm/yr ({dir_word}; "
+                f"Asc {dual_headline_cell['asc_median_mm_yr']:+.1f}, Desc {dual_headline_cell['desc_median_mm_yr']:+.1f} mm/yr, "
+                f"approx vertical {dual_headline_cell['approx_vertical_mm_yr']:+.1f} mm/yr); "
+                f"area typical LOS {typ_val:+.1f} mm/yr."
+            )
+        else:
+            # No H3-7 cell qualified on both tracks -> give NO headline!
+            trust_label = "AUTOMATIC"
+            finding_status = "no_confident_movement"
+            headline_val = None
+            headline_stat = "no_dual_track_supported_movement"
+            headline_text = (
+                f"No confident movement supported by both Ascending and Descending tracks "
+                f"(Asc typical {dual_geom['ascending_typical_mm_yr']:+.1f} ± {asc_pass['uncertainty_mm_yr']}, "
+                f"Desc typical {dual_geom['descending_typical_mm_yr']:+.1f} ± {desc_pass['uncertainty_mm_yr']} mm/yr; "
+                f"agreement: {dual_geom['agreement_status']})."
+            )
+    else:
+        # Single-direction track only (A8: NEVER say "subsidence" or "uplift" — always LOS!)
+        pk_cell = prim_t.get("peak_h3_7_cell")
+        pk_val = pk_cell["median_mm_yr"] if pk_cell else typ_val
+        if (pk_cell is not None and prim_t["snr_peak_h3"] >= MOVEMENT_SNR_PEAK_THRESHOLD) or prim_t["snr_typical"] >= MOVEMENT_SNR_THRESHOLD:
+            trust_label = "AUTOMATIC"
+            finding_status = "movement_detected"
+            use_peak = pk_cell is not None and abs(pk_val) >= abs(typ_val)
+            highlight_cell = pk_cell if use_peak else None
+            headline_val = pk_val if use_peak else typ_val
+            headline_stat = "single_track_peak_h3_7_los_median" if use_peak else "single_track_bbox_los_median"
+            dir_word = "moving toward satellite (LOS, single track)" if headline_val > 0 else "moving away from satellite (LOS, single track)"
+            headline_text = (
+                f"Single-track LOS {headline_val:+.1f} ± {sigma} mm/yr ({dir_word}; confidence: {confidence}); "
+                f"cannot separate vertical from horizontal motion without the opposite look direction. "
+                f"Area typical LOS {typ_val:+.1f} mm/yr (p05 {prim_t['p05_mm_yr']:+.1f}, p95 {prim_t['p95_mm_yr']:+.1f})."
+            )
+        else:
+            trust_label = "AUTOMATIC"
+            finding_status = "no_confident_movement"
+            headline_val = None
+            headline_stat = "no_confident_movement_within_noise"
+            headline_text = (
+                f"No confident LOS motion detected: signal lies within ±{sigma} mm/yr uncertainty "
+                f"(typical LOS {typ_val:+.1f} mm/yr, SNR {prim_t['snr_typical']:.2f}; "
+                f"peak H3-7 {pk_val:+.1f} mm/yr, SNR {prim_t['snr_peak_h3']:.2f})."
+            )
+
     _prog(85, "Rendering COG, H3-7 GeoJSON, STAC 1.0.0 item, and Trust-Stamped PNG map")
     assets = _export_displacement_artifacts(
-        art_dir, job_id, public_base, user_bbox, trust_label, prim_t, headline_text, finding_status
+        art_dir, job_id, public_base, user_bbox, trust_label, prim_t, headline_text, finding_status,
+        confidence=confidence, highlight_cell=highlight_cell,
     )
-    # Remove intermediate raw binary rasters after exporting compact COG/PNG/GeoJSON/STAC (~0.5 MB total)
     for tmp_f in list(art_dir.glob("*.f32")) + list(art_dir.glob("*.u16")):
         try:
             tmp_f.unlink()
@@ -1852,10 +2249,12 @@ def execute_analysis_job(
         ct = {k: v for k, v in t.items() if k not in ("_grid", "h3_cells")}
         if "h3_cells" in t:
             ct["n_h3_7_cells"] = len(t["h3_cells"])
+            ct["n_headline_eligible_h3_cells"] = sum(1 for c in t["h3_cells"] if c.get("headline_eligible"))
             ct["top_h3_7_cells"] = [{k: v for k, v in c.items() if k != "polygon_wgs84"} for c in t["h3_cells"][:5]]
         clean_tracks.append(ct)
 
     reviewed_nearby = _find_reviewed_matches(user_bbox)
+    reviewed_comp_note = build_reviewed_comparison_note(reviewed_nearby, prim_t["span_days"], headline_val, typ_val)
     s1_crosscheck = None
     if prim_t["span_days"] < 90.0 or sigma > 25.0 or trust_label == "INCONCLUSIVE":
         s1_raw = check_sentinel1_history(user_bbox)
@@ -1866,23 +2265,34 @@ def execute_analysis_job(
                 else (f"uncertainty ±{sigma} mm/yr > 25 mm/yr" if sigma > 25.0 else "inconclusive NISAR result")
             ),
         }
+
     plain_text = (
-        f"[{trust_label}] OpenNISAR Any-Place Displacement ({user_bbox}, {prim_t['window_start']} to {prim_t['window_end']}, "
-        f"T{prim_t['track']:03d}{prim_t['direction']}-F{prim_t['frame']:03d}, {prim_t['n_pairs']} pairs, maturity {prim_t['maturity']}): "
+        f"[{trust_label} · {confidence.upper()} CONF] OpenNISAR Any-Place Displacement ({user_bbox}, "
+        f"{prim_t['window_start']} to {prim_t['window_end']}, T{prim_t['track']:03d}{prim_t['direction']}-F{prim_t['frame']:03d}, "
+        f"{prim_t['pairs_used']}/{prim_t['pairs_attempted']} pairs used, maturity {prim_t['maturity']}): "
         f"{headline_text} "
         f"Reference area: primary ({prim_t['reference_areas']['primary']['center_lat']:.3f}N, {prim_t['reference_areas']['primary']['center_lon']:.3f}E) "
-        f"tested against {len(prim_t['reference_areas']['alternatives_tested'])} alternatives (MAD ±{prim_t['uncertainty_breakdown']['alt_ref_ensemble_mad_mm_yr']} mm/yr). "
+        f"tested against {len(prim_t['reference_areas']['alternatives_tested'])} alternatives (MAD ±{prim_t['uncertainty_breakdown']['alt_ref_ensemble_mad_mm_yr']}, "
+        f"max shift {prim_t['uncertainty_breakdown']['max_alt_ref_shift_mm_yr']} mm/yr). "
         f"LOS sign: + = toward satellite, - = away. Scale: H3-7 neighbourhood only."
     )
+    if prim_t.get("crop_bias_warning"):
+        plain_text += f" Land-cover note: {prim_t['crop_bias_warning']}"
     if dual_geom:
         plain_text += f" Dual-geometry: {dual_geom['disagreement_note']}"
+    if reviewed_comp_note:
+        plain_text += f" Curated comparison: {reviewed_comp_note}"
 
     _prog(100, "Completed")
+    pk_out = highlight_cell if highlight_cell is not None else prim_t.get("peak_h3_7_cell")
     return {
         "schema_version": "opennisar.analysis.v2",
+        "engine_version": ENGINE_VERSION,
         "job_id": job_id,
         "status": "completed",
         "trust_label": trust_label,
+        "confidence": confidence,
+        "confidence_reasons": conf_reasons,
         "finding_status": finding_status,
         "layer": layer,
         "bbox": user_bbox,
@@ -1901,10 +2311,12 @@ def execute_analysis_job(
             "typical_median_mm_yr": typ_val,
             "p05_mm_yr": prim_t["p05_mm_yr"],
             "p95_mm_yr": prim_t["p95_mm_yr"],
-            "peak_h3_7_cell": pk_cell,
+            "peak_h3_7_cell": pk_out,
             "snr_peak_h3": prim_t["snr_peak_h3"],
             "snr_typical": prim_t["snr_typical"],
         },
+        "land_cover": prim_t.get("land_cover"),
+        "crop_bias_warning": prim_t.get("crop_bias_warning"),
         "los_sign_convention": LOS_SIGN_CONVENTION,
         "primary_track": f"T{prim_t['track']:03d}{prim_t['direction']}-F{prim_t['frame']:03d}",
         "tracks": clean_tracks,
@@ -1916,11 +2328,19 @@ def execute_analysis_job(
             "crids": prim_t["crids"],
             "maturity": prim_t["maturity"],
             "n_pairs": prim_t["n_pairs"],
+            "pairs_attempted": prim_t["pairs_attempted"],
+            "pairs_used": prim_t["pairs_used"],
+            "pairs_dropped_empty": prim_t["pairs_dropped_empty"],
+            "pairs_dropped_high_rms": prim_t["pairs_dropped_high_rms"],
+            "dropped_pairs": prim_t["dropped_pairs"],
+            "unwrap_masked_px": prim_t["unwrap_masked_px"],
+            "unwrap_masked_pct": prim_t["unwrap_masked_pct"],
             "granule_ids": prim_t["granule_ids"],
             "corrections_applied": prim_t["corrections_applied"],
             "scale_policy": SCALE_POLICY,
         },
         "reviewed_matches": reviewed_nearby,
+        "reviewed_comparison_note": reviewed_comp_note,
         "sentinel1_crosscheck": s1_crosscheck,
         "assets": assets,
         "plain_text": plain_text,

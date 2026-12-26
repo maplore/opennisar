@@ -1,0 +1,162 @@
+"""Unit tests for OpenNISAR Any-Place Engine v2.1.0 (Commit 2 — all fail on v2.0.0, pass on v2.1.0)."""
+import sys
+import pathlib
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "services" / "anyplace"))
+import core
+
+
+def test_engine_version_in_cache_key():
+    k20 = core.make_cache_key("displacement", [66.88, 30.11, 67.08, 30.29], "2026-06-17", "2026-12-26", engine_version="2.0.0")
+    k21 = core.make_cache_key("displacement", [66.88, 30.11, 67.08, 30.29], "2026-06-17", "2026-12-26")
+    assert core.ENGINE_VERSION == "2.1.0"
+    assert k20 != k21
+
+
+def test_antimeridian_split_no_clamping():
+    # Taveuni, Fiji at 179.95 E with 15 km radius crosses 180 deg into Western Hemisphere
+    bb, notes = core.normalize_place(lat=-16.83, lon=179.95, radius_km=15.0)
+    w, s, e, n = bb
+    assert w > 179.0 and e < -179.0, f"Expected crossing bbox, got {bb}"
+    area = core.bbox_area_km2(bb)
+    assert 800.0 < area < 1050.0, f"Unexpected crossing area: {area}"
+    assert core._point_in_bbox(-16.83, 179.99, bb)
+    assert core._point_in_bbox(-16.83, -179.99, bb)
+    assert not core._point_in_bbox(-16.83, 0.0, bb)
+
+
+def test_strict_date_and_swapped_coord_validation():
+    with pytest.raises(ValueError, match="strictly earlier"):
+        core.validate_date_window("2026-12-20", "2026-06-20")
+    with pytest.raises(ValueError, match="future"):
+        core.validate_date_window("2027-06-01", "2027-12-01")
+    with pytest.raises(ValueError, match="YYYY-MM-DD"):
+        core.validate_date_window("not-a-date", "2026-12-26")
+    with pytest.raises(ValueError, match="swap lat and lon"):
+        core.normalize_place(lat=106.8, lon=-6.12)
+
+
+def test_dual_track_agreement_bangkok_lagos_kilauea_quetta():
+    # 1. Bangkok: +16.4 +- 27.7 vs -51.4 +- 45.6 -> must NEVER say "agree"
+    bkk_a = {"typical_median_mm_yr": 16.4, "uncertainty_mm_yr": 27.7, "peak_h3_7_cell": {"median_mm_yr": 40.0}, "h3_cells": []}
+    bkk_d = {"typical_median_mm_yr": -51.4, "uncertainty_mm_yr": 45.6, "peak_h3_7_cell": {"median_mm_yr": -75.0}, "h3_cells": []}
+    ag_bkk = core.classify_dual_track_agreement(bkk_a, bkk_d)
+    assert ag_bkk["agreement_status"] in ("conflict", "can_t_tell"), ag_bkk
+
+    # 2. Lagos: -12.3 +- 31.7 vs -78.9 +- 21.1 -> must NEVER say "agree"
+    lag_a = {
+        "typical_median_mm_yr": -12.3, "uncertainty_mm_yr": 31.7,
+        "peak_h3_7_cell": {"median_mm_yr": -36.9},
+        "h3_cells": [
+            {"h3_index": f"c{i}", "headline_eligible": True, "median_mm_yr": v}
+            for i, v in enumerate([10.0, -5.0, -15.0, 20.0, -34.0])
+        ],
+    }
+    lag_d = {
+        "typical_median_mm_yr": -78.9, "uncertainty_mm_yr": 21.1,
+        "peak_h3_7_cell": {"median_mm_yr": -136.2},
+        "h3_cells": [
+            {"h3_index": f"c{i}", "headline_eligible": True, "median_mm_yr": v}
+            for i, v in enumerate([-90.0, -110.0, -125.0, -85.0, -133.0])
+        ],
+    }
+    ag_lag = core.classify_dual_track_agreement(lag_a, lag_d)
+    assert ag_lag["agreement_status"] == "conflict", ag_lag
+
+    # 3. Wide sigma cannot sneak a false "agree" (Owner Change #3)
+    w_a = {"typical_median_mm_yr": 5.0, "uncertainty_mm_yr": 36.0, "peak_h3_7_cell": None, "h3_cells": []}
+    w_d = {"typical_median_mm_yr": -5.0, "uncertainty_mm_yr": 36.0, "peak_h3_7_cell": None, "h3_cells": []}
+    assert core.classify_dual_track_agreement(w_a, w_d)["agreement_status"] == "can_t_tell"
+
+    # 4. Kilauea: +607 vs -211 -> conflict
+    kil_a = {"typical_median_mm_yr": 110.0, "uncertainty_mm_yr": 40.0, "peak_h3_7_cell": {"median_mm_yr": 607.0}, "h3_cells": []}
+    kil_d = {"typical_median_mm_yr": -40.0, "uncertainty_mm_yr": 44.6, "peak_h3_7_cell": {"median_mm_yr": -211.0}, "h3_cells": []}
+    assert core.classify_dual_track_agreement(kil_a, kil_d)["agreement_status"] == "conflict"
+
+    # 5. Clean agreement (Quetta city center / Mexico City)
+    q_a = {
+        "typical_median_mm_yr": -40.0, "uncertainty_mm_yr": 20.0,
+        "peak_h3_7_cell": {"median_mm_yr": -108.0},
+        "h3_cells": [
+            {"h3_index": f"q{i}", "headline_eligible": True, "median_mm_yr": v, "valid_px": 700}
+            for i, v in enumerate([-108.0, -70.0, -45.0, -25.0])
+        ],
+    }
+    q_d = {
+        "typical_median_mm_yr": -45.0, "uncertainty_mm_yr": 22.0,
+        "peak_h3_7_cell": {"median_mm_yr": -119.0},
+        "h3_cells": [
+            {"h3_index": f"q{i}", "headline_eligible": True, "median_mm_yr": v, "valid_px": 750}
+            for i, v in enumerate([-119.0, -75.0, -40.0, -20.0])
+        ],
+    }
+    assert core.classify_dual_track_agreement(q_a, q_d)["agreement_status"] == "agree"
+
+
+def test_dual_track_required_headline_cell_selection():
+    # Quetta scenario: cell A is -195 on Asc only (0 on Desc); cell B is -108 Asc & -119 Desc -> cell B MUST win!
+    asc = {
+        "uncertainty_mm_yr": 20.0,
+        "h3_cells": [
+            {"h3_index": "fake_jump", "headline_eligible": True, "median_mm_yr": -195.8, "valid_px": 373},
+            {"h3_index": "city_ctr", "headline_eligible": True, "median_mm_yr": -108.0, "valid_px": 799},
+        ],
+    }
+    desc = {
+        "uncertainty_mm_yr": 22.0,
+        "h3_cells": [
+            {"h3_index": "fake_jump", "headline_eligible": True, "median_mm_yr": +5.0, "valid_px": 400},
+            {"h3_index": "city_ctr", "headline_eligible": True, "median_mm_yr": -119.4, "valid_px": 821},
+        ],
+    }
+    chosen = core.select_dual_track_headline_cell(asc, desc, "A")
+    assert chosen is not None and chosen["h3_index"] == "city_ctr"
+
+    # If NO cell is supported by both tracks -> MUST return None (no headline!)
+    desc_quiet = {
+        "uncertainty_mm_yr": 22.0,
+        "h3_cells": [
+            {"h3_index": "fake_jump", "headline_eligible": True, "median_mm_yr": +2.0, "valid_px": 400},
+            {"h3_index": "city_ctr", "headline_eligible": True, "median_mm_yr": +5.0, "valid_px": 821},
+        ],
+    }
+    assert core.select_dual_track_headline_cell(asc, desc_quiet, "A") is None
+
+
+def test_non_sigma_confidence_and_outlier_primary_reanchor():
+    # Konya: single-track over 87% ESA WorldCover cropland -> MUST be LOW confidence even with tight sigma!
+    konya_t = {
+        "span_days": 168.0, "median_coherence": 0.64, "uncertainty_mm_yr": 22.0,
+        "land_cover": {"available": True, "cropland_pct": 87.3},
+        "uncertainty_breakdown": {"max_alt_ref_shift_mm_yr": 25.0},
+    }
+    conf, reasons = core.evaluate_confidence(konya_t, dual_geom=None)
+    assert conf == "low" and any("cropland" in r for r in reasons)
+
+    # Santorini: 60-day span < 90d -> MUST be LOW confidence!
+    sant_t = {
+        "span_days": 60.0, "median_coherence": 0.72, "uncertainty_mm_yr": 24.0,
+        "land_cover": {"available": True, "cropland_pct": 5.0},
+        "uncertainty_breakdown": {"max_alt_ref_shift_mm_yr": 10.0},
+    }
+    conf_s, reasons_s = core.evaluate_confidence(sant_t, dual_geom=None)
+    assert conf_s == "low" and any("lt_90d" in r for r in reasons_s)
+
+    # Eloy outlier primary ref: primary=0, alts=[+57.5, +43.8, +110.4] -> re-anchor to ensemble median!
+    p0 = {"name": "P", "raw_median_mm_yr": -50.0}
+    alts = [
+        {"name": "A1", "raw_median_mm_yr": 7.5},
+        {"name": "A2", "raw_median_mm_yr": -6.2},
+        {"name": "A3", "raw_median_mm_yr": 60.4},
+    ]
+    new_p, new_alts, reanchored = core.reanchor_outlier_primary(p0, alts)
+    assert reanchored is True
+    assert new_p["name"] in ("A1", "A2")
+    assert len(new_alts) == 3
+
+
+def test_reviewed_comparison_note_jakarta():
+    rm = [{"aoi_id": "jakarta_north", "metric": {"value": -0.3, "units": "mm", "statistic": "median_12d"}, "window": {"start": "2026-12-01", "end": "2026-12-13"}}]
+    note = core.build_reviewed_comparison_note(rm, span_days=180.0, headline_val=-150.0, typical_val=-45.0)
+    assert note is not None and "jakarta_north" in note and "longer multi-month" in note
