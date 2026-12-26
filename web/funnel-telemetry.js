@@ -21,6 +21,7 @@
     if (r.includes('news.ycombinator.com') || r.includes('ycombinator.com')) return 'hacker_news';
     if (r.includes('t.co') || r.includes('x.com') || r.includes('twitter.com')) return 'x_tco';
     if (r.includes('maplore.in')) return 'maplore_hub';
+    if (r.includes('ambarmesh.com')) return 'ambar_mesh';
     if (r.includes('github.com')) return 'github';
     if (r.includes('bing.com')) return 'bing';
     if (r.includes('google.')) return 'google';
@@ -61,8 +62,12 @@
       emit('funnel_outbound_activate', { target: 'github_repo', label: txt });
     } else if (href.includes('api.opennisar.org/mcp') || href === '/mcp' || href === '/mcp/') {
       emit('funnel_outbound_activate', { target: 'mcp_endpoint', label: txt });
+    } else if (href.includes('maplore.in/ground-check')) {
+      emit('funnel_outbound_activate', { target: 'maplore_ground_check', label: txt });
     } else if (href.includes('maplore.in')) {
       emit('funnel_outbound_activate', { target: 'maplore_hub', label: txt });
+    } else if (href.includes('ambarmesh.com')) {
+      emit('funnel_outbound_activate', { target: 'ambar_mesh', label: txt });
     }
 
     // Data & provenance downloads (GeoTIFF, STAC, Receipts)

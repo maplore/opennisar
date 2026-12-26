@@ -769,6 +769,7 @@ def main():
     <div class="fd-right">
       <a class="fd-lnk" href="/#watch">Himalayan Watch</a>
       <a class="fd-lnk" href="/assets/pulse/index.html">Pulse Index</a>
+      <a class="fd-lnk" href="https://maplore.in/ground-check/" target="_blank" rel="noopener">Ground Check ↗</a>
       <span class="fd-sep"></span>
       <a class="fd-lnk" href="/assets/stac/catalog.json" target="_blank" rel="noopener">STAC 1.0.0 ↗</a>
     </div>

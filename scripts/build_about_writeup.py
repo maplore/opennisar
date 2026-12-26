@@ -977,7 +977,7 @@ opennisar stream-scan --manifest sites_101.json --concurrency 8 --update-if-newe
     </div>
 
     <footer>
-      <span>OpenNISAR by Maplore · maplore.in</span>
+      <span>OpenNISAR by <a href="https://maplore.in" target="_blank" rel="noopener">Maplore</a> · <a href="https://maplore.in/ground-check/" target="_blank" rel="noopener">Ground Check ↗</a> · <a href="https://ambarmesh.com" target="_blank" rel="noopener">Ambar Mesh ↗</a></span>
       <span><a href="/assets/bulletin/cycle-2026-c01.html">58 Cases</a> · <a href="/assets/stac/catalog.json">STAC 1.0.0</a> · <a href="/">Live Observatory</a></span>
     </footer>
   </main>
@@ -995,6 +995,7 @@ opennisar stream-scan --manifest sites_101.json --concurrency 8 --update-if-newe
       <a class="fd-lnk" href="#backtest">Back-Test</a>
       <a class="fd-lnk" href="#receipt">Receipts</a>
       <a class="fd-lnk" href="#mcp">Keyless MCP</a>
+      <a class="fd-lnk" href="https://maplore.in/ground-check/" target="_blank" rel="noopener">Ground Check ↗</a>
       <span class="fd-sep"></span>
       <a class="fd-lnk" href="https://github.com/maplore/opennisar" target="_blank" rel="noopener">GitHub ↗</a>
     </div>

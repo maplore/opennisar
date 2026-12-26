@@ -200,7 +200,7 @@
 
   const foot = document.createElement('div');
   foot.className = 'mob-drawer-foot';
-  foot.innerHTML = '<a class="mob-sub-lnk" href="/mcp/">API &amp; MCP ↗</a><a class="mob-sub-lnk" href="https://maplore.in" target="_blank" rel="noopener">Maplore ↗</a>';
+  foot.innerHTML = '<a class="mob-sub-lnk" href="/mcp/">API &amp; MCP ↗</a><a class="mob-sub-lnk" href="https://maplore.in" target="_blank" rel="noopener">Maplore ↗</a><a class="mob-sub-lnk" href="https://maplore.in/ground-check/" target="_blank" rel="noopener">Ground Check ↗</a><a class="mob-sub-lnk" href="https://ambarmesh.com" target="_blank" rel="noopener">Ambar Mesh ↗</a>';
   drawer.appendChild(foot);
 
   document.body.appendChild(backdrop);
