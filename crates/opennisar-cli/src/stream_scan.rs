@@ -146,8 +146,30 @@ fn percentile_sorted(sorted: &[f32], p: f64) -> Option<f32> {
     sorted.get(idx.min(sorted.len() - 1)).copied()
 }
 
-/// Standard Transverse Mercator WGS84 (lat, lon) -> UTM (easting, northing) for EPSG 32601..32660 / 32701..32760.
+/// WGS84 (lat, lon) -> projected (x, y) metres for UTM (EPSG 32601..32660 / 32701..32760),
+/// North Polar Stereographic (EPSG 3413, lat_ts=+70, lon_0=-45), and
+/// Antarctic Polar Stereographic (EPSG 3031, lat_ts=-71, lon_0=0).
 pub(crate) fn latlon_to_utm(lat_deg: f64, lon_deg: f64, epsg: i32) -> Option<(f64, f64)> {
+    if epsg == 3413 || epsg == 3031 {
+        let a = 6_378_137.0_f64;
+        let f: f64 = 1.0 / 298.257_223_563;
+        let e: f64 = (f * (2.0_f64 - f)).sqrt();
+        let south = epsg == 3031;
+        let phi_c = if south { 71.0_f64.to_radians() } else { 70.0_f64.to_radians() };
+        let lon0 = if south { 0.0_f64 } else { -45.0_f64.to_radians() };
+        let phi = if south { -lat_deg.to_radians() } else { lat_deg.to_radians() };
+        let t_fn = |p: f64| -> f64 {
+            let es = e * p.sin();
+            (std::f64::consts::FRAC_PI_4 - 0.5 * p).tan() / ((1.0 - es) / (1.0 + es)).powf(0.5 * e)
+        };
+        let mc = phi_c.cos() / (1.0 - e * e * phi_c.sin().powi(2)).sqrt();
+        let tc = t_fn(phi_c);
+        let rho = a * mc * t_fn(phi) / tc;
+        let dlon = lon_deg.to_radians() - lon0;
+        let x = rho * dlon.sin();
+        let y = if south { rho * dlon.cos() } else { -rho * dlon.cos() };
+        return Some((x, y));
+    }
     let (zone, south) = if (32601..=32660).contains(&epsg) {
         (epsg - 32600, false)
     } else if (32701..=32760).contains(&epsg) {
@@ -162,8 +184,15 @@ pub(crate) fn latlon_to_utm(lat_deg: f64, lon_deg: f64, epsg: i32) -> Option<(f6
     let k0 = 0.9996_f64;
 
     let lat = lat_deg.to_radians();
-    let lon0 = (((zone - 1) * 6 - 180 + 3) as f64).to_radians();
-    let dlon = lon_deg.to_radians() - lon0;
+    let lon0_deg = ((zone - 1) * 6 - 180 + 3) as f64;
+    let mut dlon_deg = lon_deg - lon0_deg;
+    while dlon_deg > 180.0 {
+        dlon_deg -= 360.0;
+    }
+    while dlon_deg < -180.0 {
+        dlon_deg += 360.0;
+    }
+    let dlon = dlon_deg.to_radians();
 
     let sin_lat = lat.sin();
     let cos_lat = lat.cos();
@@ -861,4 +890,45 @@ pub async fn run_manifest_stream(
         std::fs::write(path, serde_json::to_string_pretty(&batch)? + "\n")?;
     }
     Ok(batch)
+}
+
+#[cfg(test)]
+mod proj_tests {
+    use super::latlon_to_utm;
+
+    #[test]
+    fn test_polar_stereographic_3413_and_3031() {
+        // Grindavik, Iceland (63.844 N, -22.433 E) -> EPSG:3413 verified against PROJ/rasterio
+        let (x_gr, y_gr) = latlon_to_utm(63.844, -22.433, 3413).expect("EPSG:3413 supported");
+        assert!((x_gr - 1_105_882.024).abs() < 0.05, "x_gr={x_gr}");
+        assert!((y_gr - (-2_661_029.810)).abs() < 0.05, "y_gr={y_gr}");
+
+        // McMurdo, Antarctica (-77.85 S, 166.67 E) -> EPSG:3031 verified against PROJ/rasterio
+        let (x_mc, y_mc) = latlon_to_utm(-77.85, 166.67, 3031).expect("EPSG:3031 supported");
+        assert!((x_mc - 305_467.163).abs() < 0.05, "x_mc={x_mc}");
+        assert!((y_mc - (-1_289_201.538)).abs() < 0.05, "y_mc={y_mc}");
+
+        // Both sides of 60N: Oslo (59.91 N -> UTM 32632) vs Fairbanks (64.84 N -> Polar 3413)
+        let (x_oslo, y_oslo) = latlon_to_utm(59.91, 10.75, 32632).expect("UTM 32632 supported");
+        assert!(x_oslo > 590_000.0 && x_oslo < 605_000.0 && y_oslo > 6_635_000.0 && y_oslo < 6_650_000.0);
+        let (x_fb, y_fb) = latlon_to_utm(64.84, -147.72, 3413).expect("EPSG:3413 Fairbanks supported");
+        assert!(x_fb.is_finite() && y_fb.is_finite() && x_fb < -2_000_000.0);
+
+        // Both sides of 60S: Ushuaia (-54.80 S -> UTM 32719) vs Pine Island (-75.15 S -> Polar 3031)
+        let (x_ush, y_ush) = latlon_to_utm(-54.80, -68.30, 32719).expect("UTM 32719 supported");
+        assert!(x_ush > 540_000.0 && x_ush < 555_000.0 && y_ush > 3_920_000.0 && y_ush < 3_935_000.0);
+        let (x_pig, y_pig) = latlon_to_utm(-75.15, -100.00, 3031).expect("EPSG:3031 Pine Island supported");
+        assert!(x_pig < -1_500_000.0 && y_pig < 0.0);
+
+        // Antimeridian 180 deg continuity: Taveuni, Fiji (+179.95 E and -179.95 W) in UTM 60S (32760) & 1S (32701)
+        let (x_w60, y_w60) = latlon_to_utm(-16.83, 179.95, 32760).expect("UTM 60S east");
+        let (x_e60, y_e60) = latlon_to_utm(-16.83, -179.95, 32760).expect("UTM 60S west wrap");
+        assert!(((x_e60 - x_w60) - 10_650.0).abs() < 300.0, "60S antimeridian dx={}", x_e60 - x_w60);
+        assert!((y_e60 - y_w60).abs() < 250.0);
+
+        let (x_w1, y_w1) = latlon_to_utm(-16.83, 179.95, 32701).expect("UTM 1S east wrap");
+        let (x_e1, y_e1) = latlon_to_utm(-16.83, -179.95, 32701).expect("UTM 1S west");
+        assert!(((x_e1 - x_w1) - 10_650.0).abs() < 300.0, "1S antimeridian dx={}", x_e1 - x_w1);
+        assert!((y_e1 - y_w1).abs() < 250.0);
+    }
 }

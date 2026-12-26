@@ -106,7 +106,11 @@ impl SourceAdapter for AsfSource {
         }
 
         let [w, s, e, n] = query.bbox;
-        let bbox_str = format!("{w},{s},{e},{n}");
+        let bbox_strs: Vec<String> = if w > e {
+            vec![format!("{w},{s},180,{n}"), format!("-180,{s},{e},{n}")]
+        } else {
+            vec![format!("{w},{s},{e},{n}")]
+        };
         let temporal = match (query.date_start, query.date_end) {
             (Some(a), Some(b)) => Some(format!(
                 "{},{}",
@@ -120,6 +124,7 @@ impl SourceAdapter for AsfSource {
 
         let mut dedup: HashMap<String, GranuleRecord> = HashMap::new();
 
+        for bbox_str in &bbox_strs {
         for &product in &query.products {
             for &short_name in Self::collections_for(product) {
                 let maturity = Maturity::from_collection_short_name(short_name);
@@ -238,6 +243,7 @@ impl SourceAdapter for AsfSource {
                     page += 1;
                 }
             }
+        }
         }
 
         let mut out: Vec<GranuleRecord> = dedup.into_values().collect();

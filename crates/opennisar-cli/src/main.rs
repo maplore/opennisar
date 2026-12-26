@@ -117,6 +117,19 @@ enum Commands {
         #[arg(long)] out_prefix: PathBuf,
     },
 
+    /// Stream cryosphere GOFF pixel-offset magnitude (metres) with vector deramp, SNR gate & bedrock noise floor
+    GoffBbox {
+        #[arg(long)] site_id: String,
+        #[arg(long)] name: String,
+        /// Bounding box as w,s,e,n (WGS84 degrees)
+        #[arg(long, allow_hyphen_values = true)] bbox: String,
+        #[arg(long, default_value = "2026-06-17")] start: String,
+        #[arg(long, default_value = "2026-12-26")] end: String,
+        #[arg(long, default_value_t = true)] include_provisional: bool,
+        #[arg(long, default_value_t = 2.0)] high_offset_thresh_m: f32,
+        #[arg(long)] out_prefix: PathBuf,
+    },
+
     /// Multi-pass GUNW velocity stack (mm/yr) over HTTPS Byte-Range
     VelocityStack {
         #[arg(long)] site_id: String,
@@ -384,6 +397,20 @@ async fn main() -> Result<()> {
             let rep = velocity_stack::run_bbox_velocity_stack(
                 &token, &site_id, &name, bb, rbb, track, frame, ds, de,
                 include_provisional, min_coh, min_mean_coh, &deramp_mode, max_pair_rms_mm, max_pair_step_mm, concurrency, &out_prefix,
+            ).await?;
+            println!("{}", serde_json::to_string_pretty(&rep)?);
+        }
+        Commands::GoffBbox {
+            site_id, name, bbox, start, end, include_provisional, high_offset_thresh_m, out_prefix,
+        } => {
+            let ps: Vec<f64> = bbox.split(',').map(|x| x.trim().parse::<f64>()).collect::<std::result::Result<_, _>>()?;
+            if ps.len() != 4 { anyhow::bail!("expected 4 comma-separated floats w,s,e,n"); }
+            let bb = [ps[0], ps[1], ps[2], ps[3]];
+            let token = EarthdataToken::load(cli.env_file.as_deref())?;
+            let ds = parse_opt_date(Some(&start), false);
+            let de = parse_opt_date(Some(&end), true);
+            let rep = velocity_stack::run_goff_bbox(
+                &token, &site_id, &name, bb, ds, de, include_provisional, high_offset_thresh_m, &out_prefix,
             ).await?;
             println!("{}", serde_json::to_string_pretty(&rep)?);
         }
