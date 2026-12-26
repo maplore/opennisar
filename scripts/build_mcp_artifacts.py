@@ -1007,7 +1007,7 @@ for sc in cat.get("scenes", []):
         "bbox": sc.get("bbox"),
         "map_image_url": f"{SITE}{sc.get('plate') or sc.get('image')}",
         "stac_item_url": f"{SITE}/assets/stac/items/{sid}.json",
-        "cog_url": f"{SITE}/assets/cogs/{sid}.tif",
+        "cog_url": f"{SITE}/assets/cogs/{sid}.tif" if (pathlib.Path(f"/assets/cogs/{sid}.tif").exists() or pathlib.Path(f"/scratch/cogs/{sid}.tif").exists()) else None,
         "visual_overlay_url": f"{SITE}{sc.get('image')}",
         "summary": sc.get("plain_summary") or sc.get("caveat") or "",
         "provenance": {
