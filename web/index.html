@@ -1735,15 +1735,45 @@
       }
     }
 
+    // Prevent browsers from restoring scrolled/zoomed state across Back/Forward (bfcache)
+    if ('scrollRestoration' in history) {
+      try { history.scrollRestoration = 'manual'; } catch (_) {}
+    }
+    let homeWheelShieldUntil = performance.now() + 900;
+    let userInteractedHomeGlobe = false;
+
+    function armHomeWheelShield(ms = 850) {
+      homeWheelShieldUntil = Math.max(homeWheelShieldUntil, performance.now() + ms);
+    }
+
+    // Swallow residual trackpad/mouse-wheel momentum arriving right after page load,
+    // bfcache Back navigation from scrollable pages (Pulse/Cases/About), or home reset.
+    window.addEventListener('wheel', (e) => {
+      if (!isHomeOrbit) return;
+      if (performance.now() < homeWheelShieldUntil) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }, { capture: true, passive: false });
+
     function getHomeGlobeCamera(live) {
-      const vw = window.innerWidth, vh = window.innerHeight;
+      const vw = Math.max(320, window.innerWidth || 1440);
+      const vh = Math.max(480, window.innerHeight || 900);
       const isMob = vw <= 860;
-      const zoom = isMob
-        ? Math.max(1.58, Math.min(1.88, 1.38 + (vw / 1200)))
-        : Math.max(2.22, Math.min(2.68, 2.02 + (Math.min(vw, vh) / 2200)));
-      const padBottom = Math.round(vh * (isMob ? 0.36 : 0.35));
+      const clampedLat = Math.max(-78, Math.min(78, Number(live?.lat) || 0));
+      const cosLat = Math.max(0.20, Math.cos((clampedLat * Math.PI) / 180));
+      // MapLibre GL JS v5 globe transform scales rendered sphere radius by 2^zoom / cos(center.lat).
+      // Empirically calibrated constant (R_px ≈ 53.83 * 2^z_eq) keeps the Earth's visual pixel
+      // diameter identical across every orbital latitude (-78°..+78°) and every screen size.
+      const minDim = Math.min(vw, vh);
+      const targetPxRadius = isMob
+        ? Math.max(175, Math.min(245, minDim * 0.54))
+        : Math.max(240, Math.min(410, minDim * 0.405));
+      const baseEqZoom = Math.log2(targetPxRadius / 53.83);
+      const zoom = Math.max(0.05, Math.min(3.15, baseEqZoom + Math.log2(cosLat)));
+      const padBottom = Math.round(vh * (isMob ? 0.08 : 0.06));
       return {
-        center: [live.lon, Math.max(-78, Math.min(78, live.lat))],
+        center: [Number(live?.lon) || 0, clampedLat],
         zoom,
         pitch: isMob ? 10 : 12,
         bearing: 0,
@@ -1753,6 +1783,9 @@
 
     function enterHomeGlobe(animate = true) {
       isHomeOrbit = true;
+      userInteractedHomeGlobe = false;
+      armHomeWheelShield(850);
+      window.scrollTo(0, 0);
       syncDynamicO(null);
       drawDeepSpaceCanvas();
       document.body.classList.add('home-orbit');
@@ -1760,14 +1793,16 @@
       document.querySelectorAll('button.tb-lnk').forEach(b => b.classList.remove('active'));
       if (window.syncOpenNisarNav) window.syncOpenNisarNav(false);
       if (window.location.hash || window.location.search) history.replaceState(null, '', '/');
+      if (!map) return;
       if (map.getLayer('radar-layer')) map.setPaintProperty('radar-layer', 'raster-opacity', 0);
       applyBasemapTone(false);
       clearSceneCallouts();
       map.stop();
+      map.resize();
       try { map.setTerrain(null); map.setProjection({ type: 'globe' }); } catch (_) {}
       const live = computeNisarState(Date.now());
       const cam = getHomeGlobeCamera(live);
-      if (animate && map.getZoom() < 6) map.easeTo({ ...cam, duration: 900, essential: true });
+      if (animate && map.getZoom() < 5.5) map.easeTo({ ...cam, duration: 850, essential: true });
       else map.jumpTo(cam);
     }
 
@@ -1908,12 +1943,52 @@
 
     async function init() {
       drawDeepSpaceCanvas();
+      window.scrollTo(0, 0);
+      armHomeWheelShield(900);
       let resizeTimer = null;
       window.addEventListener('resize', () => {
         clearTimeout(resizeTimer);
-        resizeTimer = setTimeout(() => { drawDeepSpaceCanvas(); buildHimalayanArc(); if (currentScene) updateArcActive(currentScene); }, 120);
+        resizeTimer = setTimeout(() => {
+          drawDeepSpaceCanvas();
+          buildHimalayanArc();
+          if (map) {
+            map.resize();
+            if (isHomeOrbit && !userInteractedHomeGlobe) {
+              map.jumpTo(getHomeGlobeCamera(computeNisarState(Date.now())));
+            }
+          }
+          if (currentScene) updateArcActive(currentScene);
+        }, 120);
       });
-      document.addEventListener('visibilitychange', () => { if (!document.hidden && isHomeOrbit) drawDeepSpaceCanvas(); });
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && isHomeOrbit) {
+          armHomeWheelShield(500);
+          drawDeepSpaceCanvas();
+          if (map && !userInteractedHomeGlobe) {
+            map.resize();
+            map.jumpTo(getHomeGlobeCamera(computeNisarState(Date.now())));
+          }
+        }
+      });
+      window.addEventListener('pageshow', (ev) => {
+        window.scrollTo(0, 0);
+        const curHash = (window.location.hash || '').replace('#', '').trim();
+        const curQ = new URLSearchParams(window.location.search).get('q');
+        const onHomeUrl = (!curHash && !curQ) || curHash === 'orbit' || curHash === 'home';
+        if (onHomeUrl && map) {
+          armHomeWheelShield(900);
+          enterHomeGlobe(false);
+        } else if (ev.persisted && map) {
+          map.resize();
+        }
+      });
+      window.addEventListener('popstate', () => {
+        const curHash = (window.location.hash || '').replace('#', '').trim();
+        const curQ = new URLSearchParams(window.location.search).get('q');
+        if ((!curHash && !curQ) || curHash === 'orbit' || curHash === 'home') {
+          if (map) enterHomeGlobe(false);
+        }
+      });
       window.addEventListener('keydown', (e) => {
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
         if (!isHomeOrbit && e.key === 'ArrowLeft') { e.preventDefault(); stepScene(-1); }
@@ -2055,10 +2130,16 @@
         };
         requestAnimationFrame(smoothTrackLoop);
 
+        map.on('dragstart', (ev) => { if (isHomeOrbit && ev?.originalEvent) userInteractedHomeGlobe = true; });
+        map.on('zoomstart', (ev) => { if (isHomeOrbit && ev?.originalEvent) userInteractedHomeGlobe = true; });
+
         if (initialScene) {
           openObservatoryScene(initialScene, false);
-        } else if (hashId === 'explore') {
-          openPicker();
+        } else {
+          // MapLibre v5 ignores padding in Map constructor; apply canonical latitude-invariant home camera now.
+          map.resize();
+          map.jumpTo(getHomeGlobeCamera(st));
+          if (hashId === 'explore') openPicker();
         }
       });
 
@@ -2090,6 +2171,15 @@
       function closeAnyPlace() {
         if (apPollTimer) { clearTimeout(apPollTimer); apPollTimer = null; }
         document.getElementById('anyplaceModal').classList.remove('open');
+        if (apMarker) {
+          apMarker.remove();
+          apMarker = null;
+          if (isHomeOrbit && map) {
+            userInteractedHomeGlobe = false;
+            armHomeWheelShield(500);
+            map.easeTo({ ...getHomeGlobeCamera(computeNisarState(Date.now())), duration: 750, essential: true });
+          }
+        }
       }
       document.getElementById('btnApClose')?.addEventListener('click', closeAnyPlace);
 
