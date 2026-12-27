@@ -1,4 +1,4 @@
-# OpenNISAR Any-Place API & Open MCP Guide (v2.1)
+# OpenNISAR Any-Place API & Open MCP Guide (v2.2 Beta)
 
 Query NASA-ISRO NISAR L-band synthetic aperture radar (SAR) measurements for **any place on Earth** — returning a Trust-Stamped PNG map, quantitative displacement or change metrics with explicit error margins, dates, source scenes, Cloud-Optimized GeoTIFF (COG), H3-7 GeoJSON, STAC 1.0.0 item, Sentinel-1 historical cross-check metadata, and a citable permalink.
 

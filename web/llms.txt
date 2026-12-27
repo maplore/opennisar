@@ -1,22 +1,26 @@
 # OpenNISAR
 
-> Live NASA–ISRO NISAR orbital radar observatory, 2,400 km Himalayan Watch, Pulse 12-day parametric infrastructure risk index (`ORS-AR6`), zero-FFI Pure-Rust streaming engine (`Apache-2.0`), STAC 1.0.0 catalog, and keyless MCP server. Powered by Maplore (https://maplore.in).
+> Live NASA–ISRO NISAR orbital radar observatory, Any-Place Beta on-demand radar engine (`v2.2.0`), 2,400 km Himalayan Watch, Pulse 12-day parametric infrastructure risk index (`ORS-AR6`), zero-FFI Pure-Rust streaming engine (`Apache-2.0`), STAC 1.0.0 catalog, REST v2, OGC API - Processes, and keyless 11-tool Open MCP server. Powered by Maplore (https://maplore.in).
 
 ## Primary Surfaces
-- [Home Globe & Himalayan Watch 3D Observatory](https://opennisar.org/): Live NASA–ISRO NISAR orbital tracking (747 km sun-synchronous, 240 km L-band swath), 2,400 km Himalayan Arc elevation & risk timeline (`74°E–96°E`, 50 corridors, 9 named 7k–8k m peaks), precision `ORS-AR6` vernier risk instrument, IPCC AR6 (`H × E × V`) radar decomposition, and 1600×900 editorial PNG snapshot export.
-- [Pulse — Parametric Infrastructure Risk Index](https://opennisar.org/assets/pulse/index.html): Cycle 2026-C01 pre-pass `ORS-AR6` risk ledger across 101 monitored corridors (56 Indian critical-infrastructure assets, `47.9/100` India composite, 8 critical watch sites), full-bleed Global Risk Meridian (`125°W–145°E` with dynamic India zoom), slide-over audit drawers, and CSV/JSON receipt exports.
-- [Cases — 12 Featured Briefs & 58-Case Editorial Atlas](https://opennisar.org/assets/bulletin/cycle-2026-c01.html): Interactive optical-vs-NISAR 12-day shift split slider, 12 pre-rendered oblique 3D terrain relief slabs, and a 58-corridor desaturated cartographic radar atlas across India, the Himalayas, and global basins.
-- [About — Architecture, OpenNISAR Core & Parametric Methodology](https://opennisar.org/assets/about/index.html): Live architecture diagram, 9-row zero-FFI Rust benchmarks, live 47.1 KB WebAssembly verification, 4-layer isometric parametric stack, 10-event India Back-Test Ledger (`7/8 = 87.5%` recall, `0.0%` false alarms, Brier `0.240`), locked SHA-256 receipts, and keyless MCP setup.
+- [Home Globe & Any-Place Beta Search](https://opennisar.org/): Live NASA–ISRO NISAR orbital tracking (747 km sun-synchronous, 240 km L-band swath), on-demand Any-Place Beta check & analysis for any land on Earth (cm/yr-class on 6-month stacks; about 3 in 10 known moving places get a number today), plus 2,400 km Himalayan Arc elevation & risk timeline (`74°E–96°E`, 50 corridors).
+- [Pulse — Parametric Infrastructure Risk Index](https://opennisar.org/assets/pulse/index.html): Cycle 2026-C01 pre-pass `ORS-AR6` risk ledger across 103 monitored corridors (56 Indian critical-infrastructure assets, `26.9/100` India composite), Global Risk Meridian (`125°W–145°E`), slide-over audit drawers, and CSV/JSON receipt exports.
+- [Cases — 12 Featured Briefs & 59-Case Editorial Atlas](https://opennisar.org/assets/bulletin/cycle-2026-c01.html): Interactive optical-vs-NISAR 12-day shift split slider, 12 pre-rendered oblique 3D terrain relief slabs, and desaturated cartographic radar atlas.
+- [About — Architecture, OpenNISAR Core & Parametric Methodology](https://opennisar.org/assets/about/index.html): Architecture diagram, zero-FFI Rust benchmarks, 47.1 KB WebAssembly verification, 10-event India Back-Test Ledger (pre-NISAR 2013–2025 literature calibration benchmark), locked SHA-256 receipts, and keyless Open MCP setup.
 
-## Machine-Readable Data, Receipts & AI Connectors
-- [Cycle 2026-C01 Locked Forecast Receipt (JSON)](https://opennisar.org/assets/receipts/forecast-cycle-2026-c01.json): `SHA-256: 1b47595783bae8254aff9cd73d0c59e5d7e5a95b1d3df4231533832eb9461358` (CC BY 4.0).
-- [Cycle 2026-C01 Locked Forecast Receipt (CSV)](https://opennisar.org/assets/receipts/forecast-cycle-2026-c01.csv): `SHA-256: c34ded13c46425a61c5bf6fa724b1a9ab9496ff288a269bb47947010457d6d0f` (CC BY 4.0).
-- [India Retrospective Back-Test Ledger (2013–2025, JSON)](https://opennisar.org/assets/receipts/india-backtest-ledger.json): `SHA-256: 85ae9084f889c16647874ef69e87a86f2df01e4b6bf52e44bdaf073627de7612` (`7/8 = 87.5%` recall, `0/2` false alarms, explicit 2021 Tapovan–Vishnugad / Rishiganga basis-risk miss disclosure).
-- [STAC 1.0.0 Catalog](https://opennisar.org/assets/stac/catalog.json): 73+ EPSG:4326 float32 Cloud-Optimized GeoTIFFs (CC BY 4.0) refreshed automatically every 6 hours from NASA ASF CMR into PostGIS (`corridor_timeseries` + `receipt_ledger`).
-- [Keyless Streamable HTTP MCP Endpoint](https://api.opennisar.org/mcp): JSON-RPC 2.0 server with 6 live PostGIS tools (`list_aois`, `get_catalog_summary`, `get_zonal_stats`, `get_granule_provenance`, `get_rapid_events`, `get_evidence_card`).
-- [Agent Skill Manifest](https://opennisar.org/assets/agent/SKILL.md): Self-onboarding skill for Claude Code, Cursor, Codex, VS Code, and autonomous agents.
+## Any-Place Beta Engine (`v2.2.0`) & Open Interfaces
+- [REST API v2 & OpenAPI 3.1](https://api.opennisar.org/api/v2/docs): Check any place by name, `lat`/`lon`, or `bbox` (`/api/v2/places/check`), submit on-demand analyses (`/api/v2/analyses`), and fetch Trust-Stamped PNGs, GeoTIFF COGs, H3-7 GeoJSON, STAC 1.0.0 items, and citable permalinks (`/a/{job_id}`, `/embed/{job_id}`).
+- [OGC API - Processes 1.0](https://api.opennisar.org/ogc): Standards-compliant geospatial execution for QGIS, ArcGIS, and `owslib`.
+- [Keyless Streamable HTTP MCP Endpoint](https://api.opennisar.org/mcp): Client-neutral JSON-RPC 2.0 server with 11 read-only tools (`list_layers`, `check_place`, `request_analysis`, `get_analysis`, `discover_nearby`, `list_aois`, `get_catalog_summary`, `get_zonal_stats`, `get_granule_provenance`, `get_rapid_events`, `get_evidence_card`).
+- **Physics & Guardrails:** Keyless 3D ECMWF IFS 0.25° pressure-level troposphere delay removal (empirically improvement-gated), steep-mountain atmosphere guard, Gauss–Markov inverse-variance dual-track vertical decomposition, ESA WorldCover cropland/orchard seasonal-bias guard, Antarctic spatial high-pass GOFF noise floor, 3-alternative reference-area stability checks, and strict neighbourhood H3-7 scale policy.
+
+## Machine-Readable Data & Receipts (CC BY 4.0)
+- [Cycle 2026-C01 Locked Forecast Receipt (JSON)](https://opennisar.org/assets/receipts/forecast-cycle-2026-c01.json): `SHA-256: 1fa391f134a8ef3a6995de6d5ac022bada33a97120062c14a19c8cc1a9c007df`
+- [Cycle 2026-C01 Locked Forecast Receipt (CSV)](https://opennisar.org/assets/receipts/forecast-cycle-2026-c01.csv): `SHA-256: b649b626fc9109a9da8c32c6e4ba4432bc50a3e663d3612dfc9a6b8db5dc14b3`
+- [India Retrospective Back-Test Ledger (2013–2025, JSON)](https://opennisar.org/assets/receipts/india-backtest-ledger.json): `SHA-256: 73e1cd371f0c72275a15a2b2cf0c8e4695ccc312ae171efda98ef0e4f1ea549f` (pre-NISAR calibration benchmark, `7/8 = 87.5%` recall, `0/2` false alarms, explicit 2021 Rishiganga basis-risk miss disclosure).
+- [STAC 1.0.0 Catalog](https://opennisar.org/assets/stac/catalog.json): EPSG:4326 float32 Cloud-Optimized GeoTIFFs refreshed automatically from NASA ASF CMR.
+- [Agent Skill Manifest](https://opennisar.org/assets/agent/SKILL.md)
 
 ## Licensing & Contact
-- **OpenNISAR Core (`Apache-2.0`):** `crates/opennisar-edge` (`#![no_std]`, 0 B heap, 25.35 GB/s unshuffle, 1.35 Gpx/s dB), `crates/opennisar-core` (`#![forbid(unsafe_code)]`, zero C `libhdf5`/GDAL, HTTPS Byte-Range streaming, ISRO V1.2.1 S-band, `cargo-kani` proofs), `crates/opennisar-wasm` (47.1 KB WebAssembly). Repository: https://github.com/maplore/opennisar.
-- **Published Datasets, GeoTIFF COGs & SHA-256 Receipts (`CC BY 4.0`):** Openly verifiable and downloadable.
-- **Contact:** hello@maplore.in (https://maplore.in)
+- **OpenNISAR Core (`Apache-2.0`):** `crates/opennisar-edge` (`#![no_std]`, 0 B heap), `crates/opennisar-core` (`#![forbid(unsafe_code)]`, zero C `libhdf5`/GDAL), `crates/opennisar-wasm` (47.1 KB WebAssembly). Repository: https://github.com/maplore/opennisar.
+- **Published Datasets, GeoTIFF COGs & SHA-256 Receipts (`CC BY 4.0`)** · Contact: hello@maplore.in (https://maplore.in)

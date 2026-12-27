@@ -1,9 +1,9 @@
 {
   "name": "org.opennisar/radar",
-  "version": "2.1.0",
-  "title": "OpenNISAR — NASA-ISRO NISAR Orbital Radar Observatory (Any Place on Earth)",
-  "description": "Keyless, client-neutral NASA-ISRO NISAR L-band & S-band radar intelligence for any place on Earth: on-demand multi-pair ground displacement, dual-track Asc/Desc 2D decomposition, Sentinel-1 historical cross-check, STAC 1.0.0 GeoTIFFs, H3-7 GeoJSON, OGC API - Processes, plus 115 reviewed Himalayan & global corridors.",
-  "welcomeMessage": "Welcome to OpenNISAR v2.1 — live NASA-ISRO NISAR radar intelligence for any place on Earth plus 115 human-reviewed corridors. Every measurement carries explicit trust labels (REVIEWED, AUTOMATIC, INCONCLUSIVE), uncertainty, 3-alternative reference checks, and neighbourhood H3-7 scale guarantees.",
+  "version": "2.2.0",
+  "title": "OpenNISAR \u2014 NASA-ISRO NISAR Orbital Radar Observatory (Any Place on Earth Beta)",
+  "description": "Keyless, client-neutral NASA-ISRO NISAR L-band & S-band radar intelligence for any place on Earth (Beta \u2014 cm/yr-class on 6-month stacks; about 3 in 10 known moving places get a number today): keyless 3D ECMWF IFS troposphere correction, dual-track Asc/Desc 2D decomposition, Sentinel-1 cross-check, STAC 1.0.0 GeoTIFFs, H3-7 GeoJSON, OGC API - Processes, plus 103 monitored Himalayan & global corridors.",
+  "welcomeMessage": "Welcome to OpenNISAR v2.2 (Any-Place Beta) \u2014 live NASA-ISRO NISAR radar intelligence for any land on Earth plus 103 monitored corridors. Every measurement carries explicit trust labels (REVIEWED, AUTOMATIC, INCONCLUSIVE), uncertainty, 3-alternative reference checks, mountain-weather guards, and neighbourhood H3-7 scale guarantees.",
   "starterPrompts": [
     "Check what NASA-ISRO NISAR and Sentinel-1 data exist for Semarang, Indonesia (by place name) and request a displacement analysis.",
     "What is moving near Campi Flegrei (40.82, 14.12) or changed this month?",

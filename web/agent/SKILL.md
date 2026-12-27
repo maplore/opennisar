@@ -1,6 +1,6 @@
 ---
 name: opennisar
-description: Query live NASA–ISRO NISAR 12-day ground displacement, 50 Himalayan Watch hazard corridors, 101 Pulse parametric risk scores (ORS-AR6), STAC 1.0.0 GeoTIFF COGs, and locked SHA-256 pre-pass receipts via OpenNISAR's keyless MCP server and REST API.
+description: Query live NASA–ISRO NISAR 12-day ground displacement, 50 Himalayan Watch hazard corridors, 103 Pulse parametric risk scores (ORS-AR6), STAC 1.0.0 GeoTIFF COGs, and locked SHA-256 pre-pass receipts via OpenNISAR's keyless MCP server and REST API.
 ---
 
 # OpenNISAR Agent Skill
@@ -24,7 +24,7 @@ Use this skill whenever a user asks about ground movement, glacier/moraine defor
 
 ## Available MCP Tools (11 Tools — Client-Neutral)
 
-> **Upgrading from an earlier connection?** OpenNISAR v2.1 advertises `capabilities.tools.listChanged: true`. If your MCP client still shows only the original 6 tools, disconnect and reconnect `https://api.opennisar.org/mcp` to refresh the full 11-tool schema.
+> **Upgrading from an earlier connection?** OpenNISAR v2.2 advertises `capabilities.tools.listChanged: true`. If your MCP client still shows only the original 6 tools, disconnect and reconnect `https://api.opennisar.org/mcp` to refresh the full 11-tool schema.
 
 ### Any-Place On-Demand Engine (Any Land on Earth)
 1. `list_layers` — Describe all 5 radar layers (`displacement`, `offsets`, `coherence`, `backscatter`, `burnt_field`), units, and geographic limits.

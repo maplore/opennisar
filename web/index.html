@@ -5,22 +5,22 @@
   <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>OpenNISAR — Live NASA–ISRO NISAR Orbital Observatory &amp; Himalayan Watch</title>
-  <meta name="description" content="Live NASA–ISRO NISAR orbital tracking, 2,400 km Himalayan Arc elevation &amp; ORS-AR6 risk timeline, 101 monitored critical-infrastructure corridors, STAC 1.0.0 GeoTIFFs, keyless MCP, and a zero-FFI Pure-Rust streaming engine (Apache-2.0)." />
+  <meta name="description" content="Live NASA–ISRO NISAR orbital tracking, Any-Place Beta radar analysis for any land on Earth (about 3 in 10 known moving places get a number today), 2,400 km Himalayan Arc, 103 monitored corridors, STAC 1.0.0 GeoTIFFs, keyless Open MCP, and a zero-FFI Pure-Rust engine (Apache-2.0)." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://opennisar.org/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="OpenNISAR" />
   <meta property="og:title" content="OpenNISAR — Live NASA–ISRO NISAR Orbital Observatory &amp; Himalayan Watch" />
-  <meta property="og:description" content="Live NISAR orbital tracking, 2,400 km Himalayan Arc elevation &amp; risk timeline, 101 monitored corridors, Pulse ORS-AR6 parametric index, STAC 1.0.0 GeoTIFFs, and keyless MCP." />
+  <meta property="og:description" content="Live NISAR orbital tracking, Any-Place Beta radar checks for any land on Earth, 103 monitored corridors, Pulse ORS-AR6 parametric index, STAC 1.0.0 GeoTIFFs, and keyless Open MCP." />
   <meta property="og:url" content="https://opennisar.org/" />
   <meta property="og:image" content="https://opennisar.org/assets/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="OpenNISAR — Live NASA–ISRO NISAR Orbital Observatory &amp; Himalayan Watch" />
-  <meta name="twitter:description" content="Live NISAR orbital tracking, 2,400 km Himalayan Arc risk timeline, 101 monitored corridors, Pulse parametric index, and a zero-FFI Pure-Rust engine." />
+  <meta name="twitter:description" content="Live NISAR orbital tracking, Any-Place Beta radar checks for any land on Earth, 103 monitored corridors, Pulse parametric index, and a zero-FFI Pure-Rust engine." />
   <meta name="twitter:image" content="https://opennisar.org/assets/og-image.png" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"OpenNISAR","url":"https://opennisar.org/","publisher":{"@type":"Organization","name":"Maplore","url":"https://maplore.in"}},{"@type":"Dataset","name":"OpenNISAR 12-Day Planetary Radar & Pulse Parametric Risk Ledger","description":"101 live monitored corridors (50 Himalayan Watch + 51 India and global basins; 56 Indian critical-infrastructure assets) with EPSG:4326 GeoTIFF COGs, STAC 1.0.0 metadata, and locked SHA-256 pre-pass forecast receipts (Cycle 2026-C01).","url":"https://opennisar.org/assets/stac/catalog.json","license":"https://creativecommons.org/licenses/by/4.0/"},{"@type":"SoftwareApplication","name":"OpenNISAR Core","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows, WebAssembly","license":"https://www.apache.org/licenses/LICENSE-2.0","codeRepository":"https://github.com/maplore/opennisar"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"OpenNISAR","url":"https://opennisar.org/","publisher":{"@type":"Organization","name":"Maplore","url":"https://maplore.in"}},{"@type":"Dataset","name":"OpenNISAR 12-Day Planetary Radar & Pulse Parametric Risk Ledger","description":"103 live monitored corridors (50 Himalayan Watch + 53 India and global basins) plus on-demand Any-Place Beta radar analysis with EPSG:4326 GeoTIFF COGs, STAC 1.0.0 metadata, and locked SHA-256 pre-pass forecast receipts (Cycle 2026-C01).","url":"https://opennisar.org/assets/stac/catalog.json","license":"https://creativecommons.org/licenses/by/4.0/"},{"@type":"SoftwareApplication","name":"OpenNISAR Core","applicationCategory":"DeveloperApplication","operatingSystem":"Linux, macOS, Windows, WebAssembly","license":"https://www.apache.org/licenses/LICENSE-2.0","codeRepository":"https://github.com/maplore/opennisar"}]}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="preconnect" href="https://unpkg.com" crossorigin />
@@ -687,6 +687,151 @@
       .picker-in { font-size: 16px !important; }
       .picker-grid { grid-template-columns: 1fr !important; }
     }
+
+    /* === ANY-PLACE BETA SEARCH & DRAWER === */
+    .sh-opt.sh-opt-beta {
+      background: rgba(246, 196, 69, 0.08);
+      border-top: 1px solid rgba(246, 196, 69, 0.22);
+      color: #f6d57a;
+    }
+    .sh-opt.sh-opt-beta:hover { background: rgba(246, 196, 69, 0.15); }
+    .sh-opt.sh-opt-beta small { color: #e2be5c; }
+
+    .ap-bg {
+      position: fixed; inset: 0; z-index: 90;
+      display: none; align-items: center; justify-content: center;
+      padding: 64px 16px 24px;
+      background: rgba(4, 6, 11, 0.72);
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    }
+    .ap-bg.open { display: flex; }
+    .ap-card {
+      width: min(640px, 100%); max-height: min(82dvh, 760px);
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      background: rgba(11, 14, 21, 0.96);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 16px; padding: 20px 22px 22px;
+      color: #f4f6fa; box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
+      text-align: left;
+    }
+    .ap-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ap-title-wrap { min-width: 0; }
+    .ap-kicker {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #f6c445; margin-bottom: 5px;
+    }
+    .ap-pill {
+      display: inline-block; white-space: nowrap; padding: 2px 7px; border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 600;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    .ap-pill.beta { background: rgba(246, 196, 69, 0.14); color: #f6c445; border: 1px solid rgba(246, 196, 69, 0.32); }
+    .ap-pill.automatic { background: rgba(66, 200, 140, 0.14); color: #5de2a5; border: 1px solid rgba(66, 200, 140, 0.34); }
+    .ap-pill.reviewed { background: rgba(96, 165, 250, 0.16); color: #93c5fd; border: 1px solid rgba(96, 165, 250, 0.35); }
+    .ap-pill.inconclusive { background: rgba(245, 158, 11, 0.14); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .ap-pill.conf-high { background: rgba(255,255,255,0.09); color: #eef2f8; border: 1px solid rgba(255,255,255,0.16); }
+    .ap-pill.conf-medium { background: rgba(255,255,255,0.06); color: #c5cdd9; border: 1px solid rgba(255,255,255,0.12); }
+    .ap-pill.conf-low { background: rgba(240,82,50,0.12); color: #f79d89; border: 1px solid rgba(240,82,50,0.28); }
+    .ap-h2 { font-size: 20px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.2; color: #fff; }
+    .ap-sub { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8b95a5; margin-top: 4px; }
+    .ap-close {
+      flex-shrink: 0; width: 30px; height: 30px; border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04);
+      color: #c5cdd9; font-size: 16px; line-height: 1; cursor: pointer;
+    }
+    .ap-close:hover { background: rgba(255, 255, 255, 0.11); color: #fff; }
+    .ap-body { padding-top: 16px; display: flex; flex-direction: column; gap: 14px; }
+    .ap-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .ap-stat {
+      padding: 10px 12px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ap-stat-k { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #7e8899; text-transform: uppercase; letter-spacing: 0.06em; }
+    .ap-stat-v { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 600; color: #eef2f8; margin-top: 4px; }
+    .ap-stat-s { font-size: 11px; color: #8b95a5; margin-top: 2px; }
+    .ap-tracks { display: flex; flex-direction: column; gap: 6px; }
+    .ap-track-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      padding: 8px 11px; border-radius: 8px; background: rgba(255, 255, 255, 0.025);
+      border: 1px solid rgba(255, 255, 255, 0.07); font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: #cfd6e3;
+    }
+    .ap-layers { display: flex; flex-wrap: wrap; gap: 7px; }
+    .ap-layer-btn {
+      padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 500;
+      border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04);
+      color: #c5cdd9; cursor: pointer;
+    }
+    .ap-layer-btn.active { background: #fff; color: #05070c; border-color: #fff; font-weight: 600; }
+    .ap-layer-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+    .ap-note {
+      padding: 10px 12px; border-radius: 10px; font-size: 12px; line-height: 1.48;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #aeb8c9;
+    }
+    .ap-note.warn { background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.25); color: #f6d591; }
+    .ap-note.err { background: rgba(240, 82, 50, 0.10); border-color: rgba(240, 82, 50, 0.30); color: #f9b5a6; }
+    .ap-cands { display: flex; flex-direction: column; gap: 7px; }
+    .ap-cand-btn {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      width: 100%; padding: 11px 13px; border-radius: 10px; text-align: left;
+      border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04);
+      color: #f4f6fa; font-size: 13px; cursor: pointer;
+    }
+    .ap-cand-btn:hover { background: rgba(255, 255, 255, 0.10); border-color: rgba(246, 196, 69, 0.45); }
+    .ap-cand-btn small { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #8b95a5; }
+    .ap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .ap-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      height: 38px; padding: 0 15px; border-radius: 9px; text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.06);
+      color: #eef2f8; font-family: inherit; font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }
+    .ap-btn:hover { background: rgba(255, 255, 255, 0.13); color: #fff; }
+    .ap-btn.pri { background: #ffffff; color: #05070c; border-color: #ffffff; font-weight: 600; }
+    .ap-btn.pri:hover { background: #e8ecf4; }
+    .ap-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .ap-prog-bar {
+      width: 100%; height: 6px; border-radius: 999px; overflow: hidden;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .ap-prog-fill {
+      height: 100%; width: 8%; border-radius: 999px;
+      background: linear-gradient(90deg, #f6c445, #f05232);
+      transition: width 0.35s ease;
+    }
+    .ap-hero-metric {
+      padding: 14px 16px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .ap-metric-val {
+      font-family: 'JetBrains Mono', monospace; font-size: 26px; font-weight: 600;
+      letter-spacing: -0.02em; color: #fff; line-height: 1.15;
+    }
+    .ap-metric-meta { font-size: 12px; color: #a4b0c2; margin-top: 6px; line-height: 1.45; }
+    .ap-map-img {
+      display: block; width: 100%; border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.10); background: #070a10;
+    }
+    .ap-retry-row { display: flex; gap: 8px; }
+    .ap-retry-in {
+      flex: 1; height: 38px; padding: 0 12px; border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04);
+      color: #fff; font-size: 14px; outline: none;
+    }
+    @media (max-width: 900px) {
+      .ap-bg { align-items: flex-end; padding: 12px 10px calc(12px + env(safe-area-inset-bottom)); }
+      .ap-card { max-height: 84dvh; padding: 16px 16px 18px; border-radius: 16px; }
+      .ap-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .ap-stat { padding: 8px 8px; }
+      .ap-stat-s { display: none; }
+      body.home-orbit .attr-pill { display: none !important; }
+      .ap-metric-val { font-size: 22px; }
+      .ap-retry-in { font-size: 16px; }
+    }
   </style>
 
   <!-- ANALYTICS_START -->
@@ -707,7 +852,7 @@
     </a>
     <nav class="tb-nav" aria-label="Primary">
       <button class="tb-lnk" data-mode="Watch">Himalayan Watch <span class="tb-cnt">50</span></button>
-      <a class="tb-lnk" href="/assets/pulse/index.html">Pulse <span class="tb-cnt">101</span></a>
+      <a class="tb-lnk" href="/assets/pulse/index.html">Pulse <span class="tb-cnt">103</span></a>
       <a class="tb-lnk" href="/assets/bulletin/cycle-2026-c01.html">Cases <span class="tb-cnt">58</span></a>
       <a class="tb-lnk" href="/assets/about/index.html">About</a>
     </nav>
@@ -720,12 +865,12 @@
   <!-- HOME: BLACK MARBLE CUPOLA HERO + INSTANT PLACE SEARCH -->
   <section class="space-hero" id="spaceHero">
     <div class="sh-kicker"><span class="live-dot"></span><span>NASA–ISRO NISAR</span><span>·</span><span id="heroPlace">747 KM SUN-SYNC</span></div>
-    <h1 class="sh-h1">Earth, measured in millimetres.</h1>
-    <p class="sh-sub">Quantitative 12-day ground displacement, glacier motion &amp; subsidence across 50 Himalayan hazard corridors and 101 monitored places.</p>
+    <h1 class="sh-h1">Earth, measured from orbit.</h1>
+    <p class="sh-sub">12-day NASA–ISRO L-band radar across 103 monitored corridors and <strong>Any-Place Beta</strong> — cm/yr-class on 6-month stacks; about 3 in 10 known moving places get a number today.</p>
     <div class="sh-search-wrap">
       <div class="sh-search">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7e8899" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input id="heroSearchIn" type="text" placeholder="Search 101 monitored places (South Lhonak, Joshimath, Mumbai, Campi Flegrei...)" autocomplete="off" />
+        <input id="heroSearchIn" type="text" placeholder="Search any place (Beta) or 103 corridors (Semarang, Quetta, Lhonak…)" autocomplete="off" />
         <button class="sh-go" id="btnHeroGo">Inspect</button>
       </div>
       <div class="sh-drop" id="heroDrop"></div>
@@ -775,7 +920,7 @@
 
       <div class="stepper">
         <button class="step-btn" id="btnPrev" aria-label="Previous place">←</button>
-        <button class="step-btn" id="btnOpenPicker">All 101 places</button>
+        <button class="step-btn" id="btnOpenPicker">All 103 places</button>
         <button class="step-btn" id="btnNext" aria-label="Next place">→</button>
       </div>
       <div class="question" id="question">Which ridges above the glacial lake moved?</div>
@@ -884,11 +1029,27 @@
     <div class="picker">
       <div class="picker-top">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8b95a5" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input class="picker-in" id="pickerInput" type="text" placeholder="Search 101 monitored places across the Himalayas, India &amp; Earth..." />
+        <input class="picker-in" id="pickerInput" type="text" placeholder="Search 103 monitored corridors or any place on Earth (Beta)..." />
         <button class="esc-btn" onclick="closePicker()">Esc</button>
       </div>
       <div class="picker-pills" id="pickerPills"></div>
       <div class="picker-grid" id="pickerGrid"></div>
+    </div>
+  </div>
+
+
+  <!-- ANY-PLACE BETA DRAWER -->
+  <div class="ap-bg" id="anyplaceModal" onclick="if(event.target===this) closeAnyPlace()">
+    <div class="ap-card" role="dialog" aria-modal="true" aria-labelledby="apTitle">
+      <div class="ap-head">
+        <div class="ap-title-wrap">
+          <div class="ap-kicker"><span class="ap-pill beta">Any-Place Beta</span><span id="apKickerMeta">NASA–ISRO NISAR</span></div>
+          <h2 class="ap-h2" id="apTitle">Checking place…</h2>
+          <div class="ap-sub" id="apSub"></div>
+        </div>
+        <button class="ap-close" id="btnApClose" aria-label="Close Any-Place Beta">×</button>
+      </div>
+      <div class="ap-body" id="apBody"></div>
     </div>
   </div>
 
@@ -1711,11 +1872,19 @@
         if (pickerCat === 'India Icons' && s.category !== 'India Icons') return false;
         return !q || `${s.title} ${s.region} ${s.category}`.toLowerCase().includes(q);
       });
-      document.getElementById('pickerGrid').innerHTML = filtered.map(s => `<button class="p-item" data-sid="${s.id}"><div class="p-item-t">${s.title}</div><div class="p-item-r">${s.region} · ${s.hero_stat || '12-day pass'}</div></button>`).join('');
-      document.querySelectorAll('.p-item').forEach(b => b.addEventListener('click', () => {
+      const anyRow = pickerQuery.trim()
+        ? `<button class="p-item" data-anyplace="${pickerQuery.trim().replace(/"/g, '&quot;')}" style="border-color:rgba(246,196,69,0.34);background:rgba(246,196,69,0.06);"><div class="p-item-t" style="color:#f6d57a;">Check "${pickerQuery.trim().replace(/</g, '&lt;')}" on Earth (Any-Place Beta) →</div><div class="p-item-r">On-demand NISAR pass check · cm/yr-class · neighbourhood H3-7</div></button>`
+        : '';
+      document.getElementById('pickerGrid').innerHTML = filtered.map(s => `<button class="p-item" data-sid="${s.id}"><div class="p-item-t">${s.title}</div><div class="p-item-r">${s.region} · ${s.hero_stat || '12-day pass'}</div></button>`).join('') + anyRow;
+      document.querySelectorAll('.p-item[data-sid]').forEach(b => b.addEventListener('click', () => {
         const found = SCENES.find(x => x.id === b.dataset.sid);
         closePicker();
         if (found) openObservatoryScene(found, true);
+      }));
+      document.querySelectorAll('.p-item[data-anyplace]').forEach(b => b.addEventListener('click', () => {
+        const qAny = b.dataset.anyplace;
+        closePicker();
+        if (qAny) openAnyPlaceCheck(qAny);
       }));
     }
 
@@ -1907,34 +2076,365 @@
       document.getElementById('btnPrev').addEventListener('click', () => stepScene(-1));
       document.getElementById('btnNext').addEventListener('click', () => stepScene(1));
 
+      const ANYPLACE_API = 'https://api.opennisar.org';
+      const ANYPLACE_BETA_NOTE = 'about 3 in 10 known moving places get a number today';
+      let apPollTimer = null;
+      let apActiveCheck = null;
+      let apSelectedLayer = 'displacement';
+      let apMarker = null;
+
+      function escHtml(v) {
+        return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function closeAnyPlace() {
+        if (apPollTimer) { clearTimeout(apPollTimer); apPollTimer = null; }
+        document.getElementById('anyplaceModal').classList.remove('open');
+      }
+      document.getElementById('btnApClose')?.addEventListener('click', closeAnyPlace);
+
+      function parseLatLonQuery(raw) {
+        const m = String(raw || '').trim().match(/^(-?\d+(?:\.\d+)?)\s*[,\s]+\s*(-?\d+(?:\.\d+)?)$/);
+        if (!m) return null;
+        const lat = parseFloat(m[1]), lon = parseFloat(m[2]);
+        if (Math.abs(lat) <= 90 && Math.abs(lon) <= 180) return { lat, lon };
+        return null;
+      }
+
+      function focusMapOnPlace(lat, lon) {
+        if (!map || typeof lat !== 'number' || typeof lon !== 'number') return;
+        try {
+          if (apMarker) { apMarker.remove(); apMarker = null; }
+          const el = document.createElement('div');
+          el.style.cssText = 'width:18px;height:18px;border-radius:50%;border:2px solid #f6c445;background:rgba(246,196,69,0.22);box-shadow:0 0 18px rgba(246,196,69,0.65);';
+          apMarker = new maplibregl.Marker({ element: el }).setLngLat([lon, lat]).addTo(map);
+          map.flyTo({ center: [lon, lat], zoom: Math.max(map.getZoom(), isHomeOrbit ? 3.2 : 8.5), speed: 1.2, essential: true });
+        } catch (_) {}
+      }
+
+      async function openAnyPlaceCheck(query, opts = {}) {
+        const q = String(query || '').trim();
+        if (!q && opts.lat == null) return;
+        if (apPollTimer) { clearTimeout(apPollTimer); apPollTimer = null; }
+        const modal = document.getElementById('anyplaceModal');
+        const titleEl = document.getElementById('apTitle');
+        const subEl = document.getElementById('apSub');
+        const kickerEl = document.getElementById('apKickerMeta');
+        const bodyEl = document.getElementById('apBody');
+        modal.classList.add('open');
+        kickerEl.textContent = 'NASA–ISRO NISAR · FEASIBILITY CHECK';
+        titleEl.textContent = opts.label || q;
+        subEl.textContent = 'Checking NISAR L2 granules & Sentinel-1 archive…';
+        bodyEl.innerHTML = '<div class="ap-prog-bar"><div class="ap-prog-fill" style="width:35%;"></div></div><div class="ap-note">Zero-processing pass check (~0.5 s)…</div>';
+
+        const coords = opts.lat != null ? { lat: opts.lat, lon: opts.lon } : parseLatLonQuery(q);
+        const payload = coords
+          ? { lat: coords.lat, lon: coords.lon, radius_km: opts.radius_km || 10.0, label: opts.label || `${coords.lat.toFixed(3)}, ${coords.lon.toFixed(3)}` }
+          : { place: q, radius_km: opts.radius_km || 10.0 };
+
+        try {
+          const resp = await fetch(`${ANYPLACE_API}/api/v2/places/check`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const data = await resp.json().catch(() => ({}));
+
+          if (resp.status === 409 && data?.error?.candidates?.length) {
+            kickerEl.textContent = 'SELECT LOCATION';
+            titleEl.textContent = `Multiple places match "${q}"`;
+            subEl.textContent = 'Choose the exact city or region to inspect';
+            bodyEl.innerHTML = `<div class="ap-cands">${data.error.candidates.map((c, idx) => {
+              const placeLabel = [c.name, c.admin1, c.country].filter(Boolean).join(', ');
+              return `<button class="ap-cand-btn" data-cidx="${idx}"><span>${escHtml(placeLabel)}</span><small>${Number(c.lat).toFixed(3)}, ${Number(c.lon).toFixed(3)}</small></button>`;
+            }).join('')}</div>`;
+            bodyEl.querySelectorAll('.ap-cand-btn').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const c = data.error.candidates[Number(btn.dataset.cidx)];
+                const placeLabel = [c.name, c.admin1, c.country].filter(Boolean).join(', ');
+                openAnyPlaceCheck(placeLabel, { lat: c.lat, lon: c.lon, radius_km: c.default_radius_km || 10.0, label: placeLabel });
+              });
+            });
+            return;
+          }
+
+          if (!resp.ok) {
+            const msg = data?.error?.message || `Could not check "${q}" (HTTP ${resp.status}).`;
+            kickerEl.textContent = 'PLACE NOT FOUND';
+            titleEl.textContent = q;
+            subEl.textContent = data?.error?.code || `HTTP ${resp.status}`;
+            bodyEl.innerHTML = `
+              <div class="ap-note err">${escHtml(msg)}</div>
+              <div class="ap-retry-row">
+                <input class="ap-retry-in" id="apRetryIn" type="text" value="${escHtml(q)}" placeholder="Try 'Semarang, Indonesia' or '30.18, 66.98'" />
+                <button class="ap-btn pri" id="btnApRetry">Try again</button>
+              </div>`;
+            const goRetry = () => {
+              const v = document.getElementById('apRetryIn')?.value.trim();
+              if (v) openAnyPlaceCheck(v);
+            };
+            document.getElementById('btnApRetry')?.addEventListener('click', goRetry);
+            document.getElementById('apRetryIn')?.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') goRetry(); });
+            return;
+          }
+
+          const rp = data.resolved_place || {};
+          const bbox = data.bbox || [];
+          const lat = rp.lat != null ? rp.lat : (bbox.length === 4 ? (bbox[1] + bbox[3]) / 2 : coords?.lat);
+          const lon = rp.lon != null ? rp.lon : (bbox.length === 4 ? (bbox[0] + bbox[2]) / 2 : coords?.lon);
+          const displayLabel = opts.label || [rp.name, rp.admin1, rp.country].filter(Boolean).join(', ') || q;
+          apActiveCheck = { data, lat, lon, radius_km: opts.radius_km || rp.default_radius_km || 10.0, label: displayLabel };
+          focusMapOnPlace(lat, lon);
+          renderAnyPlaceCheck(apActiveCheck);
+        } catch (err) {
+          kickerEl.textContent = 'CONNECTION ERROR';
+          titleEl.textContent = q;
+          subEl.textContent = 'Could not reach api.opennisar.org';
+          bodyEl.innerHTML = `<div class="ap-note err">Network error checking place: ${escHtml(err?.message || err)}. Please try again.</div>`;
+        }
+      }
+
+      function renderAnyPlaceCheck(ctx) {
+        const d = ctx.data;
+        const layers = d.layers || {};
+        const gc = d.granule_counts || {};
+        const tracks = d.gunw_tracks || [];
+        const s1 = d.sentinel1_crosscheck || {};
+        const rev = d.overlapping_reviewed_aois || [];
+        const layerOrder = [
+          ['displacement', 'Displacement (mm/yr)'],
+          ['offsets', 'Glacier Offsets (m)'],
+          ['coherence', 'Coherence'],
+          ['backscatter', 'Backscatter (dB)'],
+        ];
+        const firstAvail = layerOrder.find(([k]) => layers[k]?.available)?.[0] || 'displacement';
+        if (!layers[apSelectedLayer]?.available) apSelectedLayer = firstAvail;
+
+        const selInfo = layers[apSelectedLayer] || {};
+        const estSecs = selInfo.estimated_runtime_secs || 65;
+
+        document.getElementById('apKickerMeta').textContent = `${d.area_km2 || 400} km² · NEIGHBOURHOOD H3-7`;
+        document.getElementById('apTitle').textContent = ctx.label;
+        document.getElementById('apSub').textContent = `${Number(ctx.lat).toFixed(4)}, ${Number(ctx.lon).toFixed(4)} · BBOX [${(d.bbox || []).map(x => Number(x).toFixed(3)).join(', ')}]`;
+
+        const revHtml = rev.length ? `<div class="ap-note">Overlaps reviewed corridor <strong>${escHtml(rev[0].title || rev[0].aoi_id)}</strong>. You can inspect its pre-computed 3D view or run a fresh Any-Place analysis below.</div>` : '';
+        const tracksHtml = tracks.length
+          ? `<div class="ap-tracks">${tracks.slice(0, 4).map(t => `<div class="ap-track-row"><span>${t.direction === 'A' ? 'Ascending' : 'Descending'} T${t.track}·F${t.frame}</span><span>${t.sequential_pairs} pairs · ${t.span_days}d (${t.date_start} → ${t.date_end})</span></div>`).join('')}</div>`
+          : `<div class="ap-note warn">No multi-pair GUNW displacement tracks found here. Check Coherence, Backscatter, or Glacier Offsets if available.</div>`;
+
+        const anyAvail = layerOrder.some(([k]) => layers[k]?.available);
+        document.getElementById('apBody').innerHTML = `
+          <div class="ap-grid">
+            <div class="ap-stat"><div class="ap-stat-k">NISAR GUNW</div><div class="ap-stat-v">${gc.GUNW ?? 0}</div><div class="ap-stat-s">Interferograms</div></div>
+            <div class="ap-stat"><div class="ap-stat-k">NISAR GCOV</div><div class="ap-stat-v">${gc.GCOV ?? 0}</div><div class="ap-stat-s">20 m Backscatter</div></div>
+            <div class="ap-stat"><div class="ap-stat-k">NISAR GOFF</div><div class="ap-stat-v">${gc.GOFF ?? 0}</div><div class="ap-stat-s">Cryosphere Offsets</div></div>
+          </div>
+          ${tracksHtml}
+          ${revHtml}
+          <div>
+            <div class="ap-stat-k" style="margin-bottom:7px;">Choose radar layer</div>
+            <div class="ap-layers">${layerOrder.map(([k, lbl]) => {
+              const av = Boolean(layers[k]?.available);
+              return `<button class="ap-layer-btn ${apSelectedLayer === k ? 'active' : ''}" data-layer="${k}" ${av ? '' : 'disabled'} title="${escHtml(layers[k]?.reason || '')}">${lbl}</button>`;
+            }).join('')}</div>
+          </div>
+          <div class="ap-note">
+            <strong>${escHtml(selInfo.reason || 'Layer ready for analysis.')}</strong><br/>
+            <span style="color:#8b95a5;">Beta expectations: cm/yr-class precision on 6-month stacks · ${escHtml(ANYPLACE_BETA_NOTE)}. Mountain weather, dense forest, or low coherence returns an honest refusal rather than a forced number.</span>
+          </div>
+          <div class="ap-actions">
+            <button class="ap-btn pri" id="btnApRun" ${anyAvail ? '' : 'disabled'}>Run Analysis (Beta) · ~${estSecs}s</button>
+            <button class="ap-btn" id="btnApAnother">Check another place</button>
+          </div>
+        `;
+
+        document.querySelectorAll('.ap-layer-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            apSelectedLayer = btn.dataset.layer;
+            renderAnyPlaceCheck(ctx);
+          });
+        });
+        document.getElementById('btnApRun')?.addEventListener('click', () => submitAnyPlaceJob(ctx, apSelectedLayer));
+        document.getElementById('btnApAnother')?.addEventListener('click', () => {
+          closeAnyPlace();
+          const inp = document.getElementById('heroSearchIn');
+          if (inp) { inp.focus(); inp.select(); }
+        });
+      }
+
+      async function submitAnyPlaceJob(ctx, layer) {
+        const bodyEl = document.getElementById('apBody');
+        document.getElementById('apKickerMeta').textContent = `RUNNING ${layer.toUpperCase()} · v2.2`;
+        bodyEl.innerHTML = `<div class="ap-prog-bar"><div class="ap-prog-fill" id="apProgFill" style="width:12%;"></div></div><div class="ap-note" id="apProgTxt">Submitting analysis request to OpenNISAR Any-Place engine…</div>`;
+        try {
+          const resp = await fetch(`${ANYPLACE_API}/api/v2/analyses`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+            body: JSON.stringify({ lat: ctx.lat, lon: ctx.lon, radius_km: ctx.radius_km || 10.0, layer, label: ctx.label }),
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (resp.status === 429) {
+            bodyEl.innerHTML = `<div class="ap-note warn">${escHtml(data?.error?.message || 'Queue is busy right now — please try again in about 90 seconds.')}</div><div class="ap-actions"><button class="ap-btn" id="btnApBack">Back</button></div>`;
+            document.getElementById('btnApBack')?.addEventListener('click', () => renderAnyPlaceCheck(ctx));
+            return;
+          }
+          if (!resp.ok && !data.job_id) {
+            bodyEl.innerHTML = `<div class="ap-note err">${escHtml(data?.error?.message || 'Analysis request failed.')}</div><div class="ap-actions"><button class="ap-btn" id="btnApBack">Back</button></div>`;
+            document.getElementById('btnApBack')?.addEventListener('click', () => renderAnyPlaceCheck(ctx));
+            return;
+          }
+          if (['completed', 'refused', 'failed'].includes(data.status)) {
+            renderAnyPlaceResult(ctx, data);
+            return;
+          }
+          pollAnyPlaceJob(ctx, data.job_id, data);
+        } catch (err) {
+          bodyEl.innerHTML = `<div class="ap-note err">Network error starting analysis: ${escHtml(err?.message || err)}</div>`;
+        }
+      }
+
+      async function pollAnyPlaceJob(ctx, jobId, lastData) {
+        const updateProg = (d) => {
+          const pct = Math.max(8, Math.min(98, Number(d?.progress_pct || 12)));
+          const fill = document.getElementById('apProgFill');
+          const txt = document.getElementById('apProgTxt');
+          if (fill) fill.style.width = `${pct}%`;
+          if (txt) {
+            const qPos = d?.queue_position ? ` · Queue #${d.queue_position}` : '';
+            const eta = d?.estimated_wait_secs ? ` · ~${d.estimated_wait_secs}s left` : '';
+            txt.innerHTML = `<strong>${escHtml(d?.progress_msg || 'Streaming NASA–ISRO NISAR granules…')}</strong><br/><span style="color:#8b95a5;">Job ${escHtml(jobId)} · ${pct}%${qPos}${eta}</span>`;
+          }
+        };
+        updateProg(lastData);
+        apPollTimer = setTimeout(async () => {
+          try {
+            const r = await fetch(`${ANYPLACE_API}/api/v2/analyses/${encodeURIComponent(jobId)}`, { headers: { 'Accept': 'application/json' } });
+            const d = await r.json();
+            if (['completed', 'refused', 'failed'].includes(d.status)) {
+              renderAnyPlaceResult(ctx, d);
+              return;
+            }
+            pollAnyPlaceJob(ctx, jobId, d);
+          } catch (_) {
+            pollAnyPlaceJob(ctx, jobId, lastData);
+          }
+        }, 2600);
+      }
+
+      function renderAnyPlaceResult(ctx, d) {
+        const trust = String(d.trust_label || 'INCONCLUSIVE').toUpperCase();
+        const trustCls = trust === 'REVIEWED' ? 'reviewed' : (trust === 'AUTOMATIC' ? 'automatic' : 'inconclusive');
+        const conf = d.confidence ? String(d.confidence).toLowerCase() : '';
+        const m = d.metric || {};
+        const win = d.window || {};
+        const assets = d.assets || {};
+        const permalink = assets.permalink || `${ANYPLACE_API}/a/${d.job_id}`;
+        const mapPng = assets.map_png || `${ANYPLACE_API}/api/v2/analyses/${d.job_id}/map.png`;
+        const fs = d.finding_status || d.status;
+        const hasVal = (fs === 'movement_detected') && (m.headline_value != null);
+
+        document.getElementById('apKickerMeta').textContent = `ENGINE v${d.engine_version || '2.2.0'} · ${d.job_id}`;
+        let headlineHtml = '';
+        if (hasVal) {
+          const sign = Number(m.headline_value) > 0 ? '+' : '';
+          const unc = m.uncertainty != null ? ` ± ${Number(m.uncertainty).toFixed(1)}` : '';
+          const typ = m.typical_median_mm_yr != null ? ` · Area typical: ${Number(m.typical_median_mm_yr) > 0 ? '+' : ''}${Number(m.typical_median_mm_yr).toFixed(1)} ${escHtml(m.units || 'mm/yr')}` : '';
+          headlineHtml = `
+            <div class="ap-hero-metric">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                <span class="ap-pill ${trustCls}">${escHtml(trust)}</span>
+                ${conf ? `<span class="ap-pill conf-${conf}">${escHtml(conf.toUpperCase())} CONF</span>` : ''}
+              </div>
+              <div class="ap-metric-val">${sign}${Number(m.headline_value).toFixed(1)}${unc} ${escHtml(m.units || 'mm/yr')}</div>
+              <div class="ap-metric-meta">${escHtml(m.statistic || 'Peak H3-7 cell')}${typ}<br/>Window: ${escHtml(win.start || '—')} → ${escHtml(win.end || '—')}</div>
+            </div>`;
+        } else {
+          const friendly = {
+            no_confident_movement: 'No confident ground movement detected',
+            cant_tell_mountain_weather: 'Cannot tell: steep mountain weather',
+            cant_tell_cropland_single_track: 'Cannot tell: single-track irrigated cropland',
+            cant_tell_seasonal_agriculture_bias: 'Cannot tell: seasonal orchard/cropland bias',
+            cant_tell_conflict: 'Cannot tell: ascending & descending conflict',
+          }[fs] || `Refused / Inconclusive (${fs})`;
+          headlineHtml = `
+            <div class="ap-hero-metric">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                <span class="ap-pill ${trustCls}">${escHtml(trust)}</span>
+              </div>
+              <div class="ap-metric-val" style="font-size:18px;">${escHtml(friendly)}</div>
+              <div class="ap-metric-meta">Window: ${escHtml(win.start || '—')} → ${escHtml(win.end || '—')}</div>
+            </div>`;
+        }
+
+        const revNoteHtml = d.reviewed_comparison_note ? `<div class="ap-note">${escHtml(d.reviewed_comparison_note)}</div>` : '';
+        const plainHtml = d.plain_text ? `<div class="ap-note">${escHtml(d.plain_text)}</div>` : '';
+        const imgHtml = d.status === 'completed'
+          ? `<a href="${escHtml(permalink)}" target="_blank" rel="noopener"><img class="ap-map-img" src="${escHtml(mapPng)}" alt="OpenNISAR Trust-Stamped radar map for ${escHtml(ctx.label)}" loading="lazy" /></a>`
+          : '';
+
+        document.getElementById('apBody').innerHTML = `
+          ${headlineHtml}
+          ${revNoteHtml}
+          ${plainHtml}
+          ${imgHtml}
+          <div class="ap-actions">
+            <a class="ap-btn pri" href="${escHtml(permalink)}" target="_blank" rel="noopener">Shareable Report ↗</a>
+            <button class="ap-btn" id="btnApCopyLink">Copy Link</button>
+            ${assets.cog ? `<a class="ap-btn" href="${escHtml(assets.cog)}" download>GeoTIFF ↓</a>` : ''}
+            ${assets.geojson ? `<a class="ap-btn" href="${escHtml(assets.geojson)}" download>H3-7 GeoJSON ↓</a>` : ''}
+            <button class="ap-btn" id="btnApNew">Another Place</button>
+          </div>
+        `;
+        document.getElementById('btnApCopyLink')?.addEventListener('click', (ev) => {
+          navigator.clipboard?.writeText(permalink);
+          ev.currentTarget.textContent = 'Copied ✓';
+          setTimeout(() => { ev.currentTarget.textContent = 'Copy Link'; }, 1800);
+        });
+        document.getElementById('btnApNew')?.addEventListener('click', () => {
+          closeAnyPlace();
+          const inp = document.getElementById('heroSearchIn');
+          if (inp) { inp.focus(); inp.select(); }
+        });
+      }
+
       const hIn = document.getElementById('heroSearchIn'), hDrop = document.getElementById('heroDrop');
       function renderHeroDrop(q) {
-        const ql = q.trim().toLowerCase();
+        const rawQ = q.trim();
+        const ql = rawQ.toLowerCase();
         if (!ql) { hDrop.classList.remove('open'); hDrop.innerHTML = ''; return; }
-        const hits = SCENES.filter(sc => `${sc.title} ${sc.region} ${sc.category}`.toLowerCase().includes(ql)).slice(0, 6);
-        hDrop.innerHTML = hits.length
-          ? hits.map(sc => `<button class="sh-opt" data-sid="${sc.id}"><span>${sc.title}</span><small>${sc.region}</small></button>`).join('')
-          : `<div class="sh-opt"><span>No matching monitored place</span><small>Try Joshimath, Mumbai, Venice...</small></div>`;
+        const hits = SCENES.filter(sc => `${sc.title} ${sc.region} ${sc.category}`.toLowerCase().includes(ql)).slice(0, 5);
+        const curatedHtml = hits.map(sc => `<button class="sh-opt" data-sid="${sc.id}"><span>${escHtml(sc.title)}</span><small>${escHtml(sc.region)}</small></button>`).join('');
+        const betaHtml = `<button class="sh-opt sh-opt-beta" data-anyplace="${escHtml(rawQ)}"><span>Check "${escHtml(rawQ)}" with Any-Place Beta →</span><small>Any land on Earth · NISAR L2</small></button>`;
+        hDrop.innerHTML = curatedHtml + betaHtml;
         hDrop.classList.add('open');
         hDrop.querySelectorAll('.sh-opt[data-sid]').forEach(b => b.addEventListener('click', () => {
           hDrop.classList.remove('open');
           const sc = SCENES.find(x => x.id === b.dataset.sid);
           if (sc) openObservatoryScene(sc, true);
         }));
+        hDrop.querySelectorAll('.sh-opt[data-anyplace]').forEach(b => b.addEventListener('click', () => {
+          hDrop.classList.remove('open');
+          openAnyPlaceCheck(b.dataset.anyplace);
+        }));
+      }
+      function handleHeroInspect() {
+        const rawQ = hIn.value.trim();
+        if (!rawQ) return;
+        const ql = rawQ.toLowerCase();
+        hDrop.classList.remove('open');
+        const exactHit = SCENES.find(sc => sc.title.toLowerCase() === ql || sc.id.toLowerCase() === ql);
+        if (exactHit) { openObservatoryScene(exactHit, true); return; }
+        const startsHit = !parseLatLonQuery(rawQ) && SCENES.find(sc => sc.title.toLowerCase().startsWith(ql) && ql.length >= 4);
+        if (startsHit) { openObservatoryScene(startsHit, true); return; }
+        openAnyPlaceCheck(rawQ);
       }
       hIn.addEventListener('input', (e) => renderHeroDrop(e.target.value));
       hIn.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          const hit = SCENES.find(sc => `${sc.title} ${sc.region}`.toLowerCase().includes(hIn.value.trim().toLowerCase()));
-          hDrop.classList.remove('open');
-          if (hit) openObservatoryScene(hit, true);
-        }
+        if (e.key === 'Enter') { e.preventDefault(); handleHeroInspect(); }
       });
-      document.getElementById('btnHeroGo').addEventListener('click', () => {
-        const hit = SCENES.find(sc => `${sc.title} ${sc.region}`.toLowerCase().includes(hIn.value.trim().toLowerCase()));
-        hDrop.classList.remove('open');
-        if (hit) openObservatoryScene(hit, true);
-      });
+      document.getElementById('btnHeroGo').addEventListener('click', handleHeroInspect);
+      const urlAp = new URLSearchParams(window.location.search).get('anyplace');
+      if (urlAp) setTimeout(() => openAnyPlaceCheck(urlAp), 450);
 
       document.getElementById('btnLayerToggle').addEventListener('click', () => {
         showOverlay = !showOverlay;
@@ -1984,7 +2484,7 @@
 
       window.addEventListener('keydown', (e) => {
         if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openPicker(); }
-        if (e.key === 'Escape') { closePicker(); hDrop.classList.remove('open'); }
+        if (e.key === 'Escape') { closePicker(); closeAnyPlace(); hDrop.classList.remove('open'); }
         if (e.key.toLowerCase() === 'h' && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName) && !isHomeOrbit) toggleCinema();
       });
     }
