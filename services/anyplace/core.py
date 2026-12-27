@@ -44,11 +44,12 @@ from rasterio.transform import from_bounds
 from rasterio.warp import Resampling, reproject, transform as rio_transform
 
 import layers_extra
+import weather_era5
 
 # ---------------------------------------------------------------------------
 # Constants & Scientifically Grounded Thresholds (Documented, Not Site-Tuned)
 # ---------------------------------------------------------------------------
-ENGINE_VERSION = "2.1.3"
+ENGINE_VERSION = "2.2.0"
 MAX_AREA_KM2 = 2500.0
 SINGLE_TRACK_CROPLAND_REFUSAL_PCT = 50.0
 # Mountain-weather guard (v2.1.3): when no weather model (ERA5/GACOS) is subtracted,
@@ -1261,6 +1262,8 @@ def select_dual_track_headline_cell(
     sig_up = math.hypot(sig_a, sig_d) / (2.0 * cos_t)
 
     qualified = []
+    wa = 1.0 / max(sig_a * sig_a, 1.0)
+    wd = 1.0 / max(sig_d * sig_d, 1.0)
     for cid in set(a_map) & set(d_map):
         ca, cd = a_map[cid], d_map[cid]
         va, vd = float(ca["median_mm_yr"]), float(cd["median_mm_yr"])
@@ -1268,20 +1271,22 @@ def select_dual_track_headline_cell(
             continue
         snr_a = abs(va) / sig_a
         snr_d = abs(vd) / sig_d
+        prim_snr = snr_a if primary_direction == "A" else snr_d
         v_up = (va + vd) / (2.0 * cos_t)
         snr_up = abs(v_up) / max(sig_up, 1.0)
-        # Require BOTH directions individually above 1.8 sigma (and at least one >= 2.2 sigma) + vertical SNR >= 2.5
-        if min(snr_a, snr_d) >= 1.8 and max(snr_a, snr_d) >= 2.2 and snr_up >= 2.5:
+        # Docstring-aligned Gauss-Markov rule (v2.2.0): primary >= 2.0 sigma, secondary >= 1.5 sigma,
+        # at least one >= 2.2 sigma, and combined 2D vertical SNR >= 2.5; rank by inverse-variance weighted vertical!
+        if prim_snr >= 2.0 and min(snr_a, snr_d) >= 1.5 and max(snr_a, snr_d) >= 2.2 and snr_up >= 2.5:
             prim_c = ca if primary_direction == "A" else cd
-            sec_c = cd if primary_direction == "A" else ca
             entry = {k: v for k, v in prim_c.items() if k != "polygon_wgs84"}
+            v_up_ivw = ((wa * va + wd * vd) / (wa + wd)) / cos_t
             entry["dual_track_supported"] = True
             entry["asc_median_mm_yr"] = round(va, 1)
             entry["desc_median_mm_yr"] = round(vd, 1)
             entry["asc_valid_px"] = ca["valid_px"]
             entry["desc_valid_px"] = cd["valid_px"]
             entry["approx_vertical_mm_yr"] = round(v_up, 1)
-            entry["consensus_score"] = min(abs(va), abs(vd))
+            entry["consensus_score"] = abs(v_up_ivw)
             qualified.append(entry)
 
     if not qualified:
@@ -1306,6 +1311,46 @@ def should_refuse_single_track_cropland(
     if dual_geom is None and crop_pct >= SINGLE_TRACK_CROPLAND_REFUSAL_PCT:
         return True, round(crop_pct, 1)
     return False, round(crop_pct, 1)
+
+
+def should_refuse_seasonal_orchard_cropland_bias(
+    prim_track: Dict[str, Any],
+    dual_geom: Optional[Dict[str, Any]],
+) -> Tuple[bool, str]:
+    """
+    Universal sub-annual agricultural orchard+cropland wetting/recharge guard (v2.2.0):
+    In flat irrigated valleys (box relief < 120 m, built < 10%) where ESA WorldCover cropland + orchard trees
+    (WC_TREE) >= 65% (with cropland >= 25%), a sub-annual (< 240 d) window showing strong net positive
+    typical LOS (> +30 mm/yr) with wide combined uncertainty (> 60 mm/yr) reflects L-band seasonal wetting /
+    recharge bias rather than tectonic uplift -> return 'can't tell' with no headline.
+    """
+    lc = prim_track.get("land_cover") or {}
+    if not lc.get("available"):
+        return False, ""
+    crop_pct = float(lc.get("cropland_pct") or 0.0)
+    tree_pct = float(lc.get("tree_pct") or 0.0)
+    built_pct = float(lc.get("built_pct") or 0.0)
+    agri_pct = crop_pct + tree_pct
+    tw = prim_track.get("terrain_weather") or {}
+    box_rel = float(tw.get("bbox_relief_m") or 0.0)
+    span_d = float(prim_track.get("span_days") or 0.0)
+    typ_v = float(prim_track.get("typical_median_mm_yr") or 0.0)
+    comb_sig = float((dual_geom or {}).get("combined_sigma_mm_yr") or prim_track.get("uncertainty_mm_yr") or 0.0)
+    if (
+        box_rel < 120.0
+        and built_pct < 10.0
+        and crop_pct >= 25.0
+        and agri_pct >= 65.0
+        and span_d < 240.0
+        and typ_v > 30.0
+        and comb_sig > 60.0
+    ):
+        return True, (
+            f"flat irrigated agriculture/orchard mosaic ({crop_pct:.1f}% cropland + {tree_pct:.1f}% tree/orchard = "
+            f"{agri_pct:.1f}%, built {built_pct:.1f}%) over sub-annual {span_d:.0f} d window with positive typical LOS "
+            f"{typ_v:+.1f} mm/yr and wide ±{comb_sig:.1f} mm/yr uncertainty"
+        )
+    return False, ""
 
 
 def verify_local_cluster_in_conflict(
@@ -1434,6 +1479,13 @@ def evaluate_mountain_weather_guard(
             if de is not None and np.isfinite(de):
                 max_abs_d_elev = max(max_abs_d_elev, abs(float(de)))
 
+    max_abs_slp = 0.0
+    for t in passed_tracks:
+        tw = t.get("terrain_weather") or {}
+        slp = tw.get("in_bbox_elev_vel_slope_mm_yr_km")
+        if slp is not None and np.isfinite(slp):
+            max_abs_slp = max(max_abs_slp, abs(float(slp)))
+
     reasons: List[str] = []
     if not weather_model_applied:
         if max_box_relief >= MOUNTAIN_BOX_RELIEF_M:
@@ -1447,6 +1499,19 @@ def evaluate_mountain_weather_guard(
         ):
             reasons.append(
                 f"displacement_tracks_elevation (|r_pix|={max_abs_r_pix:.2f}, |r_h3|={max_abs_r_h3:.2f} across {max_box_relief:.0f} m relief)"
+            )
+    else:
+        # Even after 25 km ECMWF IFS 3D troposphere removal, guard unresolved alpine relief, steep volcanic cones,
+        # and residual elevation-correlated slopes!
+        if max_box_relief >= 1200.0:
+            reasons.append(f"extreme_alpine_relief_unresolved_by_25km_nwp ({max_box_relief:.0f} m >= 1200 m)")
+        if max_box_relief >= MOUNTAIN_ELEV_CORR_BOX_MIN_M and max_cell_relief >= 500.0:
+            reasons.append(f"steep_unresolved_cone_or_wall ({max_cell_relief:.0f} m >= 500 m)")
+        if max_box_relief >= MOUNTAIN_ELEV_CORR_BOX_MIN_M and (
+            max_abs_r_pix >= 0.40 or max_abs_r_h3 >= 0.45 or max_abs_slp >= 45.0
+        ):
+            reasons.append(
+                f"residual_elevation_tracking_after_ecmwf_ifs (|r_pix|={max_abs_r_pix:.2f}, |r_h3|={max_abs_r_h3:.2f}, |slp|={max_abs_slp:.0f} mm/yr/km)"
             )
 
     return {
@@ -1529,6 +1594,12 @@ def build_reviewed_comparison_note(
                 f"Overlaps curated REVIEWED record '{rm['aoi_id']}' ({r_val} {r_units} {r_stat}, {ws}→{we}, {r_span} d), "
                 f"which measures a short-interval area median rather than this {span_days:.0f}-day multi-pass annualized velocity "
                 f"(lead with this longer multi-month record for trend rates)."
+            )
+        elif r_span is not None and r_span >= 1.4 * span_days and r_units == "mm/yr":
+            notes.append(
+                f"Overlaps longer curated REVIEWED record '{rm['aoi_id']}' ({r_val} {r_units} {r_stat}, {ws}→{we}, {r_span} d). "
+                f"Lead with the longer {r_span}-day reviewed record for full-year annualized rates; this shorter {span_days:.0f}-day "
+                f"window captures only part of the annual seasonal/hydrological cycle."
             )
     return " ".join(notes) if notes else None
 
@@ -1646,6 +1717,15 @@ def _analyze_one_displacement_track(
     elev_grid = _fetch_terrarium_dem(lon_grid, lat_grid, zoom=10)
     vel_corr = vel_all.copy()
     vel_hico_corr = vel_hico.copy()
+    c_lat_tr = 0.5 * (us + un)
+    c_lon_tr = _wrap_lon(0.5 * (uw + ue + 360.0)) if uw > ue else 0.5 * (uw + ue)
+    vel_corr, vel_hico_corr, weather_info = weather_era5.apply_ecmwf_ifs_troposphere(
+        vel_corr, vel_hico_corr, elev_grid, in_user,
+        [pp["granule_id"] for pp in meta.get("pairs", [])],
+        c_lat_tr, c_lon_tr,
+    )
+    if weather_info.get("applied"):
+        corrections.append("ecmwf_ifs_3d_pressure_level_troposphere_removal")
     topo_info = {"applied": False, "relief_m": 0.0, "r_elev": None, "slope_mm_yr_km": None}
 
     if elev_grid is not None:
@@ -1783,7 +1863,8 @@ def _analyze_one_displacement_track(
 
     # In-box topography & velocity-vs-elevation tracking diagnostics (v2.1.3 mountain-weather guard)
     terrain_weather: Dict[str, Any] = {
-        "weather_model_applied": False,
+        "weather_model_applied": bool(weather_info.get("applied")),
+        "weather_model": weather_info,
         "bbox_relief_m": None,
         "bbox_median_elev_m": None,
         "in_bbox_elev_vel_r": None,
@@ -2550,10 +2631,12 @@ def execute_analysis_job(
                 f"peak H3-7 {pk_val:+.1f} mm/yr, SNR {prim_t['snr_peak_h3']:.2f})."
             )
 
+    # Weather model counts as applied only if ALL passed tracks (or primary + secondary) empirically improved under ECMWF IFS 3D!
+    all_weather_applied = all(bool((t.get("terrain_weather") or {}).get("weather_model_applied")) for t in passed_tracks)
     mtn_guard = evaluate_mountain_weather_guard(
         passed_tracks,
         highlight_cell if highlight_cell is not None else prim_t.get("peak_h3_7_cell"),
-        weather_model_applied=False,
+        weather_model_applied=all_weather_applied,
     )
     if mtn_guard["triggered"]:
         trust_label = "INCONCLUSIVE"
@@ -2575,6 +2658,24 @@ def execute_analysis_job(
             f"Stratified mountain atmosphere affects Ascending and Descending looks similarly, so dual-track agreement is not proof of ground motion; "
             f"no displacement headline emitted until ERA5 weather correction is applied."
         )
+
+    if headline_val is not None:
+        refuse_orch, orch_msg = should_refuse_seasonal_orchard_cropland_bias(prim_t, dual_geom)
+        if refuse_orch:
+            trust_label = "INCONCLUSIVE"
+            confidence = "low"
+            conf_reasons = list(conf_reasons) + [f"seasonal_orchard_cropland_bias:{orch_msg}"]
+            finding_status = "cant_tell_seasonal_agriculture_bias"
+            headline_val = None
+            headline_stat = "cant_tell_seasonal_agriculture_bias"
+            highlight_cell = None
+            if dual_geom is not None:
+                dual_geom["dual_supported_headline_cell"] = None
+            headline_text = (
+                f"Can't tell: seasonal agricultural wetting/recharge bias — {orch_msg}. "
+                f"Sub-annual L-band positive LOS over flat irrigated cropland/orchards cannot be separated from "
+                f"soil-moisture phase bias and elastic rebound; no headline emitted."
+            )
 
     has_confident_finding = headline_val is not None
     if not has_confident_finding:

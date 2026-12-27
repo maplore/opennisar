@@ -10,7 +10,7 @@ import core
 def test_engine_version_in_cache_key():
     k20 = core.make_cache_key("displacement", [66.88, 30.11, 67.08, 30.29], "2026-06-17", "2026-12-26", engine_version="2.0.0")
     k21 = core.make_cache_key("displacement", [66.88, 30.11, 67.08, 30.29], "2026-06-17", "2026-12-26")
-    assert core.ENGINE_VERSION == "2.1.3"
+    assert core.ENGINE_VERSION == "2.2.0"
     assert k20 != k21
 
 
@@ -347,6 +347,67 @@ def test_v213_mountain_weather_guard_blocks_steep_terrain_and_elevation_tracking
         g_flat = core.evaluate_mountain_weather_guard([t_flat], {"h3_index": "b1"}, weather_model_applied=False)
         assert g_flat["triggered"] is False, f"{name} should not trigger: {g_flat}"
 
-    # 6. Once ERA5 weather model is applied, guard allows steep terrain through
-    g_era5 = core.evaluate_mountain_weather_guard([t_inn], {"h3_index": "c1"}, weather_model_applied=True)
-    assert g_era5["triggered"] is False
+    # 6. With ECMWF IFS 3D applied: extreme alpine 1657m STILL guarded, while resolved 900m terrain (r=-0.08) passes!
+    g_era5_alp = core.evaluate_mountain_weather_guard([t_inn], {"h3_index": "c1"}, weather_model_applied=True)
+    assert g_era5_alp["triggered"] is True
+    t_bing = {
+        "terrain_weather": {"bbox_relief_m": 950.0, "in_bbox_elev_vel_r": -0.08, "in_bbox_h3_elev_vel_r": -0.15, "in_bbox_elev_vel_slope_mm_yr_km": -18.0, "weather_model_applied": True},
+        "h3_cells": [{"h3_index": "m1", "elev_relief_m": 420.0, "elev_diff_from_ref_m": 166.0}],
+        "peak_h3_7_cell": {"h3_index": "m1", "elev_relief_m": 420.0, "elev_diff_from_ref_m": 166.0},
+    }
+    g_era5_ok = core.evaluate_mountain_weather_guard([t_bing], {"h3_index": "m1"}, weather_model_applied=True)
+    assert g_era5_ok["triggered"] is False
+
+
+def test_v220_gauss_markov_campi_flegrei_rione_terra_and_nairobi_primary_snr():
+    # Campi Flegrei: Rione Terra (Asc +109.9 +-23.2, Desc +69.5 +-41.4) MUST outrank Bacoli (Asc +85.3, Desc +97.0)
+    cf_a = {
+        "uncertainty_mm_yr": 23.2,
+        "h3_cells": [
+            {"h3_index": "rione_terra", "headline_eligible": True, "median_mm_yr": 109.9, "valid_px": 214},
+            {"h3_index": "bacoli", "headline_eligible": True, "median_mm_yr": 85.3, "valid_px": 484},
+        ],
+    }
+    cf_d = {
+        "uncertainty_mm_yr": 41.4,
+        "h3_cells": [
+            {"h3_index": "rione_terra", "headline_eligible": True, "median_mm_yr": 69.5, "valid_px": 209},
+            {"h3_index": "bacoli", "headline_eligible": True, "median_mm_yr": 97.0, "valid_px": 431},
+        ],
+    }
+    best = core.select_dual_track_headline_cell(cf_a, cf_d, "A")
+    assert best is not None and best["h3_index"] == "rione_terra", best
+
+    # Nairobi-like: primary track (D, sig=28.4) peak is +55.8 (1.96 sigma < 2.0) -> MUST NOT qualify!
+    nb_a = {"uncertainty_mm_yr": 34.6, "h3_cells": [{"h3_index": "n1", "headline_eligible": True, "median_mm_yr": 97.3, "valid_px": 505}]}
+    nb_d = {"uncertainty_mm_yr": 28.4, "h3_cells": [{"h3_index": "n1", "headline_eligible": True, "median_mm_yr": 55.8, "valid_px": 517}]}
+    assert core.select_dual_track_headline_cell(nb_a, nb_d, "D") is None
+
+
+def test_v220_orchard_cropland_guard_and_long_reviewed_note():
+    # El Nido / Merced flat orchard+cropland sub-annual positive bias -> MUST refuse
+    el_nido = {
+        "land_cover": {"available": True, "cropland_pct": 34.7, "tree_pct": 39.4, "built_pct": 3.4},
+        "terrain_weather": {"bbox_relief_m": 30.0},
+        "span_days": 168.0,
+        "typical_median_mm_yr": 90.4,
+        "uncertainty_mm_yr": 44.3,
+    }
+    refuse, _ = core.should_refuse_seasonal_orchard_cropland_bias(el_nido, {"combined_sigma_mm_yr": 85.8})
+    assert refuse is True
+
+    # Porterville (negative typical -97 mm/yr, tight sigma 17) -> NOT refused
+    pv = {
+        "land_cover": {"available": True, "cropland_pct": 26.4, "tree_pct": 45.0, "built_pct": 5.0},
+        "terrain_weather": {"bbox_relief_m": 46.0},
+        "span_days": 156.0,
+        "typical_median_mm_yr": -97.0,
+        "uncertainty_mm_yr": 17.1,
+    }
+    refuse_pv, _ = core.should_refuse_seasonal_orchard_cropland_bias(pv, {"combined_sigma_mm_yr": 88.0})
+    assert refuse_pv is False
+
+    # Longer full-year reviewed record reconciliation (Porterville 348d vs 156d)
+    rm = [{"aoi_id": "san_joaquin_ca", "metric": {"value": -103.0, "units": "mm/yr", "statistic": "median_corridor"}, "window": {"start": "2025-12-30", "end": "2026-12-13"}}]
+    note = core.build_reviewed_comparison_note(rm, span_days=156.0, headline_val=-245.9, typical_val=-97.0)
+    assert note is not None and "348-day" in note and "san_joaquin_ca" in note

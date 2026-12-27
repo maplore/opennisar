@@ -426,7 +426,9 @@ pub fn process_goff_offset_grid(
     }
     clusters.sort_by_key(|a| std::cmp::Reverse(a.pixel_count));
 
-    // Noise floor over stable non-cluster pixels
+    // Noise floor over stable non-cluster pixels.
+    // On 100%-ice Antarctic boxes (zero exposed bedrock, e.g. Thwaites), even background pixels flow
+    // > 5 m/12d; fall back to local 3x3 high-pass spatial residual |raw_vec - med_3x3| to isolate tracking noise.
     let mut bg: Vec<f32> = (0..total_px)
         .filter(|&i| mag_grid[i].is_finite() && !cluster_mask[i] && ref_slice[i])
         .map(|i| mag_grid[i])
@@ -438,13 +440,40 @@ pub fn process_goff_offset_grid(
             .collect();
     }
     bg.sort_by(|a, b| a.total_cmp(b));
-    let nf_med = pct_sorted_f32(&bg, 0.50);
-    let nf_p95 = pct_sorted_f32(&bg, 0.95);
-    let nf_mad = nf_med.and_then(|m| {
+    let mut nf_med = pct_sorted_f32(&bg, 0.50);
+    let mut nf_p95 = pct_sorted_f32(&bg, 0.95);
+    let mut nf_mad = nf_med.and_then(|m| {
         let mut d: Vec<f32> = bg.iter().map(|&v| (v - m).abs()).collect();
         d.sort_by(|a, b| a.total_cmp(b));
         pct_sorted_f32(&d, 0.50).map(|md| 1.4826 * md)
     });
+
+    if bg.len() < 30 || nf_p95.unwrap_or(99.0) > 4.0 {
+        let mut hp: Vec<f32> = Vec::with_capacity(total_px / 2);
+        for r in 1..rows.saturating_sub(1) {
+            for c in 1..cols.saturating_sub(1) {
+                let idx = r * cols + c;
+                if !(gated[idx] && mag_grid[idx].is_finite() && rg_c[idx].is_finite() && az_c[idx].is_finite()) {
+                    continue;
+                }
+                let raw_m = rg_c[idx].hypot(az_c[idx]);
+                let res_m = (raw_m - mag_grid[idx]).abs();
+                if res_m.is_finite() {
+                    hp.push(res_m);
+                }
+            }
+        }
+        if hp.len() >= 30 {
+            hp.sort_by(|a, b| a.total_cmp(b));
+            nf_med = pct_sorted_f32(&hp, 0.50).map(|v| v.max(0.25));
+            nf_p95 = pct_sorted_f32(&hp, 0.95).map(|v| v.max(0.60));
+            nf_mad = nf_med.and_then(|m| {
+                let mut d: Vec<f32> = hp.iter().map(|&v| (v - m).abs()).collect();
+                d.sort_by(|a, b| a.total_cmp(b));
+                pct_sorted_f32(&d, 0.50).map(|md| (1.4826 * md).max(0.20))
+            });
+        }
+    }
 
     all_mags.sort_by(|a, b| a.total_cmp(b));
     let valid_px = all_mags.len();
@@ -670,5 +699,29 @@ mod tests {
         assert_eq!(res.clusters.len(), 1, "only coherent 4x4 cluster survives, not 3 isolated outliers");
         assert!(res.clustered_hi_px >= 12 && res.clustered_hi_px <= 16);
         assert!((res.clusters[0].median_m - 6.5).abs() < 0.25);
+    }
+
+    #[test]
+    fn goff_all_ice_antarctic_box_uses_spatial_highpass_noise_floor() {
+        let rows = 20;
+        let cols = 20;
+        let n = rows * cols;
+        // 100%-ice glacier: smooth 12..25 m shear field across entire box, ZERO stationary bedrock, +-0.3 m noise
+        let mut rg = vec![0.0f32; n];
+        let mut az = vec![0.0f32; n];
+        let snr = vec![14.0f32; n];
+        let cp = vec![0.45f32; n];
+        let mask = vec![11u32; n];
+        for r in 0..rows {
+            for c in 0..cols {
+                let i = r * cols + c;
+                let jitter = if (r + c) % 2 == 0 { 0.30 } else { -0.30 };
+                // Non-linear shear (quadratic so planar deramp leaves coherent ~10 m cluster!)
+                rg[i] = 12.0 + 0.08 * (r as f32 - 10.0).powi(2) + jitter;
+                az[i] = 5.0 + jitter * 0.5;
+            }
+        }
+        let res = process_goff_offset_grid(&rg, &az, &snr, Some(&cp), Some(&mask), None, rows, cols, GoffCleanConfig::default());
+        assert!(res.noise_floor_p95_m.unwrap_or(99.0) < 3.0, "all-ice box must not inflate noise floor: {:?}", res.noise_floor_p95_m);
     }
 }
