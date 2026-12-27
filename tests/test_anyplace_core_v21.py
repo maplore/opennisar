@@ -10,7 +10,7 @@ import core
 def test_engine_version_in_cache_key():
     k20 = core.make_cache_key("displacement", [66.88, 30.11, 67.08, 30.29], "2026-06-17", "2026-12-26", engine_version="2.0.0")
     k21 = core.make_cache_key("displacement", [66.88, 30.11, 67.08, 30.29], "2026-06-17", "2026-12-26")
-    assert core.ENGINE_VERSION == "2.1.2"
+    assert core.ENGINE_VERSION == "2.1.3"
     assert k20 != k21
 
 
@@ -278,3 +278,75 @@ def test_v212_coastal_all_east_ne_and_se_not_reanchored():
     ]
     np0, _, reanch = core.reanchor_outlier_primary(p_cf, a_cf)
     assert reanch is False and np0 is p_cf
+
+
+def test_v213_mountain_weather_guard_blocks_steep_terrain_and_elevation_tracking():
+    # 1. Innsbruck-like: steep box (1657m), steep cell (273m), large ref dEl (-662m), r=-0.62 -> MUST trigger
+    t_inn = {
+        "terrain_weather": {
+            "bbox_relief_m": 1657.0, "in_bbox_elev_vel_r": -0.62, "in_bbox_h3_elev_vel_r": -0.74,
+            "weather_model_applied": False,
+        },
+        "h3_cells": [{"h3_index": "c1", "elev_relief_m": 273.0, "elev_diff_from_ref_m": -662.0}],
+        "peak_h3_7_cell": {"h3_index": "c1", "elev_relief_m": 273.0, "elev_diff_from_ref_m": -662.0},
+    }
+    g_inn = core.evaluate_mountain_weather_guard([t_inn], {"h3_index": "c1"}, weather_model_applied=False)
+    assert g_inn["triggered"] is True and len(g_inn["reasons"]) >= 3
+
+    # 2. Mount Fuji-like: low linear r (-0.11) on symmetric cone, but box_rel=1147m, cell_rel=593m, dEl=+2356m -> MUST trigger
+    t_fuji = {
+        "terrain_weather": {
+            "bbox_relief_m": 1147.0, "in_bbox_elev_vel_r": -0.11, "in_bbox_h3_elev_vel_r": 0.04,
+            "weather_model_applied": False,
+        },
+        "h3_cells": [{"h3_index": "f1", "elev_relief_m": 593.0, "elev_diff_from_ref_m": 2356.0}],
+        "peak_h3_7_cell": {"h3_index": "f1", "elev_relief_m": 593.0, "elev_diff_from_ref_m": 2356.0},
+    }
+    g_fuji = core.evaluate_mountain_weather_guard([t_fuji], {"h3_index": "f1"}, weather_model_applied=False)
+    assert g_fuji["triggered"] is True
+
+    # 3. Sakurajima-like coastal volcano: box_rel=597m (<600m!), cell_rel=658m, dEl=+429m -> MUST trigger
+    t_sak = {
+        "terrain_weather": {
+            "bbox_relief_m": 597.0, "in_bbox_elev_vel_r": -0.34, "in_bbox_h3_elev_vel_r": -0.36,
+            "weather_model_applied": False,
+        },
+        "h3_cells": [{"h3_index": "s1", "elev_relief_m": 658.0, "elev_diff_from_ref_m": 429.0}],
+        "peak_h3_7_cell": {"h3_index": "s1", "elev_relief_m": 658.0, "elev_diff_from_ref_m": 429.0},
+    }
+    g_sak = core.evaluate_mountain_weather_guard([t_sak], {"h3_index": "s1"}, weather_model_applied=False)
+    assert g_sak["triggered"] is True
+
+    # 4. Hilly terrain (420m relief) where velocity strongly tracks elevation (|r|=0.58) -> MUST trigger
+    t_hill = {
+        "terrain_weather": {
+            "bbox_relief_m": 420.0, "in_bbox_elev_vel_r": 0.58, "in_bbox_h3_elev_vel_r": 0.61,
+            "weather_model_applied": False,
+        },
+        "h3_cells": [{"h3_index": "h1", "elev_relief_m": 80.0, "elev_diff_from_ref_m": 120.0}],
+        "peak_h3_7_cell": {"h3_index": "h1", "elev_relief_m": 80.0, "elev_diff_from_ref_m": 120.0},
+    }
+    g_hill = core.evaluate_mountain_weather_guard([t_hill], {"h3_index": "h1"}, weather_model_applied=False)
+    assert g_hill["triggered"] is True
+
+    # 5. Flat/low-relief basins (Mexico City 8m, Porterville 47m, Campi Flegrei 181m, Tehran 86m, Mashhad 179m) -> MUST NOT trigger
+    for name, brel, crel, delv, rpix, rh3 in [
+        ("mexico", 8.0, 3.0, -293.0, 0.48, 0.75),
+        ("campi_flegrei", 181.0, 96.0, -71.0, -0.36, -0.71),
+        ("porterville", 47.0, 19.0, -150.0, -0.23, -0.34),
+        ("mashhad", 179.0, 37.0, -318.0, 0.41, 0.28),
+    ]:
+        t_flat = {
+            "terrain_weather": {
+                "bbox_relief_m": brel, "in_bbox_elev_vel_r": rpix, "in_bbox_h3_elev_vel_r": rh3,
+                "weather_model_applied": False,
+            },
+            "h3_cells": [{"h3_index": "b1", "elev_relief_m": crel, "elev_diff_from_ref_m": delv}],
+            "peak_h3_7_cell": {"h3_index": "b1", "elev_relief_m": crel, "elev_diff_from_ref_m": delv},
+        }
+        g_flat = core.evaluate_mountain_weather_guard([t_flat], {"h3_index": "b1"}, weather_model_applied=False)
+        assert g_flat["triggered"] is False, f"{name} should not trigger: {g_flat}"
+
+    # 6. Once ERA5 weather model is applied, guard allows steep terrain through
+    g_era5 = core.evaluate_mountain_weather_guard([t_inn], {"h3_index": "c1"}, weather_model_applied=True)
+    assert g_era5["triggered"] is False

@@ -48,9 +48,17 @@ import layers_extra
 # ---------------------------------------------------------------------------
 # Constants & Scientifically Grounded Thresholds (Documented, Not Site-Tuned)
 # ---------------------------------------------------------------------------
-ENGINE_VERSION = "2.1.2"
+ENGINE_VERSION = "2.1.3"
 MAX_AREA_KM2 = 2500.0
 SINGLE_TRACK_CROPLAND_REFUSAL_PCT = 50.0
+# Mountain-weather guard (v2.1.3): when no weather model (ERA5/GACOS) is subtracted,
+# stratified troposphere affects both Asc & Desc identically -> cannot separate atmosphere from vertical motion.
+MOUNTAIN_BOX_RELIEF_M = 600.0
+MOUNTAIN_CELL_RELIEF_M = 200.0
+MOUNTAIN_CELL_REF_ELEV_DIFF_M = 400.0
+MOUNTAIN_ELEV_CORR_BOX_MIN_M = 350.0
+MOUNTAIN_ELEV_CORR_PIX_R = 0.45
+MOUNTAIN_ELEV_CORR_H3_R = 0.50
 MIN_HEADLINE_H3_PX = 120
 # Empirically grounded from DEV-only B4 uncertainty calibration (within_2sig >= 88%, never tuned on held_out)
 ALT_REF_MAX_SHIFT_ALPHA = 0.35
@@ -1373,6 +1381,86 @@ def enforce_finding_headline_eligibility(
     return out_cells, out_peak
 
 
+def evaluate_mountain_weather_guard(
+    passed_tracks: List[Dict[str, Any]],
+    candidate_cell: Optional[Dict[str, Any]],
+    weather_model_applied: bool = False,
+) -> Dict[str, Any]:
+    """
+    Universal steep-terrain / mountain-weather guard (v2.1.3).
+    Agreement between Ascending & Descending is NOT proof in mountains because stratified
+    atmospheric wet delay projects almost identically onto both look directions.
+    When no weather model (e.g. ERA5 / GACOS) has been applied, checks:
+      1. Elevation relief inside the requested box (p95 - p05 >= 600 m);
+      2. Elevation relief inside the candidate headline H3-7 cell (>= 200 m) or
+         vertical elevation offset from the reference area (>= 400 m) in hilly terrain (>= 350 m box relief);
+      3. Whether displacement tracks elevation inside the box (|r_pix| >= 0.45 or |r_h3| >= 0.50
+         when box relief >= 350 m).
+    Never hard-codes places.
+    """
+    max_box_relief = 0.0
+    max_cell_relief = 0.0
+    max_abs_d_elev = 0.0
+    max_abs_r_pix = 0.0
+    max_abs_r_h3 = 0.0
+    cand_id = candidate_cell.get("h3_index") if isinstance(candidate_cell, dict) else None
+
+    for t in passed_tracks:
+        tw = t.get("terrain_weather") or {}
+        br = tw.get("bbox_relief_m")
+        if br is not None and np.isfinite(br):
+            max_box_relief = max(max_box_relief, float(br))
+        rp = tw.get("in_bbox_elev_vel_r")
+        if rp is not None and np.isfinite(rp):
+            max_abs_r_pix = max(max_abs_r_pix, abs(float(rp)))
+        rh = tw.get("in_bbox_h3_elev_vel_r")
+        if rh is not None and np.isfinite(rh):
+            max_abs_r_h3 = max(max_abs_r_h3, abs(float(rh)))
+
+        # Check candidate headline cell (or track peak cell) relief & ref elevation offset
+        t_cell = None
+        if cand_id:
+            for c in t.get("h3_cells") or []:
+                if c.get("h3_index") == cand_id:
+                    t_cell = c
+                    break
+        if t_cell is None:
+            t_cell = t.get("peak_h3_7_cell")
+        if isinstance(t_cell, dict):
+            cr = t_cell.get("elev_relief_m")
+            if cr is not None and np.isfinite(cr):
+                max_cell_relief = max(max_cell_relief, float(cr))
+            de = t_cell.get("elev_diff_from_ref_m")
+            if de is not None and np.isfinite(de):
+                max_abs_d_elev = max(max_abs_d_elev, abs(float(de)))
+
+    reasons: List[str] = []
+    if not weather_model_applied:
+        if max_box_relief >= MOUNTAIN_BOX_RELIEF_M:
+            reasons.append(f"steep_bbox_relief ({max_box_relief:.0f} m >= {MOUNTAIN_BOX_RELIEF_M:.0f} m without weather model)")
+        if max_box_relief >= MOUNTAIN_ELEV_CORR_BOX_MIN_M and max_cell_relief >= MOUNTAIN_CELL_RELIEF_M:
+            reasons.append(f"steep_headline_cell_relief ({max_cell_relief:.0f} m >= {MOUNTAIN_CELL_RELIEF_M:.0f} m)")
+        if max_box_relief >= MOUNTAIN_ELEV_CORR_BOX_MIN_M and max_abs_d_elev >= MOUNTAIN_CELL_REF_ELEV_DIFF_M:
+            reasons.append(f"large_cell_vs_ref_elevation_offset ({max_abs_d_elev:.0f} m >= {MOUNTAIN_CELL_REF_ELEV_DIFF_M:.0f} m)")
+        if max_box_relief >= MOUNTAIN_ELEV_CORR_BOX_MIN_M and (
+            max_abs_r_pix >= MOUNTAIN_ELEV_CORR_PIX_R or max_abs_r_h3 >= MOUNTAIN_ELEV_CORR_H3_R
+        ):
+            reasons.append(
+                f"displacement_tracks_elevation (|r_pix|={max_abs_r_pix:.2f}, |r_h3|={max_abs_r_h3:.2f} across {max_box_relief:.0f} m relief)"
+            )
+
+    return {
+        "triggered": len(reasons) > 0,
+        "weather_model_applied": bool(weather_model_applied),
+        "max_bbox_relief_m": round(max_box_relief, 1),
+        "max_headline_cell_relief_m": round(max_cell_relief, 1),
+        "max_cell_vs_ref_elev_diff_m": round(max_abs_d_elev, 1),
+        "max_abs_pixel_elev_vel_r": round(max_abs_r_pix, 3),
+        "max_abs_h3_elev_vel_r": round(max_abs_r_h3, 3),
+        "reasons": reasons,
+    }
+
+
 def evaluate_confidence(
     prim_track: Dict[str, Any],
     dual_geom: Optional[Dict[str, Any]],
@@ -1647,6 +1735,8 @@ def _analyze_one_displacement_track(
     u_lats = lat_grid[u_rows, u_cols]
     u_vals = vel_hico_corr[u_rows, u_cols]
     u_cohs = coh[u_rows, u_cols]
+    u_elevs = elev_grid[u_rows, u_cols] if elev_grid is not None else None
+    prim_elev_m = prim.get("median_elev_m")
 
     cell_buckets: Dict[str, List[int]] = defaultdict(list)
     for k in range(len(u_vals)):
@@ -1664,6 +1754,15 @@ def _analyze_one_displacement_track(
         eligible = bool(center_in and len(idxs) >= MIN_HEADLINE_H3_PX)
         bnd = h3.cell_to_boundary(cid)
         poly = [[round(lo, 6), round(la, 6)] for la, lo in bnd] + [[round(bnd[0][1], 6), round(bnd[0][0], 6)]]
+        c_elev_med = c_elev_rel = c_elev_diff = None
+        if u_elevs is not None:
+            ce = u_elevs[idxs]
+            ce = ce[np.isfinite(ce)]
+            if ce.size >= 10:
+                c_elev_med = round(float(np.median(ce)), 1)
+                c_elev_rel = round(float(np.percentile(ce, 95) - np.percentile(ce, 5)), 1)
+                if prim_elev_m is not None:
+                    c_elev_diff = round(c_elev_med - float(prim_elev_m), 1)
         h3_cells.append({
             "h3_index": cid,
             "resolution": 7,
@@ -1674,10 +1773,53 @@ def _analyze_one_displacement_track(
             "p95_mm_yr": round(float(np.percentile(cv, 95)), 1),
             "mean_coh": round(float(np.mean(cc)), 3),
             "valid_px": len(idxs),
+            "elev_median_m": c_elev_med,
+            "elev_relief_m": c_elev_rel,
+            "elev_diff_from_ref_m": c_elev_diff,
             "center_in_bbox": center_in,
             "headline_eligible": eligible,
             "polygon_wgs84": poly,
         })
+
+    # In-box topography & velocity-vs-elevation tracking diagnostics (v2.1.3 mountain-weather guard)
+    terrain_weather: Dict[str, Any] = {
+        "weather_model_applied": False,
+        "bbox_relief_m": None,
+        "bbox_median_elev_m": None,
+        "in_bbox_elev_vel_r": None,
+        "in_bbox_elev_vel_slope_mm_yr_km": None,
+        "in_bbox_h3_elev_vel_r": None,
+    }
+    if elev_grid is not None:
+        in_box_el_m = in_user & np.isfinite(elev_grid)
+        if int(in_box_el_m.sum()) >= 50:
+            be = elev_grid[in_box_el_m]
+            terrain_weather["bbox_relief_m"] = round(float(np.percentile(be, 95) - np.percentile(be, 5)), 1)
+            terrain_weather["bbox_median_elev_m"] = round(float(np.median(be)), 1)
+        if u_elevs is not None:
+            ok_ev = np.isfinite(u_elevs) & np.isfinite(u_vals)
+            if int(ok_ev.sum()) >= 50 and float(np.std(u_elevs[ok_ev])) > 1.0 and float(np.std(u_vals[ok_ev])) > 1e-3:
+                r_p = float(np.corrcoef(u_elevs[ok_ev], u_vals[ok_ev])[0, 1])
+                if np.isfinite(r_p):
+                    terrain_weather["in_bbox_elev_vel_r"] = round(r_p, 3)
+                try:
+                    slp_p = float(np.polyfit(u_elevs[ok_ev] * 0.001, u_vals[ok_ev], 1)[0])
+                    if np.isfinite(slp_p):
+                        terrain_weather["in_bbox_elev_vel_slope_mm_yr_km"] = round(slp_p, 1)
+                except Exception:
+                    pass
+        h3_ev_pairs = [
+            (c["elev_median_m"], c["median_mm_yr"])
+            for c in h3_cells
+            if c.get("center_in_bbox") and c.get("elev_median_m") is not None
+        ]
+        if len(h3_ev_pairs) >= 6:
+            he_arr = np.array([x[0] for x in h3_ev_pairs], dtype=np.float64)
+            hv_arr = np.array([x[1] for x in h3_ev_pairs], dtype=np.float64)
+            if float(np.std(he_arr)) > 1.0 and float(np.std(hv_arr)) > 1e-3:
+                r_h = float(np.corrcoef(he_arr, hv_arr)[0, 1])
+                if np.isfinite(r_h):
+                    terrain_weather["in_bbox_h3_elev_vel_r"] = round(r_h, 3)
     # Sort eligible interior (>=120 px) cells first, then by |median|
     h3_cells.sort(key=lambda x: (0 if x["headline_eligible"] else 1, -abs(x["median_mm_yr"])))
     eligible_cells = [c for c in h3_cells if c["headline_eligible"]]
@@ -1759,6 +1901,7 @@ def _analyze_one_displacement_track(
         "snr_typical": snr_typical,
         "snr_peak_h3": snr_peak,
         "topo_troposphere": topo_info,
+        "terrain_weather": terrain_weather,
         "outer_halo_irls_ramp": irls_info,
         "land_cover": lc_summary,
         "hard_target_median_mm_yr": hard_target_med,
@@ -2407,6 +2550,32 @@ def execute_analysis_job(
                 f"peak H3-7 {pk_val:+.1f} mm/yr, SNR {prim_t['snr_peak_h3']:.2f})."
             )
 
+    mtn_guard = evaluate_mountain_weather_guard(
+        passed_tracks,
+        highlight_cell if highlight_cell is not None else prim_t.get("peak_h3_7_cell"),
+        weather_model_applied=False,
+    )
+    if mtn_guard["triggered"]:
+        trust_label = "INCONCLUSIVE"
+        confidence = "low"
+        for mr in mtn_guard["reasons"]:
+            tag_r = f"mountain_weather_guard:{mr}"
+            if tag_r not in conf_reasons:
+                conf_reasons = list(conf_reasons) + [tag_r]
+        finding_status = "cant_tell_mountain_weather"
+        headline_val = None
+        headline_stat = "cant_tell_mountain_weather"
+        highlight_cell = None
+        if dual_geom is not None:
+            dual_geom["dual_supported_headline_cell"] = None
+        headline_text = (
+            f"Can't tell: mountain weather — steep terrain without weather-model correction "
+            f"(box relief {mtn_guard['max_bbox_relief_m']:.0f} m, peak-cell relief {mtn_guard['max_headline_cell_relief_m']:.0f} m, "
+            f"|cell-ref Δelev| {mtn_guard['max_cell_vs_ref_elev_diff_m']:.0f} m, |r_elev| {max(mtn_guard['max_abs_pixel_elev_vel_r'], mtn_guard['max_abs_h3_elev_vel_r']):.2f}). "
+            f"Stratified mountain atmosphere affects Ascending and Descending looks similarly, so dual-track agreement is not proof of ground motion; "
+            f"no displacement headline emitted until ERA5 weather correction is applied."
+        )
+
     has_confident_finding = headline_val is not None
     if not has_confident_finding:
         for tr_r in track_results:
@@ -2500,6 +2669,7 @@ def execute_analysis_job(
         },
         "land_cover": prim_t.get("land_cover"),
         "crop_bias_warning": prim_t.get("crop_bias_warning"),
+        "mountain_weather_guard": mtn_guard,
         "los_sign_convention": LOS_SIGN_CONVENTION,
         "primary_track": f"T{prim_t['track']:03d}{prim_t['direction']}-F{prim_t['frame']:03d}",
         "tracks": clean_tracks,
