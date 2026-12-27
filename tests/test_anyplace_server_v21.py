@@ -60,7 +60,7 @@ class TestServerAndGeocoderV21(unittest.TestCase):
             self.assertIn("place", by_name[tname]["inputSchema"]["properties"])
 
         # Server version is 2.1.2
-        self.assertEqual(server.app.version, "2.2.0")
+        self.assertEqual(server.app.version, "2.2.1")
 
 
 if __name__ == "__main__":

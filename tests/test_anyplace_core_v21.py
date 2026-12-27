@@ -10,7 +10,7 @@ import core
 def test_engine_version_in_cache_key():
     k20 = core.make_cache_key("displacement", [66.88, 30.11, 67.08, 30.29], "2026-06-17", "2026-12-26", engine_version="2.0.0")
     k21 = core.make_cache_key("displacement", [66.88, 30.11, 67.08, 30.29], "2026-06-17", "2026-12-26")
-    assert core.ENGINE_VERSION == "2.2.0"
+    assert core.ENGINE_VERSION == "2.2.1"
     assert k20 != k21
 
 
@@ -411,3 +411,18 @@ def test_v220_orchard_cropland_guard_and_long_reviewed_note():
     rm = [{"aoi_id": "san_joaquin_ca", "metric": {"value": -103.0, "units": "mm/yr", "statistic": "median_corridor"}, "window": {"start": "2025-12-30", "end": "2026-12-13"}}]
     note = core.build_reviewed_comparison_note(rm, span_days=156.0, headline_val=-245.9, typical_val=-97.0)
     assert note is not None and "348-day" in note and "san_joaquin_ca" in note
+
+
+def test_v221_weather_era5_skips_flat_basin_with_tall_outer_halo():
+    import numpy as np
+    import weather_era5
+    h, w = 40, 40
+    in_user = np.zeros((h, w), dtype=bool)
+    in_user[10:30, 10:30] = True
+    elev = np.full((h, w), 3200.0, dtype=np.float32)  # tall mountain halo (1000m higher)
+    elev[in_user] = 2235.0 + np.linspace(0.0, 20.0, int(in_user.sum()), dtype=np.float32)
+    vel = np.full((h, w), -100.0, dtype=np.float32)
+    v1, v2, info = weather_era5.apply_ecmwf_ifs_troposphere(vel, vel.copy(), elev, in_user, [], 19.43, -99.07)
+    assert info["applied"] is False
+    assert info["rejected_reason"] == "low_in_bbox_relief_lt_200m"
+    assert info["relief_m"] <= 25.0 and info["halo_relief_m"] >= 900.0

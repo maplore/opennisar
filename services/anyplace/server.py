@@ -479,7 +479,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="OpenNISAR Any-Place Earth Radar API",
-    version="2.2.0",
+    version="2.2.1",
     description=(
         "Query NASA-ISRO NISAR L-band radar data for any place on Earth. "
         "One canonical core exposed identically over REST (/api/v2), OGC API - Processes (/ogc), "
@@ -540,7 +540,7 @@ def _http_err(status_code: int, code: str, message: str, extra: Optional[Dict[st
 # ---------------------------------------------------------------------------
 @app.get("/api/v2/health", tags=["System"])
 async def api_health():
-    return {"status": "ok", "service": "opennisar-anyplace", "version": "2.2.0", "capacity": _db_stats()}
+    return {"status": "ok", "service": "opennisar-anyplace", "version": "2.2.1", "capacity": _db_stats()}
 
 
 @app.get("/api/v2/layers", tags=["Discovery"])
@@ -872,7 +872,7 @@ async def ogc_processes():
             {
                 "id": "opennisar-anyplace-analysis",
                 "title": "OpenNISAR Any-Place Radar Analysis",
-                "version": "2.2.0",
+                "version": "2.2.1",
                 "jobControlOptions": ["async-execute", "sync-execute"],
                 "outputTransmission": ["value", "reference"],
                 "description": "Compute calibrated NISAR L-band displacement, coherence, backscatter, or cryosphere offsets for any place on Earth (max 2500 km2, H3-7 neighbourhood scale).",
@@ -887,7 +887,7 @@ async def ogc_process_description():
     return {
         "id": "opennisar-anyplace-analysis",
         "title": "OpenNISAR Any-Place Radar Analysis",
-        "version": "2.2.0",
+        "version": "2.2.1",
         "jobControlOptions": ["async-execute", "sync-execute"],
         "outputTransmission": ["value", "reference"],
         "description": "Compute calibrated NASA-ISRO NISAR L-band displacement, coherence, backscatter, or cryosphere offsets for any place on Earth (max 2500 km2, H3-7 neighbourhood scale).",
@@ -1109,7 +1109,7 @@ async def well_known_mcp():
         "name": "org.opennisar/radar",
         "title": "OpenNISAR Radar Intelligence (Any Place on Earth)",
         "description": "Open client-neutral MCP server for NASA-ISRO NISAR ground displacement, coherence, backscatter, and cryosphere offsets for any place on Earth.",
-        "version": "2.2.0",
+        "version": "2.2.1",
         "remotes": [{"type": "streamable-http", "url": f"{PUBLIC_BASE_URL}/mcp"}],
     }
 
@@ -1120,7 +1120,7 @@ async def mcp_info_endpoint():
         "status": "ok",
         "name": "org.opennisar/radar",
         "title": "OpenNISAR Radar Intelligence (Any Place on Earth)",
-        "version": "2.2.0",
+        "version": "2.2.1",
         "transport": "streamable-http",
         "endpoint": f"{PUBLIC_BASE_URL}/mcp",
         "serverCard": f"{PUBLIC_BASE_URL}/mcp/server-card",
@@ -1142,7 +1142,7 @@ async def mcp_endpoint(request: Request):
             "id": req_id,
             "result": {
                 "protocolVersion": proto,
-                "serverInfo": {"name": "opennisar-mcp", "version": "2.2.0"},
+                "serverInfo": {"name": "opennisar-mcp", "version": "2.2.1"},
                 "capabilities": {"tools": {"listChanged": True}},
             },
         }

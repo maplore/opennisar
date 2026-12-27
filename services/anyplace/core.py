@@ -49,7 +49,7 @@ import weather_era5
 # ---------------------------------------------------------------------------
 # Constants & Scientifically Grounded Thresholds (Documented, Not Site-Tuned)
 # ---------------------------------------------------------------------------
-ENGINE_VERSION = "2.2.0"
+ENGINE_VERSION = "2.2.1"
 MAX_AREA_KM2 = 2500.0
 SINGLE_TRACK_CROPLAND_REFUSAL_PCT = 50.0
 # Mountain-weather guard (v2.1.3): when no weather model (ERA5/GACOS) is subtracted,
@@ -1274,7 +1274,7 @@ def select_dual_track_headline_cell(
         prim_snr = snr_a if primary_direction == "A" else snr_d
         v_up = (va + vd) / (2.0 * cos_t)
         snr_up = abs(v_up) / max(sig_up, 1.0)
-        # Docstring-aligned Gauss-Markov rule (v2.2.0): primary >= 2.0 sigma, secondary >= 1.5 sigma,
+        # Docstring-aligned Gauss-Markov rule (v2.2.1): primary >= 2.0 sigma, secondary >= 1.5 sigma,
         # at least one >= 2.2 sigma, and combined 2D vertical SNR >= 2.5; rank by inverse-variance weighted vertical!
         if prim_snr >= 2.0 and min(snr_a, snr_d) >= 1.5 and max(snr_a, snr_d) >= 2.2 and snr_up >= 2.5:
             prim_c = ca if primary_direction == "A" else cd
@@ -1318,7 +1318,7 @@ def should_refuse_seasonal_orchard_cropland_bias(
     dual_geom: Optional[Dict[str, Any]],
 ) -> Tuple[bool, str]:
     """
-    Universal sub-annual agricultural orchard+cropland wetting/recharge guard (v2.2.0):
+    Universal sub-annual agricultural orchard+cropland wetting/recharge guard (v2.2.1):
     In flat irrigated valleys (box relief < 120 m, built < 10%) where ESA WorldCover cropland + orchard trees
     (WC_TREE) >= 65% (with cropland >= 25%), a sub-annual (< 240 d) window showing strong net positive
     typical LOS (> +30 mm/yr) with wide combined uncertainty (> 60 mm/yr) reflects L-band seasonal wetting /

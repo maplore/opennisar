@@ -183,10 +183,14 @@ def apply_ecmwf_ifs_troposphere(
         return vel_all, vel_hico, info
 
     el_all = elev_grid[ok_all]
-    relief_m = float(np.percentile(el_all, 95) - np.percentile(el_all, 5))
-    info["relief_m"] = round(relief_m, 1)
-    if relief_m < min_relief_m:
-        info["rejected_reason"] = f"low_relief_lt_{int(min_relief_m)}m"
+    ok_user = ok_all & in_user
+    el_user = elev_grid[ok_user] if int(ok_user.sum()) >= 50 else el_all
+    user_relief_m = float(np.percentile(el_user, 95) - np.percentile(el_user, 5))
+    halo_relief_m = float(np.percentile(el_all, 95) - np.percentile(el_all, 5))
+    info["relief_m"] = round(user_relief_m, 1)
+    info["halo_relief_m"] = round(halo_relief_m, 1)
+    if user_relief_m < min_relief_m:
+        info["rejected_reason"] = f"low_in_bbox_relief_lt_{int(min_relief_m)}m"
         return vel_all, vel_hico, info
 
     pairs = parse_nisar_pair_utc_hours(granule_ids)
