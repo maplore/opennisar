@@ -426,7 +426,7 @@ def main():
     </a>
     <nav class="tb-nav" aria-label="Primary">
       <a class="tb-lnk" href="/#watch">Himalayan Watch <span class="tb-cnt">50</span></a>
-      <a class="tb-lnk" href="/assets/pulse/index.html">Pulse <span class="tb-cnt">101</span></a>
+      <a class="tb-lnk" href="/assets/pulse/index.html">Pulse <span class="tb-cnt">{mf["total_sites"]}</span></a>
       <a class="tb-lnk" href="/assets/bulletin/cycle-2026-c01.html">Cases <span class="tb-cnt">58</span></a>
       <a class="tb-lnk active" href="/assets/about/index.html">About</a>
     </nav>
@@ -442,7 +442,7 @@ def main():
       <h1>Earth, measured every 12 days.</h1>
       <p>An open-source Pure-Rust NISAR streaming and rendering engine paired with continuous 12-day ground-shift measurements and institutional parametric risk analytics by Maplore.</p>
       <div class="kpi-strip">
-        <div><div class="kpi-v">101</div><div class="kpi-l">Monitored places</div></div>
+        <div><div class="kpi-v">{mf["total_sites"]}</div><div class="kpi-l">Monitored corridors</div></div>
         <div><div class="kpi-v">12 days</div><div class="kpi-l">All-weather radar repeat</div></div>
         <div><div class="kpi-v" style="color:var(--green)">{bt_sum["hit_rate_recall"]*100:.1f}%</div><div class="kpi-l">Historical India hit rate</div></div>
         <div><div class="kpi-v">47.1 KB</div><div class="kpi-l">Pure-Rust WASM core</div></div>
@@ -658,7 +658,7 @@ def main():
               <!-- Column 3: Public Outputs & Risk Ledger -->
               <rect x="584" y="28" width="224" height="62" rx="8" fill="#0d1320" stroke="rgba(56,168,248,0.35)"/>
               <text x="600" y="52" fill="#f5f7fb" font-family="Inter,sans-serif" font-size="12.5" font-weight="600">Observatory &amp; STAC 1.0.0</text>
-              <text x="600" y="71" fill="#8b95a5" font-family="JetBrains Mono,monospace" font-size="10">101 Places · COGs · CC BY 4.0</text>
+              <text x="600" y="71" fill="#8b95a5" font-family="JetBrains Mono,monospace" font-size="10">{mf["total_sites"]} Corridors · COGs · CC BY 4.0</text>
 
               <rect x="584" y="102" width="224" height="58" rx="8" fill="#0d1320" stroke="rgba(16,185,129,0.35)"/>
               <text x="600" y="126" fill="#f5f7fb" font-family="Inter,sans-serif" font-size="12.5" font-weight="600">Keyless MCP &amp; Citizen Verify</text>
@@ -944,7 +944,7 @@ opennisar stream-scan --manifest sites_101.json --concurrency 8 --update-if-newe
         <!-- 07 KEYLESS API & MCP -->
         <section class="band" id="pulse">
           <h2>Developer API &amp; keyless MCP</h2>
-          <p class="sub">Query all 101 monitored places, STAC 1.0.0 metadata, and evidence cards without an API key via <code>https://api.opennisar.org/mcp</code>.</p>
+          <p class="sub">Query any place on Earth (Beta) plus {mf["total_sites"]} monitored corridors, STAC 1.0.0 metadata, and evidence cards without an API key via <code>https://api.opennisar.org/mcp</code>.</p>
           <div class="mcp-tabs">
             <button class="mcp-tab active" data-client="claude">Claude Code</button>
             <button class="mcp-tab" data-client="cursor">Cursor</button>

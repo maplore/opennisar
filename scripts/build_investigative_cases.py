@@ -595,7 +595,7 @@ def main():
     </a>
     <nav class="tb-nav" aria-label="Primary">
       <a class="tb-lnk" href="/#watch">Himalayan Watch <span class="tb-cnt">50</span></a>
-      <a class="tb-lnk" href="/assets/pulse/index.html">Pulse <span class="tb-cnt">101</span></a>
+      <a class="tb-lnk" href="/assets/pulse/index.html">Pulse <span class="tb-cnt">103</span></a>
       <a class="tb-lnk active" href="/assets/bulletin/cycle-2026-c01.html">Cases <span class="tb-cnt">58</span></a>
       <a class="tb-lnk" href="/assets/about/index.html">About</a>
     </nav>
@@ -727,7 +727,7 @@ def main():
         </div>
         <a class="mh-all" href="/#explore">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
-          <span>All 101 places ↗</span>
+          <span>All 103 places ↗</span>
         </a>
       </div>
     </section>

@@ -27,8 +27,6 @@ def main():
     cog_map = {s["id"]: (s.get("cog") or "/assets/stac/catalog.json") for s in cat["scenes"]}
 
     preds = fc["predictions"]
-    india_preds = [p for p in preds if "india" in p["region"].lower() or p["program"] == "Himalayan Watch"]
-    india_avg = sum(p["ors_score"] for p in india_preds) / max(1, len(india_preds))
     crit_cnt = mf["tier_counts"]["CRITICAL WATCH"]
     json_f = mf["files"]["json"]
     csv_f = mf["files"]["csv"]
@@ -48,6 +46,12 @@ def main():
         ))
         enriched.append(row)
 
+    total_sites = len(enriched)
+    india_rows = [r for r in enriched if r["is_india"]]
+    india_cnt = len(india_rows)
+    india_avg = sum(r["ors_score"] for r in india_rows) / max(1, india_cnt)
+    watch_cnt = sum(1 for r in enriched if r["program"] == "Himalayan Watch")
+
     page = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -55,20 +59,20 @@ def main():
   <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>Pulse — OpenNISAR Parametric Infrastructure Risk Index</title>
-  <meta name="description" content="Pulse is OpenNISAR's 12-day parametric risk index (ORS-AR6) across 101 critical-infrastructure corridors (56 Indian assets, 47.9/100 India composite), with IPCC AR6 decomposition, World Bank stepped triggers, Global Risk Meridian, and locked SHA-256 receipts." />
+  <meta name="description" content="Pulse is OpenNISAR's 12-day parametric risk index (ORS-AR6) across {total_sites} critical-infrastructure corridors ({india_cnt} Indian assets, {india_avg:.1f}/100 India composite), with IPCC AR6 decomposition, World Bank stepped triggers, Global Risk Meridian, and locked SHA-256 receipts." />
   <meta name="robots" content="index,follow,max-image-preview:large" />
   <link rel="canonical" href="https://opennisar.org/assets/pulse/index.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="OpenNISAR" />
-  <meta property="og:title" content="Pulse — OpenNISAR Parametric Infrastructure Risk Index (101 Corridors)" />
-  <meta property="og:description" content="Cycle 2026-C01 ORS-AR6 parametric risk index across 101 corridors (56 Indian assets), IPCC AR6 decomposition, World Bank stepped payout triggers, and locked SHA-256 pre-pass receipts." />
+  <meta property="og:title" content="Pulse — OpenNISAR Parametric Infrastructure Risk Index ({total_sites} Corridors)" />
+  <meta property="og:description" content="Cycle 2026-C01 ORS-AR6 parametric risk index across {total_sites} corridors ({india_cnt} Indian assets), IPCC AR6 decomposition, World Bank stepped payout triggers, and locked SHA-256 pre-pass receipts." />
   <meta property="og:url" content="https://opennisar.org/assets/pulse/index.html" />
   <meta property="og:image" content="https://opennisar.org/assets/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Pulse — OpenNISAR Parametric Infrastructure Risk Index" />
-  <meta name="twitter:description" content="Live 101-corridor ORS-AR6 parametric risk index with Global Risk Meridian, IPCC AR6 decomposition, and locked SHA-256 receipts." />
+  <meta name="twitter:description" content="Live {total_sites}-corridor ORS-AR6 parametric risk index with Global Risk Meridian, IPCC AR6 decomposition, and locked SHA-256 receipts." />
   <meta name="twitter:image" content="https://opennisar.org/assets/og-image.png" />
-  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"Dataset","name":"OpenNISAR Pulse Parametric Infrastructure Risk Index (Cycle 2026-C01)","description":"101 monitored critical-infrastructure corridors (56 Indian assets) scored with ORS-AR6, IPCC AR6 (H x E x V), 10,000-trial Monte Carlo expected loss, World Bank GFDRR stepped triggers, and locked SHA-256 receipts.","url":"https://opennisar.org/assets/pulse/index.html","license":"https://creativecommons.org/licenses/by/4.0/","creator":{{"@type":"Organization","name":"Maplore","url":"https://maplore.in"}}}}</script>
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"Dataset","name":"OpenNISAR Pulse Parametric Infrastructure Risk Index (Cycle 2026-C01)","description":"{total_sites} monitored critical-infrastructure corridors ({india_cnt} Indian assets) scored with ORS-AR6, IPCC AR6 (H x E x V), 10,000-trial Monte Carlo expected loss, World Bank GFDRR stepped triggers, and locked SHA-256 receipts.","url":"https://opennisar.org/assets/pulse/index.html","license":"https://creativecommons.org/licenses/by/4.0/","creator":{{"@type":"Organization","name":"Maplore","url":"https://maplore.in"}}}}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -478,8 +482,8 @@ def main():
       <img class="tb-mark" id="brandMark" src="/assets/brand/zenith-mark-sm.svg" width="22" height="22" alt="" aria-hidden="true" /><img class="tb-word" src="/assets/brand/word.svg" height="13" alt="OpenNISAR" />
     </a>
     <nav class="tb-nav" aria-label="Primary">
-      <a class="tb-lnk" href="/#watch">Himalayan Watch <span class="tb-cnt">50</span></a>
-      <a class="tb-lnk active" href="/assets/pulse/index.html">Pulse <span class="tb-cnt">101</span></a>
+      <a class="tb-lnk" href="/#watch">Himalayan Watch <span class="tb-cnt">{watch_cnt}</span></a>
+      <a class="tb-lnk active" href="/assets/pulse/index.html">Pulse <span class="tb-cnt">{total_sites}</span></a>
       <a class="tb-lnk" href="/assets/bulletin/cycle-2026-c01.html">Cases <span class="tb-cnt">58</span></a>
       <a class="tb-lnk" href="/assets/about/index.html">About</a>
     </nav>
@@ -499,12 +503,12 @@ def main():
         <div class="sb-cell">
           <div class="sb-k">Active cycle</div>
           <div class="sb-v">2026-C01</div>
-          <div class="sb-s">101 corridors · 12-day repeat</div>
+          <div class="sb-s">{total_sites} corridors · 12-day repeat</div>
         </div>
         <div class="sb-cell">
           <div class="sb-k">India composite</div>
           <div class="sb-v">{india_avg:.1f} / 100</div>
-          <div class="sb-s">56 Indian assets</div>
+          <div class="sb-s">{india_cnt} Indian assets</div>
         </div>
         <div class="sb-cell">
           <div class="sb-k">Critical watch</div>
@@ -539,9 +543,9 @@ def main():
 
     <section class="toolbar">
       <div class="scope-tabs" role="tablist">
-        <button class="s-tab active" data-scope="all" role="tab">All <span class="s-cnt">101</span></button>
+        <button class="s-tab active" data-scope="all" role="tab">All <span class="s-cnt">{total_sites}</span></button>
         <button class="s-tab" data-scope="india" role="tab">India <span class="s-cnt" id="cntIndia"></span></button>
-        <button class="s-tab" data-scope="watch" role="tab">Himalayas <span class="s-cnt">50</span></button>
+        <button class="s-tab" data-scope="watch" role="tab">Himalayas <span class="s-cnt">{watch_cnt}</span></button>
         <button class="s-tab" data-scope="global" role="tab">Global <span class="s-cnt" id="cntGlobal"></span></button>
         <button class="s-tab" data-scope="critical" role="tab">Critical <span class="s-cnt">{crit_cnt}</span></button>
       </div>
@@ -639,12 +643,12 @@ def main():
           <span>Powered by <strong>Maplore</strong></span>
         </a>
         <span class="pd-title" id="pdTitle">Global Risk Meridian</span>
-        <span class="pd-meta" id="pdMeta">101 corridors · 125°W–145°E · ORS-AR6</span>
+        <span class="pd-meta" id="pdMeta">{total_sites} corridors · 125°W–145°E · ORS-AR6</span>
         <span class="pd-active" id="pdActive"></span>
       </div>
       <div class="pd-ctrls">
-        <button class="pd-btn active" data-dock-scope="all">All 101</button>
-        <button class="pd-btn" data-dock-scope="india">India 56</button>
+        <button class="pd-btn active" data-dock-scope="all">All {total_sites}</button>
+        <button class="pd-btn" data-dock-scope="india">India {india_cnt}</button>
         <button class="pd-btn" data-dock-scope="critical"><span class="pd-dot"></span><span>Critical {crit_cnt}</span></button>
         <span class="pd-sep"></span>
         <button class="pd-toggle" id="btnPdCollapse" title="Collapse meridian profile" aria-label="Collapse meridian profile">−</button>
