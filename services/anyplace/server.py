@@ -1114,6 +1114,20 @@ async def well_known_mcp():
     }
 
 
+@app.api_route("/mcp", methods=["GET", "HEAD"], tags=["MCP"])
+async def mcp_info_endpoint():
+    return {
+        "status": "ok",
+        "name": "org.opennisar/radar",
+        "title": "OpenNISAR Radar Intelligence (Any Place on Earth)",
+        "version": "2.1.3",
+        "transport": "streamable-http",
+        "endpoint": f"{PUBLIC_BASE_URL}/mcp",
+        "serverCard": f"{PUBLIC_BASE_URL}/mcp/server-card",
+        "auth": "none",
+    }
+
+
 @app.post("/mcp", tags=["MCP"])
 async def mcp_endpoint(request: Request):
     body = await request.json()

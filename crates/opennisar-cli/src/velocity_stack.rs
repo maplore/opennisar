@@ -1426,9 +1426,9 @@ fn stack_velocity_with_unwrap_qa(
                     let delta = (1.5 * mad).max(12.0);
                     let mut idx = 0usize;
                     for (si, seg) in segs.iter().enumerate() {
-                        for k in 0..seg.len() {
+                        for w in weights[si].iter_mut().take(seg.len()) {
                             let ar = resids[idx].abs();
-                            weights[si][k] = if ar <= delta { 1.0 } else { delta / ar.max(1e-6) };
+                            *w = if ar <= delta { 1.0 } else { delta / ar.max(1e-6) };
                             idx += 1;
                         }
                     }
@@ -2423,7 +2423,7 @@ mod stack_qa_tests {
         assert!(qa.resid_rms[2 * cols + 3] < 8.0, "city center resid_rms={}", qa.resid_rms[2 * cols + 3]);
 
         // Mountain pixel (2,0) MUST NOT show the old broken -195 mm/yr fake cliff!
-        let v_mtn = qa.vel_hico[2 * cols + 0];
+        let v_mtn = qa.vel_hico[2 * cols];
         if v_mtn.is_finite() {
             assert!(v_mtn > -80.0, "mountain pixel had fake cliff vel={v_mtn}");
         }
