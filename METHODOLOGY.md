@@ -8,7 +8,7 @@ Maintained by [Maplore](https://maplore.in) · Contact: [hello@maplore.in](mailt
 
 ## 1. Scope of This Document
 
-OpenNISAR publishes an auditable, cryptographically locked **12-day risk ledger** (`ORS-AR6`) across **101 monitored hazard and critical-infrastructure corridors** (50 Himalayan Watch corridors and 51 India & global Earth Pulse corridors).
+OpenNISAR publishes an auditable, cryptographically locked **12-day risk ledger** (`ORS-AR6`) across **103 monitored hazard and critical-infrastructure corridors** (50 Himalayan Watch corridors and 51 India & global Earth Pulse corridors).
 
 This specification defines the **public data provenance, output schema, standards alignment, retrospective validation record, and SHA-256 verification protocol** so journalists, researchers, and downstream users can independently verify every published cycle without needing access to internal calibration weights.
 

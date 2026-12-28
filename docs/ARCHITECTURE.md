@@ -35,7 +35,7 @@ opennisar/
 │   ├── opennisar-coordinator/       # Distributed H3 work-unit coordination & quorum verification
 │   ├── opennisar-node/              # Desktop/CLI worker node
 │   └── opennisar-scout/             # Rapid event anomaly scout
-├── aois/                            # Declarative TOML AOI manifests (6 pilot corridors + 101 monitored sites)
+├── aois/                            # Declarative TOML AOI manifests (6 pilot corridors + 103 monitored sites)
 ├── migrations/                      # PostgreSQL 17 + PostGIS 3.5 schema (`corridor_timeseries`, `receipt_ledger`, etc.)
 ├── plugins/                         # Claude Code, Cursor, Codex, and MCP integration manifests
 ├── web/                             # Observatory surfaces (Home Globe, Himalayan Watch, Pulse, Cases, About)

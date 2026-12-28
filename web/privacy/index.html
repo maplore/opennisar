@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Privacy Policy — OpenNISAR</title>
+  <meta name="description" content="Privacy Policy for OpenNISAR (opennisar.org and api.opennisar.org/mcp), operated by Maplore." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://opennisar.org/privacy/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/nav-gsap.css?v=mob2" />
+  <script src="/assets/vendor/gsap.min.js" defer></script>
+  <script src="/assets/nav-gsap.js?v=mob2" defer></script>
+  <style>
+    :root {
+      --bg: #05070c;
+      --surface: #0a0e16;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.18);
+      --text: #f5f7fb;
+      --secondary: #c5cdd9;
+      --muted: #8b95a5;
+      --gold: #f6c445;
+      --accent: #f05232;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.62;
+      padding: 84px 20px 80px;
+    }
+    .wrap { width: min(860px, 100%); margin: 0 auto; }
+    .kicker {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; margin-bottom: 14px; }
+    .lead { font-size: 15.5px; color: var(--secondary); margin-bottom: 32px; max-width: 70ch; }
+    section {
+      padding: 24px 0; border-top: 1px solid var(--border);
+    }
+    h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 12px; color: #fff; }
+    h3 { font-size: 14px; font-weight: 600; margin: 16px 0 8px; color: #e6ebf4; }
+    p { color: var(--secondary); font-size: 14.5px; margin-bottom: 12px; }
+    ul { margin: 8px 0 14px 20px; color: var(--secondary); font-size: 14.5px; }
+    li { margin-bottom: 6px; }
+    a { color: #9ec5ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border);
+      padding: 2px 6px; border-radius: 5px; color: #eef2f8;
+    }
+    pre {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; overflow-x: auto; margin: 10px 0 16px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #dce4f2;
+    }
+    pre code { background: none; border: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    td { color: var(--secondary); }
+    .pill {
+      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; white-space: nowrap;
+      border: 1px solid var(--border-hi); color: #dce4f2; background: rgba(255,255,255,0.04);
+    }
+    .pill.ro { border-color: rgba(66, 200, 140, 0.35); color: #6ee7b7; background: rgba(66, 200, 140, 0.10); }
+    .pill.job { border-color: rgba(246, 196, 69, 0.35); color: #f6d57a; background: rgba(246, 196, 69, 0.10); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; margin: 12px 0 18px;
+    }
+    .foot {
+      margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between;
+      font-size: 12.5px; color: var(--muted);
+    }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    @media (max-width: 720px) {
+      body { padding: 72px 14px 56px; }
+      th, td { padding: 8px 6px; font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="tb-brand" href="/">
+      <img class="tb-mark" id="brandMark" src="/assets/brand/zenith-mark-sm.svg" width="22" height="22" alt="" aria-hidden="true" /><img class="tb-word" src="/assets/brand/word.svg" height="13" alt="OpenNISAR" />
+    </a>
+    <nav class="tb-nav" aria-label="Primary">
+      <a class="tb-lnk" href="/#watch">Himalayan Watch <span class="tb-cnt">50</span></a>
+      <a class="tb-lnk" href="/assets/pulse/index.html">Pulse <span class="tb-cnt">103</span></a>
+      <a class="tb-lnk" href="/assets/bulletin/cycle-2026-c01.html">Cases <span class="tb-cnt">59</span></a>
+      <a class="tb-lnk" href="/assets/about/index.html">About</a>
+    </nav>
+    <div class="tb-right">
+      <a class="tb-icon" href="https://github.com/maplore/opennisar" target="_blank" rel="noopener" title="OpenNISAR on GitHub"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg></a>
+      <a class="tb-pill" href="/#explore"><span>Places</span><span class="tb-kbd">⌘K</span></a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    
+    <div class="kicker">OpenNISAR · Legal &amp; Data Handling</div>
+    <h1>Privacy Policy</h1>
+    <p class="lead">Effective December 28, 2026 · Operated by <strong>Maplore</strong> (<a href="https://maplore.in" target="_blank" rel="noopener">maplore.in</a>). OpenNISAR is a public, keyless scientific radar observatory and API.</p>
+
+    <section>
+      <h2>1. No Accounts, Passwords, or API Keys</h2>
+      <p>Neither <code>https://opennisar.org</code> nor <code>https://api.opennisar.org/mcp</code> requires user registration, sign-in, cookies for authentication, or personal API keys.</p>
+    </section>
+
+    <section>
+      <h2>2. What Data Is Processed When You Use the API or MCP Server</h2>
+      <ul>
+        <li><strong>Geographic query inputs &amp; cached analysis artifacts:</strong> When you call <code>request_analysis</code> or <code>POST /api/v2/analyses</code>, the server stores the submitted geographic parameters (<code>lat</code>, <code>lon</code>, <code>bbox</code>, <code>radius_km</code>, <code>layer</code>, date window, and optional place label) alongside computed radar outputs (GeoTIFF COG, H3-7 GeoJSON, PNG map, STAC item) to coalesce duplicate jobs and serve citable public permalinks (<code>/a/{job_id}</code>). <strong>Do not submit personal names, street addresses of individuals, or confidential information in query labels.</strong></li>
+        <li><strong>Reverse-proxy access logs:</strong> Our Caddy reverse proxy writes rolling 7-day technical access logs (HTTP path, status code, timing) with client IP headers explicitly stripped (<code>remote_ip</code>, <code>client_ip</code>, <code>X-Forwarded-For</code>, <code>Cf-Connecting-Ip</code>, and <code>True-Client-Ip</code> are deleted before disk write).</li>
+        <li><strong>CDN / DDoS protection:</strong> Traffic passes through Cloudflare for TLS termination and abuse protection under Cloudflare's standard infrastructure logging and privacy terms.</li>
+        <li><strong>Upstream scientific data providers:</strong> Server-side workers fetch public satellite granules and meteorological profiles from NASA ASF Earthdata CMR, Open-Meteo (ECMWF IFS), ESA WorldCover (AWS S3), and Microsoft Planetary Computer using OpenNISAR's server credentials only. No end-user identity is forwarded to upstream providers.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>3. Website Analytics (opennisar.org Web Pages Only)</h2>
+      <p>Interactive web pages on <code>https://opennisar.org</code> include Google Analytics 4 (<code>G-2V8CMGG2EE</code>) and aggregate funnel telemetry to measure page performance and search usage. Analytics scripts are not loaded on MCP (<code>/mcp</code>), REST API (<code>/api/v2/*</code>), or OGC (<code>/ogc/*</code>) endpoints.</p>
+    </section>
+
+    <section>
+      <h2>4. Neighbourhood-Scale Safeguard</h2>
+      <p>OpenNISAR enforces a strict neighbourhood-scale policy (H3 resolution-7 cells, ~5.16 km², and regional aggregates) and does not publish single-building, single-parcel, or per-owner assessments.</p>
+    </section>
+
+    <section>
+      <h2>5. Retention &amp; Contact</h2>
+      <p>Cached Any-Place analysis artifacts and permalinks may be retained for reproducibility and deduplication, and may be pruned or superseded when the engine version updates. For privacy questions or removal requests for a specific analysis label or permalink, contact Maplore at <a href="mailto:hello@maplore.in">hello@maplore.in</a>.</p>
+    </section>
+
+    <footer class="foot">
+      <span>Operated by <a href="https://maplore.in" target="_blank" rel="noopener">Maplore</a> · <a href="mailto:hello@maplore.in">hello@maplore.in</a></span>
+      <div class="foot-links">
+        <a href="/">Observatory</a>
+        <a href="/mcp/">MCP &amp; API</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+        <a href="https://github.com/maplore/opennisar" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

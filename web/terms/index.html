@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Terms of Service — OpenNISAR</title>
+  <meta name="description" content="Terms of Service, licensing, attribution, and scientific disclaimer for OpenNISAR, operated by Maplore." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://opennisar.org/terms/" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/nav-gsap.css?v=mob2" />
+  <script src="/assets/vendor/gsap.min.js" defer></script>
+  <script src="/assets/nav-gsap.js?v=mob2" defer></script>
+  <style>
+    :root {
+      --bg: #05070c;
+      --surface: #0a0e16;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.18);
+      --text: #f5f7fb;
+      --secondary: #c5cdd9;
+      --muted: #8b95a5;
+      --gold: #f6c445;
+      --accent: #f05232;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.62;
+      padding: 84px 20px 80px;
+    }
+    .wrap { width: min(860px, 100%); margin: 0 auto; }
+    .kicker {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.12; margin-bottom: 14px; }
+    .lead { font-size: 15.5px; color: var(--secondary); margin-bottom: 32px; max-width: 70ch; }
+    section {
+      padding: 24px 0; border-top: 1px solid var(--border);
+    }
+    h2 { font-size: 18px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 12px; color: #fff; }
+    h3 { font-size: 14px; font-weight: 600; margin: 16px 0 8px; color: #e6ebf4; }
+    p { color: var(--secondary); font-size: 14.5px; margin-bottom: 12px; }
+    ul { margin: 8px 0 14px 20px; color: var(--secondary); font-size: 14.5px; }
+    li { margin-bottom: 6px; }
+    a { color: #9ec5ff; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    code {
+      font-family: 'JetBrains Mono', monospace; font-size: 12.5px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border);
+      padding: 2px 6px; border-radius: 5px; color: #eef2f8;
+    }
+    pre {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; overflow-x: auto; margin: 10px 0 16px;
+      font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.55; color: #dce4f2;
+    }
+    pre code { background: none; border: none; padding: 0; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 13.5px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    td { color: var(--secondary); }
+    .pill {
+      display: inline-block; padding: 2px 7px; border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; white-space: nowrap;
+      border: 1px solid var(--border-hi); color: #dce4f2; background: rgba(255,255,255,0.04);
+    }
+    .pill.ro { border-color: rgba(66, 200, 140, 0.35); color: #6ee7b7; background: rgba(66, 200, 140, 0.10); }
+    .pill.job { border-color: rgba(246, 196, 69, 0.35); color: #f6d57a; background: rgba(246, 196, 69, 0.10); }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px 18px; margin: 12px 0 18px;
+    }
+    .foot {
+      margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between;
+      font-size: 12.5px; color: var(--muted);
+    }
+    .foot-links { display: flex; flex-wrap: wrap; gap: 14px; }
+    @media (max-width: 720px) {
+      body { padding: 72px 14px 56px; }
+      th, td { padding: 8px 6px; font-size: 12.5px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="tb-brand" href="/">
+      <img class="tb-mark" id="brandMark" src="/assets/brand/zenith-mark-sm.svg" width="22" height="22" alt="" aria-hidden="true" /><img class="tb-word" src="/assets/brand/word.svg" height="13" alt="OpenNISAR" />
+    </a>
+    <nav class="tb-nav" aria-label="Primary">
+      <a class="tb-lnk" href="/#watch">Himalayan Watch <span class="tb-cnt">50</span></a>
+      <a class="tb-lnk" href="/assets/pulse/index.html">Pulse <span class="tb-cnt">103</span></a>
+      <a class="tb-lnk" href="/assets/bulletin/cycle-2026-c01.html">Cases <span class="tb-cnt">59</span></a>
+      <a class="tb-lnk" href="/assets/about/index.html">About</a>
+    </nav>
+    <div class="tb-right">
+      <a class="tb-icon" href="https://github.com/maplore/opennisar" target="_blank" rel="noopener" title="OpenNISAR on GitHub"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z"/></svg></a>
+      <a class="tb-pill" href="/#explore"><span>Places</span><span class="tb-kbd">⌘K</span></a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    
+    <div class="kicker">OpenNISAR · Legal &amp; Scientific Notice</div>
+    <h1>Terms of Service</h1>
+    <p class="lead">Effective December 28, 2026 · Operated by <strong>Maplore</strong> (<a href="https://maplore.in" target="_blank" rel="noopener">maplore.in</a>).</p>
+
+    <section>
+      <h2>1. Open-Source Code &amp; Open Data Licenses</h2>
+      <ul>
+        <li><strong>Source code:</strong> OpenNISAR's public Rust, WebAssembly, and service code at <a href="https://github.com/maplore/opennisar" target="_blank" rel="noopener">github.com/maplore/opennisar</a> and connector package at <a href="https://github.com/maplore/opennisar-mcp" target="_blank" rel="noopener">github.com/maplore/opennisar-mcp</a> are licensed under the <strong>Apache License 2.0</strong>.</li>
+        <li><strong>Published datasets &amp; receipts:</strong> STAC 1.0.0 metadata, Cloud-Optimized GeoTIFFs, H3-7 GeoJSON layers, evidence cards, and locked SHA-256 cycle receipts are published under <strong>CC BY 4.0</strong>.</li>
+        <li><strong>Required upstream credits:</strong> Derived products must credit NASA–ISRO NISAR / Alaska Satellite Facility (ASF) DAAC, OpenNISAR / Maplore, and — where optical backdrops or land-cover masks appear — <em>"Contains modified Copernicus Sentinel data 2026"</em> and ESA WorldCover 10 m.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>2. Informational &amp; Non-Authoritative Scientific Disclaimer</h2>
+      <p>OpenNISAR is provided <strong>"AS IS"</strong> without warranty of any kind. Orbital InSAR and pixel-offset measurements carry atmospheric, unwrapping, decorrelation, and temporal-sampling uncertainty (particularly on sub-annual stacks and steep mountain terrain).</p>
+      <p>OpenNISAR is an informational research and monitoring observatory — <strong>not</strong> an official government hazard-warning service, geotechnical survey, insurance valuation, or life-safety authority. Always defer to official agencies (such as NDMA, GSI, ISRO/NRSC, INGV, USGS, DWR, and local civil-protection authorities) for evacuation, structural, or emergency decisions.</p>
+    </section>
+
+    <section>
+      <h2>3. Neighbourhood-Scale &amp; Responsible Use</h2>
+      <ul>
+        <li>Outputs are strictly neighbourhood-scale (H3 resolution-7, ~5.16 km²) or corridor-wide aggregates. Do not misrepresent OpenNISAR outputs as building-level, single-field, or per-owner determinations.</li>
+        <li>Preserve trust labels (<code>REVIEWED</code>, <code>AUTOMATIC</code>, <code>INCONCLUSIVE</code>), dates, track/LOS sign conventions, and uncertainty intervals when quoting or republishing maps or metrics.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>4. Fair Use &amp; Service Limits</h2>
+      <p>The keyless public API and MCP endpoint enforce global concurrency limits, area limits (up to 2,500 km² per request), duplicate-job coalescing, and daily compute budgets to keep the service available for everyone. Automated scraping, denial-of-service traffic, or attempts to bypass rate limits may be blocked without notice.</p>
+    </section>
+
+    <section>
+      <h2>5. Contact</h2>
+      <p>Questions, security disclosures (<a href="/.well-known/security.txt">security.txt</a>), or attribution inquiries: <a href="mailto:hello@maplore.in">hello@maplore.in</a>.</p>
+    </section>
+
+    <footer class="foot">
+      <span>Operated by <a href="https://maplore.in" target="_blank" rel="noopener">Maplore</a> · <a href="mailto:hello@maplore.in">hello@maplore.in</a></span>
+      <div class="foot-links">
+        <a href="/">Observatory</a>
+        <a href="/mcp/">MCP &amp; API</a>
+        <a href="/privacy/">Privacy</a>
+        <a href="/terms/">Terms</a>
+        <a href="https://github.com/maplore/opennisar" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

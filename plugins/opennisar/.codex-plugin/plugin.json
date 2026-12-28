@@ -1,14 +1,14 @@
 {
   "name": "opennisar",
-  "version": "1.0.1",
-  "description": "Live NASA-ISRO NISAR 12-day L-band & S-band radar intelligence: 50 Himalayan Watch hazard corridors, 101 monitored basins, zonal displacement stats, STAC 1.0.0 GeoTIFFs, and granule provenance.",
+  "version": "2.2.1",
+  "description": "Live NASA-ISRO NISAR 12-day L-band & S-band radar intelligence: Any-Place Beta ground-motion checks for any land on Earth plus 103 monitored corridors (50 Himalayan Watch + 53 global/India basins), STAC 1.0.0 GeoTIFFs, and granule provenance.",
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "OpenNISAR",
     "shortDescription": "Live NISAR radar & Watch",
-    "longDescription": "OpenNISAR connects ChatGPT and Codex directly to live NASA-ISRO NISAR L-band (24 cm) and ISRO S-band (10 cm) synthetic aperture radar intelligence backed by PostGIS. Six keyless, strictly read-only tools provide live corridor inventories across 50 Himalayan Watch hazard corridors and 51 India/global basins, neighbourhood-scale zonal displacement statistics, exact NASA ASF / ISRO Bhoonidhi granule provenance (CRID P05036), rapid earthquake triggers, and structured evidence cards with STAC 1.0.0 GeoTIFF links and 3D Observatory URLs.",
-    "welcomeMessage": "Welcome to OpenNISAR \u2014 live NASA-ISRO NISAR 12-day L-band & S-band orbital radar intelligence across 101 monitored corridors (50 Himalayan Watch + 51 India & global basins). All 6 tools are keyless, read-only, and backed by live PostGIS provenance and STAC 1.0.0 GeoTIFFs.",
+    "longDescription": "OpenNISAR connects AI assistants directly to live NASA-ISRO NISAR L-band (24 cm) and ISRO S-band (10 cm) synthetic aperture radar intelligence. Eleven keyless non-destructive tools (10 read-only query tools plus 1 idempotent on-demand analysis tool) cover on-demand Any-Place Beta checks for any land on Earth plus 103 monitored corridors (50 Himalayan Watch + 53 India/global basins), neighbourhood H3-7 statistics, NASA ASF / ISRO Bhoonidhi granule provenance, multi-source hazard triggers, and STAC 1.0.0 GeoTIFFs.",
+    "welcomeMessage": "Welcome to OpenNISAR v2.2 (Any-Place Beta) — live NASA-ISRO NISAR 12-day L-band & S-band orbital radar intelligence for any land on Earth plus 103 monitored corridors. 11 keyless non-destructive tools (10 read-only query tools + 1 idempotent on-demand analysis tool) backed by live provenance, trust labels, and STAC 1.0.0 GeoTIFFs.",
     "developerName": "Maplore",
     "category": "Data & Analytics",
     "capabilities": [
@@ -24,7 +24,12 @@
       "Summarize indexed NASA-ISRO NISAR L-band and S-band granules for Joshimath-Badrinath and active rapid events."
     ],
     "logo": "./assets/icon.svg",
-    "composerIcon": "./assets/icon.svg"
+    "composerIcon": "./assets/icon.svg",
+    "starterPrompts": [
+      "Check what NASA-ISRO NISAR and Sentinel-1 data exist for Semarang, Indonesia and request a displacement analysis.",
+      "Inspect South Lhonak Moraine Dam: pull its reviewed evidence card, zonal stats, and NASA granule provenance.",
+      "What is moving near Campi Flegrei (40.82, 14.12) or changed across monitored corridors this month?"
+    ]
   },
   "author": {
     "name": "Maplore",

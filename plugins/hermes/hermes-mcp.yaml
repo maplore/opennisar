@@ -4,12 +4,13 @@ mcp_servers:
     transport: streamable-http
     url: https://api.opennisar.org/mcp
     auth: none
-    read_only: true
-    welcome_message: "Welcome to OpenNISAR — live NASA-ISRO NISAR 12-day L-band & S-band orbital radar intelligence across 101 monitored corridors (50 Himalayan Watch + 51 India & global basins). All 6 tools are keyless, read-only, and backed by live PostGIS provenance and STAC 1.0.0 GeoTIFFs."
+    read_only: false
+    non_destructive: true
+    welcome_message: "Welcome to OpenNISAR v2.2 (Any-Place Beta) — live NASA-ISRO NISAR 12-day L-band & S-band orbital radar intelligence for any land on Earth plus 103 monitored corridors. 11 keyless non-destructive tools (10 read-only query tools + 1 idempotent on-demand analysis tool) backed by live provenance, trust labels, and STAC 1.0.0 GeoTIFFs."
     starter_prompts:
-      - "List all monitored OpenNISAR corridors and show live granule totals across the Himalayas and India."
-      - "Inspect South Lhonak Moraine Dam: pull its evidence card, zonal displacement stats, and NASA granule provenance."
-      - "Summarize indexed NASA-ISRO NISAR L-band and S-band granules for Joshimath-Badrinath and active rapid events."
+      - "Check what NASA-ISRO NISAR and Sentinel-1 data exist for Semarang, Indonesia and request a displacement analysis."
+      - "Inspect South Lhonak Moraine Dam: pull its reviewed evidence card, zonal stats, and NASA granule provenance."
+      - "What is moving near Campi Flegrei (40.82, 14.12) or changed across monitored corridors this month?"
     tools:
       - list_aois
       - get_catalog_summary
@@ -17,3 +18,8 @@ mcp_servers:
       - get_granule_provenance
       - get_rapid_events
       - get_evidence_card
+      - list_layers
+      - check_place
+      - request_analysis
+      - get_analysis
+      - discover_nearby

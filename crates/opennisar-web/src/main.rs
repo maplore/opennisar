@@ -503,7 +503,7 @@ async fn mcp_endpoint(
                 "tools": [
                     {
                         "name": "list_aois",
-                        "description": "List all 12 deep-validated pilot AOIs plus all 101 monitored Himalayan Watch and Pulse corridors with live granule totals and optional scope filter (all, pilot, watch, pulse).",
+                        "description": "List all 12 deep-validated pilot AOIs plus all 103 monitored Himalayan Watch and Pulse corridors with live granule totals and optional scope filter (all, pilot, watch, pulse).",
                         "inputSchema": {
                             "type": "object",
                             "properties": {
@@ -538,7 +538,7 @@ async fn mcp_endpoint(
                     },
                     {
                         "name": "get_evidence_card",
-                        "description": "Return a structured opennisar.evidence_card.v2 artifact (units, statistic, uncertainty, dates, track/frame, reference area, sign convention, noise floor, corrections, absolute map/STAC/COG URLs, and consistent Markdown) for any of the 12 pilot AOIs or 101 monitored corridors.",
+                        "description": "Return a structured opennisar.evidence_card.v2 artifact (units, statistic, uncertainty, dates, track/frame, reference area, sign convention, noise floor, corrections, absolute map/STAC/COG URLs, and consistent Markdown) for any of the 12 pilot AOIs or 103 monitored corridors.",
                         "inputSchema": { "type": "object", "properties": { "aoi_id": { "type": "string" } }, "required": ["aoi_id"] },
                         "annotations": { "title": "Get Verification Evidence Card", "readOnlyHint": true, "destructiveHint": false, "idempotentHint": true, "openWorldHint": false }
                     }
@@ -840,7 +840,7 @@ async fn run_mcp_tool(st: &AppState, name: &str, args: &Value) -> Value {
                 card
             } else {
                 json!({
-                    "error": format!("Unknown aoi_id '{aoi}'. Call list_aois to browse all 12 pilot AOIs and 101 monitored corridors.")
+                    "error": format!("Unknown aoi_id '{aoi}'. Call list_aois to browse all 12 pilot AOIs and 103 monitored corridors.")
                 })
             }
         }

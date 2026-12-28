@@ -24,7 +24,7 @@ Use this skill whenever a user asks about ground movement, glacier/moraine defor
 
 ## Available MCP Tools (11 Tools — Client-Neutral)
 
-> **Upgrading from an earlier connection?** OpenNISAR v2.2 advertises `capabilities.tools.listChanged: true`. If your MCP client still shows only the original 6 tools, disconnect and reconnect `https://api.opennisar.org/mcp` to refresh the full 11-tool schema.
+> **Upgrading from an earlier connection?** OpenNISAR v2.2 advertises `capabilities.tools.listChanged: true`. If your MCP client shows an older tool list, disconnect and reconnect `https://api.opennisar.org/mcp` to refresh the full 11-tool schema.
 
 ### Any-Place On-Demand Engine (Any Land on Earth)
 1. `list_layers` — Describe all 5 radar layers (`displacement`, `offsets`, `coherence`, `backscatter`, `burnt_field`), units, and geographic limits.
@@ -33,8 +33,8 @@ Use this skill whenever a user asks about ground movement, glacier/moraine defor
 4. `get_analysis` — Poll status or fetch complete structured + plain-text results, separate Asc/Desc tracks, 3-way `dual_track_agreement` (`agree`/`conflict`/`can_t_tell`), ESA WorldCover land cover, and COG/GeoJSON/STAC/PNG artifact URLs.
 5. `discover_nearby` — Answer "What is moving near me?" or "What changed this month?" by `place` name or `lat`/`lon`.
 
-### Curated Monitored Corridors (115 Pre-Indexed Sites)
-6. `list_aois` — List curated corridors across Himalayan Watch (50) and global/India Earth Pulse (65).
+### Curated Monitored Corridors (103+ Pre-Indexed Corridors)
+6. `list_aois` — List curated corridors across Himalayan Watch (50) and global/India Earth Pulse (53).
 7. `get_catalog_summary` — Mission telemetry, granule counts, and active watch corridors.
 8. `get_zonal_stats` — Pre-computed zonal displacement, coherence, and offset statistics for curated AOIs.
 9. `get_granule_provenance` — NASA ASF / ISRO Bhoonidhi granule IDs, CRID (`P05036`), pass timestamps, and ISO/TS 19159-3 flags.
