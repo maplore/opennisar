@@ -1165,6 +1165,9 @@ async def mcp_endpoint(request: Request):
             legacy_tools = lr.get("result", {}).get("tools", [])
         except Exception:
             pass
+        for _lt in legacy_tools:
+            if isinstance(_lt, dict) and isinstance(_lt.get("description"), str):
+                _lt["description"] = _lt["description"].replace("101 monitored", "103 monitored")
         return {
             "jsonrpc": "2.0",
             "id": req_id,

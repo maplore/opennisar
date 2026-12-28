@@ -105,7 +105,7 @@
         }
       },
       "publication": {
-        "release_notes": "Initial public submission of OpenNISAR MCP v1.0.0: 6 keyless, strictly read-only tools backed by PostGIS for NASA-ISRO NISAR L/S-band radar monitoring across 101 corridors."
+        "release_notes": "OpenNISAR MCP v2.2.1: 11 keyless non-destructive tools (10 read-only query tools + 1 idempotent on-demand Any-Place Beta analysis tool) covering 103 monitored corridors and any land on Earth."
       }
     }
   }
