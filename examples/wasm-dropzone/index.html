@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OpenNISAR WASM — Browser HDF5 Drop-Zone Demo</title>
+  <style>
+    :root { --bg: #070a10; --panel: #101622; --border: #233044; --text: #edf2f7; --muted: #93a4bd; --accent: #f05232; --ok: #34d399; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    main { max-width: 920px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: 1.55rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0 0 24px; font-size: 0.95rem; }
+    .badge { display: inline-block; font-family: ui-monospace, monospace; font-size: 12px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--panel); color: var(--muted); margin-bottom: 16px; }
+    .badge.ok { border-color: rgba(52,211,153,.4); color: var(--ok); }
+    .drop { border: 2px dashed var(--border); border-radius: 12px; padding: 36px 20px; text-align: center; background: var(--panel); cursor: pointer; transition: border-color .15s, background .15s; }
+    .drop.over { border-color: var(--accent); background: #161f30; }
+    .row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    input[type="url"] { flex: 1; min-width: 240px; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: #0b1019; color: var(--text); font-size: 14px; }
+    button { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); background: #182235; color: var(--text); font-weight: 600; cursor: pointer; font-size: 13px; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button:hover { opacity: 0.92; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-top: 22px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .card h2 { font-size: 0.95rem; margin: 0 0 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    pre { margin: 0; font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12.5px; white-space: pre-wrap; word-break: break-word; color: #dbe7f5; }
+    canvas { width: 100%; height: auto; image-rendering: pixelated; border-radius: 8px; border: 1px solid var(--border); background: #05070c; }
+    .controls { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>OpenNISAR Browser HDF5 Drop-Zone</h1>
+    <p class="sub">100% client-side NASA–ISRO NISAR <code>.h5</code> superblock inspector &amp; <code>opennisar-wasm</code> radar tile renderer — zero uploads, zero <code>libhdf5</code>.</p>
+    <div id="wasmBadge" class="badge">Loading opennisar-wasm (./pkg/opennisar_wasm.js)...</div>
+
+    <div id="dropZone" class="drop" tabindex="0">
+      <strong>Drop a local NISAR <code>.h5</code> granule here</strong><br />
+      <span style="color:var(--muted);font-size:13px">or click to browse (reads only the first 64 KB locally in your browser)</span>
+      <input id="fileInput" type="file" accept=".h5,.hdf5,.he5" hidden />
+    </div>
+
+    <div class="row">
+      <input id="urlInput" type="url" placeholder="Or paste a public CORS-enabled NISAR .h5 URL (HTTP Range 0-65535)..." />
+      <button id="urlBtn">Probe URL</button>
+      <button id="demoBtn" class="primary">Render Synthetic Preview</button>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <h2>HDF5 Superblock &amp; NISAR Provenance</h2>
+        <pre id="metaOut">Waiting for .h5 file, URL, or synthetic preview...</pre>
+      </section>
+      <section class="card">
+        <h2>Radar Band Preview (Canvas2D)</h2>
+        <div class="controls">
+          <button data-mode="gunw">GUNW (LOS mm)</button>
+          <button data-mode="gcov">GCOV (HH/HV)</button>
+          <button data-mode="offsets">GOFF (Offsets m)</button>
+        </div>
+        <canvas id="previewCanvas" width="128" height="128"></canvas>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    const HDF5_SIG = [0x89, 0x48, 0x44, 0x46, 0x0d, 0x0a, 0x1a, 0x0a];
+    const metaOut = document.getElementById('metaOut');
+    const wasmBadge = document.getElementById('wasmBadge');
+    const canvas = document.getElementById('previewCanvas');
+    const ctx = canvas.getContext('2d');
+    let wasmMod = null;
+    let activeMode = 'gunw';
+
+    // Attempt to load compiled wasm-pack output from ./pkg/opennisar_wasm.js
+    try {
+      const mod = await import('./pkg/opennisar_wasm.js');
+      if (typeof mod.default === 'function') await mod.default();
+      wasmMod = mod;
+      wasmBadge.textContent = 'opennisar-wasm LIVE (zero-FFI WebAssembly)';
+      wasmBadge.classList.add('ok');
+    } catch {
+      wasmBadge.textContent = 'JS fallback active — run `wasm-pack build crates/opennisar-wasm --target web --out-dir ../../examples/wasm-dropzone/pkg` for native WASM';
+    }
+
+    function readU64LE(view, off) {
+      const lo = view.getUint32(off, true);
+      const hi = view.getUint32(off + 4, true);
+      return BigInt(lo) + (BigInt(hi) << 32n);
+    }
+
+    function readSized(view, off, size) {
+      if (size === 8) return readU64LE(view, off);
+      if (size === 4) return BigInt(view.getUint32(off, true));
+      if (size === 2) return BigInt(view.getUint16(off, true));
+      throw new Error(`Unsupported HDF5 offset/length size: ${size}`);
+    }
+
+    function parseSuperblock(bytes) {
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      let base = -1;
+      for (let off = 0; off + 16 <= bytes.length; off = off === 0 ? 512 : off * 2) {
+        let match = true;
+        for (let i = 0; i < 8; i++) if (bytes[off + i] !== HDF5_SIG[i]) { match = false; break; }
+        if (match) { base = off; break; }
+      }
+      if (base < 0) return { valid: false, error: 'Missing 8-byte HDF5 signature' };
+      const version = bytes[base + 8];
+      if (version === 2 || version === 3) {
+        const offsetSize = bytes[base + 9];
+        const lengthSize = bytes[base + 10];
+        let p = base + 12;
+        const baseAddr = readSized(view, p, offsetSize); p += offsetSize;
+        p += offsetSize; // superblock extension
+        const eofAddr = readSized(view, p, offsetSize); p += offsetSize;
+        const rootOhAddr = readSized(view, p, offsetSize);
+        return {
+          valid: true, superblock_offset: base, version, offset_size: offsetSize,
+          length_size: lengthSize, base_addr: `0x${baseAddr.toString(16)}`,
+          eof_bytes: eofAddr.toString(), root_oh_addr: `0x${rootOhAddr.toString(16)}`
+        };
+      }
+      if (version === 0) {
+        const offsetSize = bytes[base + 13];
+        const lengthSize = bytes[base + 14];
+        return { valid: true, superblock_offset: base, version, offset_size: offsetSize, length_size: lengthSize };
+      }
+      return { valid: false, error: `Unsupported HDF5 superblock version ${version}` };
+    }
+
+    function parseNisarFilename(name) {
+      const m = name.match(/^NISAR_([LS])(\d)_([A-Z]{2})_([A-Z0-9]{4})_(\d{3})_(\d{3})_([AD])_(\d{3})_(\d{4})_([A-Z]{4})_(\d{8}T\d{6})_(\d{8}T\d{6})_([A-Z]\d{5})_/);
+      if (!m) return { detected: false, filename: name };
+      const [, band, level, proc, product, cycle, track, dir, frame, mode, pol, tStart, tEnd, crid] = m;
+      return {
+        detected: true, band: `${band}-band`, level: `L${level}`, processor: proc,
+        product, cycle, track: Number(track), direction: dir, frame: Number(frame),
+        mode, polarization: pol, isro_sband_compact_pol: ['CLNA', 'CRNA'].includes(pol),
+        start_utc: tStart, end_utc: tEnd, crid
+      };
+    }
+
+    function renderSynthetic(mode) {
+      activeMode = mode;
+      const W = canvas.width, H = canvas.height, N = W * H;
+      const phase = new Float32Array(N);
+      const coh = new Float32Array(N);
+      const co = new Float32Array(N);
+      const cr = new Float32Array(N);
+      const offM = new Float32Array(N);
+
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const i = y * W + x;
+          const dx = (x - W * 0.52) / (W * 0.28);
+          const dy = (y - H * 0.48) / (H * 0.28);
+          const r2 = dx * dx + dy * dy;
+          phase[i] = -1.35 * Math.exp(-r2 * 1.4) + 0.15 * Math.sin(x * 0.08);
+          coh[i] = r2 > 2.6 ? 0.18 : 0.78 - 0.15 * Math.sin(y * 0.12);
+          co[i] = r2 < 0.35 ? 0.008 : (x < 28 && y < 28 ? 0.45 : 0.07);
+          cr[i] = r2 < 0.35 ? 0.0015 : 0.022;
+          offM[i] = 4.8 * Math.exp(-r2 * 1.8);
+        }
+      }
+
+      let rgba;
+      if (wasmMod) {
+        if (mode === 'gunw') rgba = wasmMod.renderGunwRgba(phase, coh, 0.0, 30.0, 0.28);
+        else if (mode === 'gcov') rgba = wasmMod.renderGcovRgba(co, cr);
+        else rgba = wasmMod.renderOffsetsRgba(offM, 6.0);
+      } else {
+        rgba = new Uint8ClampedArray(N * 4);
+        for (let i = 0; i < N; i++) {
+          const o = i * 4;
+          if (mode === 'gunw') {
+            if (coh[i] < 0.28) continue;
+            const t = Math.max(0, Math.min(1, (phase[i] * 18.97 / 30.0) * 0.5 + 0.5));
+            rgba[o] = Math.round(178 + (29 - 178) * t);
+            rgba[o + 1] = Math.round(34 + (200 * (1 - Math.abs(t - 0.5) * 2)));
+            rgba[o + 2] = Math.round(34 + (137 - 34) * t);
+            rgba[o + 3] = 255;
+          } else if (mode === 'gcov') {
+            const c = co[i] > 0.25 ? [234, 179, 8] : (co[i] < 0.02 ? [14, 116, 144] : [21, 128, 61]);
+            rgba[o] = c[0]; rgba[o + 1] = c[1]; rgba[o + 2] = c[2]; rgba[o + 3] = 255;
+          } else {
+            const t = Math.max(0, Math.min(1, offM[i] / 6.0));
+            rgba[o] = Math.round(20 + 232 * t);
+            rgba[o + 1] = Math.round(11 + 210 * t * t);
+            rgba[o + 2] = Math.round(52 + 112 * t);
+            rgba[o + 3] = 255;
+          }
+        }
+      }
+      ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.byteLength), W, H), 0, 0);
+    }
+
+    async function inspectFile(file) {
+      const buf = new Uint8Array(await file.slice(0, 65536).arrayBuffer());
+      const out = {
+        source: 'local_file (0 bytes uploaded)',
+        name: file.name,
+        size_bytes: file.size,
+        hdf5_superblock: parseSuperblock(buf),
+        nisar_provenance: parseNisarFilename(file.name),
+      };
+      metaOut.textContent = JSON.stringify(out, null, 2);
+      renderSynthetic(activeMode);
+    }
+
+    const dropZone = document.getElementById('dropZone');
+    const fileInput = document.getElementById('fileInput');
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('over');
+      if (e.dataTransfer.files[0]) inspectFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', () => { if (fileInput.files[0]) inspectFile(fileInput.files[0]); });
+
+    document.getElementById('urlBtn').addEventListener('click', async () => {
+      const url = document.getElementById('urlInput').value.trim();
+      if (!url) return;
+      metaOut.textContent = `Fetching HTTP Range: bytes=0-65535 from ${url}...`;
+      try {
+        const res = await fetch(url, { headers: { Range: 'bytes=0-65535' } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = new Uint8Array(await res.arrayBuffer());
+        const name = url.split('/').pop().split('?')[0];
+        metaOut.textContent = JSON.stringify({
+          source: 'http_range_64kb',
+          url,
+          http_status: res.status,
+          hdf5_superblock: parseSuperblock(buf),
+          nisar_provenance: parseNisarFilename(name),
+        }, null, 2);
+        renderSynthetic(activeMode);
+      } catch (err) {
+        metaOut.textContent = `Range probe failed (${err.message}). Note: remote host must permit browser CORS for Range requests.`;
+      }
+    });
+
+    document.getElementById('demoBtn').addEventListener('click', () => {
+      metaOut.textContent = JSON.stringify({
+        source: 'synthetic_nisar_preview',
+        renderer: wasmMod ? 'opennisar-wasm (WebAssembly)' : 'js-fallback',
+        mode: activeMode,
+        sample_granule: parseNisarFilename('NISAR_S2_PR_GCOV_004_098_A_016_4005_CRNA_20261215T232316_20261215T232350_P00500_I_F_J_001.h5'),
+      }, null, 2);
+      renderSynthetic(activeMode);
+    });
+
+    document.querySelectorAll('.controls button').forEach((btn) => {
+      btn.addEventListener('click', () => renderSynthetic(btn.dataset.mode));
+    });
+
+    renderSynthetic('gunw');
+  </script>
+</body>
+</html>

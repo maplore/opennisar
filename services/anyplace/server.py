@@ -1115,7 +1115,14 @@ async def well_known_mcp():
 
 
 @app.api_route("/mcp", methods=["GET", "HEAD"], tags=["MCP"])
-async def mcp_info_endpoint():
+async def mcp_info_endpoint(request: Request):
+    accept = (request.headers.get("accept") or "").lower()
+    if request.method == "GET" and "text/event-stream" in accept and "application/json" not in accept:
+        return JSONResponse(
+            {"detail": "SSE stream not offered on GET /mcp; use POST /mcp (Streamable HTTP)"},
+            status_code=405,
+            headers={"Allow": "POST, HEAD"},
+        )
     return {
         "status": "ok",
         "name": "org.opennisar/radar",
