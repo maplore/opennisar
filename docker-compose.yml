@@ -47,6 +47,7 @@ services:
       - /srv/studio-nisar/assets:/assets:ro
     ports:
       - "127.0.0.1:8960:8960"
+      - "127.0.0.1:8962:8962"
     networks:
       - studio-nisar-net
     cpus: "8.0"
