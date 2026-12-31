@@ -186,6 +186,39 @@ enum Commands {
         #[arg(long, default_value_t = false)]
         no_tide: bool,
     },
+    /// Validate multi-pass NISAR LOS displacements against permanent GNSS (.tenv3 or CSV, ISO/TS 19159-3)
+    ValidateGnss {
+        /// Path to Nevada Geodetic Lab .tenv3 or generic CSV (date_iso,east_m,north_m,up_m)
+        #[arg(long)]
+        gnss: PathBuf,
+        /// Path to NISAR LOS CSV (date_iso,los_mm)
+        #[arg(long)]
+        nisar: PathBuf,
+        /// Permanent GNSS station identifier (e.g. RITE, IISC, LCK4)
+        #[arg(long, default_value = "STATION")]
+        station: String,
+        /// OpenNISAR corridor identifier
+        #[arg(long, default_value = "custom")]
+        corridor: String,
+        /// Radar incidence angle in degrees (NISAR L-band nominal ~38 deg)
+        #[arg(long, default_value_t = 38.0)]
+        incidence_deg: f64,
+        /// Spacecraft track heading in degrees clockwise from North (ascending ~ -12 deg)
+        #[arg(long, default_value_t = -12.0)]
+        heading_deg: f64,
+        /// Radar look side: left (NISAR) or right (Sentinel-1/ALOS)
+        #[arg(long, default_value = "left")]
+        look: String,
+        /// Maximum allowed calendar day gap between NISAR and GNSS epochs
+        #[arg(long, default_value_t = 3)]
+        max_day_gap: i64,
+        /// ISO/TS 19159-3 RMS pass threshold in mm
+        #[arg(long, default_value_t = 10.0)]
+        max_rms_mm: f64,
+        /// Optional path to write JSON validation receipt
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
 }
 
 #[derive(Subcommand)]
@@ -464,6 +497,58 @@ async fn main() -> Result<()> {
                     r.product, r.maturity, r.track, r.direction, r.count
                 );
             }
+        }
+        Commands::ValidateGnss {
+            gnss,
+            nisar,
+            station,
+            corridor,
+            incidence_deg,
+            heading_deg,
+            look,
+            max_day_gap,
+            max_rms_mm,
+            out,
+        } => {
+            use opennisar_core::validation::{
+                parse_gnss_csv, parse_ngl_tenv3, parse_nisar_csv, validate_against_gnss,
+                LookDirection,
+            };
+            let look_dir = LookDirection::parse_str(&look).map_err(anyhow::Error::msg)?;
+            let gnss_raw = std::fs::read_to_string(&gnss)
+                .with_context(|| format!("read GNSS file {}", gnss.display()))?;
+            let is_tenv3 = gnss
+                .extension()
+                .and_then(|e| e.to_str())
+                .map(|e| e.eq_ignore_ascii_case("tenv3"))
+                .unwrap_or(false)
+                || gnss_raw.lines().any(|l| l.trim_start().starts_with("site "));
+            let gnss_obs = if is_tenv3 {
+                parse_ngl_tenv3(&gnss_raw).map_err(anyhow::Error::msg)?
+            } else {
+                parse_gnss_csv(&gnss_raw).map_err(anyhow::Error::msg)?
+            };
+            let nisar_raw = std::fs::read_to_string(&nisar)
+                .with_context(|| format!("read NISAR CSV {}", nisar.display()))?;
+            let nisar_obs = parse_nisar_csv(&nisar_raw).map_err(anyhow::Error::msg)?;
+            let rep = validate_against_gnss(
+                &station,
+                &corridor,
+                &gnss_obs,
+                &nisar_obs,
+                incidence_deg,
+                heading_deg,
+                look_dir,
+                max_day_gap,
+                max_rms_mm,
+            );
+            let json = serde_json::to_string_pretty(&rep)?;
+            if let Some(out_path) = out {
+                std::fs::write(&out_path, format!("{json}
+"))
+                    .with_context(|| format!("write validation receipt {}", out_path.display()))?;
+            }
+            println!("{json}");
         }
     }
 

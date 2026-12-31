@@ -14,6 +14,7 @@ pub mod layers;
 pub mod events;
 pub mod provenance;
 pub mod stats;
+pub mod validation;
 
 #[cfg(test)]
 mod tests {
