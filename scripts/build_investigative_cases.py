@@ -14,8 +14,21 @@ combining:
 import html, json, os
 from urllib.parse import quote
 
+ASSETS_ROOT = "/srv/studio-nisar/assets"
 CATALOG_PATH = "/srv/studio-nisar/assets/layers/catalog.json"
 RECEIPT_PATH = "/srv/studio-nisar/assets/receipts/forecast-cycle-2026-c01.json"
+
+
+def resolve_editorial_img(sid: str, fallback: str | None = None) -> str:
+    rel = f"/assets/bulletin/briefs/{sid}_editorial.jpg"
+    if os.path.exists(os.path.join(ASSETS_ROOT, "bulletin", "briefs", f"{sid}_editorial.jpg")):
+        return rel
+    if fallback:
+        return fallback
+    plate = f"/assets/plates/{sid}_20m.jpg"
+    if os.path.exists(os.path.join(ASSETS_ROOT, "plates", f"{sid}_20m.jpg")):
+        return plate
+    return rel
 OUT_PATHS = [
     "/srv/studio-nisar/assets/bulletin/cycle-2026-c01.html",
     "/srv/studio-nisar/scratch/bulletin/cycle-2026-c01.html",
@@ -139,7 +152,7 @@ def main():
             "coord": f"{abs(lat):.3f}° {'N' if lat >= 0 else 'S'}, {abs(lon):.3f}° {'E' if lon >= 0 else 'W'}",
             "crid": sc.get("crid") or "P05036",
             "opt": f"/assets/bulletin/briefs/{st['id']}_optical.jpg",
-            "ed": f"/assets/bulletin/briefs/{st['id']}_editorial.jpg",
+            "ed": resolve_editorial_img(st['id'], sc.get("plate")),
             "oblique": f"/assets/bulletin/briefs/{st['id']}_oblique3d.jpg",
             "raw": sc.get("plate") or f"/assets/bulletin/briefs/{st['id']}_editorial.jpg",
             "obs": f"/?q={lat:.3f},{lon:.3f}&n={quote(sc['title'])}",
@@ -196,8 +209,8 @@ def main():
         summary = html.escape((sc.get("plain_summary") or sc.get("subtitle") or sc.get("question") or "").strip())
         lat, lon = sc["lat"], sc["lon"]
         coord_str = f"{abs(lat):.2f}° {'N' if lat >= 0 else 'S'}, {abs(lon):.2f}° {'E' if lon >= 0 else 'W'}"
-        ed_img = f"/assets/bulletin/briefs/{sid}_editorial.jpg"
-        raw_img = sc.get("plate") or ed_img
+        raw_img = sc.get("plate") or f"/assets/plates/{sid}_20m.jpg"
+        ed_img = resolve_editorial_img(sid, raw_img)
         cog_url = sc.get("cog") or "/assets/stac/catalog.json"
         obs_url = f"/?q={lat:.3f},{lon:.3f}&n={quote(sc['title'])}"
         kicker_pfx = "HIMALAYAS" if is_w else ("INDIA" if in_in else "GLOBAL")
