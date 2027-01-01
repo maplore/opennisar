@@ -262,13 +262,13 @@ def main():
   <meta property="og:title" content="OpenNISAR — Investigative Cases &amp; Editorial Radar Atlas" />
   <meta property="og:description" content="58 curated places with Optical vs NISAR split-compare, oblique 3D terrain slabs, and locked pre-pass risk scores." />
   <meta property="og:url" content="https://opennisar.org/assets/bulletin/cycle-2026-c01.html" />
-  <meta property="og:image" content="https://opennisar.org/assets/og-image.png" />
+  <meta property="og:image" content="https://opennisar.org/assets/og-image.jpg?v=2" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="OpenNISAR — Investigative Cases &amp; Editorial Radar Atlas" />
   <meta name="twitter:description" content="58 curated places with Optical vs NISAR split-compare, oblique 3D terrain slabs, and locked pre-pass risk scores." />
-  <meta name="twitter:image" content="https://opennisar.org/assets/og-image.png" />
+  <meta name="twitter:image" content="https://opennisar.org/assets/og-image.jpg?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
