@@ -63,13 +63,13 @@ def main():
   <meta property="og:title" content="OpenNISAR — Architecture, Open-Source Core &amp; Parametric Methodology" />
   <meta property="og:description" content="Apache-2.0 Pure-Rust NISAR streaming engine, 10-event India back-test, locked SHA-256 receipts, and Maplore parametric risk." />
   <meta property="og:url" content="https://opennisar.org/assets/about/index.html" />
-  <meta property="og:image" content="https://opennisar.org/assets/og-image.png" />
+  <meta property="og:image" content="https://opennisar.org/assets/og-image.jpg?v=2" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="OpenNISAR — Architecture &amp; Pure-Rust Core" />
   <meta name="twitter:description" content="Apache-2.0 Pure-Rust NISAR streaming engine, 10-event India back-test, locked SHA-256 receipts, and Maplore parametric risk." />
-  <meta name="twitter:image" content="https://opennisar.org/assets/og-image.png" />
+  <meta name="twitter:image" content="https://opennisar.org/assets/og-image.jpg?v=2" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />

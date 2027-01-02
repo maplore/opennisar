@@ -301,13 +301,13 @@ def main():
   <meta property="og:title" content="OpenNISAR Cases — 40 Full-Bleed 20 m NASA–ISRO NISAR Radar Plates" />
   <meta property="og:description" content="40 curated full-bleed 20 m NASA–ISRO NISAR L-band polarimetric radar plates across India (24+), the Himalayas, and global landmarks — free to inspect in 3D or download under CC BY 4.0." />
   <meta property="og:url" content="https://opennisar.org/assets/bulletin/cycle-2026-c01.html" />
-  <meta property="og:image" content="https://opennisar.org/assets/og-image.png" />
+  <meta property="og:image" content="https://opennisar.org/assets/og-image.jpg?v=2" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="OpenNISAR Cases — 40 Full-Bleed 20 m NASA–ISRO NISAR Radar Plates" />
   <meta name="twitter:description" content="40 curated full-bleed 20 m NASA–ISRO NISAR L-band polarimetric radar plates across India (24+), the Himalayas, and global landmarks — free to inspect in 3D or download under CC BY 4.0." />
-  <meta name="twitter:image" content="https://opennisar.org/assets/og-image.png" />
+  <meta name="twitter:image" content="https://opennisar.org/assets/og-image.jpg?v=2" />
   <script type="application/ld+json">{{"@context": "https://schema.org", "@type": "ImageGallery", "name": "OpenNISAR 20 m Radar Cases Gallery", "url": "https://opennisar.org/assets/bulletin/cycle-2026-c01.html", "license": "https://creativecommons.org/licenses/by/4.0/"}}</script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
